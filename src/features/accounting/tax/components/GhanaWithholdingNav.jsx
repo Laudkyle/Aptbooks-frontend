@@ -5,18 +5,18 @@ import clsx from 'clsx';
 import { ROUTES } from '../../../../app/constants/routes.js';
 
 const tabs = [
-  { to: ROUTES.accountingTaxGhanaWithholding, label: 'Overview', end: true },
-  { to: ROUTES.accountingTaxGhanaWithholdingEvents, label: 'Events' },
-  { to: ROUTES.accountingTaxGhanaWithholdingCertificates, label: 'Certificates' },
-  { to: ROUTES.accountingTaxGhanaWithholdingReturns, label: 'Returns' },
-  { to: ROUTES.accountingTaxGhanaWithholdingRemittances, label: 'Remittances' },
-  { to: ROUTES.accountingTaxGhanaWithholdingReconciliation, label: 'Reconciliation' },
+  { to: ROUTES.accountingTaxWithholding, label: 'Open items', end: true },
+  { to: `${ROUTES.accountingTaxWithholding}?view=events`, label: 'Events' },
+  { to: `${ROUTES.accountingTaxWithholding}?view=certificates`, label: 'Certificates' },
+  { to: `${ROUTES.accountingTaxWithholding}?view=returns`, label: 'Returns' },
+  { to: `${ROUTES.accountingTaxWithholding}?view=remittances`, label: 'Remittances' },
+  { to: `${ROUTES.accountingTaxWithholding}?view=reconciliation`, label: 'Reconciliation' },
 ];
 
 export function GhanaWithholdingNav() {
   return (
     <div className="overflow-x-auto rounded-2xl border border-border-subtle bg-white p-1 shadow-sm">
-      <nav className="flex min-w-max gap-1" aria-label="Ghana withholding sections">
+      <nav className="flex min-w-max gap-1" aria-label="Withholding workspace sections">
         {tabs.map((tab) => (
           <NavLink
             key={tab.to}

@@ -37,7 +37,7 @@ export const routeMeta = {
   [ROUTES.reportApAging]: { title: 'AP Aging', breadcrumbs: ['Reporting', 'Accounts Payable', 'Aging'] },
   [ROUTES.reportApOpenItems]: { title: 'AP Open Items', breadcrumbs: ['Reporting', 'Accounts Payable', 'Open Items'] },
   [ROUTES.reportApVendorStatement]: { title: 'Vendor Statements', breadcrumbs: ['Reporting', 'Accounts Payable', 'Vendor Statements'] },
-  [ROUTES.reportTax]: { title: 'Tax Reports', breadcrumbs: ['Reporting', 'Tax'] },
+  [ROUTES.reportTax]: { title: 'Taxes', breadcrumbs: ['Taxes', 'Reports'] },
 
   [ROUTES.treasury]: { title: 'Treasury', breadcrumbs: ['Banking', 'Treasury'] },
   [ROUTES.treasuryDashboard]: { title: 'Treasury Dashboard', breadcrumbs: ['Banking', 'Treasury', 'Dashboard'] },

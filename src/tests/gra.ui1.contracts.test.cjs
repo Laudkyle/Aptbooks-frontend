@@ -27,7 +27,7 @@ test('GRA compliance API reads only the exact wrapped response contract', () => 
 test('GRA wave 1 forms do not ask users to type internal IDs', () => {
   const files = [
     'features/accounting/tax/pages/ghana/GhanaComplianceOverview.jsx',
-    'features/accounting/tax/pages/ghana/TaxLedger.jsx',
+    'features/accounting/tax/pages/TaxReports.jsx',
     'features/accounting/tax/pages/ghana/TaxCatalogProfiles.jsx',
     'features/accounting/tax/pages/ghana/PartnerTaxProfiles.jsx',
     'shared/components/forms/TaxCatalogProfileSelect.jsx',

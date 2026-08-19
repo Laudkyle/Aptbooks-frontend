@@ -105,17 +105,10 @@ export const SIDE_NAV_GROUPS = [
       { to: ROUTES.accountingCashflow, routeKey: "accountingCashflow", icon: RefreshCw, label: "Cashflow", routeAll: [PERMISSIONS.accountingBalancesRead, PERMISSIONS.accountingPeriodRead] },
       { to: ROUTES.accountingPnL, routeKey: "accountingPnL", icon: BarChart4, label: "Profit and Loss", routeAll: [PERMISSIONS.accountingBalancesRead, PERMISSIONS.accountingPeriodRead] },
       { to: ROUTES.accountingFx, routeKey: "accountingFx", icon: Globe, label: "FX", routeAny: [PERMISSIONS.accountingFxRead] },
-      { to: ROUTES.accountingTaxGhana, routeKey: "accountingTaxGhana", icon: Shield, label: "Ghana Compliance", routeAny: [PERMISSIONS.taxGhanaReadinessRead], anyGroups: [
+      { to: ROUTES.accountingTax, routeKey: "accountingTax", icon: ReceiptIndianRupee, label: "Taxes", routeAny: [PERMISSIONS.taxRead, PERMISSIONS.taxGhanaReadinessRead], anyGroups: [
         [PERMISSIONS.taxRead, PERMISSIONS.taxGhanaReadinessRead],
+        [PERMISSIONS.taxRead],
         [PERMISSIONS.taxGhanaReadinessRead],
-      ] },
-      { to: ROUTES.accountingTax, routeKey: "accountingTax", icon: ReceiptIndianRupee, label: "Tax Configuration", routeAny: [PERMISSIONS.taxRead], anyGroups: [
-        [PERMISSIONS.taxRead, PERMISSIONS.taxGhanaReadinessRead],
-        [PERMISSIONS.taxRead],
-      ] },
-      { to: ROUTES.accountingTaxWithholding, routeKey: "accountingTaxWithholding", icon: ReceiptIndianRupee, label: "Withholding", routeAny: [PERMISSIONS.taxRead], anyGroups: [
-        [PERMISSIONS.taxRead, PERMISSIONS.taxGhanaReadinessRead],
-        [PERMISSIONS.taxRead],
       ] },
       { to: ROUTES.accountingAccruals, routeKey: "accountingAccruals", icon: CalendarClock, label: "Accruals", routeAny: [PERMISSIONS.accountingAccrualsRead] },
       { to: ROUTES.accountingImports, routeKey: "accountingImports", icon: Upload, label: "Imports", routeAny: [PERMISSIONS.accountingImportsRun] },
@@ -317,9 +310,6 @@ export const SIDE_NAV_GROUPS = [
       ] },
       { to: ROUTES.reportApVendorStatement, routeKey: "reportApVendorStatement", icon: Newspaper, label: "Vendor Statements", routeAny: [PERMISSIONS.reportingApRead], anyGroups: [
         [PERMISSIONS.reportingApRead],
-      ] },
-      { to: ROUTES.reportTax, routeKey: "reportTax", icon: ReceiptIndianRupee, label: "Tax Reports", routeAny: [PERMISSIONS.reportingTaxRead], anyGroups: [
-        [PERMISSIONS.reportingTaxRead],
       ] },
     ],
   },

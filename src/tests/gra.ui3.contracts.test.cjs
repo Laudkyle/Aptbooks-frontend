@@ -32,21 +32,19 @@ test('GRA UI3 API binds to wrapped GRA-3 responses without response normalizatio
   assert.equal(/normalizeRows|response\?\.data|\.rows\s*\?\?|\.items\s*\?\?/.test(api), false);
 });
 
-test('GRA UI3 exposes all Ghana withholding workflow routes', () => {
+test('GRA UI3 exposes one canonical withholding workspace and compatibility routes', () => {
   const routes = read('app/constants/routes.js');
-  for (const route of [
-    '/accounting/tax/ghana/withholding',
-    '/accounting/tax/ghana/withholding/events',
-    '/accounting/tax/ghana/withholding/certificates',
-    '/accounting/tax/ghana/withholding/returns',
-    '/accounting/tax/ghana/withholding/remittances',
-    '/accounting/tax/ghana/withholding/reconciliation',
-  ]) assert.ok(routes.includes(route));
+  const routeConfig = read('app/routes/index.jsx');
+  assert.ok(routes.includes('/accounting/tax/withholding'));
+  for (const view of ['events', 'certificates', 'returns', 'remittances', 'reconciliation']) {
+    assert.match(routeConfig, new RegExp('accountingTaxGhanaWithholding' + view.charAt(0).toUpperCase() + view.slice(1)));
+  }
+  assert.match(routeConfig, /Navigate to=\{`\$\{ROUTES\.accountingTaxWithholding\}\?view=events`/);
 });
 
 test('GRA UI3 never asks users to type internal UUID/database relationship IDs', () => {
   const files = [
-    'features/accounting/tax/pages/ghana/GhanaWithholdingOverview.jsx',
+    'features/accounting/tax/pages/WithholdingWorkspace.jsx',
     'features/accounting/tax/pages/ghana/GhanaWithholdingEvents.jsx',
     'features/accounting/tax/pages/ghana/GhanaWithholdingCertificates.jsx',
     'features/accounting/tax/pages/ghana/GhanaWithholdingReturns.jsx',

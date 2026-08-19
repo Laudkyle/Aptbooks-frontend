@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import {
   Bot,
   Globe2,
@@ -10,11 +11,6 @@ import {
   Settings2,
   ShieldCheck,
   WalletCards,
-  Calculator,
-  AlertTriangle,
-  CheckCircle2,
-  ClipboardCheck,
-  FileText,
   RefreshCw,
 } from "lucide-react";
 
@@ -33,6 +29,7 @@ import { DataTable } from "../../../../shared/components/data/DataTable.jsx";
 import { useToast } from "../../../../shared/components/ui/Toast.jsx";
 import { qk } from "../../../../shared/query/keys.js";
 import { normalizeRows } from "../../../../shared/tax/frontendTax.js";
+import { ROUTES } from "../../../../app/constants/routes.js";
 
 function formatLabel(value) {
   return String(value ?? "")
@@ -78,6 +75,7 @@ export default function TaxAdmin() {
   const coaApi = useMemo(() => makeCoaApi(http), [http]);
   const qc = useQueryClient();
   const toast = useToast();
+  const navigate = useNavigate();
   const [tab, setTab] = useState("codes");
 
   const jurisQ = useQuery({
@@ -98,11 +96,6 @@ export default function TaxAdmin() {
     staleTime: 10000,
   });
 
-  const adjustmentsQ = useQuery({
-    queryKey: qk.taxAdjustments({}),
-    queryFn: () => api.listAdjustments({}),
-    staleTime: 10000,
-  });
 
   const accountsQ = useQuery({
     queryKey: ["coa", "tax-admin"],
@@ -122,28 +115,8 @@ export default function TaxAdmin() {
     staleTime: 10000,
   });
 
-  const profilesQ = useQuery({
-    queryKey: ["tax-profiles"],
-    queryFn: () => api.listPartnerProfiles({}),
-    staleTime: 10000,
-  });
-  const einvoiceQ = useQuery({
-    queryKey: ["tax-einvoice-settings"],
-    queryFn: api.getEinvoicingSettings,
-    staleTime: 10000,
-  });
 
-  const returnTemplatesQ = useQuery({
-    queryKey: ["tax-return-templates"],
-    queryFn: () => api.listReturnTemplates({}),
-    staleTime: 10000,
-  });
 
-  const returnConfigsQ = useQuery({
-    queryKey: ["tax-return-configs"],
-    queryFn: () => api.listReturnConfigs({}),
-    staleTime: 10000,
-  });
 
   const countryPacksQ = useQuery({
     queryKey: ["tax-country-packs"],
@@ -163,34 +136,17 @@ export default function TaxAdmin() {
     staleTime: 10000,
   });
 
-  const ghanaSetupQ = useQuery({
-    queryKey: ["tax-ghana-setup"],
-    queryFn: api.getGhanaSetupChecklist,
-    staleTime: 10000,
-  });
 
-  const ghanaDiagnosticsQ = useQuery({
-    queryKey: ["tax-ghana-diagnostics"],
-    queryFn: api.getGhanaDiagnostics,
-    staleTime: 10000,
-  });
+
 
   const jurisdictions = normalizeRows(jurisQ.data);
   const taxCodes = normalizeRows(codesQ.data);
-  const adjustments = normalizeRows(adjustmentsQ.data);
   const accounts = normalizeRows(accountsQ.data);
   const registrations = normalizeRows(registrationsQ.data);
   const rules = normalizeRows(rulesQ.data);
-  const profiles = normalizeRows(profilesQ.data);
-  const returnTemplates = normalizeRows(returnTemplatesQ.data);
-  const returnConfigs = normalizeRows(returnConfigsQ.data);
   const countryPacks = normalizeRows(countryPacksQ.data).map(cleanCountryPackRow);
   const automationRules = normalizeRows(automationRulesQ.data);
   const filingAdapters = normalizeRows(filingAdaptersQ.data);
-  const ghanaSetup = ghanaSetupQ.data || {};
-  const ghanaDiagnostics = ghanaDiagnosticsQ.data || {};
-  const ghanaChecklist = Array.isArray(ghanaSetup.checklist) ? ghanaSetup.checklist : [];
-  const ghanaIssues = Array.isArray(ghanaDiagnostics.issues) ? ghanaDiagnostics.issues : [];
 
   const installCountryPack = useMutation({
     mutationFn: (pack) => api.installCountryPack({ packCode: pack.packCode || pack.pack_code }),
@@ -201,29 +157,10 @@ export default function TaxAdmin() {
       qc.invalidateQueries({ queryKey: ["tax-juris"] });
       qc.invalidateQueries({ queryKey: ["tax-codes-admin"] });
       qc.invalidateQueries({ queryKey: ["tax-rules"] });
-      qc.invalidateQueries({ queryKey: ["tax-return-templates"] });
-      qc.invalidateQueries({ queryKey: ["tax-ghana-setup"] });
-      qc.invalidateQueries({ queryKey: ["tax-ghana-diagnostics"] });
     },
     onError: (e) => toast.error(e.response?.data?.message ?? e.message ?? "Country pack install failed"),
   });
 
-  const installGhanaWorkflows = useMutation({
-    mutationFn: api.installGhanaWorkflows,
-    onSuccess: () => {
-      toast.success("Ghana tax workflows installed.");
-      qc.invalidateQueries({ queryKey: ["tax-country-packs"] });
-      qc.invalidateQueries({ queryKey: ["tax-juris"] });
-      qc.invalidateQueries({ queryKey: ["tax-codes-admin"] });
-      qc.invalidateQueries({ queryKey: ["tax-rules"] });
-      qc.invalidateQueries({ queryKey: ["tax-return-templates"] });
-      qc.invalidateQueries({ queryKey: ["tax-automation-rules"] });
-      qc.invalidateQueries({ queryKey: ["tax-return-configs"] });
-      qc.invalidateQueries({ queryKey: ["tax-ghana-setup"] });
-      qc.invalidateQueries({ queryKey: ["tax-ghana-diagnostics"] });
-    },
-    onError: (e) => toast.error(e.response?.data?.message ?? e.message ?? "Ghana workflow install failed"),
-  });
 
   const jurisOptions = [{ value: "", label: "No jurisdiction" }].concat(
     jurisdictions.map((j) => ({ value: j.id, label: `${j.code} — ${j.name}` })),
@@ -495,27 +432,8 @@ export default function TaxAdmin() {
       toast.error(e.response?.data?.message ?? e.message ?? "Create failed"),
   });
 
-  const [einvoice, setEinvoice] = useState({
-    defaultScheme: "",
-    sellerEndpointId: "",
-    sellerSchemeId: "",
-    transportProfile: "",
-    realtimeFilingEnabled: false,
-  });
 
-  useEffect(() => {
-    if (einvoiceQ.data) setEinvoice((s) => ({ ...s, ...einvoiceQ.data }));
-  }, [einvoiceQ.data]);
 
-  const saveEinvoice = useMutation({
-    mutationFn: () => api.saveEinvoicingSettings(einvoice),
-    onSuccess: () => {
-      toast.success("E-invoicing settings saved.");
-      qc.invalidateQueries({ queryKey: ["tax-einvoice-settings"] });
-    },
-    onError: (e) =>
-      toast.error(e.response?.data?.message ?? e.message ?? "Save failed"),
-  });
 
   const codeColumns = [
     {
@@ -601,74 +519,22 @@ export default function TaxAdmin() {
         };
     });
 
-  const [ghanaCalc, setGhanaCalc] = useState({ taxCode: "GH_VAT_EFFECTIVE_20", baseAmount: "1000.00", calculationMode: "exclusive" });
-  const [ghanaCalcResult, setGhanaCalcResult] = useState(null);
-  const calculateGhana = useMutation({
-    mutationFn: () => api.calculateGhanaTax(ghanaCalc),
-    onSuccess: (data) => setGhanaCalcResult(data),
-    onError: (e) => toast.error(e.response?.data?.message ?? e.message ?? "Tax calculation failed"),
-  });
 
-  const [reportRange, setReportRange] = useState({ from: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0,10), to: new Date().toISOString().slice(0,10) });
-  const vatSummaryQ = useQuery({
-    queryKey: ["tax-vat-summary", reportRange],
-    queryFn: () => api.getVatSummary(reportRange),
-    enabled: tab === "ghana" && !!reportRange.from && !!reportRange.to,
-  });
-  const whtSummaryQ = useQuery({
-    queryKey: ["tax-wht-summary", reportRange],
-    queryFn: () => api.getWithholdingSummary(reportRange),
-    enabled: ["ghana", "reports"].includes(tab) && !!reportRange.from && !!reportRange.to,
-  });
 
-  const ghanaVatReturnQ = useQuery({
-    queryKey: ["tax-ghana-vat-return", reportRange],
-    queryFn: () => api.getGhanaVatReturn(reportRange),
-    enabled: tab === "reports" && !!reportRange.from && !!reportRange.to,
-  });
 
-  const ghanaVatTxQ = useQuery({
-    queryKey: ["tax-ghana-vat-transactions", reportRange],
-    queryFn: () => api.getGhanaVatTransactions(reportRange),
-    enabled: tab === "reports" && !!reportRange.from && !!reportRange.to,
-  });
 
-  const taxReconQ = useQuery({
-    queryKey: ["tax-reconciliation-report", reportRange],
-    queryFn: () => api.getGhanaVatReconciliation(reportRange),
-    enabled: tab === "reports" && !!reportRange.from && !!reportRange.to,
-  });
 
-  const whtPayableQ = useQuery({
-    queryKey: ["tax-wht-payable", reportRange],
-    queryFn: () => api.getWithholdingPayable(reportRange),
-    enabled: tab === "reports" && !!reportRange.from && !!reportRange.to,
-  });
 
-  const whtReceivableQ = useQuery({
-    queryKey: ["tax-wht-receivable", reportRange],
-    queryFn: () => api.getWithholdingReceivable(reportRange),
-    enabled: tab === "reports" && !!reportRange.from && !!reportRange.to,
-  });
 
-  const taxDiagnosticsReportQ = useQuery({
-    queryKey: ["tax-diagnostics-report", reportRange],
-    queryFn: () => api.getTaxDiagnosticsReport(reportRange),
-    enabled: tab === "reports" && !!reportRange.from && !!reportRange.to,
-  });
 
-  const createVatReturn = useMutation({
-    mutationFn: () => api.createVatReturn({ ...reportRange, includeGhanaComponents: true }),
-    onSuccess: (data) => toast.success(`Draft VAT return created${data?.return_id ? `: ${data.return_id}` : ""}.`),
-    onError: (e) => toast.error(e.response?.data?.message ?? e.message ?? "VAT return creation failed"),
-  });
 
   return (
     <div className="space-y-6 pb-8">
       <PageHeader
-        title="Tax administration"
-        subtitle="Wave 1–3 frontend coverage for tax domain redesign, determination controls, partner tax profiles, e-invoicing, filing adapters, automation, and country packs."
+        title="Tax configuration"
+        subtitle="Configure tax treatments, codes, rules, accounts, filing defaults, automation, and jurisdiction packs. Operational tax workspaces live under Taxes."
         icon={ShieldCheck}
+        actions={<Button variant="outline" onClick={() => navigate(ROUTES.accountingTax)}>Back to Taxes</Button>}
       />
 
       <Tabs
@@ -679,15 +545,7 @@ export default function TaxAdmin() {
           { value: "registrations", label: "Registrations", icon: Globe2 },
           { value: "rules", label: "Rules", icon: WalletCards },
           { value: "settings", label: "Settings", icon: Settings2 },
-          { value: "profiles", label: "Partner profiles", icon: ShieldCheck },
-          {
-            value: "compliance",
-            label: "E-invoicing & returns",
-            icon: ReceiptText,
-          },
           { value: "automation", label: "Automation & packs", icon: Bot },
-          { value: "reports", label: "Tax reports", icon: FileText },
-          { value: "ghana", label: "Ghana tax workflows", icon: ClipboardCheck },
         ]}
       />
 
@@ -1107,334 +965,9 @@ export default function TaxAdmin() {
         </ContentCard>
       ) : null}
 
-      {tab === "profiles" ? (
-        <ContentCard title="Partner tax profiles">
-          <DataTable
-            columns={
-              adColumns([
-              { header:"Legal name",accessorKey:"legal_name" },
-              { header:"Tax class",accessorKey:"tax_class" },
-              { header:"Registration status",accessorKey:"registration_status" },
-              {header:"WithHolding Rate",accessorKey:"withholding_rate_override"},
-              {header:"recoverability Percent",accessorKey:"recoverable_percent_override"},
-              {header:"Destination Country Code",accessorKey:"destination_country_code"},
-            ])
-          }
-            rows={profiles}
-          />
-        </ContentCard>
-      ) : null}
 
-      {tab === "compliance" ? (
-        <div className="space-y-6">
-          <ContentCard title="E-invoicing settings">
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              <Input
-                label="Default scheme"
-                value={einvoice.defaultScheme ?? ""}
-                onChange={(e) =>
-                  setEinvoice((s) => ({ ...s, defaultScheme: e.target.value }))
-                }
-              />
-              <Input
-                label="Seller endpoint ID"
-                value={einvoice.sellerEndpointId ?? ""}
-                onChange={(e) =>
-                  setEinvoice((s) => ({
-                    ...s,
-                    sellerEndpointId: e.target.value,
-                  }))
-                }
-              />
-              <Input
-                label="Seller scheme ID"
-                value={einvoice.sellerSchemeId ?? ""}
-                onChange={(e) =>
-                  setEinvoice((s) => ({ ...s, sellerSchemeId: e.target.value }))
-                }
-              />
-              <Input
-                label="Transport profile"
-                value={einvoice.transportProfile ?? ""}
-                onChange={(e) =>
-                  setEinvoice((s) => ({
-                    ...s,
-                    transportProfile: e.target.value,
-                  }))
-                }
-              />
-              <label className="flex items-center gap-2 rounded-xl border border-border-subtle px-3 py-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={!!einvoice.realtimeFilingEnabled}
-                  onChange={(e) =>
-                    setEinvoice((s) => ({
-                      ...s,
-                      realtimeFilingEnabled: e.target.checked,
-                    }))
-                  }
-                />
-                Enable real-time filing
-              </label>
-              <div className="flex items-end">
-                <Button
-                  onClick={() => saveEinvoice.mutate()}
-                  loading={saveEinvoice.isPending}
-                >
-                  Save e-invoicing
-                </Button>
-              </div>
-            </div>
-          </ContentCard>
 
-          <ContentCard title="Return templates">
-            <DataTable
-              columns={simpleColumns([
-                "templateCode",
-                "name",
-                "jurisdictionCode",
-                "taxType",
-                "status",
-              ])}
-              rows={returnTemplates}
-            />
-          </ContentCard>
 
-          <ContentCard title="Jurisdiction return configs">
-            <DataTable
-              columns={simpleColumns([
-                "jurisdictionCode",
-                "filingFrequency",
-                "basis",
-                "status",
-              ])}
-              rows={returnConfigs}
-            />
-          </ContentCard>
-
-          <ContentCard title="Manual tax adjustments">
-            <DataTable
-              columns={simpleColumns([
-                "reference",
-                "direction",
-                "taxAmount",
-                "status",
-              ])}
-              rows={adjustments}
-            />
-          </ContentCard>
-        </div>
-      ) : null}
-
-      {tab === "reports" ? (
-        <div className="space-y-6">
-          <ContentCard
-            title="Tax reports workspace"
-            subtitle="Run filing-ready tax previews, reconcile tax to the ledger, and drill down to source transactions. Preview reports do not create tax returns; use Create draft VAT return when you intentionally want to save one."
-            actions={
-              <Button size="sm" leftIcon={DownloadCloud} loading={createVatReturn.isPending} onClick={() => createVatReturn.mutate()} disabled={!reportRange.from || !reportRange.to}>
-                Create draft VAT return
-              </Button>
-            }
-          >
-            <div className="grid gap-4 md:grid-cols-3">
-              <Input label="From" type="date" value={reportRange.from} onChange={(e) => setReportRange((st) => ({ ...st, from: e.target.value }))} />
-              <Input label="To" type="date" value={reportRange.to} onChange={(e) => setReportRange((st) => ({ ...st, to: e.target.value }))} />
-              <div className="flex items-end">
-                <Button variant="secondary" leftIcon={RefreshCw} onClick={() => { ghanaVatReturnQ.refetch(); ghanaVatTxQ.refetch(); taxReconQ.refetch(); whtPayableQ.refetch(); whtReceivableQ.refetch(); taxDiagnosticsReportQ.refetch(); }}>Refresh reports</Button>
-              </div>
-            </div>
-          </ContentCard>
-
-          <ContentCard title="Ghana VAT / NHIL / GETFund return preview" subtitle="Box-level preview with taxable amount, tax amount, and transaction counts.">
-            <div className="mb-4 grid gap-3 md:grid-cols-4">
-              <div className="rounded-xl border border-border-subtle bg-background p-3"><div className="text-xs text-text-muted">Output tax</div><div className="text-lg font-semibold">{ghanaVatReturnQ.data?.totals?.output_tax ?? "0.00"}</div></div>
-              <div className="rounded-xl border border-border-subtle bg-background p-3"><div className="text-xs text-text-muted">Input tax</div><div className="text-lg font-semibold">{ghanaVatReturnQ.data?.totals?.input_tax ?? "0.00"}</div></div>
-              <div className="rounded-xl border border-border-subtle bg-background p-3"><div className="text-xs text-text-muted">Net payable</div><div className="text-lg font-semibold">{ghanaVatReturnQ.data?.totals?.net_tax_payable ?? "0.00"}</div></div>
-              <div className="rounded-xl border border-border-subtle bg-background p-3"><div className="text-xs text-text-muted">Transactions</div><div className="text-lg font-semibold">{ghanaVatReturnQ.data?.coverage?.transaction_count ?? 0}</div></div>
-            </div>
-            <DataTable
-              columns={[
-                { header: "Box", accessorKey: "box_code" },
-                { header: "Label", accessorKey: "label" },
-                { header: "Direction", accessorKey: "direction" },
-                { header: "Taxable", accessorKey: "taxable_amount", render: (row) => moneyCell(row.taxable_amount) },
-                { header: "Tax", accessorKey: "tax_amount", render: (row) => moneyCell(row.tax_amount) },
-                { header: "Count", accessorKey: "transaction_count" },
-              ]}
-              rows={ghanaVatReturnQ.data?.boxes || []}
-              emptyMessage="No VAT return lines for the selected period."
-            />
-          </ContentCard>
-
-          <ContentCard title="VAT transaction drill-down">
-            <DataTable
-              columns={[
-                { header: "Date", accessorKey: "document_date" },
-                { header: "Document", accessorKey: "document_no" },
-                { header: "Partner", accessorKey: "partner_name" },
-                { header: "Tax code", accessorKey: "tax_code" },
-                { header: "Box", accessorKey: "box_code" },
-                { header: "Direction", accessorKey: "direction" },
-                { header: "Taxable", accessorKey: "signed_taxable_amount", render: (row) => moneyCell(row.signed_taxable_amount) },
-                { header: "Tax", accessorKey: "signed_tax_amount", render: (row) => moneyCell(row.signed_tax_amount) },
-              ]}
-              rows={ghanaVatTxQ.data || []}
-              emptyMessage="No Ghana VAT/NHIL/GETFund transactions for this period."
-            />
-          </ContentCard>
-
-          <ContentCard title="Tax reconciliation" subtitle="Shows both VAT payable basis and GL debit-minus-credit basis to avoid sign confusion.">
-            <div className="mb-4 grid gap-3 md:grid-cols-4">
-              <div className="rounded-xl border border-border-subtle bg-background p-3"><div className="text-xs text-text-muted">Status</div><Badge tone={statusTone(taxReconQ.data?.status)}>{taxReconQ.data?.status || "not run"}</Badge></div>
-              <div className="rounded-xl border border-border-subtle bg-background p-3"><div className="text-xs text-text-muted">VAT payable basis</div><div className="text-lg font-semibold">{taxReconQ.data?.sourceTotals?.vatPayableBasis ?? "0.00"}</div></div>
-              <div className="rounded-xl border border-border-subtle bg-background p-3"><div className="text-xs text-text-muted">Expected GL balance</div><div className="text-lg font-semibold">{taxReconQ.data?.sourceTotals?.expectedGlBalanceDebitMinusCredit ?? "0.00"}</div></div>
-              <div className="rounded-xl border border-border-subtle bg-background p-3"><div className="text-xs text-text-muted">Difference</div><div className="text-lg font-semibold">{taxReconQ.data?.difference ?? "0.00"}</div></div>
-            </div>
-            <DataTable
-              columns={[
-                { header: "Account", accessorKey: "account_name" },
-                { header: "Code", accessorKey: "account_code" },
-                { header: "Debit", accessorKey: "debit_total", render: (row) => moneyCell(row.debit_total) },
-                { header: "Credit", accessorKey: "credit_total", render: (row) => moneyCell(row.credit_total) },
-                { header: "Net", accessorKey: "net_amount", render: (row) => moneyCell(row.net_amount) },
-              ]}
-              rows={taxReconQ.data?.glTotals?.accounts || []}
-              emptyMessage="No mapped tax GL activity found for the selected period."
-            />
-          </ContentCard>
-
-          <div className="grid gap-6 xl:grid-cols-2">
-            <ContentCard title="Withholding payable">
-              <div className="mb-3 grid gap-3 md:grid-cols-3">
-                <div className="rounded-xl border border-border-subtle bg-background p-3"><div className="text-xs text-text-muted">Total taxable</div><div className="text-lg font-semibold">{whtPayableQ.data?.totalTaxable ?? "0.00"}</div></div>
-                <div className="rounded-xl border border-border-subtle bg-background p-3"><div className="text-xs text-text-muted">Total WHT</div><div className="text-lg font-semibold">{whtPayableQ.data?.totalTax ?? "0.00"}</div></div>
-                <div className="rounded-xl border border-border-subtle bg-background p-3"><div className="text-xs text-text-muted">Items</div><div className="text-lg font-semibold">{whtPayableQ.data?.count ?? 0}</div></div>
-              </div>
-              <DataTable columns={[{ header: "Tax code", accessorKey: "tax_code" }, { header: "Name", accessorKey: "tax_code_name" }, { header: "Taxable", accessorKey: "taxable_amount" }, { header: "Tax", accessorKey: "tax_amount" }, { header: "Count", accessorKey: "count" }]} rows={whtPayableQ.data?.byTaxCode || []} />
-            </ContentCard>
-
-            <ContentCard title="Withholding receivable">
-              <div className="mb-3 grid gap-3 md:grid-cols-3">
-                <div className="rounded-xl border border-border-subtle bg-background p-3"><div className="text-xs text-text-muted">Total taxable</div><div className="text-lg font-semibold">{whtReceivableQ.data?.totalTaxable ?? "0.00"}</div></div>
-                <div className="rounded-xl border border-border-subtle bg-background p-3"><div className="text-xs text-text-muted">Total WHT</div><div className="text-lg font-semibold">{whtReceivableQ.data?.totalTax ?? "0.00"}</div></div>
-                <div className="rounded-xl border border-border-subtle bg-background p-3"><div className="text-xs text-text-muted">Items</div><div className="text-lg font-semibold">{whtReceivableQ.data?.count ?? 0}</div></div>
-              </div>
-              <DataTable columns={[{ header: "Tax code", accessorKey: "tax_code" }, { header: "Name", accessorKey: "tax_code_name" }, { header: "Taxable", accessorKey: "taxable_amount" }, { header: "Tax", accessorKey: "tax_amount" }, { header: "Count", accessorKey: "count" }]} rows={whtReceivableQ.data?.byTaxCode || []} />
-            </ContentCard>
-          </div>
-
-          <ContentCard title="Tax diagnostics for selected period">
-            <DataTable
-              columns={[
-                { header: "Issue", accessorKey: "issue_code" },
-                { header: "Date", accessorKey: "document_date" },
-                { header: "Document", accessorKey: "document_no" },
-                { header: "Line", accessorKey: "line_no" },
-                { header: "Description", accessorKey: "description" },
-              ]}
-              rows={taxDiagnosticsReportQ.data || []}
-              emptyMessage="No reporting diagnostics for the selected period."
-            />
-          </ContentCard>
-        </div>
-      ) : null}
-
-      {tab === "ghana" ? (
-        <div className="space-y-6">
-          <ContentCard
-            title="Ghana tax setup assistant"
-            subtitle="Use this screen after installing the Ghana country pack to confirm readiness, run quick calculations, and review VAT/WHT summaries."
-            actions={
-              <Button
-                size="sm"
-                leftIcon={DownloadCloud}
-                loading={installGhanaWorkflows.isPending}
-                onClick={() => installGhanaWorkflows.mutate()}
-              >
-                Install Ghana workflows
-              </Button>
-            }
-          >
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-              {ghanaChecklist.map((item) => (
-                <div key={item.key} className="rounded-2xl border border-border-subtle bg-background p-4">
-                  <div className="flex items-start gap-3">
-                    {item.complete ? <CheckCircle2 className="mt-0.5 h-5 w-5 text-green-600" /> : <AlertTriangle className="mt-0.5 h-5 w-5 text-amber-600" />}
-                    <div>
-                      <div className="font-medium text-text-strong">{item.label}</div>
-                      <div className="mt-1 text-xs text-text-muted">{item.complete ? "Complete" : item.action}</div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </ContentCard>
-
-          <ContentCard title="Ghana tax diagnostics">
-            {ghanaIssues.length ? (
-              <DataTable
-                columns={[
-                  { header: "Severity", accessorKey: "severity", render: (row) => <Badge tone={row.severity === "warning" ? "warning" : row.severity === "error" ? "danger" : "muted"}>{row.severity}</Badge> },
-                  { header: "Issue", accessorKey: "message" },
-                  { header: "Recommendation", accessorKey: "recommendation" },
-                ]}
-                rows={ghanaIssues}
-              />
-            ) : (
-              <div className="rounded-2xl border border-border-subtle bg-background p-4 text-sm text-text-muted">No Ghana tax setup warnings detected.</div>
-            )}
-          </ContentCard>
-
-          <ContentCard title="Ghana tax calculator">
-            <div className="grid gap-4 md:grid-cols-4">
-              <Select
-                label="Tax code"
-                value={ghanaCalc.taxCode}
-                onChange={(e) => setGhanaCalc((s) => ({ ...s, taxCode: e.target.value }))}
-                options={taxCodes.filter((c) => String(c.code || "").startsWith("GH_")).map((c) => ({ value: c.code, label: `${c.code} — ${c.name}` }))}
-              />
-              <Input
-                label="Base/entered amount"
-                value={ghanaCalc.baseAmount}
-                onChange={(e) => setGhanaCalc((s) => ({ ...s, baseAmount: e.target.value }))}
-              />
-              <Select
-                label="Calculation mode"
-                value={ghanaCalc.calculationMode}
-                onChange={(e) => setGhanaCalc((s) => ({ ...s, calculationMode: e.target.value }))}
-                options={[
-                  { value: "exclusive", label: "Tax exclusive" },
-                  { value: "inclusive", label: "Tax inclusive" },
-                ]}
-              />
-              <div className="flex items-end">
-                <Button leftIcon={Calculator} loading={calculateGhana.isPending} onClick={() => calculateGhana.mutate()} disabled={!ghanaCalc.taxCode || !ghanaCalc.baseAmount}>Calculate</Button>
-              </div>
-            </div>
-            {ghanaCalcResult ? (
-              <div className="mt-4 grid gap-3 md:grid-cols-3">
-                <div className="rounded-xl border border-border-subtle bg-background p-3"><div className="text-xs text-text-muted">Taxable base</div><div className="text-lg font-semibold">GHS {ghanaCalcResult.baseAmount}</div></div>
-                <div className="rounded-xl border border-border-subtle bg-background p-3"><div className="text-xs text-text-muted">Tax amount</div><div className="text-lg font-semibold">GHS {ghanaCalcResult.taxAmount}</div></div>
-                <div className="rounded-xl border border-border-subtle bg-background p-3"><div className="text-xs text-text-muted">Gross amount</div><div className="text-lg font-semibold">GHS {ghanaCalcResult.grossAmount}</div></div>
-              </div>
-            ) : null}
-          </ContentCard>
-
-          <ContentCard title="VAT and withholding summary">
-            <div className="mb-4 grid gap-4 md:grid-cols-3">
-              <Input label="From" type="date" value={reportRange.from} onChange={(e) => setReportRange((s) => ({ ...s, from: e.target.value }))} />
-              <Input label="To" type="date" value={reportRange.to} onChange={(e) => setReportRange((s) => ({ ...s, to: e.target.value }))} />
-            </div>
-            <div className="grid gap-3 md:grid-cols-4">
-              <div className="rounded-xl border border-border-subtle bg-background p-3"><div className="text-xs text-text-muted">Output VAT</div><div className="text-lg font-semibold">{vatSummaryQ.data?.outputTax ?? "0.00"}</div></div>
-              <div className="rounded-xl border border-border-subtle bg-background p-3"><div className="text-xs text-text-muted">Input VAT</div><div className="text-lg font-semibold">{vatSummaryQ.data?.inputTax ?? "0.00"}</div></div>
-              <div className="rounded-xl border border-border-subtle bg-background p-3"><div className="text-xs text-text-muted">Net VAT payable</div><div className="text-lg font-semibold">{vatSummaryQ.data?.netTaxPayable ?? "0.00"}</div></div>
-              <div className="rounded-xl border border-border-subtle bg-background p-3"><div className="text-xs text-text-muted">WHT payable/receivable</div><div className="text-lg font-semibold">{whtSummaryQ.data?.totalTax ?? "0.00"}</div></div>
-            </div>
-          </ContentCard>
-        </div>
-      ) : null}
 
       {tab === "automation" ? (
         <div className="space-y-6">

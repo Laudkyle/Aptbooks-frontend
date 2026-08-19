@@ -56,6 +56,7 @@ export const ROUTES = {
   accountingImports: '/accounting/imports',
   accountingFx: '/accounting/fx',
   accountingTax: '/accounting/tax',
+  accountingTaxConfiguration: '/accounting/tax/configuration',
   accountingTaxGhana: '/accounting/tax/ghana',
   accountingTaxGhanaLedger: '/accounting/tax/ghana/ledger',
   accountingTaxGhanaCatalogProfiles: '/accounting/tax/ghana/catalog-profiles',
@@ -190,7 +191,7 @@ export const ROUTES = {
   arPaymentPlans: '/ar/payment-plans',
   arDunning: '/ar/dunning',
 
-  // Phase 5 — Reporting (AR/AP/Tax)
+  // Phase 5 — Reporting (AR/AP; tax reporting lives inside the Taxes workspace)
   reportArAging: '/reports/ar/aging',
   reportArOpenItems: '/reports/ar/open-items',
   reportArCustomerStatement: '/reports/ar/customer-statement',

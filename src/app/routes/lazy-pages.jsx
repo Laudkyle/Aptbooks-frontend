@@ -253,11 +253,11 @@ export const FxRates = lazy(() =>
 export const TaxAdmin = lazy(() =>
   import("../../features/accounting/tax/pages/TaxAdmin.jsx")
 );
+export const TaxHub = lazy(() =>
+  import("../../features/accounting/tax/pages/TaxHub.jsx")
+);
 export const GhanaComplianceOverview = lazy(() =>
   import("../../features/accounting/tax/pages/ghana/GhanaComplianceOverview.jsx")
-);
-export const GhanaTaxLedger = lazy(() =>
-  import("../../features/accounting/tax/pages/ghana/TaxLedger.jsx")
 );
 export const GhanaTaxCatalogProfiles = lazy(() =>
   import("../../features/accounting/tax/pages/ghana/TaxCatalogProfiles.jsx")
@@ -283,26 +283,8 @@ export const GhanaImportedServiceDetail = lazy(() =>
 export const GhanaVatReconciliation = lazy(() =>
   import("../../features/accounting/tax/pages/ghana/GhanaVatReconciliation.jsx")
 );
-export const GhanaWithholdingOverview = lazy(() =>
-  import("../../features/accounting/tax/pages/ghana/GhanaWithholdingOverview.jsx")
-);
-export const GhanaWithholdingEvents = lazy(() =>
-  import("../../features/accounting/tax/pages/ghana/GhanaWithholdingEvents.jsx")
-);
-export const GhanaWithholdingCertificates = lazy(() =>
-  import("../../features/accounting/tax/pages/ghana/GhanaWithholdingCertificates.jsx")
-);
-export const GhanaWithholdingReturns = lazy(() =>
-  import("../../features/accounting/tax/pages/ghana/GhanaWithholdingReturns.jsx")
-);
 export const GhanaWithholdingReturnDetail = lazy(() =>
   import("../../features/accounting/tax/pages/ghana/GhanaWithholdingReturnDetail.jsx")
-);
-export const GhanaWithholdingRemittances = lazy(() =>
-  import("../../features/accounting/tax/pages/ghana/GhanaWithholdingRemittances.jsx")
-);
-export const GhanaWithholdingReconciliation = lazy(() =>
-  import("../../features/accounting/tax/pages/ghana/GhanaWithholdingReconciliation.jsx")
 );
 export const GhanaEvatOverview = lazy(() => import("../../features/accounting/tax/pages/ghana/advanced/GhanaEvatOverview.jsx"));
 export const GhanaEvatDocuments = lazy(() => import("../../features/accounting/tax/pages/ghana/advanced/GhanaEvatDocuments.jsx"));
@@ -477,9 +459,6 @@ export const ReportApOpenItems = lazy(() =>
 );
 export const ReportApVendorStatement = lazy(() =>
   import("../../features/reporting/pages/ReportApVendorStatement.jsx")
-);
-export const ReportTax = lazy(() =>
-  import("../../features/reporting/pages/ReportTax.jsx")
 );
 
 // Phase 6 — Assets + Inventory

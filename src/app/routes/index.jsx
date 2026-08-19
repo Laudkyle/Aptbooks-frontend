@@ -14,9 +14,9 @@ import {
   ComplianceOverview, IFRS16LeasesPage, IFRS16LeaseDetailPage, IFRS15ContractsPage, IFRS15ContractDetailPage, IFRS9EclPage, IAS12TaxPage, DocumentsLibraryPage,
   DocumentDetailPage, DocumentTypesPage, ApprovalLevelsPage, DocumentCreatePage, AccountList, AccountCreate, AccountDetail, PeriodList,
   PeriodClose, JournalList, JournalCreate, JournalDetail, TrialBalance, BalanceByAccount, PnL, BalanceSheet,
-  Cashflow, ChangesInEquity, ExportsHub, ImportsHub, FxRates, TaxAdmin, GhanaComplianceOverview, GhanaTaxLedger,
+  Cashflow, ChangesInEquity, ExportsHub, ImportsHub, FxRates, TaxAdmin, TaxHub, GhanaComplianceOverview,
   GhanaTaxCatalogProfiles, GhanaPartnerTaxProfiles, GhanaVatOverview, GhanaVatReturn, GhanaVatApportionment, GhanaImportedServices, GhanaImportedServiceDetail, GhanaVatReconciliation,
-  GhanaWithholdingOverview, GhanaWithholdingEvents, GhanaWithholdingCertificates, GhanaWithholdingReturns, GhanaWithholdingReturnDetail, GhanaWithholdingRemittances, GhanaWithholdingReconciliation, GhanaEvatOverview,
+  GhanaWithholdingReturnDetail, GhanaEvatOverview,
   GhanaEvatDocuments, GhanaEvatDocumentDetail, GhanaEvatQueue, GhanaEvatDevices, GhanaEvatLogs, GhanaEvatSettings, GhanaCit, GhanaCitComputation,
   GhanaCapitalAllowances, GhanaIndustryProfiles, WithholdingWorkspace, WithholdingOpenItemDetail, WithholdingRemittanceCreate, WithholdingRemittanceDetail, WithholdingCertificateCreate, WithholdingCertificateDetail,
   AccrualsHub, AccrualCreate, Reconciliation, Customers, Vendors, PartnerDetail, PartnerCreate, PaymentConfig,
@@ -27,7 +27,7 @@ import {
   GoodsReceiptDetail, ExpenseList, ExpenseCreate, ExpenseDetail, PettyCashList, PettyCashCreate, PettyCashDetail, AdvanceList,
   AdvanceCreate, AdvanceDetail, ReturnList, ReturnCreate, ReturnDetail, RefundList, RefundCreate, RefundDetail,
   CollectionsHub, Disputes, Writeoffs, PaymentPlans, ReportArAging, ReportArOpenItems, ReportArCustomerStatement, ReportApAging,
-  ReportApOpenItems, ReportApVendorStatement, ReportTax, AssetRegister, AssetCategories, AssetDetail, AssetDepreciation, DepreciationRuns,
+  ReportApOpenItems, ReportApVendorStatement, AssetRegister, AssetCategories, AssetDetail, AssetDepreciation, DepreciationRuns,
   AssetRegisterNew, AssetCategoryNew, AssetCategoryEdit, AssetAcquire, AssetDispose, AssetTransfer, AssetRevalue, AssetImpair,
   DepreciationScheduleNew, InventoryCategoryNew, InventoryUnitNew, InventoryItemNew, InventoryWarehouseNew, InventoryTransactionNew, InventoryStockCountNew, InventoryItems,
   InventoryWarehouses, InventoryCategories, InventoryUnits, InventoryTransactions, InventoryTransactionDetail, InventoryStockCounts, InventoryStockCountDetail, InventoryReports,
@@ -285,6 +285,16 @@ export const router = createBrowserRouter([
           {
             path: ROUTES.accountingTax,
             element: (
+              <RequirePermission any={[PERMISSIONS.taxRead, PERMISSIONS.taxGhanaReadinessRead]}>
+                <Lazy>
+                  <TaxHub />
+                </Lazy>
+              </RequirePermission>
+            ),
+          },
+          {
+            path: ROUTES.accountingTaxConfiguration,
+            element: (
               <RequirePermission any={[PERMISSIONS.taxRead]}>
                 <Lazy>
                   <TaxAdmin />
@@ -304,13 +314,7 @@ export const router = createBrowserRouter([
           },
           {
             path: ROUTES.accountingTaxGhanaLedger,
-            element: (
-              <RequirePermission any={[PERMISSIONS.taxRead]}>
-                <Lazy>
-                  <GhanaTaxLedger />
-                </Lazy>
-              </RequirePermission>
-            ),
+            element: <Navigate to={`${ROUTES.accountingTax}?view=reports`} replace />,
           },
           {
             path: ROUTES.accountingTaxGhanaCatalogProfiles,
@@ -382,35 +386,19 @@ export const router = createBrowserRouter([
           },
           {
             path: ROUTES.accountingTaxGhanaWithholding,
-            element: (
-              <RequirePermission any={[PERMISSIONS.taxRead]}>
-                <Lazy><GhanaWithholdingOverview /></Lazy>
-              </RequirePermission>
-            ),
+            element: <Navigate to={ROUTES.accountingTaxWithholding} replace />,
           },
           {
             path: ROUTES.accountingTaxGhanaWithholdingEvents,
-            element: (
-              <RequirePermission any={[PERMISSIONS.taxRead]}>
-                <Lazy><GhanaWithholdingEvents /></Lazy>
-              </RequirePermission>
-            ),
+            element: <Navigate to={`${ROUTES.accountingTaxWithholding}?view=events`} replace />,
           },
           {
             path: ROUTES.accountingTaxGhanaWithholdingCertificates,
-            element: (
-              <RequirePermission any={[PERMISSIONS.taxRead]}>
-                <Lazy><GhanaWithholdingCertificates /></Lazy>
-              </RequirePermission>
-            ),
+            element: <Navigate to={`${ROUTES.accountingTaxWithholding}?view=certificates`} replace />,
           },
           {
             path: ROUTES.accountingTaxGhanaWithholdingReturns,
-            element: (
-              <RequirePermission any={[PERMISSIONS.taxRead]}>
-                <Lazy><GhanaWithholdingReturns /></Lazy>
-              </RequirePermission>
-            ),
+            element: <Navigate to={`${ROUTES.accountingTaxWithholding}?view=returns`} replace />,
           },
           {
             path: ROUTES.accountingTaxGhanaWithholdingReturnDetail(),
@@ -422,19 +410,11 @@ export const router = createBrowserRouter([
           },
           {
             path: ROUTES.accountingTaxGhanaWithholdingRemittances,
-            element: (
-              <RequirePermission any={[PERMISSIONS.taxRead]}>
-                <Lazy><GhanaWithholdingRemittances /></Lazy>
-              </RequirePermission>
-            ),
+            element: <Navigate to={`${ROUTES.accountingTaxWithholding}?view=remittances`} replace />,
           },
           {
             path: ROUTES.accountingTaxGhanaWithholdingReconciliation,
-            element: (
-              <RequirePermission any={[PERMISSIONS.taxRead]}>
-                <Lazy><GhanaWithholdingReconciliation /></Lazy>
-              </RequirePermission>
-            ),
+            element: <Navigate to={`${ROUTES.accountingTaxWithholding}?view=reconciliation`} replace />,
           },
           {
             path: ROUTES.accountingTaxGhanaEvat,
@@ -1055,13 +1035,7 @@ export const router = createBrowserRouter([
           },
           {
             path: ROUTES.reportTax,
-            element: (
-              <RequirePermission any={[PERMISSIONS.reportingTaxRead]}>
-                <Lazy>
-                  <ReportTax />
-                </Lazy>
-              </RequirePermission>
-            ),
+            element: <Navigate to={`${ROUTES.accountingTax}?view=reports`} replace />,
           },
 
           // Phase 6 — Assets

@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Banknote, FileCheck2, Landmark, ReceiptText } from 'lucide-react';
 
@@ -16,6 +16,11 @@ import { Button } from '../../../../shared/components/ui/Button.jsx';
 import { Badge } from '../../../../shared/components/ui/Badge.jsx';
 import { DataTable } from '../../../../shared/components/data/DataTable.jsx';
 import { normalizeRows } from '../../../../shared/tax/frontendTax.js';
+import GhanaWithholdingEvents from './ghana/GhanaWithholdingEvents.jsx';
+import GhanaWithholdingCertificates from './ghana/GhanaWithholdingCertificates.jsx';
+import GhanaWithholdingReturns from './ghana/GhanaWithholdingReturns.jsx';
+import GhanaWithholdingRemittances from './ghana/GhanaWithholdingRemittances.jsx';
+import GhanaWithholdingReconciliation from './ghana/GhanaWithholdingReconciliation.jsx';
 
 function money(value, currency = 'USD') {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value || 0));
@@ -33,15 +38,18 @@ function rowStatusBadge(value) {
 
 export default function WithholdingWorkspace() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const view = searchParams.get('view') || 'openItems';
   const { http } = useApi();
   const api = useMemo(() => makeTaxApi(http), [http]);
 
-  const [tab, setTab] = useState('openItems');
+  const [tab, setTab] = useState(view === 'openItems' ? 'openItems' : view);
   const [direction, setDirection] = useState('');
   const [status, setStatus] = useState('');
   const [periodStart, setPeriodStart] = useState('');
   const [periodEnd, setPeriodEnd] = useState('');
   const [runToken, setRunToken] = useState(1);
+  useEffect(() => { setTab(view === 'openItems' ? 'openItems' : view); }, [view]);
 
   const qs = useMemo(() => ({
     direction: direction || "",
@@ -65,18 +73,18 @@ export default function WithholdingWorkspace() {
   const remittancesQ = useQuery({
     queryKey: qk.withholdingRemittances(qs),
     queryFn: () => api.listWithholdingRemittances(qs),
-    enabled: runToken > 0 && tab === 'remittances',
+    enabled: false,
   });
 
   const certificatesQ = useQuery({
     queryKey: qk.withholdingCertificates(qs),
     queryFn: () => api.listWithholdingCertificates(qs),
-    enabled: runToken > 0 && tab === 'certificates',
+    enabled: false,
   });
 
   const openItems = normalizeRows(openItemsQ.data);
-  const remittances = normalizeRows(remittancesQ.data);
-  const certificates = normalizeRows(certificatesQ.data);
+  const remittances = [];
+  const certificates = [];
 
   const payableOpen = openItems.filter((row) => String(row.direction || '').toLowerCase() === 'payable');
   const receivableOpen = openItems.filter((row) => String(row.direction || '').toLowerCase() === 'receivable');
@@ -120,7 +128,13 @@ export default function WithholdingWorkspace() {
   ];
 
   const activeRows = tab === 'openItems' ? openItems : tab === 'remittances' ? remittances : certificates;
-  const activeLoading = tab === 'openItems' ? openItemsQ.isLoading : tab === 'remittances' ? remittancesQ.isLoading : certificatesQ.isLoading;
+  const activeLoading = tab === 'openItems' ? openItemsQ.isLoading : false;
+
+  if (view === 'events') return <GhanaWithholdingEvents />;
+  if (view === 'certificates') return <GhanaWithholdingCertificates />;
+  if (view === 'returns') return <GhanaWithholdingReturns />;
+  if (view === 'remittances') return <GhanaWithholdingRemittances />;
+  if (view === 'reconciliation') return <GhanaWithholdingReconciliation />;
 
   return (
     <div className="space-y-6 pb-8">
@@ -166,11 +180,18 @@ export default function WithholdingWorkspace() {
 
       <Tabs
         value={tab}
-        onChange={setTab}
+        onChange={(next) => {
+          setTab(next);
+          if (next === 'openItems') setSearchParams({});
+          else setSearchParams({ view: next });
+        }}
         tabs={[
           { value: 'openItems', label: 'Open items' },
-          { value: 'remittances', label: 'Remittances' },
+          { value: 'events', label: 'Events' },
           { value: 'certificates', label: 'Certificates' },
+          { value: 'returns', label: 'Returns' },
+          { value: 'remittances', label: 'Remittances' },
+          { value: 'reconciliation', label: 'Reconciliation' },
         ]}
       />
 
@@ -180,42 +201,6 @@ export default function WithholdingWorkspace() {
         </ContentCard>
       ) : null}
 
-      {tab === 'remittances' ? (
-        <ContentCard title="Withholding remittances" actions={<Badge tone="success">{remittances.length} rows</Badge>}>
-          <DataTable
-            columns={remittanceColumns}
-            rows={activeRows}
-            isLoading={activeLoading}
-            emptyTitle="No remittances found"
-            emptyDescription="Create a draft remittance from open payable withholding items."
-            onRowClick={(row) => navigate(ROUTES.accountingTaxWithholdingRemittanceDetail(row.id))}
-          />
-        </ContentCard>
-      ) : null}
-
-      {tab === 'certificates' ? (
-        <ContentCard title="Withholding certificates" actions={<Badge tone="success">{certificates.length} rows</Badge>}>
-          <DataTable
-            columns={certificateColumns}
-            rows={activeRows}
-            isLoading={activeLoading}
-            emptyTitle="No certificates found"
-            emptyDescription="Create a customer withholding certificate from open receivable withholding items."
-            onRowClick={(row) => navigate(ROUTES.accountingTaxWithholdingCertificateDetail(row.id))}
-          />
-        </ContentCard>
-      ) : null}
-
-      <ContentCard title="What this workspace controls">
-        <div className="grid gap-3 md:grid-cols-2">
-          <div className="rounded-2xl border border-border-subtle p-4 text-sm text-text-body">
-            Vendor-side withholding is remitted separately from vendor payments, so the payable clears only when a remittance is posted.
-          </div>
-          <div className="rounded-2xl border border-border-subtle p-4 text-sm text-text-body">
-            Customer-side withholding is reconciled through certificates, so receipts settle only the net collectible and the certificate clears the receivable.
-          </div>
-        </div>
-      </ContentCard>
     </div>
   );
 }
