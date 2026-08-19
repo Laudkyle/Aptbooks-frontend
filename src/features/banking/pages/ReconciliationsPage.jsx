@@ -12,6 +12,7 @@ import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
+import { BankAccountSelect } from '../../../shared/components/forms/BankAccountSelect.jsx';
 import { Table } from '../../../shared/components/ui/Table.jsx';
 import { Pagination } from '../../../shared/components/ui/Pagination.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
@@ -124,14 +125,16 @@ export default function ReconciliationsPage() {
 
       <ContentCard title="Reconciliations" actions={<Badge variant="info">/modules/banking/reconciliations</Badge>}>
         <div className="grid gap-3 md:grid-cols-3">
-          <Select
+          <BankAccountSelect
             label="Bank account"
             value={filters.bankAccountId}
             onChange={(e) => {
               setPaging((p) => ({ ...p, offset: 0 }));
               setFilters((p) => ({ ...p, bankAccountId: e.target.value }));
             }}
-            options={accOptions}
+            allowEmpty
+            emptyLabel="All bank accounts"
+            allowCreate={false}
           />
           <Select
             label="Period"
@@ -244,13 +247,11 @@ export default function ReconciliationsPage() {
         }
       >
         <div className="grid gap-3 md:grid-cols-2">
-          <Select
+          <BankAccountSelect
             label="Bank account"
             value={runForm.bankAccountId}
             onChange={(e) => setRunForm((p) => ({ ...p, bankAccountId: e.target.value }))}
-            options={[{ value: '', label: 'Select bank account' }].concat(
-              accounts.map((a) => ({ value: String(a.id), label: `${a.code ?? ''} — ${a.name ?? ''}`.trim() }))
-            )}
+            allowEmpty
           />
           <Select
             label="Period"

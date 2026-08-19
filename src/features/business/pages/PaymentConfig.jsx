@@ -1071,10 +1071,11 @@ export default function PaymentConfig() {
           />
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Default Posting Account</label>
-            <Select
+            <AccountSelect
               value={method.defaultAccountId}
               onChange={(e) => setMethod((v) => ({ ...v, defaultAccountId: e.target.value }))}
-              options={accountOptions}
+              allowEmpty
+              emptyLabel="Select default account"
             />
             <p className="mt-1 text-xs text-gray-500">Receipts and payments will prefill this account when the method is selected. Users may override it per transaction.</p>
           </div>
@@ -1131,10 +1132,11 @@ export default function PaymentConfig() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Default Posting Account</label>
-            <Select
+            <AccountSelect
               value={methodEdit.defaultAccountId}
               onChange={(e) => setMethodEdit((s) => ({ ...s, defaultAccountId: e.target.value }))}
-              options={accountOptions}
+              allowEmpty
+              emptyLabel="Select default account"
             />
             <p className="mt-1 text-xs text-gray-500">This account is prefilled on receipts/payments and can be overridden on the transaction.</p>
           </div>

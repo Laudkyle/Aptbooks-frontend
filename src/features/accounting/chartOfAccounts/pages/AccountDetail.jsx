@@ -200,7 +200,19 @@ export default function AccountDetail() {
             <Input label="Account type" value={acc?.accountTypeCode ?? acc?.account_type_code ?? ''} disabled />
             <Input className="md:col-span-2" label="Name" value={name} onChange={(e) => setName(e.target.value)} disabled={!canManage} />
             <Input label="Category (optional)" value={categoryName} onChange={(e) => setCategoryName(e.target.value)} disabled={!canManage} />
-            <AccountSelect label="Parent account (optional)" value={parentAccountId} onChange={(e) => setParentAccountId(e.target.value)} allowEmpty disabled={!canManage} />
+            <AccountSelect
+              label="Parent account (optional)"
+              value={parentAccountId}
+              onChange={(e) => setParentAccountId(e.target.value)}
+              onAccountSelect={(parent) => {
+                if (!parent) return;
+                const parentCategory = String(parent.categoryName ?? parent.category_name ?? '').trim();
+                if (parentCategory) setCategoryName(parentCategory);
+              }}
+              filters={{ accountTypeCodes: [acc?.accountTypeCode ?? acc?.account_type_code].filter(Boolean), excludeIds: [id] }}
+              allowEmpty
+              disabled={!canManage}
+            />
             <Select label="Postable" value={String(isPostable)} onChange={(e) => setIsPostable(e.target.value === 'true')} options={[{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }]} disabled={!canManage} />
             <Select label="Status" value={status} onChange={(e) => setStatus(e.target.value)} options={[{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }]} disabled={!canManage} />
             <div className="md:col-span-2 mt-2 flex justify-end gap-2"><Button variant="secondary" onClick={() => { q.refetch(); reportQ.refetch(); }} disabled={q.isFetching || reportQ.isFetching}>Refresh</Button>{canManage && <Button onClick={() => update.mutate()} disabled={update.isLoading || !name}>Save changes</Button>}</div>

@@ -11,7 +11,7 @@ import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
-import { AccountSelect } from '../../../shared/components/forms/AccountSelect.jsx';
+import { BankAccountSelect } from '../../../shared/components/forms/BankAccountSelect.jsx';
 import { Table } from '../../../shared/components/ui/Table.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
@@ -61,10 +61,6 @@ export default function BankStatementsPage() {
     const hay = `${s.statement_date ?? ''} ${acc?.code ?? ''} ${acc?.name ?? ''}`.toLowerCase();
     return !ql || hay.includes(ql);
   });
-
-  const accountOptions = [{ value: '', label: 'Select bank account' }].concat(
-    accounts.map((a) => ({ value: String(a.id), label: `${a.code ?? ''} — ${a.name ?? ''}`.trim() }))
-  );
 
   return (
     <>
@@ -177,11 +173,11 @@ export default function BankStatementsPage() {
         }
       >
         <div className="grid gap-3 md:grid-cols-2">
-          <Select
+          <BankAccountSelect
             label="Bank account"
             value={form.bankAccountId}
             onChange={(e) => setForm((p) => ({ ...p, bankAccountId: e.target.value }))}
-            options={accountOptions}
+            allowEmpty
           />
           <Input
             label="Statement date"

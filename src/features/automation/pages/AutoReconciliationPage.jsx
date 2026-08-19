@@ -4,38 +4,33 @@ import { Plus, RefreshCw } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeAutomationApi } from '../api/automation.api.js';
-import { makeBankingApi } from '../../banking/api/banking.api.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
-import { AccountSelect } from '../../../shared/components/forms/AccountSelect.jsx';
+import { BankAccountSelect } from '../../../shared/components/forms/BankAccountSelect.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
 import { DataTable } from '../../../shared/components/data/DataTable.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
-import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
 
 function rowsOf(d){ return Array.isArray(d?.items) ? d.items : Array.isArray(d?.data) ? d.data : Array.isArray(d) ? d : []; }
 
 export default function AutoReconciliationPage() {
   const { http } = useApi();
   const api = useMemo(() => makeAutomationApi(http), [http]);
-  const bankingApi = useMemo(() => makeBankingApi(http), [http]);
   const qc = useQueryClient();
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ code:'', name:'', bankAccountId:'', minScore:'0.90' });
   const profilesQ = useQuery({ queryKey:['automation.autoReconciliation.profiles'], queryFn:()=>api.listAutoReconciliationProfiles() });
   const runsQ = useQuery({ queryKey:['automation.autoReconciliation.runs'], queryFn:()=>api.listAutoReconciliationRuns(), staleTime: 5_000 });
-  const accountsQ = useQuery({ queryKey:['banking.accounts'], queryFn:()=>bankingApi.listAccounts(), staleTime: 60_000 });
   const create = useMutation({ mutationFn:(payload)=>api.createAutoReconciliationProfile(payload), onSuccess:()=>{ toast.success('Profile created'); setOpen(false); setForm({ code:'', name:'', bankAccountId:'', minScore:'0.90' }); qc.invalidateQueries({ queryKey:['automation.autoReconciliation.profiles'] }); }, onError:(e)=>toast.error(e?.response?.data?.error || e.message) });
   const run = useMutation({ mutationFn:(payload)=>api.runAutoReconciliation(payload), onSuccess:()=>{ toast.success('Auto reconciliation run started'); qc.invalidateQueries({ queryKey:['automation.autoReconciliation.runs'] }); }, onError:(e)=>toast.error(e?.response?.data?.error || e.message) });
 
   const profiles = rowsOf(profilesQ.data);
   const runs = rowsOf(runsQ.data);
-  const accountOptions = useMemo(() => [NONE_OPTION, ...toOptions(rowsOf(accountsQ.data), { valueKey: 'id', label: (a) => `${a.code ?? ''} ${a.name ?? ''}`.trim() || a.id })], [accountsQ.data]);
 
   const columns = [
     { header: 'Code', render: (p) => <span className="font-medium text-slate-900">{p.code}</span> },
@@ -58,7 +53,7 @@ export default function AutoReconciliationPage() {
         <div className="grid gap-4 md:grid-cols-2">
           <Input label="Code" value={form.code} onChange={(e)=>setForm((s)=>({...s, code:e.target.value}))} />
           <Input label="Name" value={form.name} onChange={(e)=>setForm((s)=>({...s, name:e.target.value}))} />
-          <Select label="Bank account" value={form.bankAccountId} onChange={(e)=>setForm((s)=>({...s, bankAccountId:e.target.value}))} options={accountOptions} />
+          <BankAccountSelect label="Bank account" value={form.bankAccountId} onChange={(e)=>setForm((s)=>({...s, bankAccountId:e.target.value}))} allowEmpty />
           <Input label="Minimum score" type="number" step="0.01" min="0" max="1" value={form.minScore} onChange={(e)=>setForm((s)=>({...s, minScore:e.target.value}))} />
         </div>
       </Modal>

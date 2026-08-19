@@ -14,6 +14,7 @@ import { ROUTES } from '../../../app/constants/routes.js';
 
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
+import { AccountSelect } from '../../../shared/components/forms/AccountSelect.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { formatDocumentOptionLabel, getDocumentOutstanding, getDocumentSettlementBasis, getDocumentWithholding } from '../utils/documentDisplay.js';
 import { moneyNumberFromUnits, moneyString, moneyUnits } from '../../../shared/finance/money.js';
@@ -401,22 +402,16 @@ export default function CustomerReceiptCreate() {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Cash Account <span className="text-red-500">*</span>
                   </label>
-                  {coaQuery.isLoading ? (
-                    <div className="text-sm text-gray-500">Loading accounts...</div>
-                  ) : (
-                    <select
-                      value={payload.cashAccountId}
-                      onChange={(e) => updateField('cashAccountId', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none text-sm"
-                    >
-                      <option value="">Select cash/bank account</option>
-                      {paymentAccounts.map((account) => (
-                        <option key={account.id} value={account.id}>
-                          {account.code ? `${account.code} - ` : ''}{account.name || account.accountName || account.id}
-                        </option>
-                      ))}
-                    </select>
-                  )}
+                  <AccountSelect
+                    value={payload.cashAccountId}
+                    onChange={(e) => updateField('cashAccountId', e.target.value)}
+                    options={paymentAccounts.map((account) => ({
+                      value: account.id,
+                      label: `${account.code ? `${account.code} — ` : ''}${account.name || account.accountName || 'Unnamed account'}`
+                    }))}
+                    allowEmpty
+                    emptyLabel="Select cash/bank account"
+                  />
                   <p className="text-xs text-gray-500 mt-1.5">Prefilled from the selected payment method when configured. You can override it for this receipt.</p>
                 </div>
 

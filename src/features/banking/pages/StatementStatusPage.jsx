@@ -8,6 +8,7 @@ import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
+import { BankAccountSelect } from '../../../shared/components/forms/BankAccountSelect.jsx';
 import { AccountSelect } from '../../../shared/components/forms/AccountSelect.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
@@ -51,7 +52,7 @@ export default function StatementStatusPage() {
         <div className="grid gap-3 md:grid-cols-3">
           <Input label="From" placeholder="YYYY-MM-DD" value={params.from} onChange={(e) => setParams((p) => ({ ...p, from: e.target.value }))} />
           <Input label="To" placeholder="YYYY-MM-DD" value={params.to} onChange={(e) => setParams((p) => ({ ...p, to: e.target.value }))} />
-          <Select label="Bank account" value={params.bankAccountId} onChange={(e) => setParams((p) => ({ ...p, bankAccountId: e.target.value }))} options={accountOptions} />
+          <BankAccountSelect label="Bank account" value={params.bankAccountId} onChange={(e) => setParams((p) => ({ ...p, bankAccountId: e.target.value }))} allowEmpty emptyLabel="All bank accounts" allowCreate={false} />
         </div>
         <div className="mt-2 text-xs text-slate-500">
           Set a date range to load results. Requires reporting.banking.read permission.

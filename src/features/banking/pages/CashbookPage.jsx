@@ -9,6 +9,7 @@ import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
+import { BankAccountSelect } from '../../../shared/components/forms/BankAccountSelect.jsx';
 import { AccountSelect } from '../../../shared/components/forms/AccountSelect.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Table } from '../../../shared/components/ui/Table.jsx';
@@ -66,14 +67,16 @@ export default function CashbookPage() {
 
       <ContentCard title="Cashbook" actions={<Badge variant="info">GET /modules/banking/cashbook</Badge>}>
         <div className="grid gap-3 md:grid-cols-4">
-          <Select
+          <BankAccountSelect
             label="Bank account"
             value={filters.bankAccountId}
             onChange={(e) => {
               setPaging((p) => ({ ...p, offset: 0 }));
               setFilters((p) => ({ ...p, bankAccountId: e.target.value }));
             }}
-            options={accountOptions}
+            allowEmpty
+            emptyLabel="All bank accounts"
+            allowCreate={false}
           />
           <Input
             label="From"

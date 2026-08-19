@@ -1938,11 +1938,12 @@ export default function Allocations() {
         size="md"
       >
         <div className="space-y-4">
-          <Select
+          <AccountSelect
             label="Target Account"
             value={targetForm.toAccountId}
             onChange={(e) => setTargetForm(f => ({ ...f, toAccountId: e.target.value }))}
             allowEmpty
+            emptyLabel="Select target account"
             required
           />
 

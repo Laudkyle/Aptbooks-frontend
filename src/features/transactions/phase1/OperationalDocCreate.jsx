@@ -15,7 +15,6 @@ import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { makeOpsDocsApi } from '../api/opsDocs.api.js';
 import { makePartnersApi } from '../../business/api/partners.api.js';
-import { makeCoaApi } from '../../accounting/chartOfAccounts/api/coa.api.js';
 import { makePeriodsApi } from '../../accounting/periods/api/periods.api.js';
 import { makeUsersApi } from '../../foundation/users/api/users.api.js';
 import { endpoints } from '../../../shared/api/endpoints.js';
@@ -41,7 +40,6 @@ export default function OperationalDocCreate({ moduleKey }) {
   const { http } = useApi();
   const api = useMemo(() => makeOpsDocsApi(http, config.endpoints), [http, config]);
   const partnersApi = useMemo(() => makePartnersApi(http), [http]);
-  const coaApi = useMemo(() => makeCoaApi(http), [http]);
   const periodsApi = useMemo(() => makePeriodsApi(http), [http]);
   const usersApi = useMemo(() => makeUsersApi(http), [http]);
   
@@ -77,11 +75,6 @@ export default function OperationalDocCreate({ moduleKey }) {
     queryFn: () => config.partnerRole ? partnersApi.list({ type: config.partnerRole }) : Promise.resolve([])
   });
   
-  const accountsQuery = useQuery({
-    queryKey: ['coa', 'phase1'],
-    queryFn: () => coaApi.list({ includeArchived: false })
-  });
-
   const usersQuery = useQuery({
     queryKey: ['users', 'phase1'],
     queryFn: () => usersApi.list(),
@@ -111,7 +104,6 @@ export default function OperationalDocCreate({ moduleKey }) {
     }
   });
 
-  const accounts = Array.isArray(accountsQuery.data) ? accountsQuery.data : accountsQuery.data?.data ?? [];
   const partners = Array.isArray(partnersQuery.data) ? partnersQuery.data : partnersQuery.data?.data ?? [];
   const periods = Array.isArray(periodsQuery.data) ? periodsQuery.data : periodsQuery.data?.data ?? [];
   const users = Array.isArray(usersQuery.data) ? usersQuery.data : usersQuery.data?.data ?? [];
@@ -122,11 +114,6 @@ export default function OperationalDocCreate({ moduleKey }) {
     ? partners.filter(p => p.type === config.partnerRole)
     : partners;
   
-  // Filter accounts based on lineMode
-  const filteredAccounts = config.lineMode === 'expense' 
-    ? accounts.filter(acc => acc.account_type_code?.toLowerCase().includes('expense'))
-    : accounts;
-
   const updateField = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
   
   const addLine = () => setForm((prev) => ({ 
@@ -185,11 +172,6 @@ export default function OperationalDocCreate({ moduleKey }) {
     label: p.name || p.businessName || p.id 
   }));
   
-  const accountOptions = filteredAccounts.map((a) => ({ 
-    value: a.id, 
-    label: a.code ? `${a.code} - ${a.name || a.accountName}` : (a.name || a.accountName || a.id)
-  }));
-
   const periodOptions = periods.map((p) => ({ value: p.id, label: p.name || p.code || p.id }));
   const userOptions = users.map((u) => ({ value: u.id, label: [u.firstName, u.lastName].filter(Boolean).join(' ') || u.name || u.email || u.id }));
   const sourceDocumentOptions = sourceDocs.map((d) => ({ value: d.id, label: [d.code || d.reference, d.memo || d.description].filter(Boolean).join(' — ') || d.id }));
@@ -480,18 +462,12 @@ export default function OperationalDocCreate({ moduleKey }) {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Cash / Bank Account <span className="text-red-500">*</span>
                     </label>
-                    {accountsQuery.isLoading ? (
-                      <div className="text-sm text-gray-500">Loading accounts...</div>
-                    ) : (
-                      <Select
-                        value={form.cashAccountId}
-                        onChange={(e) => updateField('cashAccountId', e.target.value)}
-                        options={[
-                          { value: '', label: 'Select cash/bank account...' },
-                          ...accountOptions
-                        ]}
-                      />
-                    )}
+                    <AccountSelect
+                      value={form.cashAccountId}
+                      onChange={(e) => updateField('cashAccountId', e.target.value)}
+                      allowEmpty
+                      emptyLabel="Select cash/bank account..."
+                    />
                   </div>
                 )}
 
@@ -500,18 +476,12 @@ export default function OperationalDocCreate({ moduleKey }) {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Primary Account <span className="text-red-500">*</span>
                     </label>
-                    {accountsQuery.isLoading ? (
-                      <div className="text-sm text-gray-500">Loading accounts...</div>
-                    ) : (
-                      <Select
-                        value={form.primaryAccountId}
-                        onChange={(e) => updateField('primaryAccountId', e.target.value)}
-                        options={[
-                          { value: '', label: 'Select primary account...' },
-                          ...accountOptions
-                        ]}
-                      />
-                    )}
+                    <AccountSelect
+                      value={form.primaryAccountId}
+                      onChange={(e) => updateField('primaryAccountId', e.target.value)}
+                      allowEmpty
+                      emptyLabel="Select primary account..."
+                    />
                   </div>
                 )}
 
@@ -659,15 +629,12 @@ export default function OperationalDocCreate({ moduleKey }) {
                           <label className="block text-xs font-medium text-gray-700 mb-1.5">
                             Account <span className="text-red-500">*</span>
                           </label>
-                          {accountsQuery.isLoading ? (
-                            <div className="text-xs text-gray-500 py-2">Loading accounts...</div>
-                          ) : (
-                            <AccountSelect
-                              value={line.accountId}
-                              onChange={(e) => updateLine(index, 'accountId', e.target.value)}
-                              allowEmpty
-                            />
-                          )}
+                          <AccountSelect
+                            value={line.accountId}
+                            onChange={(e) => updateLine(index, 'accountId', e.target.value)}
+                            allowEmpty
+                            filters={config.lineMode === 'expense' ? { accountTypeCodes: ['EXPENSE'] } : undefined}
+                          />
                         </div>
                       </div>
 

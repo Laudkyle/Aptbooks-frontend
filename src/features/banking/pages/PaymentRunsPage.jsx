@@ -8,6 +8,7 @@ import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
+import { BankAccountSelect } from '../../../shared/components/forms/BankAccountSelect.jsx';
 import { CurrencySelect } from '../../../shared/components/forms/CurrencySelect.jsx';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
@@ -24,11 +25,9 @@ export default function PaymentRunsPage() {
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ bankAccountId:'', executionDate:'', currencyCode:'', memo:'' });
-  const bankQ = useQuery({ queryKey:['banking.accounts'], queryFn: ()=> api.listAccounts() });
   const q = useQuery({ queryKey:['treasury.paymentRuns'], queryFn: ()=> api.listPaymentRuns() });
   const create = useMutation({ mutationFn:(payload)=>api.createPaymentRun(payload), onSuccess:()=>{ toast.success('Payment run created'); setOpen(false); setForm({ bankAccountId:'', executionDate:'', currencyCode:'', memo:'' }); qc.invalidateQueries({queryKey:['treasury.paymentRuns']}); }, onError:(e)=> toast.error(e?.response?.data?.error || e.message) });
   const action = useMutation({ mutationFn: async ({ fn, id }) => api[fn](id), onSuccess:()=>{ qc.invalidateQueries({queryKey:['treasury.paymentRuns']}); toast.success('Action completed'); }, onError:(e)=> toast.error(e?.response?.data?.error || e.message) });
-  const accounts = rowsOf(bankQ.data);
   const runs = rowsOf(q.data);
   return (<>
     <PageHeader title="Payment Runs" subtitle="Bundle and control outgoing payments." actions={<Button onClick={()=>setOpen(true)}>New payment run</Button>} />
@@ -37,7 +36,7 @@ export default function PaymentRunsPage() {
     </ContentCard>
     <Modal open={open} title="Create payment run" onClose={()=>setOpen(false)} footer={<div className="flex justify-end gap-2"><Button variant="ghost" onClick={()=>setOpen(false)}>Cancel</Button><Button disabled={create.isLoading} onClick={()=>create.mutate(form)}>{create.isLoading?'Creating...':'Create'}</Button></div>}>
       <div className="grid md:grid-cols-2 gap-4">
-        <Select label="Bank account" value={form.bankAccountId} onChange={(e)=>setForm(s=>({...s, bankAccountId:e.target.value}))} options={[{value:'', label:'Select bank account'}, ...accounts.map(a=>({value:a.id, label:`${a.code} ${a.name}`}))]} />
+        <BankAccountSelect label="Bank account" value={form.bankAccountId} onChange={(e)=>setForm(s=>({...s, bankAccountId:e.target.value}))} allowEmpty />
         <Input label="Execution date" type="date" value={form.executionDate} onChange={(e)=>setForm(s=>({...s, executionDate:e.target.value}))} />
         <CurrencySelect label="Currency (optional)" value={form.currencyCode} onChange={(e)=>setForm(s=>({...s, currencyCode:e.target.value}))} allowEmpty />
         <Textarea label="Memo" value={form.memo} onChange={(e)=>setForm(s=>({...s, memo:e.target.value}))} className="md:col-span-2" />

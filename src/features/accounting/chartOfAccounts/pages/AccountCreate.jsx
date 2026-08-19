@@ -60,10 +60,23 @@ export default function AccountCreate() {
       <ContentCard title="Account details">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <Input label="Code" value={code} onChange={(e) => setCode(e.target.value)} />
-          <Select label="Account type" value={accountTypeCode} onChange={(e) => setAccountTypeCode(e.target.value)} options={TYPE_OPTIONS} />
+          <AccountSelect
+            label="Parent account (optional)"
+            value={parentAccountId}
+            onChange={(e) => setParentAccountId(e.target.value)}
+            onAccountSelect={(parent) => {
+              if (!parent) return;
+              const parentType = String(parent.accountTypeCode ?? parent.account_type_code ?? '').toUpperCase();
+              const parentCategory = String(parent.categoryName ?? parent.category_name ?? '').trim();
+              if (parentType) setAccountTypeCode(parentType);
+              if (parentCategory) setCategoryName(parentCategory);
+            }}
+            allowEmpty
+            allowCreate={false}
+          />
           <Input className="md:col-span-2" label="Name" value={name} onChange={(e) => setName(e.target.value)} />
+          <Select label="Account type" value={accountTypeCode} onChange={(e) => setAccountTypeCode(e.target.value)} options={TYPE_OPTIONS} disabled={Boolean(parentAccountId)} />
           <Input label="Category (optional)" value={categoryName} onChange={(e) => setCategoryName(e.target.value)} />
-          <AccountSelect label="Parent account (optional)" value={parentAccountId} onChange={(e) => setParentAccountId(e.target.value)} allowEmpty />
           <Select
             label="Postable"
             value={String(isPostable)}

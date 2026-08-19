@@ -63,6 +63,7 @@ import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
+import { AccountSelect } from '../../../shared/components/forms/AccountSelect.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
 import { DataTable } from '../../../shared/components/data/DataTable.jsx';
 import { Tabs } from '../../../shared/components/ui/Tabs.jsx';
@@ -1823,7 +1824,7 @@ export default function BudgetDetail() {
                   </div>
 
                   <div className="grid gap-4 md:grid-cols-2">
-                    <Select
+                    <AccountSelect
                       label="Account"
                       value={line.accountId}
                       onChange={(e) => {
@@ -1831,13 +1832,8 @@ export default function BudgetDetail() {
                         newLines[index] = { ...newLines[index], accountId: e.target.value };
                         setAddLinesForm(f => ({ ...f, lines: newLines }));
                       }}
-                      options={[
-                        { label: 'Select Account', value: '' },
-                        ...accounts.map(a => ({ 
-                          label: formatAccountDisplay(a), 
-                          value: a.id 
-                        }))
-                      ]}
+                      allowEmpty
+                      emptyLabel="Select account"
                       required
                     />
 
@@ -1977,7 +1973,7 @@ export default function BudgetDetail() {
                   </div>
 
                   <div className="space-y-3">
-                    <Select
+                    <AccountSelect
                       label="Account"
                       value={item.accountId}
                       onChange={(e) => {
@@ -1985,13 +1981,8 @@ export default function BudgetDetail() {
                         newItems[index] = { ...newItems[index], accountId: e.target.value };
                         setUpsertAnnualForm(f => ({ ...f, items: newItems }));
                       }}
-                      options={[
-                        { label: 'Select Account', value: '' },
-                        ...accounts.map(a => ({ 
-                          label: formatAccountDisplay(a), 
-                          value: a.id 
-                        }))
-                      ]}
+                      allowEmpty
+                      emptyLabel="Select account"
                       required
                     />
 
@@ -2105,17 +2096,12 @@ export default function BudgetDetail() {
 
           {distributeForm.versionId && (
             <>
-              <Select
+              <AccountSelect
                 label="Account"
                 value={distributeForm.accountId}
                 onChange={(e) => setDistributeForm(f => ({ ...f, accountId: e.target.value }))}
-                options={[
-                  { label: 'Select Account', value: '' },
-                  ...accounts.map(a => ({ 
-                    label: formatAccountDisplay(a), 
-                    value: a.id 
-                  }))
-                ]}
+                allowEmpty
+                emptyLabel="Select account"
                 required
               />
 

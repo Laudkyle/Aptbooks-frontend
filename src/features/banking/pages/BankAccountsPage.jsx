@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeBankingApi } from '../api/banking.api.js';
-import { makeCoaApi } from '../../accounting/chartOfAccounts/api/coa.api.js';
 
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
@@ -26,7 +25,6 @@ export default function BankAccountsPage() {
   const toast = useToast();
   const { http } = useApi();
   const api = useMemo(() => makeBankingApi(http), [http]);
-  const coaApi = useMemo(() => makeCoaApi(http), [http]);
 
   const [filters, setFilters] = useState({ q: '', status: 'all' });
   const [createOpen, setCreateOpen] = useState(false);
@@ -35,11 +33,6 @@ export default function BankAccountsPage() {
   const accountsQuery = useQuery({
     queryKey: ['banking.accounts'],
     queryFn: async () => api.listAccounts()
-  });
-
-  const coaQuery = useQuery({
-    queryKey: ['coa.list'],
-    queryFn: async () => coaApi.listAccounts?.() ?? coaApi.list?.() ?? []
   });
 
   const createMutation = useMutation({
@@ -63,15 +56,6 @@ export default function BankAccountsPage() {
       filters.status === 'all' ? true : filters.status === 'active' ? !!active : filters.status === 'inactive' ? !active : true;
     return matchesQ && matchesStatus;
   });
-
-  const coaRows = normalizeRows(coaQuery.data);
-  const coaOptions = [{ value: '', label: 'Select GL account' }].concat(
-    coaRows.map((a) => ({
-      value: String(a.id),
-      label: `${a.code ?? a.account_code ?? ''} — ${a.name ?? a.account_name ?? ''}`.trim()
-    }))
-  );
-
 
   return (
     <div className="min-h-screen ">
@@ -262,12 +246,14 @@ export default function BankAccountsPage() {
               />
             </div>
             <div className="md:col-span-2">
-              <Select
+              <AccountSelect
                 name="glAccountId"
                 label="GL Account"
                 value={form.glAccountId}
                 onChange={(e) => setForm((p) => ({ ...p, glAccountId: e.target.value }))}
-                options={coaOptions}
+                allowEmpty
+                emptyLabel="Select GL account"
+                filters={{ accountTypeCodes: ['ASSET'] }}
               />
               <p className="mt-1.5 text-xs text-gray-600">
                 Select the general ledger account that represents this bank account
