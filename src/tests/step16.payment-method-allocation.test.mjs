@@ -1,3 +1,4 @@
+import { readEndpointSources, readRouteSources } from './helpers/source-bundles.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -34,7 +35,7 @@ test('vendor payment payment method prefills mapped account and account options 
 test('business payment methods support creation and default account mapping', () => {
   const page = read('src/features/business/pages/PaymentConfig.jsx');
   const api = read('src/features/business/api/paymentConfig.api.js');
-  const endpoints = read('src/shared/api/endpoints.js');
+  const endpoints = readEndpointSources();
   assert.match(page, /New Payment Method/);
   assert.match(page, /Default Posting Account/);
   assert.match(page, /defaultAccountId/);

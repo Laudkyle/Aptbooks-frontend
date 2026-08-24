@@ -1,60 +1,32 @@
 import { create } from 'zustand';
 
-const STORAGE_KEY = 'aptbooks.auth.v1';
-let shouldPersistTokens = true;
+const LEGACY_STORAGE_KEY = 'aptbooks.auth.v1';
 
-export function configureAuthPersistence({ persistTokens = true } = {}) {
-  shouldPersistTokens = Boolean(persistTokens);
-}
-
-export const authStore = create((set, get) => ({
+// Authentication credentials are intentionally memory-only. The long-lived
+// refresh credential lives in an HttpOnly cookie and cannot be read by JS; the
+// short-lived access token disappears on reload and is restored via /auth/refresh.
+export const authStore = create((set) => ({
   accessToken: null,
-  refreshToken: null,
   user: null,
   roles: [],
   permissions: [],
+  sessionStatus: 'idle', // idle | restoring | ready
 
-  setTokens: ({ accessToken, refreshToken }) => set({ accessToken, refreshToken }),
-  setIdentity: ({ user, roles, permissions }) => set({ user, roles: roles ?? [], permissions: permissions ?? [] }),
-  clear: () => set({ accessToken: null, refreshToken: null, user: null, roles: [], permissions: [] }),
+  setTokens: ({ accessToken }) => set({ accessToken: accessToken ?? null }),
+  setIdentity: ({ user, roles, permissions }) => set({ user: user ?? null, roles: roles ?? [], permissions: permissions ?? [] }),
+  setSessionStatus: (sessionStatus) => set({ sessionStatus }),
+  clear: () => set({ accessToken: null, user: null, roles: [], permissions: [], sessionStatus: 'ready' }),
 
   hydrate: () => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw);
-      set({
-        accessToken: shouldPersistTokens ? parsed.accessToken ?? null : null,
-        refreshToken: shouldPersistTokens ? parsed.refreshToken ?? null : null,
-        user: parsed.user ?? null,
-        roles: parsed.roles ?? [],
-        permissions: parsed.permissions ?? []
-      });
-    } catch {
-      // ignore
-    }
+    // Delete credentials written by older builds. Never hydrate auth secrets.
+    try { localStorage.removeItem(LEGACY_STORAGE_KEY); } catch { /* ignore */ }
   },
 
   persist: () => {
-    const s = get();
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        accessToken: shouldPersistTokens ? s.accessToken : null,
-        refreshToken: shouldPersistTokens ? s.refreshToken : null,
-        user: s.user,
-        roles: s.roles,
-        permissions: s.permissions
-      })
-    );
+    // No-op by design. Authentication state is not persisted to browser storage.
   }
 }));
 
-// Persist on any update
-authStore.subscribe(() => {
-  try {
-    authStore.getState().persist();
-  } catch {
-    // ignore
-  }
-});
+export function configureAuthPersistence() {
+  // Backward-compatible exported hook. Persistence is permanently disabled.
+}

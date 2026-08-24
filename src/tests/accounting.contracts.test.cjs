@@ -1,3 +1,4 @@
+const { readEndpointSources, readRouteSources } = require('./helpers/source-bundles.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -20,7 +21,7 @@ test('journal API maps complete lifecycle endpoints', () => {
 });
 
 test('critical accounting routes remain permission guarded', () => {
-  const source = read('app/routes/index.jsx');
+  const source = readRouteSources();
   for (const permission of [
     'PERMISSIONS.accountingJournalRead',
     'PERMISSIONS.accountingJournalCreate',

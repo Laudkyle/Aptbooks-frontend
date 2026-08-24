@@ -1,3 +1,4 @@
+import { readEndpointSources, readRouteSources } from './helpers/source-bundles.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -38,7 +39,7 @@ test('invoice, bill and note detail screens no longer add tax twice', () => {
 });
 
 test('users who can act on approvals can see the Approvals inbox navigation and route', () => {
-  const routes = read('app/routes/index.jsx');
+  const routes = readRouteSources();
   const nav = read('app/navigation/side-nav.manifest.js');
   assert.match(routes, /RequirePermission any=\{\[PERMISSIONS\.approvalsInboxRead, PERMISSIONS\.approvalsAct\]\}/);
   assert.match(nav, /routeAny: \[PERMISSIONS\.approvalsInboxRead, PERMISSIONS\.approvalsAct\]/);

@@ -1,3 +1,4 @@
+const { readEndpointSources, readRouteSources } = require('./helpers/source-bundles.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -7,7 +8,7 @@ const SRC = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
 
 test('GRA UI2 uses exact GRA-2 backend endpoint names', () => {
-  const endpoints = read('shared/api/endpoints.js');
+  const endpoints = readEndpointSources();
   const exact = [
     '/core/accounting/tax/ghana/vat/registration-monitor',
     '/core/accounting/tax/ghana/vat/apportionments',

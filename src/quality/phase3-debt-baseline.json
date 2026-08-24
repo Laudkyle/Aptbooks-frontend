@@ -1,0 +1,235 @@
+{
+  "crossFeatureImports": {
+    "features/accounting/journals/pages/JournalDetail.jsx": [
+      "../../../printing/components/TransactionPrintButtons.jsx"
+    ],
+    "features/accounting/tax/pages/TaxReports.jsx": [
+      "../../../reporting/api/reporting.api.js"
+    ],
+    "features/accounting/tax/pages/ghana/GhanaImportedServiceDetail.jsx": [
+      "../../../../business/api/partners.api.js"
+    ],
+    "features/accounting/tax/pages/ghana/GhanaImportedServices.jsx": [
+      "../../../../business/api/partners.api.js"
+    ],
+    "features/accounting/tax/pages/ghana/GhanaWithholdingCertificates.jsx": [
+      "../../../../business/api/partners.api.js"
+    ],
+    "features/accounting/tax/pages/ghana/GhanaWithholdingEvents.jsx": [
+      "../../../../business/api/partners.api.js"
+    ],
+    "features/accounting/tax/pages/ghana/GhanaWithholdingReturnDetail.jsx": [
+      "../../../../business/api/partners.api.js"
+    ],
+    "features/accounting/tax/pages/ghana/PartnerTaxProfiles.jsx": [
+      "../../../../business/api/partners.api.js"
+    ],
+    "features/accounting/tax/pages/ghana/advanced/GhanaCapitalAllowances.jsx": [
+      "../../../../../assets/api/assets.api.js"
+    ],
+    "features/ar/hooks/useArEntityOptions.js": [
+      "../../business/api/partners.api.js",
+      "../../transactions/api/creditNotes.api.js",
+      "../../transactions/api/debitNotes.api.js",
+      "../../transactions/api/invoices.api.js"
+    ],
+    "features/ar/pages/CollectionsHub.jsx": [
+      "../../business/api/partners.api.js",
+      "../../foundation/users/api/users.api.js"
+    ],
+    "features/ar/pages/Writeoffs.jsx": [
+      "../../accounting/chartOfAccounts/api/coa.api.js"
+    ],
+    "features/assets/pages/AssetAcquire.jsx": [
+      "../../accounting/chartOfAccounts/api/coa.api.js",
+      "../../accounting/periods/api/periods.api.js"
+    ],
+    "features/assets/pages/AssetCategoryCreate.jsx": [
+      "../../accounting/chartOfAccounts/api/coa.api.js"
+    ],
+    "features/assets/pages/AssetCategoryEdit.jsx": [
+      "../../accounting/chartOfAccounts/api/coa.api.js"
+    ],
+    "features/assets/pages/AssetDepreciation.jsx": [
+      "../../accounting/periods/api/periods.api.js"
+    ],
+    "features/assets/pages/AssetDispose.jsx": [
+      "../../accounting/chartOfAccounts/api/coa.api.js",
+      "../../accounting/periods/api/periods.api.js"
+    ],
+    "features/assets/pages/AssetImpair.jsx": [
+      "../../accounting/chartOfAccounts/api/coa.api.js",
+      "../../accounting/periods/api/periods.api.js"
+    ],
+    "features/assets/pages/AssetRevalue.jsx": [
+      "../../accounting/chartOfAccounts/api/coa.api.js",
+      "../../accounting/periods/api/periods.api.js"
+    ],
+    "features/automation/pages/Overview.jsx": [
+      "../../accounting/tax/api/tax.api.js",
+      "../../reporting/api/reporting.api.js"
+    ],
+    "features/banking/pages/BankStatementDetailPage.jsx": [
+      "../../accounting/journals/api/journals.api.js"
+    ],
+    "features/banking/pages/PaymentRunDetailPage.jsx": [
+      "../../accounting/chartOfAccounts/api/coa.api.js"
+    ],
+    "features/banking/pages/ReconciliationsPage.jsx": [
+      "../../accounting/periods/api/periods.api.js"
+    ],
+    "features/business/pages/PaymentConfig.jsx": [
+      "../../accounting/chartOfAccounts/api/coa.api.js"
+    ],
+    "features/commerce/pages/POSSetup.jsx": [
+      "../../inventory/api/inventory.api.js"
+    ],
+    "features/compliance/pages/IAS12TaxesPage.jsx": [
+      "../../accounting/periods/api/periods.api.js"
+    ],
+    "features/compliance/pages/IFRS15ContractDetailPage.jsx": [
+      "../../accounting/periods/api/periods.api.js"
+    ],
+    "features/compliance/pages/IFRS15RevenuePage.jsx": [
+      "../../business/api/partners.api.js"
+    ],
+    "features/compliance/pages/IFRS16LeaseDetailPage.jsx": [
+      "../../accounting/periods/api/periods.api.js"
+    ],
+    "features/compliance/pages/IFRS9ECLPage.jsx": [
+      "../../accounting/periods/api/periods.api.js"
+    ],
+    "features/foundation/settings/pages/SystemSettings.jsx": [
+      "../../../notifications/api/notifications.api.js"
+    ],
+    "features/inventory/pages/CategoryCreate.jsx": [
+      "../../accounting/chartOfAccounts/api/coa.api.js"
+    ],
+    "features/inventory/pages/StockCountDetail.jsx": [
+      "../../accounting/periods/api/periods.api.js"
+    ],
+    "features/inventory/pages/StockMovements.jsx": [
+      "../../accounting/periods/api/periods.api.js"
+    ],
+    "features/inventory/pages/TransactionCreate.jsx": [
+      "../../accounting/periods/api/periods.api.js"
+    ],
+    "features/inventory/pages/TransferCreate.jsx": [
+      "../../accounting/periods/api/periods.api.js"
+    ],
+    "features/reporting/pages/Allocations.jsx": [
+      "../../accounting/chartOfAccounts/api/coa.api.js",
+      "../../accounting/periods/api/periods.api.js"
+    ],
+    "features/reporting/pages/BudgetDetail.jsx": [
+      "../../accounting/chartOfAccounts/api/coa.api.js",
+      "../../accounting/periods/api/periods.api.js"
+    ],
+    "features/reporting/pages/Budgets.jsx": [
+      "../../banking/api/banking.api.js"
+    ],
+    "features/reporting/pages/ForecastDetail.jsx": [
+      "../../accounting/chartOfAccounts/api/coa.api.js",
+      "../../accounting/periods/api/periods.api.js"
+    ],
+    "features/reporting/pages/Forecasts.jsx": [
+      "../../banking/api/banking.api.js"
+    ],
+    "features/reporting/pages/KPIs.jsx": [
+      "../../accounting/chartOfAccounts/api/coa.api.js",
+      "../../accounting/periods/api/periods.api.js"
+    ],
+    "features/reporting/pages/ManagementReports.jsx": [
+      "../../accounting/periods/api/periods.api.js"
+    ],
+    "features/reporting/pages/ReportApOpenItems.jsx": [
+      "../../business/api/partners.api.js"
+    ],
+    "features/reporting/pages/ReportApVendorStatement.jsx": [
+      "../../business/api/partners.api.js"
+    ],
+    "features/reporting/pages/ReportArCustomerStatement.jsx": [
+      "../../business/api/partners.api.js"
+    ],
+    "features/reporting/pages/ReportArOpenItems.jsx": [
+      "../../business/api/partners.api.js"
+    ],
+    "features/transactions/components/TransactionWorkflowActionBar.jsx": [
+      "../../printing/components/TransactionPrintButtons.jsx"
+    ],
+    "features/transactions/pages/BillCreate.jsx": [
+      "../../../features/business/api/partners.api.js",
+      "../../accounting/chartOfAccounts/api/coa.api.js",
+      "../../accounting/tax/api/tax.api.js"
+    ],
+    "features/transactions/pages/CreditNoteCreate.jsx": [
+      "../../../features/business/api/partners.api.js",
+      "../../accounting/chartOfAccounts/api/coa.api.js",
+      "../../accounting/tax/api/tax.api.js"
+    ],
+    "features/transactions/pages/CreditNoteList.jsx": [
+      "../../business/api/partners.api.js"
+    ],
+    "features/transactions/pages/CustomerReceiptCreate.jsx": [
+      "../../../features/business/api/partners.api.js",
+      "../../accounting/chartOfAccounts/api/coa.api.js",
+      "../../business/api/paymentConfig.api.js"
+    ],
+    "features/transactions/pages/DebitNoteCreate.jsx": [
+      "../../../features/business/api/partners.api.js",
+      "../../accounting/chartOfAccounts/api/coa.api.js",
+      "../../accounting/tax/api/tax.api.js"
+    ],
+    "features/transactions/pages/DebitNoteList.jsx": [
+      "../../business/api/partners.api.js"
+    ],
+    "features/transactions/pages/InvoiceCreate.jsx": [
+      "../../../features/business/api/partners.api.js",
+      "../../accounting/chartOfAccounts/api/coa.api.js",
+      "../../accounting/tax/api/tax.api.js"
+    ],
+    "features/transactions/pages/VendorPaymentCreate.jsx": [
+      "../../accounting/chartOfAccounts/api/coa.api.js",
+      "../../accounting/tax/api/ghanaCompliance.api.js",
+      "../../business/api/partners.api.js",
+      "../../business/api/paymentConfig.api.js"
+    ],
+    "features/transactions/pages/VendorPaymentList.jsx": [
+      "../../business/api/partners.api.js"
+    ],
+    "features/transactions/phase1/OperationalDocCreate.jsx": [
+      "../../accounting/periods/api/periods.api.js",
+      "../../business/api/partners.api.js",
+      "../../foundation/users/api/users.api.js"
+    ]
+  },
+  "legacyLargeFiles": {
+    "features/accounting/reconciliation/pages/Reconciliation.jsx": 1159,
+    "features/accounting/tax/pages/TaxAdmin.jsx": 1045,
+    "features/business/pages/PaymentConfig.jsx": 1200,
+    "features/compliance/pages/IFRS16LeaseDetailPage.jsx": 784,
+    "features/compliance/pages/IFRS16LeasesPage.jsx": 823,
+    "features/compliance/pages/IFRS9ECLPage.jsx": 1141,
+    "features/foundation/roles/pages/RoleDetail.jsx": 1122,
+    "features/foundation/settings/pages/SystemSettings.jsx": 1663,
+    "features/foundation/users/pages/UserDetail.jsx": 848,
+    "features/reporting/api/planning.api.js": 919,
+    "features/reporting/pages/Allocations.jsx": 2267,
+    "features/reporting/pages/BudgetDetail.jsx": 2333,
+    "features/reporting/pages/Budgets.jsx": 816,
+    "features/reporting/pages/Centers.jsx": 1077,
+    "features/reporting/pages/ForecastDetail.jsx": 3655,
+    "features/reporting/pages/Forecasts.jsx": 844,
+    "features/reporting/pages/ProjectDetail.jsx": 2335,
+    "features/reporting/pages/Projects.jsx": 813,
+    "features/transactions/pages/BillDetail.jsx": 815,
+    "features/transactions/pages/CreditNoteCreate.jsx": 737,
+    "features/transactions/pages/CreditNoteDetail.jsx": 1237,
+    "features/transactions/pages/DebitNoteCreate.jsx": 741,
+    "features/transactions/pages/DebitNoteDetail.jsx": 1214,
+    "features/transactions/pages/InvoiceDetail.jsx": 841,
+    "features/transactions/pages/VendorPaymentCreate.jsx": 796,
+    "features/transactions/pages/VendorPaymentDetail.jsx": 804,
+    "features/workflow/pages/DocumentTypesPage.jsx": 888
+  }
+}

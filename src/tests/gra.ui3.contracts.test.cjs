@@ -1,3 +1,4 @@
+const { readEndpointSources, readRouteSources } = require('./helpers/source-bundles.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -7,7 +8,7 @@ const SRC = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
 
 test('GRA UI3 uses exact GRA-3 withholding endpoint names', () => {
-  const endpoints = read('shared/api/endpoints.js');
+  const endpoints = readEndpointSources();
   for (const route of [
     '/core/accounting/tax/ghana/withholding/dashboard',
     '/core/accounting/tax/ghana/withholding/reconciliation',
@@ -34,7 +35,7 @@ test('GRA UI3 API binds to wrapped GRA-3 responses without response normalizatio
 
 test('GRA UI3 exposes one canonical withholding workspace and compatibility routes', () => {
   const routes = read('app/constants/routes.js');
-  const routeConfig = read('app/routes/index.jsx');
+  const routeConfig = readRouteSources();
   assert.ok(routes.includes('/accounting/tax/withholding'));
   for (const view of ['events', 'certificates', 'returns', 'remittances', 'reconciliation']) {
     assert.match(routeConfig, new RegExp('accountingTaxGhanaWithholding' + view.charAt(0).toUpperCase() + view.slice(1)));

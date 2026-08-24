@@ -11,7 +11,7 @@
  */
 
 /**
- * @param {import('../../../shared/http/http').Http} http — shared axios/fetch wrapper
+ * @param {ReturnType<import('../../../../shared/api/http').createHttpClient>} http — shared axios/fetch wrapper
  */
 export function makeWorkflowDocumentsApi(http) {
   const BASE = '/workflow/documents';

@@ -22,6 +22,18 @@ export function makeReconciliationApi(http) {
     updatePolicy: async (body) =>
       (await http.put(endpoints.accounting.reconciliation.policy, body)).data,
 
+    latestIntegrity: async () =>
+      (await http.get(endpoints.accounting.integrity.latest)).data,
+
+    runIntegrity: async (body) =>
+      (await http.post(endpoints.accounting.integrity.run, body ?? {})).data,
+
+    getEffectiveAccountingPolicy: async (qs = {}) =>
+      (await http.get(endpoints.accounting.policy.effective(qs))).data,
+
+    listAccountingPolicyVersions: async () =>
+      (await http.get(endpoints.accounting.policy.versions)).data,
+
     exportReconciliation: async (qs) => {
       const res = await http.get(endpoints.accounting.reconciliation.export(qs), { responseType: 'blob' });
       return { blob: res.data, headers: res.headers };

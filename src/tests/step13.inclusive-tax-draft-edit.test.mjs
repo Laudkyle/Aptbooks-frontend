@@ -1,3 +1,4 @@
+import { readEndpointSources, readRouteSources } from './helpers/source-bundles.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -16,7 +17,7 @@ test('detail tax model prioritizes canonical backend display totals', () => {
 });
 
 test('transaction APIs and routes expose draft edit operations', () => {
-  const endpoints = read('src/shared/api/endpoints.js');
+  const endpoints = readEndpointSources();
   const routes = read('src/app/constants/routes.js');
   for (const name of ['invoices','bills','customerReceipts','vendorPayments','creditNotes','debitNotes']) {
     assert.match(endpoints, new RegExp(`${name}: \\{[\\s\\S]*?update: \\(id\\)`));

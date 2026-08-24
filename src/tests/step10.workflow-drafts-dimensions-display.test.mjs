@@ -1,3 +1,4 @@
+import { readEndpointSources, readRouteSources } from './helpers/source-bundles.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,7 +10,7 @@ const root = path.resolve(here, '..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 test('approval inbox omits undefined query values and server-filters source/state/document type', () => {
-  const endpoints = read('shared/api/endpoints.js');
+  const endpoints = readEndpointSources();
   const queue = read('features/workflow/approvals/pages/ApprovalQueue.jsx');
   assert.match(endpoints, /function cleanQueryString/);
   assert.match(endpoints, /value === undefined \|\| value === null \|\| value === ''/);

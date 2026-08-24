@@ -86,6 +86,7 @@ export function normalizeError(err) {
     message,
     details,
     requestId: data?.requestId || data?.error?.requestId || err?.requestId || null,
+    traceId: response?.headers?.['x-trace-id'] || data?.traceId || data?.error?.traceId || err?.traceId || null,
     raw: data
   };
 }
@@ -103,6 +104,7 @@ export function toUserFacingError(err, fallback) {
   wrapped.code = normalized.code;
   wrapped.details = normalized.details;
   wrapped.requestId = normalized.requestId;
+  wrapped.traceId = normalized.traceId;
   wrapped.response = err?.response;
   wrapped.config = err?.config;
   wrapped.cause = err;

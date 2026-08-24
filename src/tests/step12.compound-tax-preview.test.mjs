@@ -1,3 +1,4 @@
+import { readEndpointSources, readRouteSources } from './helpers/source-bundles.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -7,7 +8,7 @@ const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 test('invoice and bill preview clients target the implemented preview route', () => {
-  const endpoints = read('src/shared/api/endpoints.js');
+  const endpoints = readEndpointSources();
   const invoiceApi = read('src/features/transactions/api/invoices.api.js');
   const billApi = read('src/features/transactions/api/bills.api.js');
   assert.match(endpoints, /invoices\/\$\{id\}\/determine-taxes/);

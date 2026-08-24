@@ -39,7 +39,7 @@ export function OrgProvider({ children }) {
       const res = await http.post(endpoints.core.users.switchOrganization, { organizationId });
       const tokens = res.data?.tokens;
       if (tokens?.accessToken) {
-        authStore.getState().setTokens({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken });
+        authStore.getState().setTokens({ accessToken: tokens.accessToken });
       }
       // Rebootstrap identity and org list
       await qc.invalidateQueries({ queryKey: qk.me });

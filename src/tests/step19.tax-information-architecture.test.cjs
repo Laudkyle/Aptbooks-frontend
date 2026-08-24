@@ -1,3 +1,4 @@
+const { readEndpointSources, readRouteSources } = require('./helpers/source-bundles.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -19,7 +20,7 @@ test('Taxes is a single top-level navigation workspace', () => {
 
 test('Tax configuration remains a child route rather than a competing module', () => {
   const routes = read('app/constants/routes.js');
-  const routeConfig = read('app/routes/index.jsx');
+  const routeConfig = readRouteSources();
   assert.match(routes, /accountingTax: '\/accounting\/tax'/);
   assert.match(routes, /accountingTaxConfiguration: '\/accounting\/tax\/configuration'/);
   assert.match(routeConfig, /path: ROUTES\.accountingTaxConfiguration/);
@@ -47,7 +48,7 @@ test('Ghana compliance pages have an explicit return path to the Taxes workspace
 
 
 test('Legacy tax report and ledger URLs redirect to the unified Taxes reporting workspace', () => {
-  const routes = read('app/routes/index.jsx');
+  const routes = readRouteSources();
   assert.match(routes, /path: ROUTES\.reportTax,\s*element: <Navigate to=\{`\$\{ROUTES\.accountingTax\}\?view=reports`\} replace \/>/);
   assert.match(routes, /path: ROUTES\.accountingTaxGhanaLedger,\s*element: <Navigate to=\{`\$\{ROUTES\.accountingTax\}\?view=reports`\} replace \/>/);
   assert.match(routes, /path: ROUTES\.accountingTaxGhanaWithholding,\s*element: <Navigate to=\{ROUTES\.accountingTaxWithholding\} replace \/>/);

@@ -4,6 +4,7 @@ import { generateRequestId } from './request-id.js';
 import { createAuthRefresher } from './auth-refresh.js';
 import { toUserFacingError } from './errors.js';
 import { clearValidationErrors, publishValidationErrors } from '../forms/validationStore.js';
+import { createTraceparent } from '../observability/trace.js';
 
 function generateOperationId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
@@ -14,7 +15,7 @@ function isMutatingMethod(method) {
   return ['post', 'put', 'patch', 'delete'].includes(String(method || 'get').toLowerCase());
 }
 
-export function createHttpClient({ baseURL, cookieRefreshMode }) {
+export function createHttpClient({ baseURL, cookieRefreshMode, traceSampleRatio = 0.1 }) {
   const http = axios.create({
     baseURL,
     withCredentials: cookieRefreshMode,
@@ -29,6 +30,10 @@ export function createHttpClient({ baseURL, cookieRefreshMode }) {
 
     config.headers = config.headers ?? {};
     if (!config.headers['x-request-id']) config.headers['x-request-id'] = generateRequestId();
+    if (!config.headers.traceparent) {
+      const traceparent = createTraceparent({ sampled: Math.random() < traceSampleRatio });
+      if (traceparent) config.headers.traceparent = traceparent;
+    }
     // A single request intent keeps one operation key through auth/network retries.
     // Endpoints that do not enforce idempotency simply ignore this header.
     if (isMutatingMethod(config.method) && !config.headers['Idempotency-Key']) {

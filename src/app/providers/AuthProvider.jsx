@@ -13,8 +13,34 @@ export function AuthProvider({ children }) {
   const qc = useQueryClient();
 
   const accessToken = authStore((s) => s.accessToken);
-  const refreshToken = authStore((s) => s.refreshToken);
   const user = authStore((s) => s.user);
+  const sessionStatus = authStore((s) => s.sessionStatus);
+
+  useEffect(() => {
+    if (sessionStatus !== 'idle') return undefined;
+    let cancelled = false;
+
+    const restore = async () => {
+      authStore.getState().setSessionStatus('restoring');
+      if (!config.cookieRefreshMode) {
+        authStore.getState().setSessionStatus('ready');
+        return;
+      }
+      try {
+        const res = await http.post(endpoints.auth.refresh, undefined, { skipAuthRefresh: true });
+        if (!cancelled && res.data?.accessToken) {
+          authStore.getState().setTokens({ accessToken: res.data.accessToken });
+        }
+      } catch {
+        if (!cancelled) authStore.getState().clear();
+      } finally {
+        if (!cancelled) authStore.getState().setSessionStatus('ready');
+      }
+    };
+
+    void restore();
+    return () => { cancelled = true; };
+  }, [config.cookieRefreshMode, http, sessionStatus]);
 
   const meQuery = useQuery({
     queryKey: qk.me,
@@ -45,13 +71,13 @@ export function AuthProvider({ children }) {
         ...(challengeId ? { challengeId } : {})
       });
       if (res.data?.twoFactorRequired) return res.data;
-      const { accessToken: at, refreshToken: rt } = res.data ?? {};
+      const { accessToken: at } = res.data ?? {};
       if (!at) throw new Error('Login did not return an access token');
-      authStore.getState().setTokens({ accessToken: at, refreshToken: rt ?? refreshToken });
+      authStore.getState().setTokens({ accessToken: at });
       await qc.invalidateQueries({ queryKey: qk.me });
       return res.data;
     },
-    [http, qc, refreshToken]
+    [http, qc]
   );
 
   const register = useCallback(
@@ -59,7 +85,7 @@ export function AuthProvider({ children }) {
       const res = await http.post(endpoints.auth.register, { organizationName, baseCurrencyCode, email, password });
       const tokens = res.data?.tokens;
       if (tokens?.accessToken) {
-        authStore.getState().setTokens({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken });
+        authStore.getState().setTokens({ accessToken: tokens.accessToken });
       }
       if (res.data?.user) {
         authStore.getState().setIdentity({ user: res.data.user, roles: [], permissions: [] });
@@ -89,33 +115,25 @@ export function AuthProvider({ children }) {
   const logout = useCallback(
     async () => {
       try {
-        if (config.cookieRefreshMode) {
-          await http.post(endpoints.auth.logout);
-        } else if (refreshToken) {
-          await http.post(endpoints.auth.logout, { refreshToken });
-        }
+        await http.post(endpoints.auth.logout);
       } finally {
         authStore.getState().clear();
         qc.clear();
       }
     },
-    [http, qc, refreshToken, config.cookieRefreshMode]
+    [http, qc]
   );
 
   const logoutAll = useCallback(
     async () => {
       try {
-        if (config.cookieRefreshMode) {
-          await http.post(endpoints.auth.logoutAll);
-        } else if (refreshToken) {
-          await http.post(endpoints.auth.logoutAll, { refreshToken });
-        }
+        await http.post(endpoints.auth.logoutAll);
       } finally {
         authStore.getState().clear();
         qc.clear();
       }
     },
-    [http, qc, refreshToken, config.cookieRefreshMode]
+    [http, qc]
   );
 
   const enroll2fa = useCallback(async () => {
@@ -152,8 +170,8 @@ export function AuthProvider({ children }) {
   const value = useMemo(
     () => ({
       isAuthenticated: Boolean(accessToken),
+      sessionStatus,
       accessToken,
-      refreshToken,
       user,
       meQuery,
       login,
@@ -168,7 +186,7 @@ export function AuthProvider({ children }) {
       disable2fa,
       error: meQuery.error ? normalizeError(meQuery.error) : null
     }),
-    [accessToken, refreshToken, user, meQuery, login, register, forgotPassword, resetPassword, logout, logoutAll, enroll2fa, verify2fa, requestDisable2fa, disable2fa]
+    [accessToken, sessionStatus, user, meQuery, login, register, forgotPassword, resetPassword, logout, logoutAll, enroll2fa, verify2fa, requestDisable2fa, disable2fa]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

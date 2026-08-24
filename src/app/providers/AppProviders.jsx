@@ -9,6 +9,7 @@ import { AbilityProvider } from './AbilityProvider.jsx';
 import { ToastProvider } from '../../shared/components/ui/Toast.jsx';
 import { uiStore } from '../store/ui.store.js';
 import { ValidationEffects } from '../../shared/forms/ValidationEffects.jsx';
+import { startBrowserPerformanceDiagnostics } from '../../shared/observability/browserPerformance.js';
 
 export const ConfigContext = createContext(null);
 export const ApiContext = createContext(null);
@@ -34,9 +35,11 @@ function ThemeSync({ children }) {
 }
 
 export function AppProviders({ children }) {
+  useEffect(() => startBrowserPerformanceDiagnostics(), []);
+
   const api = useMemo(() => {
     return {
-      http: createHttpClient({ baseURL: config.apiUrl, cookieRefreshMode: config.cookieRefreshMode }),
+      http: createHttpClient({ baseURL: config.apiUrl, cookieRefreshMode: config.cookieRefreshMode, traceSampleRatio: config.traceSampleRatio }),
       config
     };
   }, []);

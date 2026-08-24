@@ -6,7 +6,9 @@ import { usePermissions } from '../../shared/hooks/usePermissions.js';
 
 export function ProtectedRoute() {
   const isAuthed = authStore((s) => Boolean(s.accessToken));
+  const sessionStatus = authStore((s) => s.sessionStatus);
   const location = useLocation();
+  if (sessionStatus !== 'ready') return null;
   if (!isAuthed) {
     return <Navigate to={ROUTES.login} replace state={{ from: location }} />;
   }
@@ -15,6 +17,8 @@ export function ProtectedRoute() {
 
 export function GuestRoute() {
   const isAuthed = authStore((s) => Boolean(s.accessToken));
+  const sessionStatus = authStore((s) => s.sessionStatus);
+  if (sessionStatus !== 'ready') return null;
   if (isAuthed) return <Navigate to={ROUTES.dashboard} replace />;
   return <Outlet />;
 }

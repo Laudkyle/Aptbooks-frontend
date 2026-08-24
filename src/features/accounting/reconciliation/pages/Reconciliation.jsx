@@ -180,6 +180,27 @@ export default function Reconciliation() {
     enabled: !!periodId,
   });
 
+  const integrityQ = useQuery({
+    queryKey: ['financial-integrity-latest'],
+    queryFn: api.latestIntegrity,
+    staleTime: 30_000,
+  });
+
+  const accountingPolicyQ = useQuery({
+    queryKey: ['accounting-policy-effective'],
+    queryFn: () => api.getEffectiveAccountingPolicy(),
+    staleTime: 60_000,
+  });
+
+  const runIntegrityMutation = useMutation({
+    mutationFn: () => api.runIntegrity({ periodId: periodId || null }),
+    onSuccess: (result) => {
+      qc.setQueryData(['financial-integrity-latest'], result);
+      toast.success(result?.data?.status === 'passed' ? 'Financial integrity checks passed.' : 'Financial integrity checks completed with findings.');
+    },
+    onError: (error) => toast.error(error?.response?.data?.error?.message || error?.response?.data?.error || error?.message || 'Financial integrity check failed.'),
+  });
+
   const discrepancyDetailsQ = useQuery({
     queryKey: ['reconciliation-discrepancy-details', periodId, selectedAccountId],
     queryFn: () => api.getDiscrepancyDetails({ periodId, accountId: selectedAccountId }),
@@ -309,6 +330,10 @@ export default function Reconciliation() {
   const correctableAccounts = reconciliationData?.summary?.correctableAccounts || 0;
   const totalVariance = reconciliationData?.summary?.totalVariance || 0;
   const policy = reconciliationData?.policy || policyQ.data?.data;
+  const integrityData = runIntegrityMutation.data?.data || integrityQ.data?.data || null;
+  const integrityCounts = integrityData?.counts || integrityData?.summary_json?.counts || {};
+  const integrityStatus = integrityData?.status || integrityData?.summary_json?.status || 'not_run';
+  const accountingPolicy = accountingPolicyQ.data?.data || null;
 
   const closeDetails = () => {
     setShowDiscrepancyModal(false);
@@ -395,6 +420,53 @@ export default function Reconciliation() {
       </div>
 
       <div className="mx-auto max-w-7xl px-6 py-8">
+        <div className="mb-8">
+          <SectionCard
+            title="Financial Integrity"
+            subtitle="Cross-check immutable journals, ledger projections, source links, AR/AP, inventory, and posting provenance."
+            variant={integrityStatus === 'passed' ? 'highlight' : 'default'}
+            actions={
+              <button
+                onClick={() => runIntegrityMutation.mutate()}
+                disabled={runIntegrityMutation.isPending}
+                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Shield className="h-4 w-4" />
+                {runIntegrityMutation.isPending ? 'Running checks…' : 'Run integrity checks'}
+              </button>
+            }
+          >
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              <StatCard label="Status" value={integrityStatus.replaceAll('_', ' ')} tone={integrityStatus === 'passed' ? 'success' : integrityStatus === 'failed' ? 'danger' : integrityStatus === 'warnings' ? 'warning' : 'default'} icon={Shield} />
+              <StatCard label="Critical" value={integrityCounts.critical || 0} tone={(integrityCounts.critical || 0) > 0 ? 'danger' : 'success'} icon={XCircle} />
+              <StatCard label="Errors" value={integrityCounts.error || 0} tone={(integrityCounts.error || 0) > 0 ? 'danger' : 'success'} icon={AlertTriangle} />
+              <StatCard label="Warnings" value={integrityCounts.warning || 0} tone={(integrityCounts.warning || 0) > 0 ? 'warning' : 'success'} icon={AlertTriangle} />
+              <StatCard label="Findings" value={integrityData?.findingCount ?? integrityData?.findings?.length ?? 0} tone="info" icon={Activity} />
+            </div>
+            {accountingPolicy && (
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-blue-100 bg-blue-50/60 px-4 py-3 text-xs text-blue-900">
+                <span className="font-semibold">Accounting policy v{accountingPolicy.version}</span>
+                <span>{accountingPolicy.roundingMode} rounding</span>
+                <span>{accountingPolicy.moneyScale} decimal money scale</span>
+                <span>Closed-period adjustments: {String(accountingPolicy.closedPeriodAdjustmentPolicy || '').replaceAll('_', ' ')}</span>
+              </div>
+            )}
+            {Array.isArray(integrityData?.findings) && integrityData.findings.length > 0 && (
+              <div className="mt-5 max-h-72 space-y-2 overflow-auto rounded-lg border border-gray-200 bg-gray-50 p-3">
+                {integrityData.findings.slice(0, 50).map((finding, index) => (
+                  <div key={finding.id || `${finding.checkCode || finding.check_code}-${index}`} className="rounded-md border border-gray-200 bg-white px-3 py-2 text-sm">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="font-medium text-gray-900">{finding.checkCode || finding.check_code}</span>
+                      <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">{finding.severity}</span>
+                    </div>
+                    <p className="mt-1 text-gray-600">{finding.message}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </SectionCard>
+        </div>
+
         {/* Period Selection and Policy Section */}
         <div className="mb-8 grid gap-6 lg:grid-cols-[0.8fr_1fr]">
           <SectionCard

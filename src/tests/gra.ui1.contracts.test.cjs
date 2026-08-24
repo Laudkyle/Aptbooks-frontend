@@ -1,3 +1,4 @@
+const { readEndpointSources, readRouteSources } = require('./helpers/source-bundles.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -7,7 +8,7 @@ const srcRoot = path.resolve(__dirname, '..');
 const read = (relative) => fs.readFileSync(path.join(srcRoot, relative), 'utf8');
 
 test('GRA UI wave 1 uses the exact backend endpoint names', () => {
-  const endpoints = read('shared/api/endpoints.js');
+  const endpoints = readEndpointSources();
   assert.match(endpoints, /\/core\/accounting\/tax\/catalog-profiles/);
   assert.match(endpoints, /\/core\/accounting\/tax\/ledger/);
   assert.match(endpoints, /\/core\/accounting\/tax\/partner-profiles/);
@@ -56,7 +57,7 @@ test('inventory Ghana tax classification uses a readable select and exact taxPro
 test('Ghana compliance routes and permission are registered', () => {
   const routes = read('app/constants/routes.js');
   const permissions = read('app/constants/permissions.js');
-  const routeConfig = read('app/routes/index.jsx');
+  const routeConfig = readRouteSources();
   assert.match(routes, /accountingTaxGhana:\s*['"]\/accounting\/tax\/ghana['"]/);
   assert.match(routes, /accountingTaxGhanaLedger/);
   assert.match(routes, /accountingTaxGhanaCatalogProfiles/);

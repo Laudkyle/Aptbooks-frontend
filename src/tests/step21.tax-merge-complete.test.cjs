@@ -1,3 +1,4 @@
+const { readEndpointSources, readRouteSources } = require('./helpers/source-bundles.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -6,7 +7,7 @@ const path = require('node:path');
 const src = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(src, rel), 'utf8');
 
-const routeSource = () => read('app/routes/index.jsx');
+const routeSource = () => readRouteSources();
 
 test('TaxAdmin is configuration-only and has no duplicate report/compliance/workflow tabs', () => {
   const source = read('features/accounting/tax/pages/TaxAdmin.jsx');

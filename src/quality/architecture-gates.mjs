@@ -58,6 +58,10 @@ export function runArchitectureChecks() {
   const routes = read('app/constants/routes.js');
   const permissions = read('app/constants/permissions.js');
   const routeRegistry = read('app/routes/index.jsx');
+  const routeModulesDir = path.join(SRC, 'app/routes/modules');
+  const routeModuleSource = fs.readdirSync(routeModulesDir).filter((name) => name.endsWith('.routes.jsx')).sort()
+    .map((name) => fs.readFileSync(path.join(routeModulesDir, name), 'utf8')).join('\n');
+  const routePolicySource = `${routeRegistry}\n${routeModuleSource}`;
   const lazyPages = read('app/routes/lazy-pages.jsx');
 
   if (sideNav.split(/\r?\n/).length > 150) errors.push('shared/components/layout/SideNav.jsx must remain a small manifest renderer');
@@ -81,7 +85,7 @@ export function runArchitectureChecks() {
     if (!permissionKeys.has(permission)) errors.push(`navigation references missing PERMISSIONS.${permission}`);
   }
 
-  const routePolicies = parseRoutePolicies(routeRegistry);
+  const routePolicies = parseRoutePolicies(routePolicySource);
   for (const item of items) {
     const policy = routePolicies.get(item.route);
     if (!policy) continue;

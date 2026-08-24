@@ -1,3 +1,4 @@
+import { readEndpointSources, readRouteSources } from './helpers/source-bundles.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -25,7 +26,7 @@ test('invoice e-invoice requests are status-gated to issued/paid documents', () 
 test('bills do not call or advertise invoice-only e-invoice endpoints', () => {
   const detail = read('features/transactions/pages/BillDetail.jsx');
   const api = read('features/transactions/api/bills.api.js');
-  const endpoints = read('shared/api/endpoints.js');
+  const endpoints = readEndpointSources();
 
   assert.doesNotMatch(detail, /einvoicePreview|filingStatus|E-invoicing Status|E-invoice payload/);
   assert.doesNotMatch(api, /getEinvoicePreview|getFilingStatus|einvoicePreview|filingStatus/);
@@ -36,7 +37,7 @@ test('bills do not call or advertise invoice-only e-invoice endpoints', () => {
 });
 
 test('invoice e-invoice endpoints remain configured for eligible invoice states', () => {
-  const endpoints = read('shared/api/endpoints.js');
+  const endpoints = readEndpointSources();
   const api = read('features/transactions/api/invoices.api.js');
   assert.match(endpoints, /invoices[\s\S]*einvoicePreview:[\s\S]*\/einvoice-preview/);
   assert.match(endpoints, /invoices[\s\S]*filingStatus:[\s\S]*\/filing-status/);
