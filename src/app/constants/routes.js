@@ -11,6 +11,10 @@ export const ROUTES = {
   search: '/search',
   notifications: '/inbox',
   approvalsInbox: '/approvals/inbox',
+  analyticsDashboards: '/analytics/dashboards',
+  analyticsDashboard: (id = ':dashboardId') => `/analytics/dashboards/${id}`,
+  analyticsDashboardEdit: (id = ':dashboardId') => `/analytics/dashboards/${id}/edit`,
+  analyticsTemplateEdit: (id = ':templateId') => `/analytics/templates/${id}/edit`,
 
   adminOrg: '/admin/organization',
   adminUsers: '/admin/users',
@@ -316,6 +320,7 @@ export const ROUTES = {
   bankingStatementStatusReport: '/banking/reports/statement-status',
   treasury: '/banking/treasury',
   treasuryDashboard: '/banking/treasury/dashboard',
+  treasuryControls: '/banking/treasury/controls',
   paymentRuns: '/banking/treasury/payment-runs',
   paymentRunDetail: (id = ':id') => `/banking/treasury/payment-runs/${id}`,
   bankTransfers: '/banking/treasury/bank-transfers',

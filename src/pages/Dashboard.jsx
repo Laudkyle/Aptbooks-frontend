@@ -21,6 +21,7 @@ import { makeGhanaComplianceApi } from '../features/accounting/tax/api/ghanaComp
 import { ContentCard } from '../shared/components/layout/ContentCard.jsx';
 import { PageHeader } from '../shared/components/layout/PageHeader.jsx';
 import { Button } from '../shared/components/ui/Button.jsx';
+import { DashboardPlacementSlot } from '../shared/dashboard/DashboardPlacementSlot.jsx';
 
 
 function GhanaComplianceCard() {
@@ -62,6 +63,10 @@ export default function Dashboard() {
           </div>
         }
       />
+
+      <PermissionGate any={[PERMISSIONS.reportingDashboardsRead, PERMISSIONS.reportingDashboardsManage]} fallback={null}>
+        <DashboardPlacementSlot locationKey="home" title="My dashboard workspace" embedded={false} />
+      </PermissionGate>
 
       <div className="grid gap-4 lg:grid-cols-4">
         <div className="app-kpi">

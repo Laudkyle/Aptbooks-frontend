@@ -30,7 +30,9 @@ test('routing and navigation are decomposed into dedicated policy modules', () =
   assert.doesNotMatch(sideNav, /PERMISSIONS\./);
   assert.match(manifest, /routeAny|routeAll/);
   // Workspace consolidation intentionally reduced duplicate side-nav destinations.
-  assert.ok((manifest.match(/routeKey:/g) || []).length >= 115);
+  assert.ok((manifest.match(/routeKey:/g) || []).length >= 105);
+  assert.match(manifest, /label: "Banking"/);
+  assert.match(manifest, /label: "Treasury"/);
 });
 
 test('runtime logging is centralized and avoids financial payload dumps', () => {

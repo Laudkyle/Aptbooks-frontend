@@ -81,6 +81,8 @@ export const BankStatementsPage = lazy(() =>
 export const BankStatementDetailPage = lazy(() =>
   import("../../features/banking/pages/BankStatementDetailPage.jsx")
 );
+export const BankReconciliationDetailPage = lazy(() => import("../../features/banking/pages/ReconciliationDetailPage.jsx"));
+export const BankStatementStatusPage = lazy(() => import("../../features/banking/pages/StatementStatusPage.jsx"));
 export const BankMatchingRulesPage = lazy(() =>
   import("../../features/banking/pages/MatchingRulesPage.jsx")
 );
@@ -96,6 +98,7 @@ export const TreasuryOverview = lazy(() =>
 export const TreasuryDashboardPage = lazy(() =>
   import("../../features/banking/pages/TreasuryDashboardPage.jsx")
 );
+export const TreasuryControlsPage = lazy(() => import("../../features/banking/pages/TreasuryControlsPage.jsx"));
 export const PaymentRunsPage = lazy(() =>
   import("../../features/banking/pages/PaymentRunsPage.jsx")
 );
@@ -621,6 +624,10 @@ export const KPIs = lazy(() => import("../../features/reporting/pages/KPIs.jsx")
 export const Dashboards = lazy(() =>
   import("../../features/reporting/pages/Dashboards.jsx")
 );
+export const DashboardStudio = lazy(() => import("../../features/dashboard-studio/pages/DashboardStudio.jsx"));
+export const DashboardViewer = lazy(() => import("../../features/dashboard-studio/pages/DashboardViewer.jsx"));
+export const DashboardBuilder = lazy(() => import("../../features/dashboard-studio/pages/DashboardBuilder.jsx"));
+export const TemplateBuilder = lazy(() => import("../../features/dashboard-studio/pages/TemplateBuilder.jsx"));
 export const SavedReports = lazy(() =>
   import("../../features/reporting/pages/SavedReports.jsx")
 );

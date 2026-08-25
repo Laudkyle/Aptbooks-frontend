@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../app/constants/routes.js';
+import { DashboardPlacementSlot } from '../../../shared/dashboard/DashboardPlacementSlot.jsx';
 
 function Tile({ title, description, to, tag }) {
   return (
@@ -41,6 +42,7 @@ export default function TreasuryOverview() {
           <Tile title="Cheques" description="Manage cheque inventory, issuance, clearing, voids, and bounced cheques." to={ROUTES.cheques} tag="Control" />
           <Tile title="Cash Forecast" description="Project near-term inflows, outflows, and closing balances by bank account." to={ROUTES.cashForecast} tag="Forecast" />
         </div>
+        <DashboardPlacementSlot locationKey="treasury" />
       </div>
     </div>
   );

@@ -57,7 +57,8 @@ export function BankAccountSelect({
   const canCreate = Boolean(allowCreate && permissions?.can?.(PERMISSIONS.bankingAccountsManage));
   const [modalOpen, setModalOpen] = useState(false);
   const [createdOption, setCreatedOption] = useState(null);
-  const [form, setForm] = useState({ code: '', name: '', currencyCode: '', glAccountId: '' });
+  const blankForm = { code:'', name:'', bankName:'', branchName:'', accountNumberMasked:'', swiftBic:'', accountType:'current', currencyCode:'', glAccountId:'', minimumBalance:'0.00', overdraftLimit:'0.00', reconciliationTolerance:'0.01' };
+  const [form, setForm] = useState(blankForm);
 
   const accountsQuery = useQuery({
     queryKey: ['banking.accounts.select', { onlyActive }],
@@ -92,6 +93,14 @@ export function BankAccountSelect({
       name: form.name.trim(),
       currencyCode: form.currencyCode,
       glAccountId: form.glAccountId,
+      bankName: form.bankName.trim() || null,
+      branchName: form.branchName.trim() || null,
+      accountNumberMasked: form.accountNumberMasked.trim() || null,
+      swiftBic: form.swiftBic.trim() || null,
+      accountType: form.accountType,
+      minimumBalance: form.minimumBalance || '0.00',
+      overdraftLimit: form.overdraftLimit || '0.00',
+      reconciliationTolerance: form.reconciliationTolerance || '0.01',
       isActive: true
     }),
     onSuccess: async (account) => {
@@ -102,7 +111,7 @@ export function BankAccountSelect({
         qc.invalidateQueries({ queryKey: ['banking.accounts.select'] })
       ]);
       setModalOpen(false);
-      setForm({ code: '', name: '', currencyCode: '', glAccountId: '' });
+      setForm(blankForm);
       onChange?.(syntheticEvent(account.id, name), account);
       toast.success(`${option.label} created and selected.`);
     },
@@ -150,6 +159,16 @@ export function BankAccountSelect({
             <CurrencySelect label="Currency" value={form.currencyCode} onChange={(e) => setForm((s) => ({ ...s, currencyCode: e.target.value }))} allowEmpty />
           </div>
           <Input label="Bank account name" value={form.name} onChange={(e) => setForm((s) => ({ ...s, name: e.target.value }))} placeholder="e.g. GCB Main Account" />
+          <div className="grid gap-4 md:grid-cols-2">
+            <Input label="Bank / institution" value={form.bankName} onChange={(e)=>setForm(s=>({...s,bankName:e.target.value}))} placeholder="e.g. GCB Bank" />
+            <Input label="Branch" value={form.branchName} onChange={(e)=>setForm(s=>({...s,branchName:e.target.value}))} />
+            <Input label="Masked account number" value={form.accountNumberMasked} onChange={(e)=>setForm(s=>({...s,accountNumberMasked:e.target.value}))} placeholder="•••• 1234" />
+            <Input label="SWIFT / BIC" value={form.swiftBic} onChange={(e)=>setForm(s=>({...s,swiftBic:e.target.value.toUpperCase()}))} />
+            <Select label="Account type" value={form.accountType} onChange={(e)=>setForm(s=>({...s,accountType:e.target.value}))} options={[{value:'current',label:'Current'},{value:'savings',label:'Savings'},{value:'money_market',label:'Money market'},{value:'mobile_money',label:'Mobile money'},{value:'other',label:'Other'}]} />
+            <Input label="Reconciliation tolerance" value={form.reconciliationTolerance} onChange={(e)=>setForm(s=>({...s,reconciliationTolerance:e.target.value}))} inputMode="decimal" />
+            <Input label="Minimum balance" value={form.minimumBalance} onChange={(e)=>setForm(s=>({...s,minimumBalance:e.target.value}))} inputMode="decimal" />
+            <Input label="Overdraft limit" value={form.overdraftLimit} onChange={(e)=>setForm(s=>({...s,overdraftLimit:e.target.value}))} inputMode="decimal" />
+          </div>
           <AccountSelect
             label="Linked GL account"
             value={form.glAccountId}

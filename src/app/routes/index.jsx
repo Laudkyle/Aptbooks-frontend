@@ -11,6 +11,7 @@ import { assetsRoutes } from "./modules/assets.routes.jsx";
 import { inventoryRoutes } from "./modules/inventory.routes.jsx";
 import { commerceRoutes } from "./modules/commerce.routes.jsx";
 import { planningRoutes } from "./modules/planning.routes.jsx";
+import { analyticsRoutes } from "./modules/analytics.routes.jsx";
 import { hrRoutes } from "./modules/hr.routes.jsx";
 import { adminRoutes } from "./modules/admin.routes.jsx";
 import { utilitiesRoutes } from "./modules/utilities.routes.jsx";
@@ -110,6 +111,7 @@ export const router = createBrowserRouter([
           ...inventoryRoutes,
           ...commerceRoutes,
           ...planningRoutes,
+          ...analyticsRoutes,
           ...hrRoutes,
           ...adminRoutes,
           ...utilitiesRoutes,

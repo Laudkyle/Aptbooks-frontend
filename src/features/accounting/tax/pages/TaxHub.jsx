@@ -18,6 +18,7 @@ import { ContentCard } from '../../../../shared/components/layout/ContentCard.js
 import { Badge } from '../../../../shared/components/ui/Badge.jsx';
 import { Button } from '../../../../shared/components/ui/Button.jsx';
 import { makeTaxApi } from '../api/tax.api.js';
+import { DashboardPlacementSlot } from '../../../../shared/dashboard/DashboardPlacementSlot.jsx';
 
 function money(value) {
   const n = Number(value || 0);
@@ -228,6 +229,7 @@ export default function TaxHub() {
           </ContentCard>
         </div>
       </div>
+      <DashboardPlacementSlot locationKey="tax" />
     </div>
   );
 }

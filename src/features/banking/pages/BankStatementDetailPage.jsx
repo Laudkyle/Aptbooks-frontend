@@ -19,6 +19,7 @@ import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { formatMoney } from '../../../shared/utils/formatMoney.js';
 
 function normalizeRows(data) {
   return Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : data?.rows ?? [];
@@ -47,7 +48,7 @@ export default function BankStatementDetailPage() {
   const [manualJournalId, setManualJournalId] = useState('');
 
   const accountsQuery = useQuery({ queryKey: ['banking.accounts'], queryFn: async () => api.listAccounts() });
-  const statementsQuery = useQuery({ queryKey: ['banking.statements'], queryFn: async () => api.listStatements() });
+  const statementQuery = useQuery({ queryKey: ['banking.statement', statementId], queryFn: async () => api.getStatement(statementId), enabled: !!statementId });
   const postedJournalsQuery = useQuery({
     queryKey: ['accounting.journals', 'posted', 'bank-manual-match'],
     queryFn: () => journalsApi.list({ status: 'posted' }),
@@ -123,16 +124,28 @@ export default function BankStatementDetailPage() {
     onError: (e) => toast.error(e?.response?.data?.error ?? e?.message ?? 'Match failed.')
   });
 
+  const statementAction = useMutation({
+    mutationFn: async (action) => action === 'validate' ? api.validateStatement(statementId) : api.lockStatement(statementId),
+    onSuccess: (_, action) => { toast.success(action === 'validate' ? 'Statement validated.' : 'Statement locked.'); qc.invalidateQueries({ queryKey: ['banking.statements'] }); qc.invalidateQueries({ queryKey: ['banking.statement', statementId] }); qc.invalidateQueries({ queryKey: ['banking.statementLines', statementId] }); },
+    onError: (e) => toast.error(e?.response?.data?.error?.message ?? e?.response?.data?.error ?? e?.message ?? 'Statement control action failed.')
+  });
+  const unmatchMutation = useMutation({
+    mutationFn: (lineId) => api.unmatchStatementLine(lineId),
+    onSuccess: () => { toast.success('Match removed.'); qc.invalidateQueries({ queryKey: ['banking.statementLines', statementId] }); },
+    onError: (e) => toast.error(e?.response?.data?.error?.message ?? e?.response?.data?.error ?? e?.message ?? 'Could not remove match.')
+  });
+
   const accounts = normalizeRows(accountsQuery.data);
-  const statements = normalizeRows(statementsQuery.data);
   const accountsById = useMemo(() => {
     const m = new Map();
     accounts.forEach((a) => m.set(String(a.id), a));
     return m;
   }, [accounts]);
 
-  const statement = statements.find((s) => String(s.id) === String(statementId)) ?? null;
+  const statement = statementQuery.data ?? null;
   const bankAccount = statement ? accountsById.get(String(statement.bank_account_id)) : null;
+  const statementControl = statement?.control ?? null;
+  const statementCurrency = bankAccount?.currency_code || statement?.currency_code || 'GHS';
 
   const linesPayload = linesQuery.data;
   const lines = Array.isArray(linesPayload?.data) ? linesPayload.data : normalizeRows(linesPayload);
@@ -166,7 +179,11 @@ export default function BankStatementDetailPage() {
               </div>
             </div>
             <div className="flex items-center gap-2">
+              {statement?.status === 'draft' ? <Button size="sm" variant="secondary" onClick={() => statementAction.mutate('validate')} loading={statementAction.isPending}>Validate</Button> : null}
+              {statement?.status === 'validated' ? <Button size="sm" onClick={() => statementAction.mutate('lock')} loading={statementAction.isPending}>Lock statement</Button> : null}
+              <Badge variant={statement?.status === 'locked' ? 'success' : statement?.status === 'validated' ? 'info' : 'secondary'}>{statement?.status || 'draft'}</Badge>
               <button
+                disabled={statement?.status === 'locked'}
                 onClick={() => setCsvOpen(true)}
                 className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 transition-colors inline-flex items-center gap-2"
               >
@@ -192,7 +209,7 @@ export default function BankStatementDetailPage() {
             <div>
               <div className="text-xs font-medium text-gray-500 uppercase tracking-wide">Statement Balance</div>
               <div className="text-2xl font-semibold text-gray-900 mt-1">
-                ${lines.reduce((sum, l) => sum + (parseFloat(l.amount) || 0), 0).toFixed(2)}
+                {formatMoney(statementControl?.line_total ?? '0', statementCurrency)}
               </div>
             </div>
             <div>
@@ -286,8 +303,8 @@ export default function BankStatementDetailPage() {
                         {line.reference || '—'}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-right font-semibold">
-                        <span className={parseFloat(line.amount) >= 0 ? 'text-green-600' : 'text-red-600'}>
-                          ${Math.abs(parseFloat(line.amount) || 0).toFixed(2)}
+                        <span className={String(line.amount ?? '0').trim().startsWith('-') ? 'text-red-600' : 'text-green-600'}>
+                          {formatMoney(String(line.amount ?? '0').replace(/^-/, ''), statementCurrency)}
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-center">
@@ -304,19 +321,13 @@ export default function BankStatementDetailPage() {
                         )}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm">
-                        <button
-                          onClick={() => {
-                            setSelectedLineId(line.id);
-                            setTab('matching');
-                          }}
-                          className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
-                            String(selectedLineId) === String(line.id)
-                              ? 'bg-green-600 text-white hover:bg-green-700'
-                              : 'bg-white text-green-600 border border-green-600 hover:bg-green-50'
-                          }`}
-                        >
-                          Find Match
-                        </button>
+                        {line.matched ? (
+                          <Button size="sm" variant="ghost" disabled={statement?.status === 'locked' || unmatchMutation.isPending} onClick={() => unmatchMutation.mutate(line.id)}>Unmatch</Button>
+                        ) : (
+                          <button disabled={statement?.status === 'locked'} onClick={() => { setSelectedLineId(line.id); setTab('matching'); }} className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${String(selectedLineId) === String(line.id) ? 'bg-green-600 text-white hover:bg-green-700' : 'bg-white text-green-600 border border-green-600 hover:bg-green-50'} disabled:opacity-50`}>
+                            Find Match
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -394,10 +405,10 @@ export default function BankStatementDetailPage() {
                           <td className="px-4 py-3 text-sm text-gray-700">{sug.journal_entry_no ? `Journal #${sug.journal_entry_no}` : 'Posted journal'}</td>
                           <td className="px-4 py-3 text-sm text-gray-900">{sug.memo || '—'}</td>
                           <td className="px-4 py-3 text-sm text-right font-semibold text-gray-900">
-                            ${Math.abs(parseFloat(sug.signed_amount) || 0).toFixed(2)}
+                            {formatMoney(String(sug.signed_amount ?? '0').replace(/^-/, ''), statementCurrency)}
                           </td>
                           <td className="px-4 py-3 text-sm text-right text-gray-600">
-                            {sug.amount_diff ? `$${Math.abs(parseFloat(sug.amount_diff)).toFixed(2)}` : '—'}
+                            {sug.amount_diff != null ? formatMoney(String(sug.amount_diff).replace(/^-/, ''), statementCurrency) : '—'}
                           </td>
                           <td className="px-4 py-3 text-right">
                             <button

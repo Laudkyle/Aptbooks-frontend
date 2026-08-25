@@ -20,10 +20,19 @@ export function makeBankingApi(http) {
     createAccount(payload) {
       return http.post('/modules/banking/accounts', payload, { headers: ensureIdempotencyKey() }).then((r) => r.data);
     },
+    updateAccount(id, payload) {
+      return http.put(`/modules/banking/accounts/${id}`, payload, { headers: ensureIdempotencyKey() }).then((r) => r.data);
+    },
+    getBankingWorkspace() {
+      return http.get('/modules/banking/workspace').then((r) => r.data);
+    },
 
     // Statements
     listStatements() {
       return http.get('/modules/banking/statements').then((r) => r.data);
+    },
+    getStatement(statementId) {
+      return http.get(`/modules/banking/statements/${statementId}`).then((r) => r.data);
     },
     createStatement(payload) {
       return http.post('/modules/banking/statements', payload, { headers: ensureIdempotencyKey() }).then((r) => r.data);
@@ -44,9 +53,16 @@ export function makeBankingApi(http) {
         .then((r) => r.data);
     },
     matchStatementLine(lineId, payload) {
-      return http
-        .post(`/modules/banking/statements/lines/${lineId}/match`, payload, { headers: ensureIdempotencyKey() })
-        .then((r) => r.data);
+      return http.post(`/modules/banking/statements/lines/${lineId}/match`, payload, { headers: ensureIdempotencyKey() }).then((r) => r.data);
+    },
+    unmatchStatementLine(lineId) {
+      return http.post(`/modules/banking/statements/lines/${lineId}/unmatch`, {}, { headers: ensureIdempotencyKey() }).then((r) => r.data);
+    },
+    validateStatement(statementId) {
+      return http.post(`/modules/banking/statements/${statementId}/validate`, {}, { headers: ensureIdempotencyKey() }).then((r) => r.data);
+    },
+    lockStatement(statementId) {
+      return http.post(`/modules/banking/statements/${statementId}/lock`, {}, { headers: ensureIdempotencyKey() }).then((r) => r.data);
     },
 
     // Cashbook
@@ -193,7 +209,13 @@ export function makeBankingApi(http) {
     },
 
     getTreasuryDashboard() {
-      return http.get('/modules/banking/treasury-dashboard').then((r) => r.data);
+      return http.get('/modules/banking/treasury/dashboard').then((r) => r.data);
+    },
+    getTreasuryControls() {
+      return http.get('/modules/banking/treasury/controls').then((r) => r.data);
+    },
+    updateTreasuryControls(payload) {
+      return http.put('/modules/banking/treasury/controls', payload, { headers: ensureIdempotencyKey() }).then((r) => r.data);
     },
 
     // Reporting (banking)

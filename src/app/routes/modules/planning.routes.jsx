@@ -1,3 +1,4 @@
+import { Navigate } from "react-router-dom";
 import { ROUTES } from "../../constants/routes.js";
 import { PERMISSIONS } from "../../constants/permissions.js";
 import { Lazy, RequirePermission } from "../route-elements.jsx";
@@ -6,7 +7,6 @@ import {
   BudgetDetail,
   Budgets,
   Centers,
-  Dashboards,
   ForecastDetail,
   Forecasts,
   KPIs,
@@ -193,9 +193,7 @@ export const planningRoutes = [
           PERMISSIONS.reportingDashboardsManage,
         ]}
       >
-        <Lazy>
-          <Dashboards />
-        </Lazy>
+        <Navigate to={ROUTES.analyticsDashboards} replace />
       </RequirePermission>
     ),
   },

@@ -88,6 +88,7 @@ export const SIDE_NAV_GROUPS = [
   { label: "CORE", major: true,
     items: [
       { to: ROUTES.dashboard, routeKey: "dashboard", icon: Gauge, label: "Dashboard" },
+      { to: ROUTES.analyticsDashboards, routeKey: "analyticsDashboards", icon: LayoutDashboard, label: "Analytics", routeAny: [PERMISSIONS.reportingDashboardsRead, PERMISSIONS.reportingDashboardsManage] },
       { to: ROUTES.search, routeKey: "search", icon: Search, label: "Search" },
       { to: ROUTES.notifications, routeKey: "notifications", icon: Bell, label: "Inbox" },
       { to: ROUTES.approvalsInbox, routeKey: "approvalsInbox", icon: FileCheck, label: "Approvals", routeAny: [PERMISSIONS.approvalsInboxRead, PERMISSIONS.approvalsAct] },
@@ -294,9 +295,6 @@ export const SIDE_NAV_GROUPS = [
       { to: ROUTES.planningKpis, routeKey: "planningKpis", icon: Gauge, label: "KPIs", routeAny: [PERMISSIONS.reportingKpisRead, PERMISSIONS.reportingKpisManage], anyGroups: [
         [PERMISSIONS.reportingKpisRead],
       ] },
-      { to: ROUTES.planningDashboards, routeKey: "planningDashboards", icon: LayoutDashboard, label: "Dashboards", routeAny: [PERMISSIONS.reportingDashboardsRead, PERMISSIONS.reportingDashboardsManage], anyGroups: [
-        [PERMISSIONS.reportingDashboardsRead],
-      ] },
       { to: ROUTES.planningSavedReports, routeKey: "planningSavedReports", icon: FileSpreadsheet, label: "Saved Reports", routeAny: [PERMISSIONS.reportingReportsRead, PERMISSIONS.reportingReportsManage], anyGroups: [
         [PERMISSIONS.reportingReportsRead],
       ] },
@@ -305,40 +303,11 @@ export const SIDE_NAV_GROUPS = [
       ] },
     ],
   },
-  { label: "BANKING", major: true,
+  { label: "BANKING & TREASURY", major: true,
+    anyGroups: [[PERMISSIONS.bankingAccountsRead, PERMISSIONS.bankingStatementsRead, PERMISSIONS.bankingReconciliationsRead, PERMISSIONS.bankingTreasuryRead]],
     items: [
-      { to: ROUTES.banking, routeKey: "banking", icon: Landmark, label: "Overview", routeAny: [PERMISSIONS.bankingAccountsRead, PERMISSIONS.bankingStatementsRead], anyGroups: [
-        [PERMISSIONS.bankingAccountsRead, PERMISSIONS.bankingStatementsRead, PERMISSIONS.bankingReconciliationsRead],
-      ] },
-      { to: ROUTES.bankingAccounts, routeKey: "bankingAccounts", icon: CreditCard, label: "Bank Accounts", routeAny: [PERMISSIONS.bankingAccountsRead], anyGroups: [
-        [PERMISSIONS.bankingAccountsRead],
-      ] },
-      { to: ROUTES.bankingStatements, routeKey: "bankingStatements", icon: ScrollText, label: "Statements", routeAny: [PERMISSIONS.bankingStatementsRead], anyGroups: [
-        [PERMISSIONS.bankingStatementsRead],
-      ] },
-      { to: ROUTES.bankingMatchingRules, routeKey: "bankingMatchingRules", icon: GitCompare, label: "Matching Rules", routeAny: [PERMISSIONS.bankingMatchingRulesManage], anyGroups: [
-        [PERMISSIONS.bankingMatchingRulesManage],
-      ] },
-      { to: ROUTES.bankingCashbook, routeKey: "bankingCashbook", icon: BookOpen, label: "Cashbook", routeAny: [PERMISSIONS.bankingCashbookRead], anyGroups: [
-        [PERMISSIONS.bankingCashbookRead],
-      ] },
-      { to: ROUTES.bankingReconciliations, routeKey: "bankingReconciliations", icon: CheckCircle2, label: "Reconciliations", routeAny: [PERMISSIONS.bankingReconciliationsRead], anyGroups: [
-        [PERMISSIONS.bankingReconciliationsRead],
-      ] },
-    ],
-  },
-  { label: "TREASURY", major: false,
-    anyGroups: [
-      [PERMISSIONS.bankingTreasuryRead],
-    ],
-    items: [
-      { to: ROUTES.treasury, routeKey: "treasury", icon: Wallet, label: "Overview", routeAny: [PERMISSIONS.bankingTreasuryRead] },
-      { to: ROUTES.treasuryDashboard, routeKey: "treasuryDashboard", icon: PieChart, label: "Dashboard", routeAny: [PERMISSIONS.bankingTreasuryRead] },
-      { to: ROUTES.paymentRuns, routeKey: "paymentRuns", icon: HandCoins, label: "Payment Runs", routeAny: [PERMISSIONS.bankingTreasuryRead] },
-      { to: ROUTES.bankTransfers, routeKey: "bankTransfers", icon: ArrowLeftRight, label: "Bank Transfers", routeAny: [PERMISSIONS.bankingTreasuryRead] },
-      { to: ROUTES.paymentApprovalBatches, routeKey: "paymentApprovalBatches", icon: FileStack, label: "Approval Batches", routeAny: [PERMISSIONS.bankingTreasuryRead] },
-      { to: ROUTES.cheques, routeKey: "cheques", icon: Receipt, label: "Cheques", routeAny: [PERMISSIONS.bankingTreasuryRead] },
-      { to: ROUTES.cashForecast, routeKey: "cashForecast", icon: LineChart, label: "Cash Forecast", routeAny: [PERMISSIONS.bankingTreasuryRead] },
+      { to: ROUTES.banking, routeKey: "banking", icon: Landmark, label: "Banking", routeAny: [PERMISSIONS.bankingAccountsRead, PERMISSIONS.bankingStatementsRead, PERMISSIONS.bankingReconciliationsRead], anyGroups: [[PERMISSIONS.bankingAccountsRead, PERMISSIONS.bankingStatementsRead, PERMISSIONS.bankingReconciliationsRead]] },
+      { to: ROUTES.treasury, routeKey: "treasury", icon: Wallet, label: "Treasury", routeAny: [PERMISSIONS.bankingTreasuryRead, PERMISSIONS.bankingTreasuryManage, PERMISSIONS.bankingTreasuryApprove, PERMISSIONS.bankingTreasuryExecute], anyGroups: [[PERMISSIONS.bankingTreasuryRead, PERMISSIONS.bankingTreasuryManage, PERMISSIONS.bankingTreasuryApprove, PERMISSIONS.bankingTreasuryExecute]] },
     ],
   },
   { label: "AUTOMATION", major: true,

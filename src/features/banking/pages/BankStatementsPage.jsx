@@ -116,6 +116,9 @@ export default function BankStatementsPage() {
                   }
                 },
                 {
+                  header: 'Status', key: 'status', render: (r) => <Badge variant={r.status === 'locked' ? 'success' : r.status === 'validated' ? 'info' : 'secondary'}>{r.status || 'draft'}</Badge>
+                },
+                {
                   header: 'Opening',
                   key: 'opening_balance',
                   render: (r) => <span className="font-mono text-xs">{r.opening_balance ?? '—'}</span>
@@ -157,8 +160,8 @@ export default function BankStatementsPage() {
                 createMutation.mutate({
                   bankAccountId: form.bankAccountId,
                   statementDate: form.statementDate,
-                  openingBalance: form.openingBalance === '' ? 0 : Number(form.openingBalance),
-                  closingBalance: form.closingBalance === '' ? 0 : Number(form.closingBalance)
+                  openingBalance: form.openingBalance === '' ? '0.00' : form.openingBalance,
+                  closingBalance: form.closingBalance === '' ? '0.00' : form.closingBalance
                 })
               }
               disabled={

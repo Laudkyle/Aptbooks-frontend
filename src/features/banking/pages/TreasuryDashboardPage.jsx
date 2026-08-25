@@ -1,53 +1,12 @@
-import React, { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { useApi } from '../../../shared/hooks/useApi.js';
-import { makeBankingApi } from '../api/banking.api.js';
-import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
-import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
-
-function money(v) { return Number(v || 0).toLocaleString(); }
-
-export default function TreasuryDashboardPage() {
-  const { http } = useApi();
-  const api = useMemo(() => makeBankingApi(http), [http]);
-  const q = useQuery({ queryKey: ['treasury.dashboard'], queryFn: () => api.getTreasuryDashboard() });
-  const data = q.data || {};
-  const balances = Array.isArray(data.balances) ? data.balances : [];
-  const pending = data.pending || {};
-  const forecastAccounts = Array.isArray(data.forecast30d?.accounts) ? data.forecast30d.accounts : [];
-  return (
-    <>
-      <PageHeader title="Treasury Dashboard" subtitle="Control liquidity, approvals, and treasury execution." />
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <ContentCard><div className="text-sm text-gray-500">Pending payment runs</div><div className="text-3xl font-semibold mt-2">{pending.pending_payment_runs ?? 0}</div></ContentCard>
-        <ContentCard><div className="text-sm text-gray-500">Pending bank transfers</div><div className="text-3xl font-semibold mt-2">{pending.pending_bank_transfers ?? 0}</div></ContentCard>
-        <ContentCard><div className="text-sm text-gray-500">Open approval batches</div><div className="text-3xl font-semibold mt-2">{pending.open_approval_batches ?? 0}</div></ContentCard>
-        <ContentCard><div className="text-sm text-gray-500">Outstanding cheques</div><div className="text-3xl font-semibold mt-2">{data.outstandingCheques?.outstanding_cheques ?? 0}</div><div className="text-xs mt-1 text-gray-500">Amount {money(data.outstandingCheques?.outstanding_cheque_amount)}</div></ContentCard>
-      </div>
-      <div className="grid gap-4 mt-4 lg:grid-cols-2">
-        <ContentCard>
-          <div className="text-base font-semibold mb-3">Bank balances</div>
-          <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left text-gray-500"><th className="py-2">Code</th><th>Name</th><th>Currency</th><th className="text-right">Balance</th></tr></thead><tbody>{balances.map((r) => <tr key={r.bank_account_id} className="border-t"><td className="py-2">{r.code}</td><td>{r.name}</td><td>{r.currency_code}</td><td className="text-right">{money(r.balance)}</td></tr>)}{!balances.length && <tr><td className="py-3 text-gray-500" colSpan={4}>No balances available.</td></tr>}</tbody></table></div>
-        </ContentCard>
-        <ContentCard>
-          <div className="text-base font-semibold mb-3">Approved liquidity needs</div>
-          <div className="space-y-3 text-sm">
-            <div className="flex items-center justify-between border rounded-lg p-3"><span>Approved payment runs</span><strong>{money(data.approvedLiquidityNeeds?.paymentRuns)}</strong></div>
-            <div className="flex items-center justify-between border rounded-lg p-3"><span>Approved bank transfers</span><strong>{money(data.approvedLiquidityNeeds?.bankTransfers)}</strong></div>
-          </div>
-          <div className="text-base font-semibold mt-6 mb-3">30-day forecast summary</div>
-          <div className="space-y-3 text-sm">
-            <div className="flex items-center justify-between border rounded-lg p-3"><span>Opening balance</span><strong>{money(data.forecast30d?.summary?.openingBalance)}</strong></div>
-            <div className="flex items-center justify-between border rounded-lg p-3"><span>Total inflows</span><strong>{money(data.forecast30d?.summary?.totalInflows)}</strong></div>
-            <div className="flex items-center justify-between border rounded-lg p-3"><span>Total outflows</span><strong>{money(data.forecast30d?.summary?.totalOutflows)}</strong></div>
-            <div className="flex items-center justify-between border rounded-lg p-3"><span>Projected closing</span><strong>{money(data.forecast30d?.summary?.projectedClosingBalance)}</strong></div>
-          </div>
-        </ContentCard>
-      </div>
-      <ContentCard className="mt-4">
-        <div className="text-base font-semibold mb-3">30-day forecast by bank account</div>
-        <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left text-gray-500"><th className="py-2">Code</th><th>Name</th><th>Currency</th><th className="text-right">Opening</th><th className="text-right">Inflows</th><th className="text-right">Outflows</th><th className="text-right">Projected closing</th></tr></thead><tbody>{forecastAccounts.map((r)=> <tr key={r.bankAccountId} className="border-t"><td className="py-2">{r.code}</td><td>{r.name}</td><td>{r.currencyCode}</td><td className="text-right">{money(r.openingBalance)}</td><td className="text-right">{money(r.inflows)}</td><td className="text-right">{money(r.outflows)}</td><td className="text-right font-medium">{money(r.projectedClosingBalance)}</td></tr>)}{!forecastAccounts.length && <tr><td colSpan={7} className="py-3 text-gray-500">No forecast data available.</td></tr>}</tbody></table></div>
-      </ContentCard>
-    </>
-  );
-}
+import React,{useMemo} from 'react';
+import {useQuery} from '@tanstack/react-query';
+import {Link} from 'react-router-dom';
+import {AlertTriangle,ArrowLeftRight,Banknote,CheckCircle2,Clock3,WalletCards} from 'lucide-react';
+import {useApi} from '../../../shared/hooks/useApi.js';
+import {makeBankingApi} from '../api/banking.api.js';
+import {ROUTES} from '../../../app/constants/routes.js';
+import {ContentCard} from '../../../shared/components/layout/ContentCard.jsx';
+import {Button} from '../../../shared/components/ui/Button.jsx';
+import {formatMoney} from '../../../shared/utils/formatMoney.js';
+function Stat({label,value,detail,icon:Icon}){return <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div className="flex justify-between"><div><div className="text-xs font-semibold uppercase tracking-[.12em] text-slate-400">{label}</div><div className="mt-2 text-3xl font-bold text-slate-950">{value}</div><div className="mt-1 text-xs text-slate-500">{detail}</div></div><div className="rounded-xl bg-slate-100 p-2 text-slate-700"><Icon className="h-5 w-5"/></div></div></div>}
+export default function TreasuryDashboardPage(){const{http}=useApi();const api=useMemo(()=>makeBankingApi(http),[http]);const q=useQuery({queryKey:['treasury.dashboard'],queryFn:()=>api.getTreasuryDashboard(),refetchInterval:60000});const d=q.data?.data||q.data||{};const p=d.pending||{},ex=d.exceptions||{};const exceptionCount=Number(ex.reconciliation_exceptions||0)+Number(ex.statements_with_unmatched_lines||0);return <div className="space-y-6"><section className="relative overflow-hidden rounded-2xl bg-slate-950 p-6 text-white"><div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-emerald-500/20 blur-3xl"/><div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between"><div><div className="text-xs font-semibold uppercase tracking-[.16em] text-slate-400">Treasury command centre</div><h2 className="mt-2 text-2xl font-bold">Liquidity and payment control, by currency.</h2><p className="mt-2 max-w-2xl text-sm text-slate-300">No cross-currency totals. Every liquidity exposure remains in its native currency until an explicit FX workflow exists.</p></div><div className="flex gap-2"><Link to={ROUTES.paymentRuns}><Button>New payment run</Button></Link><Link to={ROUTES.bankTransfers}><Button variant="outline">Bank transfer</Button></Link></div></div></section><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><Stat label="Payment runs" value={p.pending_payment_runs??0} detail="Submitted or approved" icon={Banknote}/><Stat label="Transfers" value={p.pending_bank_transfers??0} detail="Awaiting approval/posting" icon={ArrowLeftRight}/><Stat label="Approval batches" value={p.open_approval_batches??0} detail="Open maker-checker batches" icon={Clock3}/><Stat label="Control status" value={exceptionCount?'Attention':'Healthy'} detail={exceptionCount?`${exceptionCount} banking exception(s)`:'No reconciliation exceptions'} icon={exceptionCount?AlertTriangle:CheckCircle2}/></div><div className="grid gap-5 xl:grid-cols-[1.1fr_.9fr]"><ContentCard title="Cash position by bank"><div className="space-y-2">{(d.balances||[]).map(b=>{const low=Number(b.balance||0)<Number(b.minimum_balance||0);return <div key={b.bank_account_id} className="flex items-center justify-between rounded-xl border border-slate-100 p-3"><div><div className="text-sm font-semibold text-slate-900">{b.code} · {b.name}</div><div className="text-xs text-slate-500">Minimum {formatMoney(b.minimum_balance||0,b.currency_code)} · overdraft {formatMoney(b.overdraft_limit||0,b.currency_code)}</div></div><div className="text-right"><div className="text-sm font-bold">{formatMoney(b.balance||0,b.currency_code)}</div>{low?<div className="text-xs font-semibold text-amber-600">Below minimum</div>:<div className="text-xs text-emerald-600">Within policy</div>}</div></div>})}</div></ContentCard><ContentCard title="Approved liquidity needs"><div className="space-y-3">{(d.liquidityByCurrency||[]).map(x=><div key={x.currency_code} className="rounded-xl border border-slate-100 p-3"><div className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">{x.currency_code}</div><div className="grid grid-cols-3 gap-2 text-xs"><div><span className="text-slate-400">Payments</span><div className="font-semibold">{formatMoney(x.payment_runs,x.currency_code)}</div></div><div><span className="text-slate-400">Transfers</span><div className="font-semibold">{formatMoney(x.bank_transfers,x.currency_code)}</div></div><div><span className="text-slate-400">Cheques</span><div className="font-semibold">{formatMoney(x.outstanding_cheques,x.currency_code)}</div></div></div></div>)}{!d.liquidityByCurrency?.length?<div className="py-5 text-sm text-slate-500">No approved liquidity requirements.</div>:null}</div></ContentCard></div><ContentCard title="30-day liquidity forecast by currency"><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{(d.forecast30d?.summaryByCurrency||[]).map(x=><div key={x.currencyCode} className="rounded-2xl border border-slate-200 p-4"><div className="text-xs font-bold uppercase tracking-widest text-slate-400">{x.currencyCode}</div><div className="mt-3 text-xl font-bold">{formatMoney(x.projectedClosingBalance,x.currencyCode)}</div><div className="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-500"><span>Opening</span><span className="text-right">{formatMoney(x.openingBalance,x.currencyCode)}</span><span>Inflows</span><span className="text-right text-emerald-700">{formatMoney(x.totalInflows,x.currencyCode)}</span><span>Outflows</span><span className="text-right text-rose-700">{formatMoney(x.totalOutflows,x.currencyCode)}</span></div></div>)}</div></ContentCard></div>}

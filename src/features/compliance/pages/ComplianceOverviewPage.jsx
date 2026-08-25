@@ -5,6 +5,7 @@ import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../../shared/components/ui/Card.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { ROUTES } from '../../../app/constants/routes.js';
+import { DashboardPlacementSlot } from '../../../shared/dashboard/DashboardPlacementSlot.jsx';
 
 export default function ComplianceOverviewPage() {
   return (
@@ -79,6 +80,7 @@ export default function ComplianceOverviewPage() {
           </CardContent>
         </Card>
       </div>
+      <DashboardPlacementSlot locationKey="compliance" />
     </div>
   );
 }
