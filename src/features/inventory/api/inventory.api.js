@@ -10,6 +10,10 @@ function qs(params) {
 
 export function makeInventoryApi(http) {
   return {
+    getOverview() {
+      return http.get('/modules/inventory/overview').then((r) => r.data);
+    },
+
     // Categories
     listCategories() {
       return http.get('/modules/inventory/categories').then((r) => r.data);
@@ -28,16 +32,16 @@ export function makeInventoryApi(http) {
     },
 
     // Units
-    listUnits() {
-      return http.get('/modules/inventory/units').then((r) => r.data);
+    listUnits(params) {
+      return http.get(`/modules/inventory/units${qs(params)}`).then((r) => r.data);
     },
     createUnit(payload) {
       return http.post('/modules/inventory/units', payload, { headers: ensureIdempotencyKey() }).then((r) => r.data);
     },
 
     // Items
-    listItems() {
-      return http.get('/modules/inventory/items').then((r) => r.data);
+    listItems(params) {
+      return http.get(`/modules/inventory/items${qs(params)}`).then((r) => r.data);
     },
     createItem(payload) {
       return http.post('/modules/inventory/items', payload, { headers: ensureIdempotencyKey() }).then((r) => r.data);
@@ -53,8 +57,8 @@ export function makeInventoryApi(http) {
     },
 
     // Warehouses
-    listWarehouses() {
-      return http.get('/modules/inventory/warehouses').then((r) => r.data);
+    listWarehouses(params) {
+      return http.get(`/modules/inventory/warehouses${qs(params)}`).then((r) => r.data);
     },
     createWarehouse(payload) {
       return http.post('/modules/inventory/warehouses', payload, { headers: ensureIdempotencyKey() }).then((r) => r.data);

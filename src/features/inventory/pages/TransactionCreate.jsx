@@ -14,6 +14,7 @@ import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
+import { InventoryWarehouseSelect, InventoryItemSelect } from '../components/InventoryMasterSelects.jsx';
 
 export default function TransactionCreate() {
   const nav = useNavigate();
@@ -145,18 +146,16 @@ export default function TransactionCreate() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <Select
+            <InventoryWarehouseSelect
               label="Source warehouse"
               value={form.sourceWarehouseId}
               onChange={(e) => setForm((s) => ({ ...s, sourceWarehouseId: e.target.value }))}
-              options={warehouseOptions}
               required={requiredSource()}
             />
-            <Select
+            <InventoryWarehouseSelect
               label="Destination warehouse"
               value={form.destWarehouseId}
               onChange={(e) => setForm((s) => ({ ...s, destWarehouseId: e.target.value }))}
-              options={warehouseOptions}
               required={requiredDest()}
             />
           </div>
@@ -178,11 +177,10 @@ export default function TransactionCreate() {
             {form.lines.map((line, idx) => (
               <div key={idx} className="rounded-lg border p-3">
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
-                  <Select
+                  <InventoryItemSelect
                     label="Item"
                     value={line.itemId}
                     onChange={(e) => setForm((s) => ({ ...s, lines: s.lines.map((l, i) => (i === idx ? { ...l, itemId: e.target.value } : l)) }))}
-                    options={itemOptions}
                     required
                   />
                   <Input

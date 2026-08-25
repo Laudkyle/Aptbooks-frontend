@@ -9,15 +9,6 @@ import {
   Dashboards,
   ForecastDetail,
   Forecasts,
-  InventoryBinNew,
-  InventoryCategoryNew,
-  InventoryItemNew,
-  InventoryReservationNew,
-  InventoryStockCountNew,
-  InventoryTransactionNew,
-  InventoryTransferNew,
-  InventoryUnitNew,
-  InventoryWarehouseNew,
   KPIs,
   ManagementReports,
   ProjectDetail,
@@ -43,94 +34,6 @@ export const planningRoutes = [
     ),
   },
 
-  {
-    path: ROUTES.inventoryCategoriesNew,
-    element: (
-      <RequirePermission any={[PERMISSIONS.inventoryCategoriesManage]}>
-        <Lazy>
-          <InventoryCategoryNew />
-        </Lazy>
-      </RequirePermission>
-    ),
-  },
-  {
-    path: ROUTES.inventoryUnitsNew,
-    element: (
-      <RequirePermission any={[PERMISSIONS.inventoryUnitsManage]}>
-        <Lazy>
-          <InventoryUnitNew />
-        </Lazy>
-      </RequirePermission>
-    ),
-  },
-  {
-    path: ROUTES.inventoryItemsNew,
-    element: (
-      <RequirePermission any={[PERMISSIONS.inventoryItemsManage]}>
-        <Lazy>
-          <InventoryItemNew />
-        </Lazy>
-      </RequirePermission>
-    ),
-  },
-  {
-    path: ROUTES.inventoryWarehousesNew,
-    element: (
-      <RequirePermission any={[PERMISSIONS.inventoryWarehousesManage]}>
-        <Lazy>
-          <InventoryWarehouseNew />
-        </Lazy>
-      </RequirePermission>
-    ),
-  },
-  {
-    path: ROUTES.inventoryTransactionsNew,
-    element: (
-      <RequirePermission
-        any={[PERMISSIONS.inventoryTransactionsManage]}
-      >
-        <Lazy>
-          <InventoryTransactionNew />
-        </Lazy>
-      </RequirePermission>
-    ),
-  },
-  {
-    path: ROUTES.inventoryStockCountsNew,
-    element: (
-      <RequirePermission
-        any={[PERMISSIONS.inventoryTransactionsManage]}
-      >
-        <Lazy>
-          <InventoryStockCountNew />
-        </Lazy>
-      </RequirePermission>
-    ),
-  },
-  {
-    path: ROUTES.inventoryBinsNew,
-    element: (
-      <RequirePermission any={[PERMISSIONS.inventoryWarehousesManage]}>
-        <Lazy><InventoryBinNew /></Lazy>
-      </RequirePermission>
-    ),
-  },
-  {
-    path: ROUTES.inventoryReservationsNew,
-    element: (
-      <RequirePermission any={[PERMISSIONS.inventoryReservationsManage]}>
-        <Lazy><InventoryReservationNew /></Lazy>
-      </RequirePermission>
-    ),
-  },
-  {
-    path: ROUTES.inventoryTransfersNew,
-    element: (
-      <RequirePermission any={[PERMISSIONS.inventoryTransfersManage]}>
-        <Lazy><InventoryTransferNew /></Lazy>
-      </RequirePermission>
-    ),
-  },
   {
     path: ROUTES.planningCenters("profit"),
     element: (

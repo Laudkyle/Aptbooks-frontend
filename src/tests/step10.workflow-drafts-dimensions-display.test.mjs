@@ -47,7 +47,7 @@ test('fixed asset dimensions use named option endpoints rather than manual IDs',
   const transfer = read('features/assets/pages/AssetTransfer.jsx');
   const api = read('features/assets/api/assets.api.js');
   assert.match(api, /listDimensionOptions/);
-  assert.match(create, /dimensionOptions/);
+  assert.match(create, /AssetDimensionSelect/);
   assert.match(create, /label="Location"/);
   assert.match(create, /label="Department"/);
   assert.match(create, /label="Cost center"/);

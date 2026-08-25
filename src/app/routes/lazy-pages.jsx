@@ -465,6 +465,8 @@ export const ReportApVendorStatement = lazy(() =>
 );
 
 // Phase 6 — Assets + Inventory
+export const AssetsOverview = lazy(() => import("../../features/assets/pages/AssetsOverview.jsx"));
+export const InventoryOverview = lazy(() => import("../../features/inventory/pages/InventoryOverview.jsx"));
 export const AssetRegister = lazy(() =>
   import("../../features/assets/pages/AssetRegister.jsx")
 );

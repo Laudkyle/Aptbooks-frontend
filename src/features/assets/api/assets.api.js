@@ -27,12 +27,19 @@ export function makeAssetsApi(http) {
       return http.delete(`/modules/assets/categories/${id}`).then((r) => r.data);
     },
 
+    getOverview() {
+      return http.get('/modules/assets/fixed-assets/overview').then((r) => r.data);
+    },
+
     // Fixed assets
     listFixedAssets(params) {
       return http.get(`/modules/assets/fixed-assets${qs(params)}`).then((r) => r.data);
     },
     listDimensionOptions() {
       return http.get('/modules/assets/fixed-assets/dimension-options').then((r) => r.data);
+    },
+    createDimension(payload) {
+      return http.post('/modules/assets/fixed-assets/dimensions', payload, { headers: ensureIdempotencyKey() }).then((r) => r.data);
     },
     createFixedAsset(payload) {
       return http.post('/modules/assets/fixed-assets', payload, { headers: ensureIdempotencyKey() }).then((r) => r.data);
@@ -68,6 +75,9 @@ export function makeAssetsApi(http) {
     },
 
     // Depreciation
+    listDepreciationRuns(params) {
+      return http.get(`/modules/assets/depreciation/runs${qs(params)}`).then((r) => r.data);
+    },
     listSchedules(params) {
       return http.get(`/modules/assets/depreciation/schedules${qs(params)}`).then((r) => r.data);
     },

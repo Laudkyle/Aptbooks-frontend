@@ -237,6 +237,7 @@ export const ROUTES = {
   reportTax: '/reports/tax',
 
   // Phase 6 — Assets
+  assetsHome: '/assets',
   assetsCategories: '/assets/categories',
   assetsCategoriesNew: '/assets/categories/new',
   assetsCategoryEdit: (id = ':id') => `/assets/categories/${id}/edit`,
@@ -253,6 +254,7 @@ export const ROUTES = {
   assetsDepreciation: '/assets/depreciation',
 
   // Phase 6 — Inventory
+  inventoryHome: '/inventory',
   inventoryItems: '/inventory/items',
   inventoryItemsNew: '/inventory/items/new',
   inventoryItemEdit: (id=':id')=>`/inventory/items/${id}/edit`,

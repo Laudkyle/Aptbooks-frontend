@@ -1,128 +1,17 @@
-import React, { useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Save } from 'lucide-react';
-
+import React,{useEffect,useMemo,useState} from 'react';
+import { useNavigate,useParams } from 'react-router-dom';
+import { useQuery,useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft, Calculator, Save, ShieldCheck } from 'lucide-react';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeAssetsApi } from '../api/assets.api.js';
-
+import { ROUTES } from '../../../app/constants/routes.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
-
-export default function DepreciationScheduleCreate() {
-  const { id } = useParams(); // asset id
-  const nav = useNavigate();
-  const qc = useQueryClient();
-  const { http } = useApi();
-  const assetsApi = useMemo(() => makeAssetsApi(http), [http]);
-
-  const [form, setForm] = useState({
-    method: 'straight_line',
-    usefulLifeMonths: '',
-    depreciationStartDate: '',
-    effectiveStartDate: '',
-    effectiveEndDate: '',
-    componentCode: ''
-  });
-
-  const [saving, setSaving] = useState(false);
-
-  async function onSubmit(e) {
-    e.preventDefault();
-    setSaving(true);
-    try {
-      const payload = {
-        assetId: id,
-        method: form.method || 'straight_line',
-        usefulLifeMonths: Number(form.usefulLifeMonths),
-        depreciationStartDate: form.depreciationStartDate || undefined,
-        effectiveStartDate: form.effectiveStartDate || undefined,
-        effectiveEndDate: form.effectiveEndDate ? form.effectiveEndDate : null,
-        componentCode: form.componentCode ? form.componentCode : null
-      };
-      await assetsApi.createDepreciationSchedule(payload);
-      await qc.invalidateQueries({ queryKey: ['assets.depr.schedules'] });
-      await qc.invalidateQueries({ queryKey: ['assets.fixedAsset', id] });
-      nav(-1);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  return (
-    <>
-      <PageHeader
-        title="New Depreciation Schedule"
-        subtitle="Create a depreciation schedule for this asset."
-        actions={
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" onClick={() => nav(-1)}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back
-            </Button>
-            <Button onClick={onSubmit} disabled={saving}>
-              <Save className="mr-2 h-4 w-4" />
-              Create
-            </Button>
-          </div>
-        }
-      />
-
-      <ContentCard>
-        <form className="grid grid-cols-1 gap-4 md:grid-cols-2" onSubmit={onSubmit}>
-          <Select
-            label="Method"
-            value={form.method}
-            onChange={(e) => setForm((s) => ({ ...s, method: e.target.value }))}
-            options={[{ value: 'straight_line', label: 'Straight line' }]}
-          />
-          <Input
-            label="Useful life (months)"
-            type="number"
-            min="1"
-            value={form.usefulLifeMonths}
-            onChange={(e) => setForm((s) => ({ ...s, usefulLifeMonths: e.target.value }))}
-            required
-          />
-
-          <Input
-            label="Depreciation start date (optional)"
-            type="date"
-            value={form.depreciationStartDate}
-            onChange={(e) => setForm((s) => ({ ...s, depreciationStartDate: e.target.value }))}
-          />
-          <Input
-            label="Effective start date (optional)"
-            type="date"
-            value={form.effectiveStartDate}
-            onChange={(e) => setForm((s) => ({ ...s, effectiveStartDate: e.target.value }))}
-          />
-
-          <Input
-            label="Effective end date (optional)"
-            type="date"
-            value={form.effectiveEndDate}
-            onChange={(e) => setForm((s) => ({ ...s, effectiveEndDate: e.target.value }))}
-          />
-          <Input
-            label="Component code (optional)"
-            value={form.componentCode}
-            onChange={(e) => setForm((s) => ({ ...s, componentCode: e.target.value }))}
-          />
-
-          <div className="md:col-span-2 flex justify-end gap-2 pt-2">
-            <Button type="button" variant="ghost" onClick={() => nav(-1)}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={saving}>
-              Create schedule
-            </Button>
-          </div>
-        </form>
-      </ContentCard>
-    </>
-  );
-}
+export default function DepreciationScheduleCreate(){const{id}=useParams();const nav=useNavigate();const qc=useQueryClient();const{http}=useApi();const api=useMemo(()=>makeAssetsApi(http),[http]);const assetQ=useQuery({queryKey:['assets.fixedAsset',id],queryFn:()=>api.getFixedAsset(id),enabled:!!id});const asset=assetQ.data?.asset;const[form,setForm]=useState({method:'straight_line',usefulLifeMonths:'',effectiveStartDate:'',effectiveEndDate:'',componentCode:'',basisAmount:'',residualValue:'0',depreciationConvention:'full_month',decliningRatePercent:''});const[saving,setSaving]=useState(false);
+ useEffect(()=>{if(!asset)return;setForm(s=>({...s,method:asset.default_depreciation_method||'straight_line',usefulLifeMonths:String(asset.default_useful_life_months||''),effectiveStartDate:String(asset.in_service_date||asset.acquisition_date||'').slice(0,10),basisAmount:String(asset.cost||''),residualValue:String(asset.salvage_value||'0'),depreciationConvention:asset.default_depreciation_convention||'full_month',decliningRatePercent:asset.default_declining_rate_percent==null?'':String(asset.default_declining_rate_percent)}));},[asset]);
+ async function submit(e){e.preventDefault();setSaving(true);try{await api.createSchedule({assetId:id,method:form.method,usefulLifeMonths:Number(form.usefulLifeMonths),effectiveStartDate:form.effectiveStartDate,effectiveEndDate:form.effectiveEndDate||null,componentCode:form.componentCode.trim()||null,basisAmount:String(form.basisAmount),residualValue:String(form.residualValue||0),depreciationConvention:form.depreciationConvention,decliningRatePercent:form.method==='reducing_balance'?Number(form.decliningRatePercent):null});await Promise.all([qc.invalidateQueries({queryKey:['assets.fixedAsset',id]}),qc.invalidateQueries({queryKey:['assets.depreciation.schedules']})]);nav(ROUTES.assetsAssetDetail(id));}finally{setSaving(false);}}
+ const component=Boolean(form.componentCode.trim());const ready=Number(form.usefulLifeMonths)>0&&form.effectiveStartDate&&Number(form.basisAmount)>0&&Number(form.residualValue)>=0&&Number(form.residualValue)<=Number(form.basisAmount)&&(!component||form.basisAmount)&& (form.method!=='reducing_balance'||Number(form.decliningRatePercent)>0);
+ return <div className="space-y-5"><PageHeader title="New depreciation schedule" subtitle={asset?`${asset.code} · ${asset.name}`:'Configure an auditable depreciation policy.'} actions={<Button variant="ghost" onClick={()=>nav(-1)}><ArrowLeft className="mr-2 h-4 w-4"/>Back</Button>}/><form onSubmit={submit} className="grid gap-5 xl:grid-cols-[1.1fr_.9fr]"><ContentCard title="Schedule policy"><div className="grid gap-4 md:grid-cols-2"><Input label="Component code (optional)" value={form.componentCode} onChange={e=>setForm(s=>({...s,componentCode:e.target.value}))} placeholder="e.g. ENGINE"/><Input label="Depreciable basis" type="number" min="0.01" step="0.01" value={form.basisAmount} onChange={e=>setForm(s=>({...s,basisAmount:e.target.value}))} required/><Input label="Residual value" type="number" min="0" step="0.01" value={form.residualValue} onChange={e=>setForm(s=>({...s,residualValue:e.target.value}))}/><Input label="Useful life (months)" type="number" min="1" max="1200" value={form.usefulLifeMonths} onChange={e=>setForm(s=>({...s,usefulLifeMonths:e.target.value}))} required/><Select label="Method" value={form.method} onChange={e=>setForm(s=>({...s,method:e.target.value}))} options={[{value:'straight_line',label:'Straight line'},{value:'reducing_balance',label:'Reducing balance'}]}/><Select label="Convention" value={form.depreciationConvention} onChange={e=>setForm(s=>({...s,depreciationConvention:e.target.value}))} options={[{value:'full_month',label:'Full month'},{value:'daily_prorata',label:'Daily pro-rata'}]}/>{form.method==='reducing_balance'?<Input label="Annual reducing rate (%)" type="number" min="0.000001" max="100" step="0.01" value={form.decliningRatePercent} onChange={e=>setForm(s=>({...s,decliningRatePercent:e.target.value}))} required/>:null}<Input label="Effective start" type="date" value={form.effectiveStartDate} onChange={e=>setForm(s=>({...s,effectiveStartDate:e.target.value}))} required/><Input label="Effective end (optional)" type="date" value={form.effectiveEndDate} onChange={e=>setForm(s=>({...s,effectiveEndDate:e.target.value}))}/></div></ContentCard><div className="space-y-5"><ContentCard title="Control summary"><div className="space-y-3 text-sm"><div className="flex justify-between"><span className="text-slate-500">Asset cost</span><strong>{asset?.cost||'—'}</strong></div><div className="flex justify-between"><span className="text-slate-500">Schedule basis</span><strong>{form.basisAmount||'—'}</strong></div><div className="flex justify-between"><span className="text-slate-500">Residual</span><strong>{form.residualValue||'0'}</strong></div><div className="flex justify-between"><span className="text-slate-500">Component</span><strong>{form.componentCode||'Whole asset'}</strong></div></div><div className="mt-4 flex gap-2 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-600"><Calculator className="mt-0.5 h-4 w-4 shrink-0"/>Each component carries its own basis. AptBooks prevents overlapping schedules for the same component and prevents total component basis from exceeding the asset's gross book value.</div></ContentCard><ContentCard title="Audit behavior"><div className="flex gap-2 text-sm leading-6 text-slate-600"><ShieldCheck className="mt-1 h-4 w-4 shrink-0 text-emerald-600"/>Once this schedule has posted depreciation, its economic terms become immutable; corrections happen by controlled reversal/new schedule rather than rewriting history.</div></ContentCard></div><div className="xl:col-span-2 flex justify-end gap-2"><Button type="button" variant="ghost" onClick={()=>nav(-1)}>Cancel</Button><Button type="submit" loading={saving} disabled={!ready||saving}><Save className="mr-2 h-4 w-4"/>Create schedule</Button></div></form></div>}

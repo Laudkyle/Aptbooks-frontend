@@ -12,6 +12,7 @@ import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
+import { AssetDimensionSelect } from '../components/AssetMasterSelects.jsx';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 
 export default function AssetTransfer() {
@@ -71,8 +72,8 @@ export default function AssetTransfer() {
       <ContentCard>
         <form className="grid grid-cols-1 gap-4 md:grid-cols-2" onSubmit={onSubmit}>
           <Input label="Event date" type="date" value={form.eventDate} onChange={(e)=>setForm(s=>({...s, eventDate:e.target.value}))} required />
-<Select label="To location" value={form.toLocationId} onChange={(e)=>setForm(s=>({...s, toLocationId:e.target.value}))} options={dimensionOptions('locations')} />
-<Select label="To department" value={form.toDepartmentId} onChange={(e)=>setForm(s=>({...s, toDepartmentId:e.target.value}))} options={dimensionOptions('departments')} />
+<AssetDimensionSelect type="location" label="To location" value={form.toLocationId} onChange={(e)=>setForm(s=>({...s, toLocationId:e.target.value}))} />
+<AssetDimensionSelect type="department" label="To department" value={form.toDepartmentId} onChange={(e)=>setForm(s=>({...s, toDepartmentId:e.target.value}))} />
 <Select label="To cost center" value={form.toCostCenterId} onChange={(e)=>setForm(s=>({...s, toCostCenterId:e.target.value}))} options={dimensionOptions('costCenters')} />
 <Input label="Reference (optional)" value={form.reference} onChange={(e)=>setForm(s=>({...s, reference:e.target.value}))} />
 <Textarea className="md:col-span-2" label="Memo (optional)" value={form.memo} onChange={(e)=>setForm(s=>({...s, memo:e.target.value}))} />

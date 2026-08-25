@@ -11,7 +11,7 @@ import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
-import { Select } from '../../../shared/components/ui/Select.jsx';
+import { InventoryWarehouseSelect } from '../components/InventoryMasterSelects.jsx';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 
 export default function StockCountCreate() {
@@ -77,7 +77,7 @@ export default function StockCountCreate() {
 
       <ContentCard>
         <form className="grid grid-cols-1 gap-4 md:grid-cols-2" onSubmit={onSubmit}>
-          <Select label="Warehouse" value={form.warehouseId} onChange={(e) => setForm((s) => ({ ...s, warehouseId: e.target.value }))} options={warehouseOptions} required />
+          <InventoryWarehouseSelect label="Warehouse" value={form.warehouseId} onChange={(e) => setForm((s) => ({ ...s, warehouseId: e.target.value }))} required />
           <Input label="Count date" type="date" value={form.countDate} onChange={(e) => setForm((s) => ({ ...s, countDate: e.target.value }))} required />
 
           <Input label="Reference (optional)" value={form.reference} onChange={(e) => setForm((s) => ({ ...s, reference: e.target.value }))} />

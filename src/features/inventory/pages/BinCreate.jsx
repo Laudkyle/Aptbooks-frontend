@@ -10,6 +10,7 @@ import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
+import { InventoryWarehouseSelect } from '../components/InventoryMasterSelects.jsx';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 
 export default function BinCreate() {
@@ -23,7 +24,7 @@ export default function BinCreate() {
     <PageHeader title="New Bin" subtitle="Create a warehouse bin or shelf location." actions={<div className="flex gap-2"><Button variant="ghost" onClick={()=>nav(-1)}><ArrowLeft className="mr-2 h-4 w-4" />Back</Button><Button onClick={onSubmit}><Save className="mr-2 h-4 w-4" />Create</Button></div>} />
     <ContentCard>
       <form className="grid grid-cols-1 gap-4 md:grid-cols-2" onSubmit={onSubmit}>
-        <Select label="Warehouse" value={form.warehouseId} onChange={(e)=>setForm(s=>({...s, warehouseId:e.target.value}))} options={[{value:'',label:'Select warehouse'}, ...warehouseRows.map(w=>({value:w.id,label:`${w.code} - ${w.name}`}))]} required />
+        <InventoryWarehouseSelect label="Warehouse" value={form.warehouseId} onChange={(e)=>setForm(s=>({...s, warehouseId:e.target.value}))} required />
         <Select label="Status" value={form.status} onChange={(e)=>setForm(s=>({...s, status:e.target.value}))} options={[{value:'active',label:'Active'},{value:'inactive',label:'Inactive'}]} />
         <Input label="Code" value={form.code} onChange={(e)=>setForm(s=>({...s, code:e.target.value}))} required />
         <Input label="Name" value={form.name} onChange={(e)=>setForm(s=>({...s, name:e.target.value}))} required />

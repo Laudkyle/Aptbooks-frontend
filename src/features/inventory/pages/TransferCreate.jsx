@@ -13,16 +13,15 @@ import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { Table } from '../../../shared/components/ui/Table.jsx';
+import { InventoryWarehouseSelect, InventoryItemSelect } from '../components/InventoryMasterSelects.jsx';
 
 export default function TransferCreate(){
  const nav=useNavigate(); const qc=useQueryClient(); const toast=useToast(); const { http }=useApi(); const api=useMemo(()=>makeInventoryApi(http),[http]); const periodsApi=useMemo(()=>makePeriodsApi(http), [http]);
  const [form,setForm]=useState({ periodId:'', requestDate:'', sourceWarehouseId:'', destWarehouseId:'', reference:'', memo:'', lines:[{ itemId:'', quantity:'', notes:'' }] });
  const { data: periods } = useQuery({ queryKey:['accounting.periods.transfer'], queryFn:()=> periodsApi.list({ status:'open', pageSize:100 }) });
  const { data: warehouses }=useQuery({ queryKey:['inventory.warehouses'], queryFn:()=>api.listWarehouses() });
- const { data: items }=useQuery({ queryKey:['inventory.items'], queryFn:()=>api.listItems() });
  const periodRows = Array.isArray(periods?.items) ? periods.items : Array.isArray(periods) ? periods : periods?.rows ?? [];
  const whRows = Array.isArray(warehouses?.items) ? warehouses.items : Array.isArray(warehouses) ? warehouses : warehouses?.rows ?? [];
- const itemRows = Array.isArray(items?.items) ? items.items : Array.isArray(items) ? items : items?.rows ?? [];
  const updateLine=(idx, patch)=> setForm(s=>({...s, lines:s.lines.map((line,i)=> i===idx ? {...line, ...patch} : line)}));
  const addLine=()=> setForm(s=>({...s, lines:[...s.lines,{ itemId:'', quantity:'', notes:'' }]}));
  const removeLine=(idx)=> setForm(s=>({...s, lines:s.lines.filter((_,i)=>i!==idx)}));
@@ -31,14 +30,14 @@ export default function TransferCreate(){
  <div className='grid grid-cols-1 gap-4'><ContentCard><form className='grid grid-cols-1 gap-4 md:grid-cols-2' onSubmit={onSubmit}>
  <Select label='Open Period' value={form.periodId} onChange={(e)=>setForm(s=>({...s, periodId:e.target.value}))} options={[{value:'',label:'Select period'}, ...periodRows.map(p=>({value:p.id,label:`${p.code || p.name || p.period_code || p.id}`}))]} required />
  <Input label='Request Date' type='date' value={form.requestDate} onChange={(e)=>setForm(s=>({...s, requestDate:e.target.value}))} required />
- <Select label='Source Warehouse' value={form.sourceWarehouseId} onChange={(e)=>setForm(s=>({...s, sourceWarehouseId:e.target.value}))} options={[{value:'',label:'Select warehouse'}, ...whRows.map(w=>({value:w.id,label:`${w.code} - ${w.name}`}))]} required />
- <Select label='Destination Warehouse' value={form.destWarehouseId} onChange={(e)=>setForm(s=>({...s, destWarehouseId:e.target.value}))} options={[{value:'',label:'Select warehouse'}, ...whRows.map(w=>({value:w.id,label:`${w.code} - ${w.name}`}))]} required />
+ <InventoryWarehouseSelect label='Source Warehouse' value={form.sourceWarehouseId} onChange={(e)=>setForm(s=>({...s, sourceWarehouseId:e.target.value}))} required />
+ <InventoryWarehouseSelect label='Destination Warehouse' value={form.destWarehouseId} onChange={(e)=>setForm(s=>({...s, destWarehouseId:e.target.value}))} required />
  <Input label='Reference' value={form.reference} onChange={(e)=>setForm(s=>({...s, reference:e.target.value}))} />
  <Textarea className='md:col-span-2' label='Memo' value={form.memo} onChange={(e)=>setForm(s=>({...s, memo:e.target.value}))} />
  </form></ContentCard>
  <ContentCard><div className='mb-3 flex items-center justify-between'><div className='font-semibold text-sm'>Lines</div><Button variant='secondary' onClick={addLine}><Plus className='mr-2 h-4 w-4' />Add line</Button></div>
  <Table rows={form.lines.map((l,idx)=>({...l,_idx:idx}))} columns={[
-  { header:'Item', accessorKey:'itemId', cell:({row})=><select className='w-full rounded-xl border px-3 py-2 text-sm' value={row.original.itemId} onChange={(e)=>updateLine(row.original._idx,{ itemId:e.target.value })}><option value=''>Select item</option>{itemRows.map(i=><option key={i.id} value={i.id}>{`${i.sku || i.code || i.id} - ${i.name}`}</option>)}</select> },
+  { header:'Item', accessorKey:'itemId', cell:({row})=><div className='min-w-64'><InventoryItemSelect value={row.original.itemId} onChange={(e)=>updateLine(row.original._idx,{ itemId:e.target.value })} /></div> },
   { header:'Quantity', accessorKey:'quantity', cell:({row})=><input className='w-32 rounded-xl border px-3 py-2 text-sm' type='number' min='0' step='0.000001' value={row.original.quantity} onChange={(e)=>updateLine(row.original._idx,{ quantity:e.target.value })} /> },
   { header:'Notes', accessorKey:'notes', cell:({row})=><input className='w-full rounded-xl border px-3 py-2 text-sm' value={row.original.notes} onChange={(e)=>updateLine(row.original._idx,{ notes:e.target.value })} /> },
   { header:'', accessorKey:'_idx', cell:({row})=><Button variant='ghost' onClick={()=>removeLine(row.original._idx)} disabled={form.lines.length===1}><Trash2 className='h-4 w-4' /></Button> },

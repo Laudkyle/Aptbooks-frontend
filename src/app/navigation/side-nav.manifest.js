@@ -236,55 +236,12 @@ export const SIDE_NAV_GROUPS = [
   },
   { label: "ASSETS & INVENTORY", major: false, section: "OPERATIONS",
     anyGroups: [
-      [PERMISSIONS.partnersRead, PERMISSIONS.partnersManage, PERMISSIONS.transactionsInvoiceRead, PERMISSIONS.transactionsBillRead, PERMISSIONS.collectionsRead, PERMISSIONS.reportingArRead],
-      [PERMISSIONS.assetsFixedAssetsRead, PERMISSIONS.inventoryItemsRead, PERMISSIONS.inventoryTransactionsRead],
+      [PERMISSIONS.assetsFixedAssetsRead, PERMISSIONS.assetsFixedAssetsManage, PERMISSIONS.assetsCategoriesRead, PERMISSIONS.assetsCategoriesManage, PERMISSIONS.assetsDepreciationRun],
+      [PERMISSIONS.inventoryItemsRead, PERMISSIONS.inventoryItemsManage, PERMISSIONS.inventoryWarehousesRead, PERMISSIONS.inventoryTransactionsRead, PERMISSIONS.inventoryReservationsRead, PERMISSIONS.inventoryTransfersRead],
     ],
     items: [
-      { to: ROUTES.assetsCategories, routeKey: "assetsCategories", icon: FolderTree, label: "Asset Categories", routeAny: [PERMISSIONS.assetsCategoriesRead, PERMISSIONS.assetsCategoriesManage], anyGroups: [
-        [PERMISSIONS.assetsCategoriesRead, PERMISSIONS.assetsCategoriesManage],
-      ] },
-      { to: ROUTES.assetsRegister, routeKey: "assetsRegister", icon: Database, label: "Fixed Assets", routeAny: [PERMISSIONS.assetsFixedAssetsRead, PERMISSIONS.assetsFixedAssetsManage], anyGroups: [
-        [PERMISSIONS.assetsFixedAssetsRead, PERMISSIONS.assetsFixedAssetsManage],
-      ] },
-      { to: ROUTES.assetsDepreciation, routeKey: "assetsDepreciation", icon: TrendingDown, label: "Depreciation", routeAny: [PERMISSIONS.assetsDepreciationRun, PERMISSIONS.assetsFixedAssetsRead], anyGroups: [
-        [PERMISSIONS.assetsFixedAssetsRead, PERMISSIONS.assetsFixedAssetsManage],
-      ] },
-      { to: ROUTES.inventoryCategories, routeKey: "inventoryCategories", icon: Folders, label: "Item Categories", routeAny: [PERMISSIONS.inventoryCategoriesRead, PERMISSIONS.inventoryCategoriesManage], anyGroups: [
-        [PERMISSIONS.inventoryCategoriesRead, PERMISSIONS.inventoryCategoriesManage],
-      ] },
-      { to: ROUTES.inventoryUnits, routeKey: "inventoryUnits", icon: Ruler, label: "Units", routeAny: [PERMISSIONS.inventoryUnitsRead, PERMISSIONS.inventoryUnitsManage], anyGroups: [
-        [PERMISSIONS.inventoryUnitsRead, PERMISSIONS.inventoryUnitsManage],
-      ] },
-      { to: ROUTES.inventoryItems, routeKey: "inventoryItems", icon: Package, label: "Items", routeAny: [PERMISSIONS.inventoryItemsRead, PERMISSIONS.inventoryItemsManage], anyGroups: [
-        [PERMISSIONS.inventoryItemsRead, PERMISSIONS.inventoryItemsManage],
-      ] },
-      { to: ROUTES.inventoryWarehouses, routeKey: "inventoryWarehouses", icon: Warehouse, label: "Warehouses", routeAny: [PERMISSIONS.inventoryWarehousesRead, PERMISSIONS.inventoryWarehousesManage], anyGroups: [
-        [PERMISSIONS.inventoryWarehousesRead, PERMISSIONS.inventoryWarehousesManage],
-      ] },
-      { to: ROUTES.inventoryTransactions, routeKey: "inventoryTransactions", icon: ArrowLeftRight, label: "Inventory Txns", routeAny: [PERMISSIONS.inventoryTransactionsRead, PERMISSIONS.inventoryTransactionsManage, PERMISSIONS.inventoryTransactionsApprove, PERMISSIONS.inventoryTransactionsPost], anyGroups: [
-        [PERMISSIONS.inventoryTransactionsRead, PERMISSIONS.inventoryTransactionsManage],
-      ] },
-      { to: ROUTES.inventoryStockCounts, routeKey: "inventoryStockCounts", icon: ClipboardList, label: "Stock Counts", routeAny: [PERMISSIONS.inventoryTransactionsRead, PERMISSIONS.inventoryTransactionsManage, PERMISSIONS.inventoryTransactionsApprove, PERMISSIONS.inventoryTransactionsPost], anyGroups: [
-        [PERMISSIONS.inventoryTransactionsRead, PERMISSIONS.inventoryTransactionsManage],
-      ] },
-      { to: ROUTES.inventoryReports, routeKey: "inventoryReports", icon: BarChart4, label: "Inventory Reports", routeAny: [PERMISSIONS.inventoryTransactionsRead, PERMISSIONS.inventoryTransactionsManage], anyGroups: [
-        [PERMISSIONS.inventoryTransactionsRead, PERMISSIONS.inventoryTransactionsManage],
-      ] },
-      { to: ROUTES.inventoryBins, routeKey: "inventoryBins", icon: Folders, label: "Warehouse Bins", routeAny: [PERMISSIONS.inventoryWarehousesRead, PERMISSIONS.inventoryWarehousesManage], anyGroups: [
-        [PERMISSIONS.inventoryWarehousesRead, PERMISSIONS.inventoryWarehousesManage],
-      ] },
-      { to: ROUTES.inventoryReservations, routeKey: "inventoryReservations", icon: Package, label: "Reservations", routeAny: [PERMISSIONS.inventoryReservationsRead, PERMISSIONS.inventoryReservationsManage], anyGroups: [
-        [PERMISSIONS.inventoryReservationsRead, PERMISSIONS.inventoryReservationsManage],
-      ] },
-      { to: ROUTES.inventoryTransfers, routeKey: "inventoryTransfers", icon: ArrowLeftRight, label: "Transfers", routeAny: [PERMISSIONS.inventoryTransfersRead, PERMISSIONS.inventoryTransfersManage, PERMISSIONS.inventoryTransfersApprove, PERMISSIONS.inventoryTransfersPost], anyGroups: [
-        [PERMISSIONS.inventoryTransfersRead, PERMISSIONS.inventoryTransfersManage, PERMISSIONS.inventoryTransfersApprove, PERMISSIONS.inventoryTransfersPost],
-      ] },
-      { to: ROUTES.inventoryTraceability, routeKey: "inventoryTraceability", icon: ClipboardList, label: "Traceability", routeAny: [PERMISSIONS.inventoryTraceabilityRead, PERMISSIONS.inventoryTraceabilityManage], anyGroups: [
-        [PERMISSIONS.inventoryTraceabilityRead, PERMISSIONS.inventoryTraceabilityManage],
-      ] },
-      { to: ROUTES.inventoryReorder, routeKey: "inventoryReorder", icon: BarChart4, label: "Reorder", routeAny: [PERMISSIONS.inventoryReorderRead, PERMISSIONS.inventoryReorderManage], anyGroups: [
-        [PERMISSIONS.inventoryReorderRead, PERMISSIONS.inventoryReorderManage],
-      ] },
+      { to: ROUTES.assetsHome, routeKey: "assetsHome", icon: Database, label: "Assets", routeAny: [PERMISSIONS.assetsFixedAssetsRead, PERMISSIONS.assetsFixedAssetsManage, PERMISSIONS.assetsCategoriesRead, PERMISSIONS.assetsCategoriesManage, PERMISSIONS.assetsDepreciationRun], anyGroups: [[PERMISSIONS.assetsFixedAssetsRead, PERMISSIONS.assetsFixedAssetsManage, PERMISSIONS.assetsCategoriesRead, PERMISSIONS.assetsCategoriesManage, PERMISSIONS.assetsDepreciationRun]] },
+      { to: ROUTES.inventoryHome, routeKey: "inventoryHome", icon: Package, label: "Inventory", routeAny: [PERMISSIONS.inventoryItemsRead, PERMISSIONS.inventoryItemsManage, PERMISSIONS.inventoryWarehousesRead, PERMISSIONS.inventoryTransactionsRead, PERMISSIONS.inventoryReservationsRead, PERMISSIONS.inventoryTransfersRead, PERMISSIONS.inventoryTraceabilityRead, PERMISSIONS.inventoryReorderRead], anyGroups: [[PERMISSIONS.inventoryItemsRead, PERMISSIONS.inventoryItemsManage, PERMISSIONS.inventoryWarehousesRead, PERMISSIONS.inventoryTransactionsRead, PERMISSIONS.inventoryReservationsRead, PERMISSIONS.inventoryTransfersRead, PERMISSIONS.inventoryTraceabilityRead, PERMISSIONS.inventoryReorderRead]] },
     ],
   },
   { label: "REPORTING", major: false, section: "OPERATIONS",
