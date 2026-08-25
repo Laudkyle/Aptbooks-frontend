@@ -148,13 +148,13 @@ export function makeGhanaComplianceApi(http) {
     },
 
     async listGhanaWithholdingRemittances(query = {}) {
-      const response = await http.get(endpoints.accounting.tax.withholdingRemittances(query));
+      const response = await http.get(endpoints.accounting.tax.ghanaWithholdingRemittances(query));
       return response.data.data;
     },
 
     async createGhanaWithholdingRemittance(payload) {
       const response = await http.post(
-        endpoints.accounting.tax.ghanaWithholdingRemittances,
+        endpoints.accounting.tax.ghanaWithholdingRemittances({}),
         payload,
         { headers: ensureIdempotencyKey() },
       );

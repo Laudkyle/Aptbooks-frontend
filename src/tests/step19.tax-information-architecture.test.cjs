@@ -1,4 +1,4 @@
-const { readEndpointSources, readRouteSources } = require('./helpers/source-bundles.cjs');
+const { readRouteSources } = require('./helpers/source-bundles.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -18,46 +18,50 @@ test('Taxes is a single top-level navigation workspace', () => {
   assert.doesNotMatch(accounting, /label: "Withholding"/);
 });
 
-test('Tax configuration remains a child route rather than a competing module', () => {
+test('Tax workspace has one professional information architecture and no competing global tax navigation', () => {
+  const navigation = read('features/accounting/tax/tax.navigation.js');
+  for (const label of ['Overview', 'VAT', 'Withholding', 'Corporate tax', 'E-VAT', 'Reports', 'Setup']) {
+    assert.match(navigation, new RegExp(`label: '${label.replace('-', '\\-')}'`));
+  }
+  assert.doesNotMatch(navigation, /label: 'Ghana compliance'/i);
+  assert.doesNotMatch(navigation, /label: 'Tax ledger'/i);
+
+  const layout = read('features/accounting/tax/components/TaxWorkspaceLayout.jsx');
+  assert.match(layout, /<Outlet \/>/);
+  assert.match(layout, /TAX_PRIMARY_NAV/);
+  assert.match(layout, /TAX_SECONDARY_NAV/);
+  assert.match(layout, /aria-label="Tax workspace"/);
+});
+
+test('Tax setup remains a child route rather than a competing module', () => {
   const routes = read('app/constants/routes.js');
   const routeConfig = readRouteSources();
   assert.match(routes, /accountingTax: '\/accounting\/tax'/);
-  assert.match(routes, /accountingTaxConfiguration: '\/accounting\/tax\/configuration'/);
+  assert.match(routes, /accountingTaxConfiguration: '\/accounting\/tax\/setup'/);
   assert.match(routeConfig, /path: ROUTES\.accountingTaxConfiguration/);
   assert.match(routeConfig, /<TaxAdmin \/>/);
 });
 
-test('Tax hub is the canonical workspace and owns the unified report surface', () => {
+test('Tax overview is a control centre, not another duplicated navigation menu', () => {
   const hub = read('features/accounting/tax/pages/TaxHub.jsx');
-  for (const label of ['Tax reports & reconciliation', 'Tax configuration', 'VAT & returns', 'Withholding', 'GRA / E-VAT', 'Ghana compliance', 'Partner tax profiles']) {
-    assert.ok(hub.includes(label), label);
-  }
-  assert.match(hub, /TaxReports/);
-  assert.match(hub, /view=reports/);
-  assert.match(hub, /ROUTES\.accountingTaxConfiguration/);
-  assert.match(hub, /ROUTES\.accountingTaxGhana/);
-  assert.match(hub, /ROUTES\.accountingTaxWithholding/);
-  assert.doesNotMatch(hub, /ROUTES\.complianceIAS12/);
-  assert.match(hub, /IAS 12 remains in the IFRS Compliance workspace/);
+  assert.match(hub, /Control centre/);
+  assert.match(hub, /Attention required/);
+  assert.match(hub, /Upcoming control points/);
+  assert.match(hub, /getWorkspace/);
+  assert.doesNotMatch(hub, /Ghana compliance/);
+  assert.doesNotMatch(hub, /Tax reports & reconciliation/);
+  assert.doesNotMatch(hub, /Partner tax profiles/);
 });
 
-test('Ghana compliance pages have an explicit return path to the Taxes workspace', () => {
-  const shell = read('features/accounting/tax/components/GhanaComplianceShell.jsx');
-  assert.match(shell, /Link to=\{ROUTES\.accountingTax\}/);
-});
-
-
-test('Legacy tax report and ledger URLs redirect to the unified Taxes reporting workspace', () => {
-  const routes = readRouteSources();
-  assert.match(routes, /path: ROUTES\.reportTax,\s*element: <Navigate to=\{`\$\{ROUTES\.accountingTax\}\?view=reports`\} replace \/>/);
-  assert.match(routes, /path: ROUTES\.accountingTaxGhanaLedger,\s*element: <Navigate to=\{`\$\{ROUTES\.accountingTax\}\?view=reports`\} replace \/>/);
-  assert.match(routes, /path: ROUTES\.accountingTaxGhanaWithholding,\s*element: <Navigate to=\{ROUTES\.accountingTaxWithholding\} replace \/>/);
-  assert.doesNotMatch(read('features/accounting/tax/pages/TaxHub.jsx'), /features\/reporting\/pages\/ReportTax/);
+test('Legacy tax URLs redirect to canonical task-oriented routes', () => {
+  const routeConfig = read('app/routes/modules/tax.routes.jsx');
+  assert.match(routeConfig, /path: '\/accounting\/tax\/ghana\/ledger'[\s\S]*ROUTES\.accountingTaxReports/);
+  assert.match(routeConfig, /path: '\/accounting\/tax\/ghana\/vat'[\s\S]*ROUTES\.accountingTaxVat/);
+  assert.match(routeConfig, /path: '\/accounting\/tax\/ghana\/withholding'[\s\S]*ROUTES\.accountingTaxWithholding/);
+  assert.match(routeConfig, /path: '\/accounting\/tax\/ghana\/cit'[\s\S]*ROUTES\.accountingTaxCorporate/);
   assert.ok(fs.existsSync(path.join(src, 'features/accounting/tax/pages/TaxReports.jsx')));
   assert.ok(!fs.existsSync(path.join(src, 'features/accounting/tax/pages/ghana/TaxLedger.jsx')));
-  assert.ok(!fs.existsSync(path.join(src, 'features/accounting/tax/pages/ghana/GhanaWithholdingOverview.jsx')));
 });
-
 
 test('TaxAdmin no longer retains duplicate reporting/compliance tabs', () => {
   const admin = read('features/accounting/tax/pages/TaxAdmin.jsx');

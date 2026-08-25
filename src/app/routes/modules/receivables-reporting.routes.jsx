@@ -75,6 +75,6 @@ export const receivablesReportingRoutes = [
   },
   {
     path: ROUTES.reportTax,
-    element: <Navigate to={`${ROUTES.accountingTax}?view=reports`} replace />,
+    element: <Navigate to={ROUTES.accountingTaxReports} replace />,
   },
 ];

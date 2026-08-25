@@ -127,9 +127,9 @@ export function resolveSearchResultPath(result) {
     case 'contract':
       return ROUTES.complianceIFRS15ContractDetail(result.id);
     case 'withholding_remittance':
-      return ROUTES.accountingTaxWithholdingRemittanceDetail(result.id);
+      return ROUTES.accountingTaxWithholdingRemittances;
     case 'withholding_certificate':
-      return ROUTES.accountingTaxWithholdingCertificateDetail(result.id);
+      return ROUTES.accountingTaxWithholdingCertificates;
     case 'document':
       return documentEntityPath(result.meta?.entityType, result.meta?.entityId, result.id);
     default:

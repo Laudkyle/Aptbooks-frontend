@@ -107,6 +107,7 @@ export const accountingEndpoints = {
       versions: "/core/accounting/policy/versions",
     },
     tax: {
+      workspace: "/core/accounting/tax/workspace",
       jurisdictions: "/core/accounting/tax/jurisdictions",
       jurisdictionUpdate: (id) => `/core/accounting/tax/jurisdictions/${id}`,
       jurisdictionDelete: (id) => `/core/accounting/tax/jurisdictions/${id}`,
@@ -174,7 +175,7 @@ export const accountingEndpoints = {
       ghanaWithholdingReturn: (id) => `/core/accounting/tax/ghana/withholding/returns/${id}`,
       ghanaWithholdingReturnFinalize: (id) => `/core/accounting/tax/ghana/withholding/returns/${id}/finalize`,
       ghanaWithholdingReturnFiled: (id) => `/core/accounting/tax/ghana/withholding/returns/${id}/filed`,
-      ghanaWithholdingRemittances: `/core/accounting/tax/ghana/withholding/remittances`,
+      ghanaWithholdingRemittances: (qs) => `/core/accounting/tax/ghana/withholding/remittances?${new URLSearchParams(qs ?? {}).toString()}`,
       ghanaWithholdingRemittancePost: (id) => `/core/accounting/tax/ghana/withholding/remittances/${id}/post`,
       ghanaWithholdingRemittanceVoid: (id) => `/core/accounting/tax/ghana/withholding/remittances/${id}/void`,
       ghanaVatRegistrationMonitor: (qs) => `/core/accounting/tax/ghana/vat/registration-monitor?${new URLSearchParams(qs ?? {}).toString()}`,

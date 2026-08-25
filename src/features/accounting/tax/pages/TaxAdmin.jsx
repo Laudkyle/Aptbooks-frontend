@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
 import {
   Bot,
   Globe2,
@@ -29,7 +28,6 @@ import { DataTable } from "../../../../shared/components/data/DataTable.jsx";
 import { useToast } from "../../../../shared/components/ui/Toast.jsx";
 import { qk } from "../../../../shared/query/keys.js";
 import { normalizeRows } from "../../../../shared/tax/frontendTax.js";
-import { ROUTES } from "../../../../app/constants/routes.js";
 
 function formatLabel(value) {
   return String(value ?? "")
@@ -75,7 +73,6 @@ export default function TaxAdmin() {
   const coaApi = useMemo(() => makeCoaApi(http), [http]);
   const qc = useQueryClient();
   const toast = useToast();
-  const navigate = useNavigate();
   const [tab, setTab] = useState("codes");
 
   const jurisQ = useQuery({
@@ -534,7 +531,6 @@ export default function TaxAdmin() {
         title="Tax configuration"
         subtitle="Configure tax treatments, codes, rules, accounts, filing defaults, automation, and jurisdiction packs. Operational tax workspaces live under Taxes."
         icon={ShieldCheck}
-        actions={<Button variant="outline" onClick={() => navigate(ROUTES.accountingTax)}>Back to Taxes</Button>}
       />
 
       <Tabs

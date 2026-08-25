@@ -65,8 +65,8 @@ test('UI waves 4 and 5 register exact permissions and routes', () => {
     'tax.ghana.cit.read','tax.ghana.cit.manage','tax.ghana.cit.file','tax.ghana.industry.manage',
   ]) assert.ok(permissions.includes(permission), permission);
   for (const route of [
-    '/hr/payroll/ghana', '/accounting/tax/ghana/evat', '/accounting/tax/ghana/cit',
-    '/accounting/tax/ghana/capital-allowances', '/accounting/tax/ghana/industry-profile',
+    '/hr/payroll/ghana', '/accounting/tax/e-vat', '/accounting/tax/corporate-tax',
+    '/accounting/tax/corporate-tax/capital-allowances', '/accounting/tax/corporate-tax/industry-profile',
   ]) assert.ok(routes.includes(route), route);
 });
 

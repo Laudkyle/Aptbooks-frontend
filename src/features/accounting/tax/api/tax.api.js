@@ -3,6 +3,7 @@ import { ensureIdempotencyKey } from '../../../../shared/api/idempotency.js';
 
 export function makeTaxApi(http) {
   return {
+    getWorkspace: async () => (await http.get(endpoints.accounting.tax.workspace)).data?.data ?? {},
     listJurisdictions: async () => (await http.get(endpoints.accounting.tax.jurisdictions)).data,
     createJurisdiction: async (body) => (await http.post(endpoints.accounting.tax.jurisdictions, body, { headers: ensureIdempotencyKey() })).data,
     updateJurisdiction: async (id, body) => (await http.patch(endpoints.accounting.tax.jurisdictionUpdate(id), body)).data,

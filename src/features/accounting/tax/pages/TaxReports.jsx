@@ -15,8 +15,6 @@ import { Select } from '../../../../shared/components/ui/Select.jsx';
 import { Badge } from '../../../../shared/components/ui/Badge.jsx';
 import { ContentCard } from '../../../../shared/components/layout/ContentCard.jsx';
 import { normalizeRows } from '../../../../shared/tax/frontendTax.js';
-import { ROUTES } from '../../../../app/constants/routes.js';
-import { useNavigate } from 'react-router-dom';
 
 function formatLabel(value) {
   return String(value ?? '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').replace(/^./, (c) => c.toUpperCase());
@@ -36,7 +34,6 @@ function today() { return new Date().toISOString().slice(0, 10); }
 function startOfMonth() { const d = new Date(); d.setDate(1); return d.toISOString().slice(0, 10); }
 
 export default function TaxReports({ embedded = false } = {}) {
-  const navigate = useNavigate();
   const { http } = useApi();
   const api = useMemo(() => makeReportingApi(http), [http]);
   const [tab, setTab] = useState('summary');
@@ -75,7 +72,7 @@ export default function TaxReports({ embedded = false } = {}) {
 
   return (
     <div className="space-y-6 pb-8">
-      {!embedded ? <PageHeader title="Tax reporting" subtitle="Unified tax reporting for tax balances, returns, transactions, reconciliation and recoverability. Operational compliance workflows stay in their canonical workspaces." icon={ReceiptText} actions={<Button variant="outline" onClick={() => navigate(ROUTES.accountingTaxWithholding)}>Open withholding workspace</Button>} /> : null}
+      {!embedded ? <PageHeader title="Tax reporting" subtitle="Unified tax reporting for tax balances, returns, transactions, reconciliation and recoverability. Operational compliance workflows stay in their canonical workspaces." icon={ReceiptText} /> : null}
       <Tabs value={tab} onChange={setTab} tabs={[{ value: 'summary', label: 'Summary' }, { value: 'returns', label: 'Return summaries' }, { value: 'transactions', label: 'Transactions' }, { value: 'reconciliation', label: 'Tax-to-GL reconciliation' }, { value: 'recoverability', label: 'Recoverability' }]} />
       <ContentCard title="Filters">
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">

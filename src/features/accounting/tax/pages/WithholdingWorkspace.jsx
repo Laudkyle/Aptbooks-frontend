@@ -1,206 +1,261 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Banknote, FileCheck2, Landmark, ReceiptText } from 'lucide-react';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  ArrowRight,
+  BadgeDollarSign,
+  FileCheck2,
+  Landmark,
+  ReceiptText,
+  RefreshCw,
+} from 'lucide-react';
 
+import { ROUTES } from '../../../../app/constants/routes.js';
 import { useApi } from '../../../../shared/hooks/useApi.js';
 import { qk } from '../../../../shared/query/keys.js';
-import { makeTaxApi } from '../api/tax.api.js';
-import { ROUTES } from '../../../../app/constants/routes.js';
-import { PageHeader } from '../../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../../shared/components/layout/ContentCard.jsx';
-import { Tabs } from '../../../../shared/components/ui/Tabs.jsx';
+import { Button } from '../../../../shared/components/ui/Button.jsx';
 import { Input } from '../../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../../shared/components/ui/Select.jsx';
-import { Button } from '../../../../shared/components/ui/Button.jsx';
 import { Badge } from '../../../../shared/components/ui/Badge.jsx';
 import { DataTable } from '../../../../shared/components/data/DataTable.jsx';
-import { normalizeRows } from '../../../../shared/tax/frontendTax.js';
-import GhanaWithholdingEvents from './ghana/GhanaWithholdingEvents.jsx';
-import GhanaWithholdingCertificates from './ghana/GhanaWithholdingCertificates.jsx';
-import GhanaWithholdingReturns from './ghana/GhanaWithholdingReturns.jsx';
-import GhanaWithholdingRemittances from './ghana/GhanaWithholdingRemittances.jsx';
-import GhanaWithholdingReconciliation from './ghana/GhanaWithholdingReconciliation.jsx';
+import { makeGhanaComplianceApi } from '../api/ghanaCompliance.api.js';
 
-function money(value, currency = 'USD') {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value || 0));
+function money(value) {
+  const amount = Number(value || 0);
+  return new Intl.NumberFormat('en-GH', {
+    style: 'currency',
+    currency: 'GHS',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number.isFinite(amount) ? amount : 0);
 }
 
-function formatLabel(value) {
-  return String(value ?? '').replace(/[_-]+/g, ' ').replace(/^./, (c) => c.toUpperCase());
+function titleCase(value) {
+  return String(value || '—').replaceAll('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-function rowStatusBadge(value) {
-  const v = String(value ?? 'draft').toLowerCase();
-  const tone = v === 'posted' ? 'success' : v === 'voided' ? 'danger' : v === 'draft' ? 'warning' : 'muted';
-  return <Badge tone={tone}>{formatLabel(v)}</Badge>;
+function aggregate(summary = [], predicate) {
+  return summary
+    .filter(predicate)
+    .reduce((total, row) => total + Number(row.withheld_amount || 0), 0);
+}
+
+function count(summary = [], predicate) {
+  return summary
+    .filter(predicate)
+    .reduce((total, row) => total + Number(row.event_count || 0), 0);
+}
+
+function statusTone(status) {
+  if (status === 'remitted') return 'success';
+  if (status === 'open') return 'warning';
+  if (status === 'voided') return 'danger';
+  return 'muted';
 }
 
 export default function WithholdingWorkspace() {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const view = searchParams.get('view') || 'openItems';
+  const [searchParams] = useSearchParams();
   const { http } = useApi();
-  const api = useMemo(() => makeTaxApi(http), [http]);
+  const api = useMemo(() => makeGhanaComplianceApi(http), [http]);
 
-  const [tab, setTab] = useState(view === 'openItems' ? 'openItems' : view);
-  const [direction, setDirection] = useState('');
-  const [status, setStatus] = useState('');
-  const [periodStart, setPeriodStart] = useState('');
-  const [periodEnd, setPeriodEnd] = useState('');
-  const [runToken, setRunToken] = useState(1);
-  useEffect(() => { setTab(view === 'openItems' ? 'openItems' : view); }, [view]);
+  const legacyTarget = {
+    events: ROUTES.accountingTaxWithholdingEvents,
+    certificates: ROUTES.accountingTaxWithholdingCertificates,
+    returns: ROUTES.accountingTaxWithholdingReturns,
+    remittances: ROUTES.accountingTaxWithholdingRemittances,
+    reconciliation: ROUTES.accountingTaxWithholdingReconciliation,
+  }[searchParams.get('view')];
 
-  const qs = useMemo(() => ({
-    direction: direction || "",
-    status: status || "",
-    periodStart: periodStart || "",
-    periodEnd: periodEnd || "",
-  }), [direction, status, periodStart, periodEnd]);
+  const [filters, setFilters] = useState({ regime: '', direction: '', fromDate: '', toDate: '' });
+  const query = useMemo(
+    () => Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== '')),
+    [filters],
+  );
 
   const dashboardQ = useQuery({
-    queryKey: qk.withholdingDashboard(qs),
-    queryFn: () => api.getWithholdingDashboard(qs),
-    enabled: runToken > 0,
+    queryKey: qk.ghanaWithholdingDashboard(query),
+    queryFn: () => api.getWithholdingDashboard(query),
+    staleTime: 20_000,
   });
 
-  const openItemsQ = useQuery({
-    queryKey: qk.withholdingOpenItems(qs),
-    queryFn: () => api.listWithholdingOpenItems(qs),
-    enabled: runToken > 0 && tab === 'openItems',
+  const eventsQ = useQuery({
+    queryKey: qk.ghanaWithholdingEvents({ ...query, status: 'open' }),
+    queryFn: () => api.listWithholdingEvents({ ...query, status: 'open' }),
+    staleTime: 20_000,
   });
-
-  const remittancesQ = useQuery({
-    queryKey: qk.withholdingRemittances(qs),
-    queryFn: () => api.listWithholdingRemittances(qs),
-    enabled: false,
-  });
-
-  const certificatesQ = useQuery({
-    queryKey: qk.withholdingCertificates(qs),
-    queryFn: () => api.listWithholdingCertificates(qs),
-    enabled: false,
-  });
-
-  const openItems = normalizeRows(openItemsQ.data);
-  const remittances = [];
-  const certificates = [];
-
-  const payableOpen = openItems.filter((row) => String(row.direction || '').toLowerCase() === 'payable');
-  const receivableOpen = openItems.filter((row) => String(row.direction || '').toLowerCase() === 'receivable');
-  const payableOutstanding = payableOpen.reduce((sum, row) => sum + Number(row.outstanding_amount ?? row.available_amount ?? 0), 0);
-  const receivableOutstanding = receivableOpen.reduce((sum, row) => sum + Number(row.outstanding_amount ?? row.available_amount ?? 0), 0);
-
-  const openItemColumns = [
-    { header: 'Direction', accessorKey: 'direction', render: (row) => rowStatusBadge(row.direction || '—') },
-    { header: 'Source', accessorKey: 'source_type', render: (row) => formatLabel(row.source_type || 'document') },
-    { header: 'Document', accessorKey: 'document_no', render: (row) => row.document_no || row.source_document_no || '—' },
-    { header: 'Partner', accessorKey: 'partner_name', render: (row) => row.partner_name || row.customer_name || row.vendor_name || '—' },
-    { header: 'Tax code', accessorKey: 'tax_code', render: (row) => row.tax_code || row.tax_code_code || '—' },
-    { header: 'Outstanding', accessorKey: 'outstanding_amount', render: (row) => money(row.outstanding_amount ?? row.available_amount ?? 0, row.currency_code || 'USD') },
-  ];
-
-  const remittanceColumns = [
-    { header: 'Remittance No', accessorKey: 'remittance_no', render: (row) => row.remittance_no || '—' },
-    { header: 'Direction', accessorKey: 'direction', render: (row) => rowStatusBadge(row.direction || 'payable') },
-    { header: 'Authority', accessorKey: 'authority_name', render: (row) => row.authority_name || row.authority_partner_name || 'Unknown authority' },
-    { header: 'Period', accessorKey: 'period_start', render: (row) => [row.period_start, row.period_end].filter(Boolean).join(' → ') || '—' },
-    { header: 'Status', accessorKey: 'status', render: (row) => rowStatusBadge(row.status) },
-    { header: 'Amount', accessorKey: 'total_amount', render: (row) => money(row.total_amount, row.currency_code || 'USD') },
-  ];
-
-  const certificateColumns = [
-    { header: 'Certificate No', accessorKey: 'certificate_no', render: (row) => row.certificate_no || '—' },
-    { header: 'Customer', accessorKey: 'customer_name', render: (row) => row.customer_name || 'Unknown customer' },
-    { header: 'Tax code', accessorKey: 'tax_code', render: (row) => row.tax_code || '—' },
-    { header: 'Status', accessorKey: 'status', render: (row) => rowStatusBadge(row.status) },
-    { header: 'Date', accessorKey: 'certificate_date', render: (row) => row.certificate_date || '—' },
-    { header: 'Amount', accessorKey: 'total_amount', render: (row) => money(row.total_amount, row.currency_code || 'USD') },
-  ];
 
   const dashboard = dashboardQ.data || {};
+  const summary = dashboard.eventSummary || [];
+  const openEvents = eventsQ.data || [];
+  const payableOpen = aggregate(summary, (row) => row.status === 'open' && row.direction === 'payable');
+  const receivableOpen = aggregate(summary, (row) => row.status === 'open' && row.direction === 'receivable');
+  const openCount = count(summary, (row) => row.status === 'open');
+  const nextReturnDue = (dashboard.returnSummary || [])
+    .map((row) => row.next_due_date)
+    .filter(Boolean)
+    .sort()[0] || null;
 
   const cards = [
-    { label: 'Vendor withholding open', value: money(dashboard.open_payable_amount ?? payableOutstanding), icon: Landmark },
-    { label: 'Customer withholding open', value: money(dashboard.open_receivable_amount ?? receivableOutstanding), icon: ReceiptText },
-    { label: 'Posted remittances', value: String(dashboard.remittance_posted_count ?? remittances.filter((row) => String(row.status || '').toLowerCase() === 'posted').length), icon: Banknote },
-    { label: 'Posted certificates', value: String(dashboard.certificate_posted_count ?? certificates.filter((row) => String(row.status || '').toLowerCase() === 'posted').length), icon: FileCheck2 },
+    {
+      label: 'Payable to GRA',
+      value: money(payableOpen),
+      helper: 'Open WHT and WHVAT liabilities',
+      icon: Landmark,
+      tone: payableOpen > 0 ? 'warning' : 'success',
+    },
+    {
+      label: 'Tax credits receivable',
+      value: money(receivableOpen),
+      helper: 'Certificates expected or received',
+      icon: ReceiptText,
+      tone: receivableOpen > 0 ? 'info' : 'muted',
+    },
+    {
+      label: 'Open events',
+      value: String(openCount),
+      helper: 'Statutory events awaiting completion',
+      icon: FileCheck2,
+      tone: openCount > 0 ? 'warning' : 'success',
+    },
+    {
+      label: 'Vendors over threshold',
+      value: String(Number(dashboard.vendorsOverThreshold || 0)),
+      helper: 'Threshold position requiring review',
+      icon: BadgeDollarSign,
+      tone: Number(dashboard.vendorsOverThreshold || 0) > 0 ? 'warning' : 'muted',
+    },
   ];
 
-  const activeRows = tab === 'openItems' ? openItems : tab === 'remittances' ? remittances : certificates;
-  const activeLoading = tab === 'openItems' ? openItemsQ.isLoading : false;
+  const columns = [
+    {
+      header: 'Date / source',
+      render: (row) => (
+        <div>
+          <div className="font-medium text-slate-900">{row.event_date || '—'}</div>
+          <div className="text-xs text-slate-500">{row.source_document_no || titleCase(row.source_type || 'manual')}</div>
+        </div>
+      ),
+    },
+    {
+      header: 'Partner',
+      render: (row) => (
+        <div>
+          <div className="font-medium text-slate-900">{row.partner_name || '—'}</div>
+          <div className="text-xs text-slate-500">{row.category_code || '—'}</div>
+        </div>
+      ),
+    },
+    {
+      header: 'Regime',
+      render: (row) => <Badge tone={row.regime === 'vat_withholding' ? 'info' : 'muted'}>{row.regime === 'vat_withholding' ? 'WHVAT' : 'Income WHT'}</Badge>,
+    },
+    { header: 'Direction', render: (row) => titleCase(row.direction) },
+    { header: 'Taxable basis', className: 'text-right', render: (row) => money(row.taxable_basis) },
+    { header: 'Withheld', className: 'text-right', render: (row) => <span className="font-semibold">{money(row.withheld_amount)}</span> },
+    { header: 'Status', render: (row) => <Badge tone={statusTone(row.status)}>{titleCase(row.status)}</Badge> },
+  ];
 
-  if (view === 'events') return <GhanaWithholdingEvents />;
-  if (view === 'certificates') return <GhanaWithholdingCertificates />;
-  if (view === 'returns') return <GhanaWithholdingReturns />;
-  if (view === 'remittances') return <GhanaWithholdingRemittances />;
-  if (view === 'reconciliation') return <GhanaWithholdingReconciliation />;
+  if (legacyTarget) return <Navigate to={legacyTarget} replace />;
 
   return (
     <div className="space-y-6 pb-8">
-      <PageHeader
-        title="Withholding workspace"
-        subtitle="Operate vendor remittances and customer certificates without leaving the tax workspace."
-        icon={Landmark}
-        actions={
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => navigate(ROUTES.accountingTax)}>Back to tax</Button>
-            <Button variant="outline" onClick={() => navigate(ROUTES.accountingTaxWithholdingCertificateNew)}>New certificate</Button>
-            <Button onClick={() => navigate(ROUTES.accountingTaxWithholdingRemittanceNew)}>New remittance</Button>
-          </div>
-        }
-      />
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <div className="text-sm font-semibold text-brand-deep">Withholding control</div>
+          <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">WHT & WHVAT</h2>
+          <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-500">
+            One statutory lifecycle from the source transaction to certificate, remittance, return and reconciliation.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => navigate(ROUTES.accountingTaxWithholdingCertificates)}>
+            Record certificate
+          </Button>
+          <Button onClick={() => navigate(ROUTES.accountingTaxWithholdingRemittances)}>
+            Prepare remittance <ArrowRight className="ml-2 h-4 w-4" />
+          </Button>
+        </div>
+      </div>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => (
           <ContentCard key={card.label}>
-            <div className="flex items-center justify-between">
+            <div className="flex items-start justify-between gap-4">
               <div>
-                <div className="text-xs uppercase text-text-muted">{card.label}</div>
-                <div className="mt-1 text-2xl font-semibold text-text-strong">{card.value}</div>
+                <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">{card.label}</div>
+                <div className="mt-2 text-2xl font-bold tracking-tight text-slate-950">{card.value}</div>
+                <div className="mt-1 text-xs leading-5 text-slate-500">{card.helper}</div>
               </div>
-              <card.icon className="h-5 w-5 text-brand-deep" />
+              <div className="rounded-xl bg-slate-50 p-2.5 text-slate-600 ring-1 ring-slate-100">
+                <card.icon className="h-5 w-5" />
+              </div>
             </div>
+            {card.tone !== 'muted' ? <div className="mt-3"><Badge tone={card.tone}>{card.tone === 'success' ? 'Clear' : 'Review'}</Badge></div> : null}
           </ContentCard>
         ))}
       </div>
 
-      <ContentCard title="Filters">
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-          <Select label="Direction" value={direction} onChange={(e) => setDirection(e.target.value)} options={[{ value: '', label: 'All' }, { value: 'payable', label: 'Payable' }, { value: 'receivable', label: 'Receivable' }]} />
-          <Select label="Status" value={status} onChange={(e) => setStatus(e.target.value)} options={[{ value: '', label: 'All' }, { value: 'draft', label: 'Draft' }, { value: 'posted', label: 'Posted' }, { value: 'voided', label: 'Voided' }]} />
-          <Input label="Period start" type="date" value={periodStart} onChange={(e) => setPeriodStart(e.target.value)} />
-          <Input label="Period end" type="date" value={periodEnd} onChange={(e) => setPeriodEnd(e.target.value)} />
-          <div className="flex items-end gap-2">
-            <Button variant="outline" className="w-full" onClick={() => { setDirection(''); setStatus(''); setPeriodStart(''); setPeriodEnd(''); }}>Clear</Button>
-            <Button className="w-full" onClick={() => setRunToken((v) => v + 1)}>Refresh</Button>
+      <div className="grid gap-6 xl:grid-cols-[1fr_280px]">
+        <ContentCard title="Open withholding events" actions={<Badge tone={openEvents.length ? 'warning' : 'success'}>{openEvents.length} open</Badge>}>
+          <div className="mb-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <Select
+              label="Regime"
+              value={filters.regime}
+              onChange={(e) => setFilters((current) => ({ ...current, regime: e.target.value }))}
+              options={[{ value: '', label: 'All regimes' }, { value: 'income_wht', label: 'Income WHT' }, { value: 'vat_withholding', label: 'VAT withholding (WHVAT)' }]}
+            />
+            <Select
+              label="Direction"
+              value={filters.direction}
+              onChange={(e) => setFilters((current) => ({ ...current, direction: e.target.value }))}
+              options={[{ value: '', label: 'All directions' }, { value: 'payable', label: 'Payable to GRA' }, { value: 'receivable', label: 'Tax credit receivable' }]}
+            />
+            <Input label="From" type="date" value={filters.fromDate} onChange={(e) => setFilters((current) => ({ ...current, fromDate: e.target.value }))} />
+            <Input label="To" type="date" value={filters.toDate} onChange={(e) => setFilters((current) => ({ ...current, toDate: e.target.value }))} />
           </div>
-        </div>
-      </ContentCard>
 
-      <Tabs
-        value={tab}
-        onChange={(next) => {
-          setTab(next);
-          if (next === 'openItems') setSearchParams({});
-          else setSearchParams({ view: next });
-        }}
-        tabs={[
-          { value: 'openItems', label: 'Open items' },
-          { value: 'events', label: 'Events' },
-          { value: 'certificates', label: 'Certificates' },
-          { value: 'returns', label: 'Returns' },
-          { value: 'remittances', label: 'Remittances' },
-          { value: 'reconciliation', label: 'Reconciliation' },
-        ]}
-      />
+          <DataTable
+            columns={columns}
+            rows={openEvents}
+            isLoading={eventsQ.isLoading || dashboardQ.isLoading}
+            emptyTitle="No open withholding events"
+            emptyDescription="All captured WHT and WHVAT events in this view are complete."
+          />
 
-      {tab === 'openItems' ? (
-        <ContentCard title="Open withholding items" actions={<Badge tone="success">{openItems.length} rows</Badge>}>
-          <DataTable columns={openItemColumns} rows={activeRows} isLoading={activeLoading} emptyTitle="No open withholding items" emptyDescription="Open items appear here until you create and complete the remittance or certificate workflow." onRowClick={(row) => navigate(ROUTES.accountingTaxWithholdingOpenItemDetail(String(row.direction || 'payable').toLowerCase(), String(row.source_type || 'document').toLowerCase(), row.source_id || row.id))} />
+          <div className="mt-4 flex justify-end">
+            <Button variant="ghost" onClick={() => navigate(ROUTES.accountingTaxWithholdingEvents)}>
+              View complete event register <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
+          </div>
         </ContentCard>
-      ) : null}
 
+        <div className="space-y-6">
+          <ContentCard title="Next filing point">
+            <div className="text-sm">
+              <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">Withholding return</div>
+              <div className="mt-2 text-lg font-bold text-slate-950">{nextReturnDue ? String(nextReturnDue).slice(0, 10) : 'No open due date'}</div>
+              <Button variant="ghost" className="mt-3 px-0" onClick={() => navigate(ROUTES.accountingTaxWithholdingReturns)}>
+                Open returns <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </div>
+          </ContentCard>
+
+          <ContentCard title="Control check">
+            <p className="text-sm leading-6 text-slate-500">
+              Reconcile statutory open events to the withholding control accounts before filing or closing the period.
+            </p>
+            <Button variant="outline" className="mt-4 w-full" onClick={() => navigate(ROUTES.accountingTaxWithholdingReconciliation)}>
+              Open reconciliation
+            </Button>
+          </ContentCard>
+
+          <Button variant="outline" className="w-full" onClick={() => { dashboardQ.refetch(); eventsQ.refetch(); }}>
+            <RefreshCw className="mr-2 h-4 w-4" /> Refresh withholding
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

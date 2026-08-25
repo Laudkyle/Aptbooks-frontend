@@ -29,15 +29,17 @@ test('GRA UI2 API reads exact response wrappers instead of normalization fallbac
   assert.equal(/normalizeRows|\?\?\s*response|\.rows\s*\?\?/.test(api), false, 'API must not use response-shape fallback normalization');
 });
 
-test('GRA UI2 routes VAT workflows through Ghana Compliance', () => {
+test('GRA UI2 routes VAT workflows through the canonical Tax workspace', () => {
   const routes = read('app/constants/routes.js');
   for (const route of [
-    '/accounting/tax/ghana/vat',
-    '/accounting/tax/ghana/vat/return',
-    '/accounting/tax/ghana/vat/apportionment',
-    '/accounting/tax/ghana/vat/imported-services',
-    '/accounting/tax/ghana/vat/reconciliation',
+    '/accounting/tax/vat',
+    '/accounting/tax/vat/return',
+    '/accounting/tax/vat/apportionment',
+    '/accounting/tax/vat/imported-services',
+    '/accounting/tax/vat/reconciliation',
   ]) assert.ok(routes.includes(route));
+  const config = readRouteSources();
+  assert.match(config, /'\/accounting\/tax\/ghana\/vat'[\s\S]*ROUTES\.accountingTaxVat/);
 });
 
 test('GRA UI2 never asks for internal UUID or database ID in its forms', () => {

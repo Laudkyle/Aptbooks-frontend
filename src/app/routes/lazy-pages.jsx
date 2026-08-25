@@ -256,6 +256,9 @@ export const TaxAdmin = lazy(() =>
 export const TaxHub = lazy(() =>
   import("../../features/accounting/tax/pages/TaxHub.jsx")
 );
+export const TaxReports = lazy(() =>
+  import("../../features/accounting/tax/pages/TaxReports.jsx")
+);
 export const GhanaComplianceOverview = lazy(() =>
   import("../../features/accounting/tax/pages/ghana/GhanaComplianceOverview.jsx")
 );
@@ -283,6 +286,21 @@ export const GhanaImportedServiceDetail = lazy(() =>
 export const GhanaVatReconciliation = lazy(() =>
   import("../../features/accounting/tax/pages/ghana/GhanaVatReconciliation.jsx")
 );
+export const GhanaWithholdingEvents = lazy(() =>
+  import("../../features/accounting/tax/pages/ghana/GhanaWithholdingEvents.jsx")
+);
+export const GhanaWithholdingCertificates = lazy(() =>
+  import("../../features/accounting/tax/pages/ghana/GhanaWithholdingCertificates.jsx")
+);
+export const GhanaWithholdingReturns = lazy(() =>
+  import("../../features/accounting/tax/pages/ghana/GhanaWithholdingReturns.jsx")
+);
+export const GhanaWithholdingRemittances = lazy(() =>
+  import("../../features/accounting/tax/pages/ghana/GhanaWithholdingRemittances.jsx")
+);
+export const GhanaWithholdingReconciliation = lazy(() =>
+  import("../../features/accounting/tax/pages/ghana/GhanaWithholdingReconciliation.jsx")
+);
 export const GhanaWithholdingReturnDetail = lazy(() =>
   import("../../features/accounting/tax/pages/ghana/GhanaWithholdingReturnDetail.jsx")
 );
@@ -299,21 +317,6 @@ export const GhanaCapitalAllowances = lazy(() => import("../../features/accounti
 export const GhanaIndustryProfiles = lazy(() => import("../../features/accounting/tax/pages/ghana/advanced/GhanaIndustryProfiles.jsx"));
 export const WithholdingWorkspace = lazy(() =>
   import("../../features/accounting/tax/pages/WithholdingWorkspace.jsx")
-);
-export const WithholdingOpenItemDetail = lazy(() =>
-  import("../../features/accounting/tax/pages/WithholdingOpenItemDetail.jsx")
-);
-export const WithholdingRemittanceCreate = lazy(() =>
-  import("../../features/accounting/tax/pages/WithholdingRemittanceCreate.jsx")
-);
-export const WithholdingRemittanceDetail = lazy(() =>
-  import("../../features/accounting/tax/pages/WithholdingRemittanceDetail.jsx")
-);
-export const WithholdingCertificateCreate = lazy(() =>
-  import("../../features/accounting/tax/pages/WithholdingCertificateCreate.jsx")
-);
-export const WithholdingCertificateDetail = lazy(() =>
-  import("../../features/accounting/tax/pages/WithholdingCertificateDetail.jsx")
 );
 
 export const AccrualsHub = lazy(() =>

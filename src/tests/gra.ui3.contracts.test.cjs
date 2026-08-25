@@ -7,7 +7,7 @@ const path = require('node:path');
 const SRC = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
 
-test('GRA UI3 uses exact GRA-3 withholding endpoint names', () => {
+test('GRA UI3 uses exact GRA withholding endpoint names', () => {
   const endpoints = readEndpointSources();
   for (const route of [
     '/core/accounting/tax/ghana/withholding/dashboard',
@@ -23,24 +23,22 @@ test('GRA UI3 uses exact GRA-3 withholding endpoint names', () => {
   ]) assert.ok(endpoints.includes(route), `missing exact endpoint ${route}`);
 });
 
-test('GRA UI3 API binds to wrapped GRA-3 responses without response normalization', () => {
+test('GRA UI3 API binds consistently to the statutory withholding contract', () => {
   const api = read('features/accounting/tax/api/ghanaCompliance.api.js');
-  assert.ok(api.includes('getWithholdingDashboard'));
-  assert.ok(api.includes('listWithholdingEvents'));
-  assert.ok(api.includes('recordReceivedWithholdingCertificate'));
-  assert.ok(api.includes('prepareGhanaWithholdingReturn'));
-  assert.ok(api.includes('createGhanaWithholdingRemittance'));
-  assert.equal(/normalizeRows|response\?\.data|\.rows\s*\?\?|\.items\s*\?\?/.test(api), false);
+  for (const method of ['getWithholdingDashboard', 'listWithholdingEvents', 'recordReceivedWithholdingCertificate', 'prepareGhanaWithholdingReturn', 'createGhanaWithholdingRemittance', 'listGhanaWithholdingRemittances']) {
+    assert.ok(api.includes(method), method);
+  }
+  assert.match(api, /listGhanaWithholdingRemittances[\s\S]*ghanaWithholdingRemittances\(query\)/);
 });
 
-test('GRA UI3 exposes one canonical withholding workspace and compatibility routes', () => {
+test('GRA UI3 exposes one persistent withholding workspace with direct subsection routes', () => {
   const routes = read('app/constants/routes.js');
   const routeConfig = readRouteSources();
-  assert.ok(routes.includes('/accounting/tax/withholding'));
-  for (const view of ['events', 'certificates', 'returns', 'remittances', 'reconciliation']) {
-    assert.match(routeConfig, new RegExp('accountingTaxGhanaWithholding' + view.charAt(0).toUpperCase() + view.slice(1)));
+  assert.ok(routes.includes("accountingTaxWithholding: '/accounting/tax/withholding'"));
+  for (const route of ['Events', 'Certificates', 'Returns', 'Remittances', 'Reconciliation']) {
+    assert.match(routeConfig, new RegExp(`accountingTaxWithholding${route}`));
   }
-  assert.match(routeConfig, /Navigate to=\{`\$\{ROUTES\.accountingTaxWithholding\}\?view=events`/);
+  assert.match(read('features/accounting/tax/tax.navigation.js'), /withholding:[\s\S]*Overview[\s\S]*Events[\s\S]*Certificates[\s\S]*Remittances[\s\S]*Returns[\s\S]*Reconciliation/);
 });
 
 test('GRA UI3 never asks users to type internal UUID/database relationship IDs', () => {

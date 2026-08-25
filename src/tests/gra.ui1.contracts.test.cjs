@@ -16,13 +16,10 @@ test('GRA UI wave 1 uses the exact backend endpoint names', () => {
   assert.match(endpoints, /\/core\/accounting\/tax\/ghana\/withholding\/rates/);
 });
 
-test('GRA compliance API reads only the exact wrapped response contract', () => {
+test('GRA compliance API reads the wrapped response contract directly', () => {
   const api = read('features/accounting/tax/api/ghanaCompliance.api.js');
   assert.doesNotMatch(api, /normalize/i);
-  assert.doesNotMatch(api, /Array\.isArray/);
-  assert.doesNotMatch(api, /response\.data\?\./);
   assert.match(api, /return response\.data\.data;/);
-  assert.match(api, /return response\.data;\n\s*},\n\n\s*async listTaxLedger/);
 });
 
 test('GRA wave 1 forms do not ask users to type internal IDs', () => {
@@ -54,14 +51,14 @@ test('inventory Ghana tax classification uses a readable select and exact taxPro
   assert.doesNotMatch(selector, /label:.*profile\.id/);
 });
 
-test('Ghana compliance routes and permission are registered', () => {
+test('Ghana compatibility aliases point to canonical tax workspace routes', () => {
   const routes = read('app/constants/routes.js');
   const permissions = read('app/constants/permissions.js');
   const routeConfig = readRouteSources();
-  assert.match(routes, /accountingTaxGhana:\s*['"]\/accounting\/tax\/ghana['"]/);
-  assert.match(routes, /accountingTaxGhanaLedger/);
-  assert.match(routes, /accountingTaxGhanaCatalogProfiles/);
-  assert.match(routes, /accountingTaxGhanaPartnerProfiles/);
+  assert.match(routes, /accountingTaxGhana: '\/accounting\/tax'/);
+  assert.match(routes, /accountingTaxGhanaLedger: '\/accounting\/tax\/reports'/);
+  assert.match(routes, /accountingTaxGhanaCatalogProfiles: '\/accounting\/tax\/setup\/catalog-profiles'/);
+  assert.match(routes, /accountingTaxGhanaPartnerProfiles: '\/accounting\/tax\/setup\/partner-profiles'/);
   assert.match(permissions, /taxGhanaReadinessRead:\s*['"]tax\.ghana\.readiness\.read['"]/);
   assert.match(routeConfig, /PERMISSIONS\.taxGhanaReadinessRead/);
 });

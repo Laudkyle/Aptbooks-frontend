@@ -1,80 +1,233 @@
-import React from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Link } from 'react-router-dom';
-import TaxReports from './TaxReports.jsx';
-import { BarChart3, Building2, FileCog, Landmark, Percent, ReceiptText, ShieldCheck } from 'lucide-react';
-import { PageHeader } from '../../../../shared/components/layout/PageHeader.jsx';
+import React, { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import {
+  AlertTriangle,
+  Building2,
+  CheckCircle2,
+  Landmark,
+  Percent,
+  RefreshCw,
+  ReceiptText,
+  ShieldCheck,
+} from 'lucide-react';
+
+import { ROUTES } from '../../../../app/constants/routes.js';
+import { useApi } from '../../../../shared/hooks/useApi.js';
 import { ContentCard } from '../../../../shared/components/layout/ContentCard.jsx';
 import { Badge } from '../../../../shared/components/ui/Badge.jsx';
 import { Button } from '../../../../shared/components/ui/Button.jsx';
-import { ROUTES } from '../../../../app/constants/routes.js';
+import { makeTaxApi } from '../api/tax.api.js';
 
-const sections = [
-  { title: 'Tax reports & reconciliation', description: 'One reporting workspace for tax balances, transactions, returns, reconciliation, recoverability and compliance analytics.', to: `${ROUTES.accountingTax}?view=reports`, icon: BarChart3, badge: 'Reports' },
-  { title: 'Tax configuration', description: 'Tax treatments, codes, jurisdictions, rules, accounts, defaults and filing configuration.', to: ROUTES.accountingTaxConfiguration, icon: FileCog, badge: 'Admin' },
-  { title: 'VAT & returns', description: 'Ghana VAT return preparation, input-tax apportionment, imported services and reconciliation.', to: ROUTES.accountingTaxGhanaVat, icon: Percent, badge: 'Ghana' },
-  { title: 'Withholding', description: 'Vendor withholding, customer withholding, certificates, remittances, returns and reconciliation.', to: ROUTES.accountingTaxWithholding, icon: Landmark, badge: 'Ghana' },
-  { title: 'GRA / E-VAT', description: 'Fiscal documents, transmission queue, locations, devices, logs and E-VAT settings.', to: ROUTES.accountingTaxGhanaEvat, icon: ReceiptText, badge: 'Ghana' },
-  { title: 'Ghana compliance', description: 'Single readiness view for taxpayer setup, industry profile, CIT, capital allowances and compliance blockers.', to: ROUTES.accountingTaxGhana, icon: ShieldCheck, badge: 'Ghana' },
-  { title: 'Partner tax profiles', description: 'Customer and vendor tax registration, treatment, recovery and withholding defaults.', to: ROUTES.accountingTaxGhanaPartnerProfiles, icon: Building2, badge: 'Master data' },
-];
+function money(value) {
+  const n = Number(value || 0);
+  return new Intl.NumberFormat('en-GH', {
+    style: 'currency',
+    currency: 'GHS',
+    maximumFractionDigits: 2,
+  }).format(Number.isFinite(n) ? n : 0);
+}
 
-function SectionCard({ section }) {
-  const Icon = section.icon;
+function titleCase(value) {
+  return String(value || 'not available').replaceAll('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function readinessTone(status) {
+  if (status === 'ready') return 'success';
+  if (status === 'ready_with_warnings' || status === 'in_progress') return 'warning';
+  return 'danger';
+}
+
+const ACTION_ROUTES = {
+  taxpayer_id: ROUTES.accountingTaxCorporate,
+  cit_enabled: ROUTES.accountingTaxCorporate,
+  cit_rate: ROUTES.accountingTaxCorporate,
+  cit_accounts: ROUTES.accountingTaxCorporate,
+  vat_registration: ROUTES.accountingTaxVat,
+  catalog_classification: ROUTES.accountingTaxCatalogProfiles,
+  withholding_review: ROUTES.accountingTaxWithholding,
+  evat: ROUTES.accountingTaxEvat,
+  tax_assets: ROUTES.accountingTaxCapitalAllowances,
+  industry_profile: ROUTES.accountingTaxIndustryProfile,
+  fiscal_dead_letters: ROUTES.accountingTaxEvatQueue,
+};
+
+function MetricCard({ label, value, helper, icon: Icon, tone = 'muted' }) {
   return (
-    <ContentCard className="h-full">
-      <div className="flex h-full flex-col">
-        <div className="flex items-start justify-between gap-4">
-          <div className="rounded-xl bg-brand-primary/10 p-2 text-brand-deep"><Icon className="h-5 w-5" /></div>
-          <Badge tone="muted">{section.badge}</Badge>
+    <ContentCard>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">{label}</div>
+          <div className="mt-2 truncate text-2xl font-bold tracking-tight text-slate-950">{value}</div>
+          {helper ? <div className="mt-1 text-xs leading-5 text-slate-500">{helper}</div> : null}
         </div>
-        <h2 className="mt-4 text-base font-semibold text-slate-950">{section.title}</h2>
-        <p className="mt-2 flex-1 text-sm leading-6 text-slate-500">{section.description}</p>
-        <Link className="mt-5" to={section.to}><Button variant="outline" className="w-full">Open</Button></Link>
+        <div className="rounded-xl bg-slate-50 p-2.5 text-slate-600 ring-1 ring-slate-100">
+          <Icon className="h-5 w-5" />
+        </div>
       </div>
+      {tone !== 'muted' ? <div className="mt-3"><Badge tone={tone}>{tone === 'success' ? 'Ready' : tone === 'danger' ? 'Attention' : 'Review'}</Badge></div> : null}
     </ContentCard>
   );
 }
 
 export default function TaxHub() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const view = searchParams.get('view') || 'home';
+  const [searchParams] = useSearchParams();
+  const { http } = useApi();
+  const api = useMemo(() => makeTaxApi(http), [http]);
+  const workspaceQ = useQuery({
+    queryKey: ['tax', 'workspace'],
+    queryFn: api.getWorkspace,
+    staleTime: 30_000,
+  });
 
-  if (view === 'reports') {
+  // Backward compatibility for the former query-string report view.
+  if (searchParams.get('view') === 'reports') {
+    return <Navigate to={ROUTES.accountingTaxReports} replace />;
+  }
+
+  if (workspaceQ.isLoading) {
+    return <ContentCard><div className="py-12 text-center text-sm text-slate-500">Loading tax workspace…</div></ContentCard>;
+  }
+
+  if (workspaceQ.isError) {
     return (
-      <div className="space-y-4 pb-8">
-        <div className="flex items-center justify-between">
-          <Button variant="outline" onClick={() => setSearchParams({})}>← Taxes</Button>
-          <Badge tone="muted">Single tax reporting workspace</Badge>
+      <ContentCard title="Tax workspace unavailable">
+        <div className="flex flex-col items-start gap-4 py-4">
+          <p className="text-sm text-slate-600">The tax dashboard could not be loaded. No tax records were changed.</p>
+          <Button variant="outline" leftIcon={RefreshCw} onClick={() => workspaceQ.refetch()}>Retry</Button>
         </div>
-        <TaxReports embedded />
-      </div>
+      </ContentCard>
     );
   }
 
+  const data = workspaceQ.data || {};
+  const readiness = data.readiness || {};
+  const vat = data.vat || {};
+  const withholding = data.withholding || {};
+  const corporateTax = data.corporateTax || {};
+  const eVat = data.eVat || {};
+  const issues = [
+    ...(readiness.blockers || []).map((item) => ({ ...item, severity: 'blocker' })),
+    ...(readiness.warnings || []).map((item) => ({ ...item, severity: 'warning' })),
+  ];
+  const checksByCode = new Map((readiness.checks || []).map((check) => [check.code, check]));
+  const withholdingOutstanding = Number(withholding.payableOpen || 0) + Number(withholding.receivableOpen || 0);
+
   return (
-    <div className="space-y-6 pb-8">
-      <PageHeader
-        title="Taxes"
-        subtitle="One tax workspace for transaction tax, VAT, withholding, Ghana compliance, E-VAT, reporting and tax configuration. IAS 12 remains in the IFRS Compliance workspace."
-        icon={ReceiptText}
-      />
-
-      <ContentCard title="How AptBooks organizes tax">
-        <div className="grid gap-4 lg:grid-cols-3">
-          <div className="rounded-2xl border border-border-subtle bg-slate-50/60 p-4"><div className="text-sm font-semibold text-slate-900">Transaction tax</div><p className="mt-1 text-sm text-slate-500">Tax treatments and rates determine what is calculated and reported on invoices, bills and other operational documents.</p></div>
-          <div className="rounded-2xl border border-border-subtle bg-slate-50/60 p-4"><div className="text-sm font-semibold text-slate-900">Compliance</div><p className="mt-1 text-sm text-slate-500">GRA returns, withholding, E-VAT and filing workflows retain their statutory detail while sharing one tax workspace.</p></div>
-          <div className="rounded-2xl border border-border-subtle bg-slate-50/60 p-4"><div className="text-sm font-semibold text-slate-900">Tax accounting</div><p className="mt-1 text-sm text-slate-500">IAS 12 remains distinct because current/deferred income-tax accounting is an IFRS accounting function, not transaction VAT.</p></div>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <div className="text-sm font-semibold text-brand-deep">Control centre</div>
+          <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">Tax position at a glance</h2>
+          <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-500">
+            Current statutory readiness and operational exceptions. Use the workspace navigation for the underlying workflows; this page only surfaces what needs attention.
+          </p>
         </div>
-      </ContentCard>
-
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {sections.map((section) => <SectionCard key={section.title} section={section} />)}
+        <Button variant="outline" leftIcon={RefreshCw} onClick={() => workspaceQ.refetch()} disabled={workspaceQ.isFetching}>
+          Refresh status
+        </Button>
       </div>
 
-      <ContentCard title="Design principle">
-        <p className="text-sm leading-6 text-slate-600">AptBooks keeps statutory tax components separate in the accounting engine, but the frontend presents them by user task: configure tax, process transactions, file/reconcile, manage Ghana compliance, and perform tax accounting. This avoids duplicate configuration and reporting entry points without weakening the underlying tax model.</p>
-      </ContentCard>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+        <MetricCard
+          label="Compliance readiness"
+          value={`${Number(readiness.score || 0)}%`}
+          helper={titleCase(readiness.status)}
+          icon={ShieldCheck}
+          tone={readinessTone(readiness.status)}
+        />
+        <MetricCard
+          label="VAT registration"
+          value={vat.registered ? 'Registered' : 'Review'}
+          helper={vat.registrationNumber ? `TIN / VAT: ${vat.registrationNumber}` : 'No active VAT registration found'}
+          icon={Percent}
+          tone={vat.registered ? 'success' : 'warning'}
+        />
+        <MetricCard
+          label="Open withholding"
+          value={money(withholdingOutstanding)}
+          helper={`${Number(withholding.openEvents || 0)} open event${Number(withholding.openEvents || 0) === 1 ? '' : 's'}`}
+          icon={Landmark}
+          tone={withholdingOutstanding > 0 ? 'warning' : 'success'}
+        />
+        <MetricCard
+          label="Corporate tax"
+          value={corporateTax.latestStatus ? titleCase(corporateTax.latestStatus) : corporateTax.enabled ? 'Enabled' : 'Review'}
+          helper={corporateTax.latestTaxYear ? `Latest computation: ${corporateTax.latestTaxYear}` : 'No CIT computation on record'}
+          icon={Building2}
+          tone={corporateTax.taxpayerIdConfigured ? 'success' : 'warning'}
+        />
+        <MetricCard
+          label="E-VAT transmission"
+          value={Number(eVat.deadLetters || 0) > 0 ? `${eVat.deadLetters} failed` : `${Number(eVat.pending || 0)} pending`}
+          helper={eVat.enabled ? `${titleCase(eVat.adapterMode)} · ${titleCase(eVat.onboardingStatus)}` : 'Fiscalization disabled'}
+          icon={ReceiptText}
+          tone={Number(eVat.deadLetters || 0) > 0 ? 'danger' : eVat.enabled ? 'success' : 'muted'}
+        />
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-[1.45fr,0.75fr]">
+        <ContentCard title="Attention required" actions={<Badge tone={issues.length ? 'warning' : 'success'}>{issues.length} item{issues.length === 1 ? '' : 's'}</Badge>}>
+          {issues.length ? (
+            <div className="divide-y divide-slate-100">
+              {issues.slice(0, 8).map((item) => {
+                const check = checksByCode.get(item.code);
+                const route = ACTION_ROUTES[item.code];
+                const blocking = item.severity === 'blocker';
+                return (
+                  <div key={`${item.severity}-${item.code}`} className="flex gap-3 py-4 first:pt-0 last:pb-0">
+                    <div className={blocking ? 'text-red-600' : 'text-amber-600'}>
+                      {blocking ? <AlertTriangle className="mt-0.5 h-5 w-5" /> : <AlertTriangle className="mt-0.5 h-5 w-5" />}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="text-sm font-semibold text-slate-900">{check?.label || titleCase(item.code)}</div>
+                        <Badge tone={blocking ? 'danger' : 'warning'}>{blocking ? 'Blocker' : 'Review'}</Badge>
+                      </div>
+                      {item.detail ? <p className="mt-1 text-sm leading-5 text-slate-500">{item.detail}</p> : null}
+                      {route ? <Link to={route} className="mt-2 inline-flex text-sm font-semibold text-brand-deep hover:underline">Resolve</Link> : null}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex items-center gap-3 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">
+              <CheckCircle2 className="h-5 w-5" />
+              No tax readiness exceptions currently require attention.
+            </div>
+          )}
+        </ContentCard>
+
+        <div className="space-y-6">
+          <ContentCard title="Upcoming control points">
+            <div className="space-y-4 text-sm">
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">Withholding return</div>
+                <div className="mt-1 font-semibold text-slate-900">{withholding.nextReturnDueDate ? String(withholding.nextReturnDueDate).slice(0, 10) : 'No open due date'}</div>
+              </div>
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">Corporate tax filing</div>
+                <div className="mt-1 font-semibold text-slate-900">{corporateTax.latestDueDate ? String(corporateTax.latestDueDate).slice(0, 10) : 'No prepared filing due date'}</div>
+              </div>
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">E-VAT exceptions</div>
+                <div className="mt-1 font-semibold text-slate-900">{Number(eVat.deadLetters || 0) ? `${eVat.deadLetters} dead-letter transmission${eVat.deadLetters === 1 ? '' : 's'}` : 'No dead-letter transmissions'}</div>
+              </div>
+            </div>
+          </ContentCard>
+
+          <ContentCard title="Jurisdiction">
+            <div className="flex items-center gap-3">
+              <div className="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 font-bold text-slate-700">GH</div>
+              <div>
+                <div className="font-semibold text-slate-950">Ghana</div>
+                <div className="text-sm text-slate-500">Ghana Revenue Authority (GRA)</div>
+              </div>
+            </div>
+          </ContentCard>
+        </div>
+      </div>
     </div>
   );
 }
