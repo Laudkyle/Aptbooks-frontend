@@ -1,5 +1,6 @@
 import { ROUTES } from "../../constants/routes.js";
 import { PERMISSIONS } from "../../constants/permissions.js";
+import { Navigate } from "react-router-dom";
 import { Lazy, RequirePermission } from "../route-elements.jsx";
 import {
   ReportApAging,
