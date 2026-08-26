@@ -46,7 +46,7 @@ export default function AIClassificationPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="AI Classification" subtitle="Deterministic classification rules for transaction coding, suggestion generation, and workflow assistance." icon={Bot} actions={<Button leftIcon={Plus} onClick={()=>setOpen(true)}>New rule</Button>} />
+      <PageHeader title="Rules Classification" subtitle="Deterministic classification rules for transaction coding, suggestion generation, and workflow assistance." icon={Bot} actions={<Button leftIcon={Plus} onClick={()=>setOpen(true)}>New rule</Button>} />
       <div className="grid gap-4 xl:grid-cols-5">
         <ContentCard className="xl:col-span-3" title="Classification rules">
           <DataTable columns={columns} rows={rules} isLoading={rulesQ.isLoading} empty={{ title: 'No classification rules', description: 'Create a rule to classify expense, invoice, or statement text automatically.' }} />

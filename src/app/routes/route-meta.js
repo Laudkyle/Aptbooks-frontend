@@ -52,7 +52,7 @@ export const routeMeta = {
   [ROUTES.automationAccountingJobs]: { title: 'Accounting Jobs', breadcrumbs: ['Automation', 'Accounting Jobs'] },
   [ROUTES.automationAutoReconciliation]: { title: 'Auto Reconciliation', breadcrumbs: ['Automation', 'Auto Reconciliation'] },
   [ROUTES.automationDocumentMatching]: { title: 'Document Matching', breadcrumbs: ['Automation', 'Document Matching'] },
-  [ROUTES.automationAiClassification]: { title: 'AI Classification', breadcrumbs: ['Automation', 'AI Classification'] },
+  [ROUTES.automationAiClassification]: { title: 'Rules Classification', breadcrumbs: ['Automation', 'Rules Classification'] },
   [ROUTES.automationSmartNotifications]: { title: 'Smart Notifications', breadcrumbs: ['Automation', 'Smart Notifications'] },
 
   [ROUTES.printingTemplates]: { title: 'Document Templates', breadcrumbs: ['Admin', 'Document Templates'] },

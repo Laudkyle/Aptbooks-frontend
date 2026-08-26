@@ -5,16 +5,19 @@ import { makeStatementsApi } from '../api/statements.api.js';
 import { makePeriodsApi } from '../../periods/api/periods.api.js';
 import { Select } from '../../../../shared/components/ui/Select.jsx';
 import { Printer, Download, ChevronDown, ChevronRight, ArrowUpCircle, ArrowDownCircle, MinusCircle } from 'lucide-react';
+import { formatMoney } from '../../../../shared/utils/formatMoney.js';
+import { moneyUnits } from '../../../../shared/finance/money.js';
 
-function formatCurrency(amount, currency = 'GHS') {
-  const formattedAmount = new Intl.NumberFormat('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(Math.abs(amount));
-  
-  return amount < 0 
-    ? `-${currency} ${formattedAmount}`
-    : `${currency} ${formattedAmount}`;
+function formatCurrency(amount, currency) {
+  return formatMoney(amount ?? '0', currency);
+}
+
+function isNegativeMoney(value) {
+  return moneyUnits(value ?? '0') < 0n;
+}
+
+function isNonZeroMoney(value) {
+  return moneyUnits(value ?? '0') !== 0n;
 }
 
 
@@ -53,7 +56,7 @@ function getActivityLabel(activity) {
   }
 }
 
-function CashFlowLine({ line, level = 0, isExpanded = true, onToggle }) {
+function CashFlowLine({ line, currencyCode, level = 0, isExpanded = true, onToggle }) {
   const hasChildren = line.children && line.children.length > 0;
   const isTotal = line.label.includes('Total') || line.line_type === 'total';
   const isSection = line.line_type === 'section';
@@ -107,9 +110,9 @@ function CashFlowLine({ line, level = 0, isExpanded = true, onToggle }) {
         </span>
         
         <span className={`text-sm whitespace-nowrap font-mono ${
-          line.amount < 0 ? 'text-red-600' : 'text-gray-900'
+          isNegativeMoney(line.amount) ? 'text-red-600' : 'text-gray-900'
         }`}>
-          {formatCurrency(line.amount)}
+          {formatCurrency(line.amount, currencyCode)}
         </span>
       </div>
       
@@ -119,6 +122,7 @@ function CashFlowLine({ line, level = 0, isExpanded = true, onToggle }) {
             <CashFlowLine 
               key={child.id}
               line={child}
+              currencyCode={currencyCode}
               level={level + 1}
               isExpanded={isExpanded}
               onToggle={onToggle}
@@ -130,7 +134,7 @@ function CashFlowLine({ line, level = 0, isExpanded = true, onToggle }) {
   );
 }
 
-function ActivitySummary({ activity, total, lines = [], isExpanded, onToggle }) {
+function ActivitySummary({ activity, total, lines = [], currencyCode, isExpanded, onToggle }) {
   if (!lines.length) return null;
 
   const activityLines = lines.filter(line => line.activity === activity);
@@ -153,9 +157,9 @@ function ActivitySummary({ activity, total, lines = [], isExpanded, onToggle }) 
           {getActivityLabel(activity)}
         </span>
         <span className={`text-sm font-semibold font-mono ${
-          total < 0 ? 'text-red-600' : 'text-gray-900'
+          isNegativeMoney(total) ? 'text-red-600' : 'text-gray-900'
         }`}>
-          {formatCurrency(total)}
+          {formatCurrency(total, currencyCode)}
         </span>
       </div>
       
@@ -165,6 +169,7 @@ function ActivitySummary({ activity, total, lines = [], isExpanded, onToggle }) 
             <CashFlowLine 
               key={line.id}
               line={line}
+              currencyCode={currencyCode}
               level={1}
             />
           ))}
@@ -174,7 +179,7 @@ function ActivitySummary({ activity, total, lines = [], isExpanded, onToggle }) 
   );
 }
 
-function CashFlowStatementCard({ title, data, isCompare = false }) {
+function CashFlowStatementCard({ title, data, currencyCode, isCompare = false }) {
   if (!data) return null;
   
   const {
@@ -183,6 +188,15 @@ function CashFlowStatementCard({ title, data, isCompare = false }) {
     lines = [],
     totals
   } = data;
+
+  // Backend cash-flow rows are category buckets. Normalize them once for the
+  // presentation components instead of relying on legacy line.activity fields.
+  const displayLines = lines.map((line, index) => ({
+    ...line,
+    id: line.id || line.category?.id || `${line.category?.section || 'cash'}-${index}`,
+    label: line.label || line.category?.name || line.category?.code || 'Unclassified',
+    activity: line.activity || line.category?.section || 'operating'
+  }));
 
   const [expandedActivities, setExpandedActivities] = useState(new Set(['operating', 'investing', 'financing']));
   
@@ -206,8 +220,8 @@ function CashFlowStatementCard({ title, data, isCompare = false }) {
   } = totals || {};
 
   // Calculate opening and closing balances if available
-  const openingBalance = lines.find(l => l.line_type === 'opening_balance')?.amount || 0;
-  const closingBalance = lines.find(l => l.line_type === 'closing_balance')?.amount || 0;
+  const openingBalance = displayLines.find(l => l.line_type === 'opening_balance')?.amount || '0.00';
+  const closingBalance = displayLines.find(l => l.line_type === 'closing_balance')?.amount || '0.00';
 
   return (
     <div className={`flex-1 ${isCompare ? 'border-l border-gray-200 pl-4 md:pl-6' : ''}`}>
@@ -234,11 +248,11 @@ function CashFlowStatementCard({ title, data, isCompare = false }) {
       {/* Cash Flow Statement */}
       <div className="space-y-4">
         {/* Opening Balance (if available) */}
-        {openingBalance !== 0 && (
+        {isNonZeroMoney(openingBalance) && (
           <div className="flex items-center py-2 px-2 md:px-4  rounded-lg">
             <span className="flex-1 text-sm text-gray-700">Opening Cash Balance</span>
             <span className="text-sm font-medium text-gray-900 font-mono">
-              {formatCurrency(openingBalance)}
+              {formatCurrency(openingBalance, currencyCode)}
             </span>
           </div>
         )}
@@ -247,7 +261,8 @@ function CashFlowStatementCard({ title, data, isCompare = false }) {
         <ActivitySummary 
           activity="operating"
           total={operating}
-          lines={lines}
+          lines={displayLines}
+          currencyCode={currencyCode}
           isExpanded={expandedActivities.has('operating')}
           onToggle={() => toggleActivity('operating')}
         />
@@ -256,7 +271,8 @@ function CashFlowStatementCard({ title, data, isCompare = false }) {
         <ActivitySummary 
           activity="investing"
           total={investing}
-          lines={lines}
+          lines={displayLines}
+          currencyCode={currencyCode}
           isExpanded={expandedActivities.has('investing')}
           onToggle={() => toggleActivity('investing')}
         />
@@ -265,7 +281,8 @@ function CashFlowStatementCard({ title, data, isCompare = false }) {
         <ActivitySummary 
           activity="financing"
           total={financing}
-          lines={lines}
+          lines={displayLines}
+          currencyCode={currencyCode}
           isExpanded={expandedActivities.has('financing')}
           onToggle={() => toggleActivity('financing')}
         />
@@ -276,27 +293,27 @@ function CashFlowStatementCard({ title, data, isCompare = false }) {
             Net Change in Cash
           </span>
           <span className={`text-sm font-semibold font-mono ${
-            net_change < 0 ? 'text-red-600' : 'text-gray-900'
+            isNegativeMoney(net_change) ? 'text-red-600' : 'text-gray-900'
           }`}>
-            {formatCurrency(net_change)}
+            {formatCurrency(net_change, currencyCode)}
           </span>
         </div>
 
         {/* Closing Balance (if available) */}
-        {closingBalance !== 0 && (
+        {isNonZeroMoney(closingBalance) && (
           <div className="flex items-center py-3 px-2 md:px-4 border-t-2 border-gray-300 mt-2">
             <span className="flex-1 text-sm font-semibold text-gray-900">
               Closing Cash Balance
             </span>
             <span className="text-sm font-semibold text-gray-900 font-mono">
-              {formatCurrency(closingBalance)}
+              {formatCurrency(closingBalance, currencyCode)}
             </span>
           </div>
         )}
       </div>
 
       {/* Empty State */}
-      {lines.length === 0 && (
+      {displayLines.length === 0 && (
         <div className="text-center py-8  rounded-lg">
           <p className="text-sm text-gray-500">
             No cash flow transactions for this period
@@ -345,6 +362,7 @@ export default function Cashflow() {
   };
 
   const statementData = q.data?.data;
+  const currencyCode = statementData?.base_currency_code || 'GHS';
   const hasComparison = !!statementData?.compare;
 
   return (
@@ -436,6 +454,7 @@ export default function Cashflow() {
               <CashFlowStatementCard 
                 title="Current Period"
                 data={statementData.data}
+                currencyCode={currencyCode}
               />
 
               {/* Comparison Period */}
@@ -443,6 +462,7 @@ export default function Cashflow() {
                 <CashFlowStatementCard 
                   title="Comparison Period"
                   data={statementData.compare}
+                  currencyCode={currencyCode}
                   isCompare={true}
                 />
               )}

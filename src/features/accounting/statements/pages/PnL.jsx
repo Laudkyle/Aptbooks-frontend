@@ -7,6 +7,8 @@ import { Select } from '../../../../shared/components/ui/Select.jsx';
 import { Input } from '../../../../shared/components/ui/Input.jsx';
 import { Button } from '../../../../shared/components/ui/Button.jsx';
 import { formatMoney } from '../../../../shared/utils/formatMoney.js';
+import { divideRoundHalfUp } from '../../../../shared/finance/fixedPoint.js';
+import { moneyStringFromUnits, moneyUnits } from '../../../../shared/finance/money.js';
 import { formatDate } from '../../../../shared/utils/formatDate.js';
 import { TrendingUp, TrendingDown, Download, Printer, Calendar, FileText, ChevronDown, ChevronRight } from 'lucide-react';
 
@@ -59,12 +61,25 @@ export default function PnL() {
     });
   };
 
-  // Calculate section total from children
+  // Calculate statement amounts in scaled integer units so comparisons and
+  // totals never pass through binary floating point.
   const calculateSectionTotal = (section) => {
     if (!section.children || section.children.length === 0) {
-      return parseFloat(section.amount) || 0;
+      return moneyUnits(section.amount ?? '0');
     }
-    return section.children.reduce((sum, child) => sum + (parseFloat(child.amount) || 0), 0);
+    return section.children.reduce((sum, child) => sum + moneyUnits(child.amount ?? '0'), 0n);
+  };
+
+  const absUnits = (value) => value < 0n ? -value : value;
+  const percentText = (numeratorUnits, denominatorUnits) => {
+    if (denominatorUnits === 0n) return '0.0';
+    const tenthsOfPercent = divideRoundHalfUp(
+      numeratorUnits * 1000n,
+      absUnits(denominatorUnits)
+    );
+    const negative = tenthsOfPercent < 0n;
+    const absolute = absUnits(tenthsOfPercent);
+    return `${negative ? '-' : ''}${absolute / 10n}.${absolute % 10n}`;
   };
 
   const sectionCodeOf = (line) => line?.sectionCode || line?.section_code || null;
@@ -110,9 +125,9 @@ export default function PnL() {
       if (lineTypeOf(compareLine) === 'section') {
         return calculateSectionTotal(compareLine);
       }
-      return parseFloat(compareLine.amount) || 0;
+      return moneyUnits(compareLine.amount ?? '0');
     }
-    return 0;
+    return 0n;
   };
 
   // Render a single line with proper styling
@@ -126,18 +141,15 @@ export default function PnL() {
     const isExpanded = expandedSections.has(sectionKey);
     
     // Calculate amounts based on line type
-    let amount = 0;
-    if (isSection) {
-      amount = calculateSectionTotal(line);
-    } else {
-      amount = parseFloat(line.amount) || 0;
-    }
-    
-    const compareAmount = compareLines ? getCompareAmount(line, compareLines) : 0;
-    const variance = compareLines ? amount - compareAmount : 0;
-    const variancePercent = compareLines && compareAmount !== 0 
-      ? ((variance / Math.abs(compareAmount)) * 100) 
-      : 0;
+    const amountUnits = isSection
+      ? calculateSectionTotal(line)
+      : moneyUnits(line.amount ?? '0');
+
+    const compareAmountUnits = compareLines ? getCompareAmount(line, compareLines) : 0n;
+    const varianceUnits = compareLines ? amountUnits - compareAmountUnits : 0n;
+    const variancePercent = compareLines && compareAmountUnits !== 0n
+      ? percentText(absUnits(varianceUnits), compareAmountUnits)
+      : '0.0';
 
     // Special styling for Other section
     const isOtherSection = sectionCodeOf(line) === 'OTHER';
@@ -189,7 +201,7 @@ export default function PnL() {
               ${isOtherExpense ? 'text-red-600 font-medium' : ''}
               ${!isOtherIncome && !isOtherExpense && !isFormula ? 'text-slate-700' : ''}
             `}>
-              {formatMoney(amount, 'GHS')}
+              {formatMoney(moneyStringFromUnits(amountUnits), currencyCode)}
             </div>
           </td>
           
@@ -203,7 +215,7 @@ export default function PnL() {
                   ${isOtherExpense ? 'text-red-600 font-medium' : ''}
                   ${!isOtherIncome && !isOtherExpense && !isFormula ? 'text-slate-700' : ''}
                 `}>
-                  {formatMoney(compareAmount, 'GHS')}
+                  {formatMoney(moneyStringFromUnits(compareAmountUnits), currencyCode)}
                 </div>
               </td>
               
@@ -211,20 +223,20 @@ export default function PnL() {
                 <div className={`text-sm font-bold ${
                   isFormula 
                     ? 'text-white' 
-                    : variance >= 0 
+                    : varianceUnits >= 0n 
                       ? 'text-green-600' 
                       : 'text-red-600'
                 }`}>
-                  {variance >= 0 ? '+' : ''}
-                  {formatMoney(variance, 'GHS')}
+                  {varianceUnits >= 0n ? '+' : ''}
+                  {formatMoney(moneyStringFromUnits(varianceUnits), currencyCode)}
                 </div>
               </td>
               
               <td className={`py-3 px-4 text-right ${isFormula ? 'text-white' : ''}`}>
-                {compareAmount !== 0 && (
+                {compareAmountUnits !== 0n && (
                   <div className="flex items-center justify-end gap-1">
                     {!isFormula && (
-                      variance >= 0 ? (
+                      varianceUnits >= 0n ? (
                         <TrendingUp className="w-4 h-4 text-green-600" />
                       ) : (
                         <TrendingDown className="w-4 h-4 text-red-600" />
@@ -233,11 +245,11 @@ export default function PnL() {
                     <span className={`text-sm font-bold ${
                       isFormula 
                         ? 'text-white' 
-                        : variance >= 0 
+                        : varianceUnits >= 0n 
                           ? 'text-green-600' 
                           : 'text-red-600'
                     }`}>
-                      {Math.abs(variancePercent).toFixed(1)}%
+                      {variancePercent}%
                     </span>
                   </div>
                 )}
@@ -255,6 +267,7 @@ export default function PnL() {
   };
 
   const statementData = q.data?.data || q.data;
+  const currencyCode = statementData?.base_currency_code || 'GHS';
   const lines = statementData?.lines || [];
   const compareLines = statementData?.compare?.lines;
   const hasComparison = !!compareLines && comparePeriodId;
@@ -275,19 +288,20 @@ export default function PnL() {
   
   const netIncomeLine = findSectionByCode(lines, 'NET_INCOME');
 
-  const revenueAmount = revenueSection ? calculateSectionTotal(revenueSection) : 0;
-  const cogsAmount = cogsSection ? calculateSectionTotal(cogsSection) : 0;
-  const opexAmount = opexSection ? calculateSectionTotal(opexSection) : 0;
-  const otherIncomeAmount = otherIncomeAccount ? (parseFloat(otherIncomeAccount.amount) || 0) : 0;
-  const otherExpenseAmount = otherExpenseAccount ? (parseFloat(otherExpenseAccount.amount) || 0) : 0;
-  const netIncomeAmount = netIncomeLine ? (parseFloat(netIncomeLine.amount) || 0) : 0;
-  
+  const revenueAmount = revenueSection ? calculateSectionTotal(revenueSection) : 0n;
+  const cogsAmount = cogsSection ? calculateSectionTotal(cogsSection) : 0n;
+  const opexAmount = opexSection ? calculateSectionTotal(opexSection) : 0n;
+  const otherIncomeAmount = otherIncomeAccount ? moneyUnits(otherIncomeAccount.amount ?? '0') : 0n;
+  const otherExpenseAmount = otherExpenseAccount ? moneyUnits(otherExpenseAccount.amount ?? '0') : 0n;
+  const netIncomeAmount = netIncomeLine ? moneyUnits(netIncomeLine.amount ?? '0') : 0n;
+
   const grossProfit = revenueAmount - cogsAmount;
-  const grossMargin = revenueAmount !== 0 ? (grossProfit / revenueAmount) * 100 : 0;
+  const grossMargin = percentText(grossProfit, revenueAmount);
   const operatingProfit = grossProfit - opexAmount;
-  const operatingMargin = revenueAmount !== 0 ? (operatingProfit / revenueAmount) * 100 : 0;
+  const operatingMargin = percentText(operatingProfit, revenueAmount);
   const totalOtherIncome = otherIncomeAmount - otherExpenseAmount;
-  const netMargin = revenueAmount !== 0 ? (netIncomeAmount / revenueAmount) * 100 : 0;
+  const netMargin = percentText(netIncomeAmount, revenueAmount);
+  const displayUnits = (value) => formatMoney(moneyStringFromUnits(value), currencyCode);
 
   // Format period display
   const formatPeriodDisplay = (period) => {
@@ -382,34 +396,34 @@ export default function PnL() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
                 <div className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-2">Revenue</div>
-                <div className="text-2xl font-bold text-slate-900">{formatMoney(revenueAmount, 'GHS')}</div>
+                <div className="text-2xl font-bold text-slate-900">{displayUnits(revenueAmount)}</div>
                 <div className="text-xs text-slate-600 mt-1">Gross sales</div>
               </div>
               
               <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
                 <div className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-2">Gross Profit</div>
-                <div className="text-2xl font-bold text-slate-900">{formatMoney(grossProfit, 'GHS')}</div>
-                <div className="text-xs text-slate-600 mt-1">Margin: {grossMargin.toFixed(1)}%</div>
+                <div className="text-2xl font-bold text-slate-900">{displayUnits(grossProfit)}</div>
+                <div className="text-xs text-slate-600 mt-1">Margin: {grossMargin}%</div>
               </div>
               
               <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
                 <div className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-2">Operating Profit</div>
-                <div className={`text-2xl font-bold ${operatingProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                  {formatMoney(operatingProfit, 'GHS')}
+                <div className={`text-2xl font-bold ${operatingProfit >= 0n ? 'text-green-600' : 'text-red-600'}`}>
+                  {displayUnits(operatingProfit)}
                 </div>
-                <div className="text-xs text-slate-600 mt-1">Margin: {operatingMargin.toFixed(1)}%</div>
+                <div className="text-xs text-slate-600 mt-1">Margin: {operatingMargin}%</div>
               </div>
               
-              <div className={`bg-white rounded-lg shadow-sm border-2 p-6 ${netIncomeAmount >= 0 ? 'border-green-500' : 'border-red-500'}`}>
+              <div className={`bg-white rounded-lg shadow-sm border-2 p-6 ${netIncomeAmount >= 0n ? 'border-green-500' : 'border-red-500'}`}>
                 <div className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-2">Net Income</div>
-                <div className={`text-2xl font-bold ${netIncomeAmount >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                  {formatMoney(netIncomeAmount, 'GHS')}
+                <div className={`text-2xl font-bold ${netIncomeAmount >= 0n ? 'text-green-600' : 'text-red-600'}`}>
+                  {displayUnits(netIncomeAmount)}
                 </div>
                 <div className="text-xs text-slate-600 mt-1">
-                  Margin: {netMargin.toFixed(1)}%
-                  {totalOtherIncome !== 0 && (
+                  Margin: {netMargin}%
+                  {totalOtherIncome !== 0n && (
                     <span className="block mt-1">
-                      {totalOtherIncome > 0 ? '+' : ''}{formatMoney(totalOtherIncome, 'GHS')} from other
+                      {totalOtherIncome > 0n ? '+' : ''}{displayUnits(totalOtherIncome)} from other
                     </span>
                   )}
                 </div>
@@ -510,19 +524,19 @@ export default function PnL() {
                     <div>
                       <div className="text-xs text-blue-700">Other Income</div>
                       <div className={`text-lg font-bold ${otherIncomeAmount >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        {formatMoney(otherIncomeAmount, 'GHS')}
+                        {displayUnits(otherIncomeAmount)}
                       </div>
                     </div>
                     <div>
                       <div className="text-xs text-blue-700">Other Expenses</div>
                       <div className={`text-lg font-bold ${otherExpenseAmount >= 0 ? 'text-red-600' : 'text-green-600'}`}>
-                        {formatMoney(otherExpenseAmount, 'GHS')}
+                        {displayUnits(otherExpenseAmount)}
                       </div>
                     </div>
                     <div>
                       <div className="text-xs text-blue-700">Net Other</div>
                       <div className={`text-lg font-bold ${totalOtherIncome >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        {totalOtherIncome >= 0 ? '+' : ''}{formatMoney(totalOtherIncome, 'GHS')}
+                        {totalOtherIncome >= 0 ? '+' : ''}{displayUnits(totalOtherIncome)}
                       </div>
                     </div>
                   </div>

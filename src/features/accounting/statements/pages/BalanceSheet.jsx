@@ -8,20 +8,14 @@ import { ContentCard } from '../../../../shared/components/layout/ContentCard.js
 import { FilterBar } from '../../../../shared/components/data/FilterBar.jsx';
 import { Select } from '../../../../shared/components/ui/Select.jsx';
 import { Printer, Download, ChevronDown, ChevronRight } from 'lucide-react';
+import { formatMoney } from '../../../../shared/utils/formatMoney.js';
+import { moneyStringFromUnits, moneyUnits } from '../../../../shared/finance/money.js';
 
-function formatCurrency(amount, currency = 'GHS') {
-  const formattedAmount = new Intl.NumberFormat('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(Math.abs(amount));
-  
-  
-  return amount < 0 
-    ? `-${currency} ${formattedAmount}`
-    : `${currency} ${formattedAmount}`;
+function formatCurrency(amount, currency) {
+  return formatMoney(amount ?? '0', currency);
 }
 
-function StatementLine({ line, level = 0, isExpanded = true, onToggle }) {
+function StatementLine({ line, currencyCode, level = 0, isExpanded = true, onToggle }) {
   const hasChildren = line.children && line.children.length > 0;
   const isSection = (line.lineType || line.line_type) === 'section';
   const isFormula = (line.lineType || line.line_type) === 'formula';
@@ -69,7 +63,7 @@ function StatementLine({ line, level = 0, isExpanded = true, onToggle }) {
           {line.label}
         </span>
         <span className="text-gray-900 whitespace-nowrap text-sm md:text-base">
-          {formatCurrency(line.amount)}
+          {formatCurrency(line.amount, currencyCode)}
         </span>
       </div>
       
@@ -79,6 +73,7 @@ function StatementLine({ line, level = 0, isExpanded = true, onToggle }) {
             <StatementLine 
               key={child.id}
               line={child}
+              currencyCode={currencyCode}
               level={level + 1}
               isExpanded={isExpanded}
               onToggle={onToggle}
@@ -132,15 +127,18 @@ export default function BalanceSheet() {
     });
   };
 
+  const statementData = q.data?.data ?? q.data;
+  const currencyCode = statementData?.base_currency_code || 'GHS';
+
   const statementRoots = useMemo(() => {
-    const roots = q.data?.data?.lines ?? [];
+    const roots = statementData?.lines ?? [];
     return {
       assets: roots.find((line) => (line.sectionCode || line.section_code) === 'ASSETS') || null,
       liabilities: roots.find((line) => (line.sectionCode || line.section_code) === 'LIABILITIES') || null,
       equity: roots.find((line) => (line.sectionCode || line.section_code) === 'EQUITY') || null,
       check: roots.find((line) => (line.sectionCode || line.section_code) === 'CHECK') || null,
     };
-  }, [q.data]);
+  }, [statementData]);
 
   useEffect(() => {
     const allSectionIds = new Set();
@@ -157,10 +155,10 @@ export default function BalanceSheet() {
     setExpandedSections(allSectionIds);
   }, [statementRoots.assets, statementRoots.liabilities, statementRoots.equity]);
 
-  const totalAssets = statementRoots.assets?.amount || 0;
-  const totalLiabilities = statementRoots.liabilities?.amount || 0;
-  const totalEquity = statementRoots.equity?.amount || 0;
-  const totalLiabilitiesEquity = totalLiabilities + totalEquity;
+  const totalAssetsUnits = moneyUnits(statementRoots.assets?.amount || '0');
+  const totalLiabilitiesUnits = moneyUnits(statementRoots.liabilities?.amount || '0');
+  const totalEquityUnits = moneyUnits(statementRoots.equity?.amount || '0');
+  const totalLiabilitiesEquityUnits = totalLiabilitiesUnits + totalEquityUnits;
 
   const handlePrint = () => {
     window.print();
@@ -251,7 +249,7 @@ export default function BalanceSheet() {
           )}
 
           {/* Balance Sheet Content */}
-          {periodId && q.data?.data?.lines && (
+          {periodId && statementData?.lines && (
             <div>
               {/* Assets Section */}
               <div className="mb-6 md:mb-10">
@@ -263,6 +261,7 @@ export default function BalanceSheet() {
                     <StatementLine 
                       key={line.id}
                       line={line}
+                      currencyCode={currencyCode}
                       isExpanded={expandedSections.has(line.id)}
                       onToggle={toggleSection}
                     />
@@ -274,7 +273,7 @@ export default function BalanceSheet() {
                       Total Assets
                     </span>
                     <span className="font-semibold text-gray-900 text-sm md:text-base">
-                      {formatCurrency(totalAssets)}
+                      {formatCurrency(moneyStringFromUnits(totalAssetsUnits), currencyCode)}
                     </span>
                   </div>
                 </div>
@@ -293,6 +292,7 @@ export default function BalanceSheet() {
                     <StatementLine 
                       key={line.id}
                       line={line}
+                      currencyCode={currencyCode}
                       isExpanded={expandedSections.has(line.id)}
                       onToggle={toggleSection}
                     />
@@ -304,7 +304,7 @@ export default function BalanceSheet() {
                       Total Liabilities
                     </span>
                     <span className="font-semibold text-gray-900 text-sm md:text-base">
-                      {formatCurrency(totalLiabilities)}
+                      {formatCurrency(moneyStringFromUnits(totalLiabilitiesUnits), currencyCode)}
                     </span>
                   </div>
 
@@ -313,6 +313,7 @@ export default function BalanceSheet() {
                     <StatementLine 
                       key={line.id}
                       line={line}
+                      currencyCode={currencyCode}
                       isExpanded={expandedSections.has(line.id)}
                       onToggle={toggleSection}
                     />
@@ -324,7 +325,7 @@ export default function BalanceSheet() {
                       Total Equity
                     </span>
                     <span className="font-semibold text-gray-900 text-sm md:text-base">
-                      {formatCurrency(totalEquity)}
+                      {formatCurrency(moneyStringFromUnits(totalEquityUnits), currencyCode)}
                     </span>
                   </div>
 
@@ -334,7 +335,7 @@ export default function BalanceSheet() {
                       Total Liabilities & Equity
                     </span>
                     <span className="text-base md:text-lg font-semibold text-gray-900">
-                      {formatCurrency(totalLiabilitiesEquity)}
+                      {formatCurrency(moneyStringFromUnits(totalLiabilitiesEquityUnits), currencyCode)}
                     </span>
                   </div>
 
@@ -344,7 +345,7 @@ export default function BalanceSheet() {
                         {statementRoots.check.label}
                       </span>
                       <span className="font-medium text-gray-700">
-                        {formatCurrency(statementRoots.check.amount)}
+                        {formatCurrency(statementRoots.check.amount, currencyCode)}
                       </span>
                     </div>
                   )}

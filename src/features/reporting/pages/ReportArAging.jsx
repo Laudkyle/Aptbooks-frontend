@@ -9,9 +9,10 @@ import { DataTable } from '../../../shared/components/data/DataTable.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
-
+import { formatMoney } from '../../../shared/utils/formatMoney.js';
+import { divideRoundHalfUp } from '../../../shared/finance/fixedPoint.js';
+import { moneyStringFromUnits, moneyUnits } from '../../../shared/finance/money.js';
 /* ─── data helpers ─── */
-
 function rowsFrom(data) {
   if (!data) return [];
   if (data?.data?.customers && Array.isArray(data.data.customers)) return data.data.customers;
@@ -23,25 +24,43 @@ function rowsFrom(data) {
   if (Array.isArray(data))            return data;
   return [];
 }
-
 function totalsFrom(data) {
   return data?.totals ?? data?.data?.totals ?? null;
 }
-
 function asOfFrom(data) {
   return data?.as_of_date ?? data?.data?.as_of_date ?? null;
 }
-
-function formatCurrency(value) {
+function formatCurrency(value, currencyCode = 'GHS') {
   if (value == null || value === '') return '—';
-  const num = typeof value === 'number' ? value : parseFloat(value);
-  if (isNaN(num)) return value;
-  return new Intl.NumberFormat('en-GH', {
-    style: 'currency',
-    currency: 'GHS',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(num);
+  return formatMoney(value, currencyCode, 'en-GH');
+}
+const positiveMoney = (value) => moneyUnits(value ?? '0') > 0n;
+const addMoneyValues = (...values) =>
+  moneyStringFromUnits(values.reduce((sum, value) => sum + moneyUnits(value ?? '0'), 0n));
+function averageMoney(value, count) {
+  if (!count) return '0.00';
+  return moneyStringFromUnits(divideRoundHalfUp(moneyUnits(value ?? '0'), BigInt(count)));
+}
+
+function percentOfMoney(numerator, denominator, decimals = 1) {
+  const denominatorUnits = moneyUnits(denominator ?? '0');
+  if (denominatorUnits === 0n) return `0.${'0'.repeat(decimals)}`;
+  const numeratorUnits = moneyUnits(numerator ?? '0');
+  const scale = 10n ** BigInt(decimals);
+  const scaled = divideRoundHalfUp(numeratorUnits * 100n * scale, denominatorUnits < 0n ? -denominatorUnits : denominatorUnits);
+  const negative = scaled < 0n;
+  const absolute = negative ? -scaled : scaled;
+  const whole = absolute / scale;
+  const fraction = String(absolute % scale).padStart(decimals, '0');
+  return `${negative ? '-' : ''}${whole}.${fraction}`;
+}
+
+function percentNumberForBar(numerator, denominator) {
+  const denominatorUnits = moneyUnits(denominator ?? '0');
+  if (denominatorUnits === 0n) return 0;
+  const numeratorUnits = moneyUnits(numerator ?? '0');
+  const basisPoints = divideRoundHalfUp(numeratorUnits * 10000n, denominatorUnits < 0n ? -denominatorUnits : denominatorUnits);
+  return Number(basisPoints) / 100;
 }
 
 function fmtDate(iso) {
@@ -75,18 +94,18 @@ function calculateSummary(rows, apiTotals) {
   const s = {
     totalCustomers: rows.length,
     invoiceCount:   rows.reduce((n, c) => n + (c.invoices?.length ?? 0), 0),
-    totalOutstanding: 0, current: 0, days30: 0, days60: 0,
-    days90: 0, days91_120: 0, days120Plus: 0,
+    totalOutstanding: '0.00', current: '0.00', days30: '0.00', days60: '0.00',
+    days90: '0.00', days91_120: '0.00', days120Plus: '0.00',
   };
   rows.forEach(row => {
     const b = row.buckets || {};
-    s.current        += parseFloat(b.CURRENT   ?? 0);
-    s.days30         += parseFloat(b['1-30']   ?? 0);
-    s.days60         += parseFloat(b['31-60']  ?? 0);
-    s.days90         += parseFloat(b['61-90']  ?? 0);
-    s.days91_120     += parseFloat(b['91-120'] ?? 0);
-    s.days120Plus    += parseFloat(b['120+']   ?? 0);
-    s.totalOutstanding += parseFloat(b.total ?? row.outstanding_total ?? 0);
+    s.current = addMoneyValues(s.current, b.CURRENT ?? '0');
+    s.days30 = addMoneyValues(s.days30, b['1-30'] ?? '0');
+    s.days60 = addMoneyValues(s.days60, b['31-60'] ?? '0');
+    s.days90 = addMoneyValues(s.days90, b['61-90'] ?? '0');
+    s.days91_120 = addMoneyValues(s.days91_120, b['91-120'] ?? '0');
+    s.days120Plus = addMoneyValues(s.days120Plus, b['120+'] ?? '0');
+    s.totalOutstanding = addMoneyValues(s.totalOutstanding, b.total ?? row.outstanding_total ?? '0');
   });
   return s;
 }
@@ -139,10 +158,10 @@ function DaysPill({ days }) {
   );
 }
 
-function AgingBar({ summary }) {
+function AgingBar({ summary, currencyCode }) {
   const { totalOutstanding: total, current, days30, days60, days90, days91_120, days120Plus } = summary;
-  if (!total) return null;
-  const pct = v => `${Math.max((v / total) * 100, v > 0 ? 1.5 : 0).toFixed(2)}%`;
+  if (!positiveMoney(total)) return null;
+  const pct = v => `${Math.max(percentNumberForBar(v, total), positiveMoney(v) ? 1.5 : 0).toFixed(2)}%`;
   const segments = [
     { value: current,     color: '#22c55e', label: 'Current',     amount: current     },
     { value: days30,      color: '#84cc16', label: '1–30 days',   amount: days30      },
@@ -155,7 +174,7 @@ function AgingBar({ summary }) {
     <div className="space-y-3">
       <div className="flex h-2.5 rounded-full overflow-hidden gap-px bg-slate-100">
         {segments.map((seg, i) =>
-          seg.value > 0 ? (
+          positiveMoney(seg.value) ? (
             <div key={i} style={{ width: pct(seg.value), background: seg.color, borderRadius: 99 }} />
           ) : null
         )}
@@ -165,7 +184,7 @@ function AgingBar({ summary }) {
           <div key={i} className="flex items-center gap-1.5 text-xs text-slate-500">
             <span className="w-2 h-2 rounded-sm flex-shrink-0" style={{ background: seg.color }} />
             {seg.label}:&nbsp;
-            <span className="font-medium text-slate-700">{formatCurrency(seg.amount)}</span>
+            <span className="font-medium text-slate-700">{formatCurrency(seg.amount, currencyCode)}</span>
           </div>
         ))}
       </div>
@@ -173,10 +192,10 @@ function AgingBar({ summary }) {
   );
 }
 
-function CustomerInvoiceBlock({ customer }) {
+function CustomerInvoiceBlock({ customer, currencyCode }) {
   const [open, setOpen] = useState(true);
   const { customer_name, customer_id, buckets, invoices = [] } = customer;
-  const allOverdue = buckets?.total > 0 && (buckets?.['120+'] ?? 0) === buckets?.total;
+  const allOverdue = positiveMoney(buckets?.total) && moneyUnits(buckets?.['120+'] ?? '0') === moneyUnits(buckets?.total ?? '0');
 
   return (
     <div className="border border-slate-200 rounded-lg overflow-hidden">
@@ -196,7 +215,7 @@ function CustomerInvoiceBlock({ customer }) {
         <div className="flex items-center gap-3">
           {allOverdue && <BucketPill bucket="120+" />}
           <span className="text-sm font-semibold text-slate-900 tabular-nums">
-            {formatCurrency(buckets?.total)}
+            {formatCurrency(buckets?.total, currencyCode)}
           </span>
           <svg
             className={`w-4 h-4 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`}
@@ -236,8 +255,8 @@ function CustomerInvoiceBlock({ customer }) {
                   <td className="px-4 py-2.5 text-slate-600">{fmtDate(inv.invoice_date)}</td>
                   <td className="px-4 py-2.5 text-slate-600">{fmtDate(inv.due_date)}</td>
                   <td className="px-4 py-2.5 text-slate-600">{inv.currency_code}</td>
-                  <td className="px-4 py-2.5 text-right font-mono text-slate-700">{formatCurrency(inv.total)}</td>
-                  <td className="px-4 py-2.5 text-right font-mono font-semibold text-slate-900">{formatCurrency(inv.outstanding)}</td>
+                  <td className="px-4 py-2.5 text-right font-mono text-slate-700">{formatCurrency(inv.total, inv.currency_code || currencyCode)}</td>
+                  <td className="px-4 py-2.5 text-right font-mono font-semibold text-slate-900">{formatCurrency(inv.outstanding, inv.currency_code || currencyCode)}</td>
                   <td className="px-4 py-2.5 text-right">
                     {inv.days_past_due != null && <DaysPill days={inv.days_past_due} />}
                   </td>
@@ -258,12 +277,12 @@ function CustomerInvoiceBlock({ customer }) {
           </span>
           <div className="flex items-center gap-4 text-xs">
             {Object.entries(buckets ?? {})
-              .filter(([k, v]) => k !== 'total' && parseFloat(v) > 0)
+              .filter(([k, v]) => k !== 'total' && positiveMoney(v))
               .map(([k, v]) => {
                 const { text } = bucketMeta(k);
                 return (
                   <span key={k} className={`font-medium ${text}`}>
-                    {k}: {formatCurrency(v)}
+                    {k}: {formatCurrency(v, currencyCode)}
                   </span>
                 );
               })}
@@ -311,8 +330,9 @@ export default function ReportArAging() {
   const rows      = rowsFrom(data);
   const apiTotals = totalsFrom(data);
   const asOf      = asOfFrom(data);
+  const currencyCode = data?.currency_code ?? data?.data?.currency_code
+    ?? rows[0]?.invoices?.[0]?.currency_code ?? rows[0]?.bills?.[0]?.currency_code ?? 'GHS';
   const summary   = rows.length > 0 ? calculateSummary(rows, apiTotals) : null;
-
 
   const columns = useMemo(() => {
     if (rows.length === 0) return [
@@ -326,37 +346,37 @@ export default function ReportArAging() {
       },
       {
         header: 'Total', accessor: 'total_outstanding',
-        render: row => <span className="text-sm font-semibold text-slate-900 tabular-nums">{formatCurrency(row.buckets?.total)}</span>,
+        render: row => <span className="text-sm font-semibold text-slate-900 tabular-nums">{formatCurrency(row.buckets?.total, currencyCode)}</span>,
       },
       {
         header: 'Current', accessor: 'current',
-        render: row => <span className="text-sm text-slate-600 tabular-nums">{formatCurrency(row.buckets?.CURRENT ?? 0)}</span>,
+        render: row => <span className="text-sm text-slate-600 tabular-nums">{formatCurrency(row.buckets?.CURRENT ?? '0', currencyCode)}</span>,
       },
       {
         header: '1–30 days', accessor: 'days_1_30',
-        render: row => <span className="text-sm text-slate-600 tabular-nums">{formatCurrency(row.buckets?.['1-30'] ?? 0)}</span>,
+        render: row => <span className="text-sm text-slate-600 tabular-nums">{formatCurrency(row.buckets?.['1-30'] ?? '0', currencyCode)}</span>,
       },
       {
         header: '31–60 days', accessor: 'days_31_60',
-        render: row => <span className="text-sm text-slate-600 tabular-nums">{formatCurrency(row.buckets?.['31-60'] ?? 0)}</span>,
+        render: row => <span className="text-sm text-slate-600 tabular-nums">{formatCurrency(row.buckets?.['31-60'] ?? '0', currencyCode)}</span>,
       },
       {
         header: '61–90 days', accessor: 'days_61_90',
-        render: row => <span className="text-sm text-slate-600 tabular-nums">{formatCurrency(row.buckets?.['61-90'] ?? 0)}</span>,
+        render: row => <span className="text-sm text-slate-600 tabular-nums">{formatCurrency(row.buckets?.['61-90'] ?? '0', currencyCode)}</span>,
       },
       {
         header: '91–120 days', accessor: 'days_91_120',
-        render: row => <span className="text-sm text-slate-600 tabular-nums">{formatCurrency(row.buckets?.['91-120'] ?? 0)}</span>,
+        render: row => <span className="text-sm text-slate-600 tabular-nums">{formatCurrency(row.buckets?.['91-120'] ?? '0', currencyCode)}</span>,
       },
       {
         header: '120+ days', accessor: 'days_120_plus',
         render: row => {
           const v = row.buckets?.['120+'] ?? 0;
-          return <span className={`text-sm font-medium tabular-nums ${v > 0 ? 'text-red-600' : 'text-slate-600'}`}>{formatCurrency(v)}</span>;
+          return <span className={`text-sm font-medium tabular-nums ${positiveMoney(v) ? 'text-red-600' : 'text-slate-600'}`}>{formatCurrency(v, currencyCode)}</span>;
         },
       },
     ];
-  }, [rows]);
+  }, [rows, currencyCode]);
 
   const handleRefresh = () => {
     const newErrors = {};
@@ -399,8 +419,8 @@ export default function ReportArAging() {
     window.URL.revokeObjectURL(url);
   };
 
-  const showOverdueAlert = summary && summary.totalOutstanding > 0
-    && (summary.days120Plus / summary.totalOutstanding) > 0.5;
+  const showOverdueAlert = summary && positiveMoney(summary.totalOutstanding)
+    && moneyUnits(summary.days120Plus) * 2n > moneyUnits(summary.totalOutstanding);
 
   return (
     <div className="max-w-[1400px] mx-auto space-y-6 pb-8">
@@ -431,31 +451,31 @@ export default function ReportArAging() {
           </div>
           <div className="bg-white border border-slate-200 rounded-lg p-4">
             <p className="text-xs font-medium text-slate-500 mb-1">Total outstanding</p>
-            <p className="text-2xl font-bold text-slate-900">{formatCurrency(summary.totalOutstanding)}</p>
+            <p className="text-2xl font-bold text-slate-900">{formatCurrency(summary.totalOutstanding, currencyCode)}</p>
           </div>
-          {summary.current > 0 && (
+          {positiveMoney(summary.current) && (
             <div className="bg-white border border-green-200 rounded-lg p-4">
               <p className="text-xs font-medium text-green-700 mb-1">Current</p>
-              <p className="text-2xl font-bold text-green-700">{formatCurrency(summary.current)}</p>
+              <p className="text-2xl font-bold text-green-700">{formatCurrency(summary.current, currencyCode)}</p>
             </div>
           )}
-          {summary.days30 > 0 && (
+          {positiveMoney(summary.days30) && (
             <div className="bg-white border border-yellow-200 rounded-lg p-4">
               <p className="text-xs font-medium text-yellow-700 mb-1">1–30 days</p>
-              <p className="text-2xl font-bold text-yellow-700">{formatCurrency(summary.days30)}</p>
+              <p className="text-2xl font-bold text-yellow-700">{formatCurrency(summary.days30, currencyCode)}</p>
             </div>
           )}
-          {summary.days60 > 0 && (
+          {positiveMoney(summary.days60) && (
             <div className="bg-white border border-orange-200 rounded-lg p-4">
               <p className="text-xs font-medium text-orange-700 mb-1">31–60 days</p>
-              <p className="text-2xl font-bold text-orange-700">{formatCurrency(summary.days60)}</p>
+              <p className="text-2xl font-bold text-orange-700">{formatCurrency(summary.days60, currencyCode)}</p>
             </div>
           )}
-          {(summary.days90 > 0 || summary.days91_120 > 0 || summary.days120Plus > 0) && (
+          {(positiveMoney(summary.days90) || positiveMoney(summary.days91_120) || positiveMoney(summary.days120Plus)) && (
             <div className="bg-white border border-red-200 rounded-lg p-4">
               <p className="text-xs font-medium text-red-700 mb-1">Over 60 days</p>
               <p className="text-2xl font-bold text-red-700">
-                {formatCurrency(summary.days90 + summary.days91_120 + summary.days120Plus)}
+                {formatCurrency(addMoneyValues(summary.days90, summary.days91_120, summary.days120Plus), currencyCode)}
               </p>
             </div>
           )}
@@ -463,7 +483,7 @@ export default function ReportArAging() {
       )}
 
       {/* key metrics */}
-      {summary && summary.totalOutstanding > 0 && (
+      {summary && positiveMoney(summary.totalOutstanding) && (
         <div className="grid md:grid-cols-3 gap-4">
           <div className="bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-lg p-4">
             <div className="flex items-center justify-between mb-2">
@@ -473,7 +493,7 @@ export default function ReportArAging() {
               </svg>
             </div>
             <p className="text-2xl font-bold text-blue-900">
-              {((summary.current / summary.totalOutstanding) * 100).toFixed(1)}%
+              {percentOfMoney(summary.current, summary.totalOutstanding)}%
             </p>
             <p className="text-xs text-blue-700 mt-1">Current vs total</p>
           </div>
@@ -485,7 +505,7 @@ export default function ReportArAging() {
               </svg>
             </div>
             <p className="text-2xl font-bold text-amber-900">
-              {formatCurrency(summary.days90 + summary.days91_120 + summary.days120Plus)}
+              {formatCurrency(addMoneyValues(summary.days90, summary.days91_120, summary.days120Plus), currencyCode)}
             </p>
             <p className="text-xs text-amber-700 mt-1">Over 60 days past due</p>
           </div>
@@ -497,7 +517,7 @@ export default function ReportArAging() {
               </svg>
             </div>
             <p className="text-2xl font-bold text-green-900">
-              {formatCurrency(summary.totalOutstanding / summary.totalCustomers)}
+              {formatCurrency(averageMoney(summary.totalOutstanding, summary.totalCustomers), currencyCode)}
             </p>
             <p className="text-xs text-green-700 mt-1">Per customer balance</p>
           </div>
@@ -505,10 +525,10 @@ export default function ReportArAging() {
       )}
 
       {/* aging distribution bar */}
-      {summary && summary.totalOutstanding > 0 && (
+      {summary && positiveMoney(summary.totalOutstanding) && (
         <ContentCard>
           <h3 className="text-sm font-semibold text-slate-900 mb-4">Aging distribution</h3>
-          <AgingBar summary={summary} />
+          <AgingBar summary={summary} currencyCode={currencyCode} />
         </ContentCard>
       )}
 
@@ -590,7 +610,7 @@ export default function ReportArAging() {
           <div>
             <p className="text-sm font-semibold text-red-800">Immediate collection action required</p>
             <p className="text-xs text-red-700 mt-0.5">
-              Over 50% of outstanding receivables ({formatCurrency(summary.days120Plus)}) are 120+ days overdue.
+              Over 50% of outstanding receivables ({formatCurrency(summary.days120Plus, currencyCode)}) are 120+ days overdue.
               Escalate collection efforts for affected customers.
             </p>
           </div>
@@ -630,7 +650,7 @@ export default function ReportArAging() {
             {/* expandable per-customer invoice breakdown */}
             <div className="space-y-2 mb-6">
               {rows.map(customer => (
-                <CustomerInvoiceBlock key={customer.customer_id} customer={customer} />
+                <CustomerInvoiceBlock key={customer.customer_id} customer={customer} currencyCode={currencyCode} />
               ))}
             </div>
 

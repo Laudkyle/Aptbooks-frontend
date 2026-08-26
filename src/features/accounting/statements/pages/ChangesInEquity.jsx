@@ -5,16 +5,11 @@ import { makeStatementsApi } from '../api/statements.api.js';
 import { makePeriodsApi } from '../../periods/api/periods.api.js';
 import { Select } from '../../../../shared/components/ui/Select.jsx';
 import { Printer, Download, ChevronDown, ChevronRight, CheckCircle, XCircle } from 'lucide-react';
+import { formatMoney } from '../../../../shared/utils/formatMoney.js';
+import { moneyStringFromUnits, moneyUnits } from '../../../../shared/finance/money.js';
 
-function formatCurrency(amount, currency = 'GHS') {
-  const formattedAmount = new Intl.NumberFormat('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(Math.abs(amount));
-  
-  return amount < 0 
-    ? `-${currency} ${formattedAmount}`
-    : `${currency} ${formattedAmount}`;
+function formatCurrency(amount, currency) {
+  return formatMoney(amount ?? '0', currency);
 }
 
 
@@ -27,7 +22,7 @@ function formatDate(dateString) {
   });
 }
 
-function MovementRow({ label, amount, level = 0, isExpanded, onToggle, hasChildren = false }) {
+function MovementRow({ label, amount, currencyCode, level = 0, isExpanded, onToggle, hasChildren = false }) {
   const paddingLeft = level * 24;
   
   return (
@@ -54,13 +49,13 @@ function MovementRow({ label, amount, level = 0, isExpanded, onToggle, hasChildr
         {label}
       </span>
       <span className="text-sm text-gray-900 whitespace-nowrap font-mono">
-        {formatCurrency(amount)}
+        {formatCurrency(amount, currencyCode)}
       </span>
     </div>
   );
 }
 
-function IntegrityIndicator({ integrity }) {
+function IntegrityIndicator({ integrity, currencyCode }) {
   if (!integrity) return null;
   
   const isWithinTolerance = integrity.within_tolerance;
@@ -85,8 +80,8 @@ function IntegrityIndicator({ integrity }) {
           isWithinTolerance ? 'text-green-600' : 'text-red-600'
         }`}>
           {isWithinTolerance 
-            ? `Difference: ${formatCurrency(difference)} (within tolerance)`
-            : `Difference: ${formatCurrency(difference)} (outside tolerance)`
+            ? `Difference: ${formatCurrency(difference, currencyCode)} (within tolerance)`
+            : `Difference: ${formatCurrency(difference, currencyCode)} (outside tolerance)`
           }
         </p>
       </div>
@@ -94,7 +89,7 @@ function IntegrityIndicator({ integrity }) {
   );
 }
 
-function EquityStatementCard({ title, data, isCompare = false }) {
+function EquityStatementCard({ title, data, currencyCode, isCompare = false }) {
   if (!data) return null;
   
   const {
@@ -161,12 +156,14 @@ function EquityStatementCard({ title, data, isCompare = false }) {
           <MovementRow 
             label="Opening Balance"
             amount={opening_balance}
+            currencyCode={currencyCode}
           />
 
           {/* Net Income */}
           <MovementRow 
             label="Net Income"
             amount={net_income}
+            currencyCode={currencyCode}
           />
 
           {/* Movements Section */}
@@ -175,6 +172,7 @@ function EquityStatementCard({ title, data, isCompare = false }) {
               <MovementRow 
                 label="Other Movements"
                 amount={total_movements}
+                currencyCode={currencyCode}
                 level={0}
                 hasChildren={true}
                 isExpanded={expandedSections.has('movements')}
@@ -186,6 +184,7 @@ function EquityStatementCard({ title, data, isCompare = false }) {
                   key={movement.id}
                   label={movement.label}
                   amount={movement.amount}
+                  currencyCode={currencyCode}
                   level={1}
                 />
               ))}
@@ -198,7 +197,7 @@ function EquityStatementCard({ title, data, isCompare = false }) {
               Computed Closing Balance
             </span>
             <span className="text-sm font-semibold text-gray-900 font-mono">
-              {formatCurrency(computed_closing_balance)}
+              {formatCurrency(computed_closing_balance, currencyCode)}
             </span>
           </div>
 
@@ -208,18 +207,18 @@ function EquityStatementCard({ title, data, isCompare = false }) {
               Reported Closing Balance
             </span>
             <span className="text-sm font-medium text-gray-900 font-mono">
-              {formatCurrency(reported_closing_balance)}
+              {formatCurrency(reported_closing_balance, currencyCode)}
             </span>
           </div>
 
           {/* Difference (if any) */}
-          {computed_closing_balance !== reported_closing_balance && (
+          {moneyUnits(computed_closing_balance) !== moneyUnits(reported_closing_balance) && (
             <div className="flex items-center py-3 px-2 md:px-4 bg-yellow-50">
               <span className="flex-1 text-sm text-yellow-700">
                 Difference
               </span>
               <span className="text-sm text-yellow-700 font-mono">
-                {formatCurrency(computed_closing_balance - reported_closing_balance)}
+                {formatCurrency(moneyStringFromUnits(moneyUnits(computed_closing_balance) - moneyUnits(reported_closing_balance)), currencyCode)}
               </span>
             </div>
           )}
@@ -227,7 +226,7 @@ function EquityStatementCard({ title, data, isCompare = false }) {
       </div>
 
       {/* Integrity Indicator */}
-      <IntegrityIndicator integrity={integrity} />
+      <IntegrityIndicator integrity={integrity} currencyCode={currencyCode} />
     </div>
   );
 }
@@ -271,6 +270,7 @@ export default function ChangesInEquity() {
   };
 
   const statementData = q.data?.data;
+  const currencyCode = statementData?.base_currency_code || 'GHS';
   const hasComparison = !!statementData?.compare;
 
   return (
@@ -362,6 +362,7 @@ export default function ChangesInEquity() {
               <EquityStatementCard 
                 title="Current Period"
                 data={statementData.data}
+                currencyCode={currencyCode}
               />
 
               {/* Comparison Period */}
@@ -369,6 +370,7 @@ export default function ChangesInEquity() {
                 <EquityStatementCard 
                   title="Comparison Period"
                   data={statementData.compare}
+                  currencyCode={currencyCode}
                   isCompare={true}
                 />
               )}

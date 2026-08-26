@@ -6,6 +6,7 @@ import { makePeriodsApi } from '../../periods/api/periods.api.js';
 import { Select } from '../../../../shared/components/ui/Select.jsx';
 import { Button } from '../../../../shared/components/ui/Button.jsx';
 import { formatMoney } from '../../../../shared/utils/formatMoney.js';
+import { moneyStringFromUnits, moneyUnits } from '../../../../shared/finance/money.js';
 import { formatDate } from '../../../../shared/utils/formatDate.js';
 import { Download, Printer, Calendar, Scale, TrendingUp, TrendingDown, FileSpreadsheet } from 'lucide-react';
 
@@ -40,28 +41,30 @@ export default function TrialBalance() {
   const selectedPeriod = periodsQ.data?.find(p => p.id === periodId);
   const rows = tbQ.data?.data ?? tbQ.data ?? [];
 
-  // Calculate totals
-  const totals = rows.reduce((acc, row) => {
-    const debit = parseFloat(row.debit ?? row.debit_total ?? 0);
-    const credit = parseFloat(row.credit ?? row.credit_total ?? 0);
-    return {
-      debit: acc.debit + debit,
-      credit: acc.credit + credit
-    };
-  }, { debit: 0, credit: 0 });
+  const currencyCode = rows[0]?.base_currency_code || 'GHS';
 
-  const isBalanced = Math.abs(totals.debit - totals.credit) < 0.01;
-  const difference = totals.debit - totals.credit;
+  // Keep all balance decisions in scaled integer units. Formatting converts back
+  // to decimal strings only at the presentation boundary.
+  const totals = rows.reduce((acc, row) => ({
+    debitUnits: acc.debitUnits + moneyUnits(row.debit ?? row.debit_total ?? '0'),
+    creditUnits: acc.creditUnits + moneyUnits(row.credit ?? row.credit_total ?? '0')
+  }), { debitUnits: 0n, creditUnits: 0n });
 
-  // Calculate net balance for each row
+  const differenceUnits = totals.debitUnits - totals.creditUnits;
+  const isBalanced = differenceUnits === 0n;
+
+  const absUnits = (value) => value < 0n ? -value : value;
+  const displayUnits = (value) => formatMoney(moneyStringFromUnits(value), currencyCode);
+
+  // Calculate net balance for each row using exact scaled units.
   const getNetBalance = (row) => {
-    const debit = parseFloat(row.debit ?? row.debit_total ?? 0);
-    const credit = parseFloat(row.credit ?? row.credit_total ?? 0);
-    const net = debit - credit;
+    const debitUnits = moneyUnits(row.debit ?? row.debit_total ?? '0');
+    const creditUnits = moneyUnits(row.credit ?? row.credit_total ?? '0');
+    const netUnits = debitUnits - creditUnits;
     return {
-      amount: Math.abs(net),
-      type: net >= 0 ? 'debit' : 'credit',
-      net: net
+      amountUnits: absUnits(netUnits),
+      type: netUnits >= 0n ? 'debit' : 'credit',
+      netUnits
     };
   };
 
@@ -160,16 +163,16 @@ export default function TrialBalance() {
                     <p className={`text-sm ${isBalanced ? 'text-green-700' : 'text-red-700'}`}>
                       {isBalanced 
                         ? 'Debits and credits are equal' 
-                        : `Difference: ${formatMoney(Math.abs(difference), 'GHS')} (${difference > 0 ? 'Debit Heavy' : 'Credit Heavy'})`
+                        : `Difference: ${displayUnits(absUnits(differenceUnits))} (${differenceUnits > 0n ? 'Debit Heavy' : 'Credit Heavy'})`
                       }
                     </p>
                   </div>
                 </div>
                 <div className="text-right">
                   <div className="text-xs font-medium text-slate-500 uppercase tracking-wide">Total Debit</div>
-                  <div className="text-xl font-bold text-slate-900">{formatMoney(totals.debit, 'GHS')}</div>
+                  <div className="text-xl font-bold text-slate-900">{displayUnits(totals.debitUnits)}</div>
                   <div className="text-xs font-medium text-slate-500 uppercase tracking-wide mt-2">Total Credit</div>
-                  <div className="text-xl font-bold text-slate-900">{formatMoney(totals.credit, 'GHS')}</div>
+                  <div className="text-xl font-bold text-slate-900">{displayUnits(totals.creditUnits)}</div>
                 </div>
               </div>
             </div>
@@ -239,8 +242,8 @@ export default function TrialBalance() {
                         </tr>
                       ) : (
                         rows.map((row, idx) => {
-                          const debit = parseFloat(row.debit ?? row.debit_total ?? 0);
-                          const credit = parseFloat(row.credit ?? row.credit_total ?? 0);
+                          const debitUnits = moneyUnits(row.debit ?? row.debit_total ?? '0');
+                          const creditUnits = moneyUnits(row.credit ?? row.credit_total ?? '0');
                           return (
                             <tr key={row.accountId ?? row.account_id ?? idx} className="hover:bg-slate-50 transition-colors">
                               <td className="py-3 px-6">
@@ -254,13 +257,13 @@ export default function TrialBalance() {
                                 </div>
                               </td>
                               <td className="py-3 px-6 text-right">
-                                <div className={`text-sm font-medium ${debit > 0 ? 'text-green-700' : 'text-slate-400'}`}>
-                                  {debit > 0 ? formatMoney(debit, 'GHS') : '—'}
+                                <div className={`text-sm font-medium ${debitUnits > 0n ? 'text-green-700' : 'text-slate-400'}`}>
+                                  {debitUnits > 0n ? displayUnits(debitUnits) : '—'}
                                 </div>
                               </td>
                               <td className="py-3 px-6 text-right">
-                                <div className={`text-sm font-medium ${credit > 0 ? 'text-red-700' : 'text-slate-400'}`}>
-                                  {credit > 0 ? formatMoney(credit, 'GHS') : '—'}
+                                <div className={`text-sm font-medium ${creditUnits > 0n ? 'text-red-700' : 'text-slate-400'}`}>
+                                  {creditUnits > 0n ? displayUnits(creditUnits) : '—'}
                                 </div>
                               </td>
                             </tr>
@@ -275,12 +278,12 @@ export default function TrialBalance() {
                         </td>
                         <td className="py-4 px-6 text-right">
                           <div className="text-base font-bold text-green-700">
-                            {formatMoney(totals.debit, 'GHS')}
+                            {displayUnits(totals.debitUnits)}
                           </div>
                         </td>
                         <td className="py-4 px-6 text-right">
                           <div className="text-base font-bold text-red-700">
-                            {formatMoney(totals.credit, 'GHS')}
+                            {displayUnits(totals.creditUnits)}
                           </div>
                         </td>
                       </tr>
@@ -290,7 +293,7 @@ export default function TrialBalance() {
                         </td>
                         <td colSpan="2" className="py-3 px-6 text-right">
                           <div className={`text-sm font-bold ${isBalanced ? 'text-green-600' : 'text-red-600'}`}>
-                            {isBalanced ? '✓ Balanced' : `✗ ${formatMoney(Math.abs(difference), 'GHS')} (${difference > 0 ? 'DR' : 'CR'})`}
+                            {isBalanced ? '✓ Balanced' : `✗ ${displayUnits(absUnits(differenceUnits))} (${differenceUnits > 0n ? 'DR' : 'CR'})`}
                           </div>
                         </td>
                       </tr>
@@ -336,10 +339,10 @@ export default function TrialBalance() {
                               </td>
                               <td className="py-3 px-6 text-right">
                                 <div className="flex items-center justify-end gap-2">
-                                  <span className={`text-sm font-medium ${netBalance.amount > 0 ? (netBalance.type === 'debit' ? 'text-green-700' : 'text-red-700') : 'text-slate-400'}`}>
-                                    {netBalance.amount > 0 ? formatMoney(netBalance.amount, 'GHS') : '—'}
+                                  <span className={`text-sm font-medium ${netBalance.amountUnits > 0n ? (netBalance.type === 'debit' ? 'text-green-700' : 'text-red-700') : 'text-slate-400'}`}>
+                                    {netBalance.amountUnits > 0n ? displayUnits(netBalance.amountUnits) : '—'}
                                   </span>
-                                  {netBalance.amount > 0 && (
+                                  {netBalance.amountUnits > 0n && (
                                     <span className={`text-xs font-semibold px-2 py-0.5 rounded ${netBalance.type === 'debit' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
                                       {netBalance.type === 'debit' ? 'DR' : 'CR'}
                                     </span>
@@ -360,11 +363,11 @@ export default function TrialBalance() {
                           <div className="space-y-1">
                             <div className="flex items-center justify-end gap-2">
                               <span className="text-sm text-slate-600">Debit:</span>
-                              <span className="text-base font-bold text-green-700">{formatMoney(totals.debit, 'GHS')}</span>
+                              <span className="text-base font-bold text-green-700">{displayUnits(totals.debitUnits)}</span>
                             </div>
                             <div className="flex items-center justify-end gap-2">
                               <span className="text-sm text-slate-600">Credit:</span>
-                              <span className="text-base font-bold text-red-700">{formatMoney(totals.credit, 'GHS')}</span>
+                              <span className="text-base font-bold text-red-700">{displayUnits(totals.creditUnits)}</span>
                             </div>
                           </div>
                         </td>
@@ -375,7 +378,7 @@ export default function TrialBalance() {
                         </td>
                         <td className="py-3 px-6 text-right">
                           <div className={`text-sm font-bold ${isBalanced ? 'text-green-600' : 'text-red-600'}`}>
-                            {isBalanced ? '✓ Balanced' : `✗ Out of balance by ${formatMoney(Math.abs(difference), 'GHS')}`}
+                            {isBalanced ? '✓ Balanced' : `✗ Out of balance by ${displayUnits(absUnits(differenceUnits))}`}
                           </div>
                         </td>
                       </tr>

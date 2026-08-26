@@ -191,7 +191,7 @@ const EXACT_LABELS = {
   [ROUTES.automationAccountingJobs]: 'Accounting Jobs',
   [ROUTES.automationAutoReconciliation]: 'Auto Reconciliation',
   [ROUTES.automationDocumentMatching]: 'Document Matching',
-  [ROUTES.automationAiClassification]: 'AI Classification',
+  [ROUTES.automationAiClassification]: 'Rules Classification',
   [ROUTES.automationSmartNotifications]: 'Smart Notifications',
 
   [ROUTES.printingTemplates]: 'Document Templates',

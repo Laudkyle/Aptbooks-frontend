@@ -324,7 +324,7 @@ export const SIDE_NAV_GROUPS = [
       { to: ROUTES.automationDocumentMatching, routeKey: "automationDocumentMatching", icon: GitCompare, label: "Document Matching", routeAny: [PERMISSIONS.automationRead, PERMISSIONS.automationManage, PERMISSIONS.automationRun], anyGroups: [
         [PERMISSIONS.automationRead, PERMISSIONS.automationRun, PERMISSIONS.automationManage],
       ] },
-      { to: ROUTES.automationAiClassification, routeKey: "automationAiClassification", icon: FlaskConical, label: "AI Classification", routeAny: [PERMISSIONS.automationRead, PERMISSIONS.automationManage], anyGroups: [
+      { to: ROUTES.automationAiClassification, routeKey: "automationAiClassification", icon: FlaskConical, label: "Rules Classification", routeAny: [PERMISSIONS.automationRead, PERMISSIONS.automationManage], anyGroups: [
         [PERMISSIONS.automationRead, PERMISSIONS.automationManage],
       ] },
       { to: ROUTES.automationSmartNotifications, routeKey: "automationSmartNotifications", icon: MailWarning, label: "Smart Notifications", routeAny: [PERMISSIONS.automationRead, PERMISSIONS.automationNotificationsManage, PERMISSIONS.automationManage], anyGroups: [
