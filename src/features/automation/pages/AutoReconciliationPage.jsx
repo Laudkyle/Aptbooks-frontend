@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, RefreshCw } from 'lucide-react';
+import { Plus, RefreshCw, Play, X } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeAutomationApi } from '../api/automation.api.js';
@@ -37,19 +37,19 @@ export default function AutoReconciliationPage() {
     { header: 'Name', render: (p) => p.name ?? '—' },
     { header: 'Bank account', render: (p) => p.bank_account_code ?? p.bankAccountCode ?? p.bank_account_name ?? p.bankAccountName ?? 'All accounts' },
     { header: 'Threshold', render: (p) => p.min_score ?? p.minScore ?? '—' },
-    { header: 'Actions', render: (p) => <div className="flex justify-end"><Button size="sm" onClick={()=>run.mutate({ profileId: p.id })}>Run</Button></div> }
+    { header: 'Actions', render: (p) => <div className="flex justify-end"><Button iconOnly leftIcon={Play} size="sm" onClick={()=>run.mutate({ profileId: p.id })}>Run</Button></div> }
   ];
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Auto Reconciliation" subtitle="Run matching suggestions against bank activity using configurable confidence thresholds." actions={<div className="flex gap-2"><Button variant="outline" onClick={()=>run.mutate({})}>Run all</Button><Button leftIcon={Plus} onClick={()=>setOpen(true)}>New profile</Button></div>} />
+      <PageHeader title="Auto Reconciliation" subtitle="Run matching suggestions against bank activity using configurable confidence thresholds." actions={<div className="flex gap-2"><Button leftIcon={Play} variant="outline" onClick={()=>run.mutate({})}>Run all</Button><Button leftIcon={Plus} onClick={()=>setOpen(true)}>New profile</Button></div>} />
       <div className="grid gap-4 xl:grid-cols-2">
         <ContentCard title="Profiles"><DataTable columns={columns} rows={profiles} isLoading={profilesQ.isLoading} empty={{ title: 'No profiles configured', description: 'Create a profile to scope and score reconciliation suggestions.' }} /></ContentCard>
         <ContentCard title="Recent runs" actions={<Button variant="outline" leftIcon={RefreshCw} onClick={()=>runsQ.refetch()}>Refresh</Button>}>
           <div className="space-y-3">{runs.map((r)=><div key={r.id} className="rounded-2xl border border-border-subtle p-4"><div className="flex items-center justify-between"><div className="font-medium text-slate-900">{r.profile_code ?? r.profileCode ?? 'Run'}</div><Badge tone={r.status === 'success' ? 'success' : r.status === 'failed' ? 'danger' : 'warning'}>{r.status ?? 'pending'}</Badge></div><div className="mt-2 text-sm text-slate-600">Suggestions: {r.suggestion_count ?? r.suggestionCount ?? 0}</div></div>)}{!runs.length && <div className="rounded-2xl border border-dashed border-border-subtle p-8 text-center text-sm text-slate-500">No auto-reconciliation runs yet.</div>}</div>
         </ContentCard>
       </div>
-      <Modal open={open} title="Create auto reconciliation profile" onClose={()=>setOpen(false)} footer={<div className="flex justify-end gap-2"><Button variant="ghost" onClick={()=>setOpen(false)}>Cancel</Button><Button loading={create.isPending} onClick={()=>create.mutate({ ...form, minScore: Number(form.minScore || 0.9), bankAccountId: form.bankAccountId || null })}>Create profile</Button></div>}>
+      <Modal open={open} title="Create auto reconciliation profile" onClose={()=>setOpen(false)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="ghost" onClick={()=>setOpen(false)}>Cancel</Button><Button leftIcon={Plus} loading={create.isPending} onClick={()=>create.mutate({ ...form, minScore: Number(form.minScore || 0.9), bankAccountId: form.bankAccountId || null })}>Create profile</Button></div>}>
         <div className="grid gap-4 md:grid-cols-2">
           <Input label="Code" value={form.code} onChange={(e)=>setForm((s)=>({...s, code:e.target.value}))} />
           <Input label="Name" value={form.name} onChange={(e)=>setForm((s)=>({...s, name:e.target.value}))} />

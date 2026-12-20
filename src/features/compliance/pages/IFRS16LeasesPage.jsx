@@ -14,7 +14,7 @@ import {
   ListTree,
   PencilLine,
   Save,
-  ChevronDown,
+  ChevronDown, ArrowUpRight, RotateCcw,
 } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
@@ -628,7 +628,7 @@ export default function IFRS16LeasesPage() {
                     <td className="py-3 pr-4 text-slate-700">{(firstNumber(lease.annual_discount_rate) * 100).toFixed(2)}%</td>
                     <td className="py-3 text-right">
                       <Link to={ROUTES.complianceIFRS16LeaseDetail(lease.id)}>
-                        <Button size="sm">Open</Button>
+                        <Button iconOnly leftIcon={ArrowUpRight} size="sm">Open</Button>
                       </Link>
                     </td>
                   </tr>
@@ -648,7 +648,7 @@ export default function IFRS16LeasesPage() {
         subtitle="Create a lease with default IFRS 16 values already pulled from the backend settings. Override any field only where the contract needs it."
         actions={
           <div className="flex items-center gap-2">
-            <Button variant="outline" onClick={() => setForm(defaultLeaseForm(settingsForm))}>
+            <Button leftIcon={RotateCcw} variant="outline" onClick={() => setForm(defaultLeaseForm(settingsForm))}>
               Reset to defaults
             </Button>
             <Button

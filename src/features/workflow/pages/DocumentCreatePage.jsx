@@ -110,15 +110,14 @@ export default function DocumentCreatePage() {
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <Button 
+              <Button leftIcon={ArrowLeft} 
                 variant="outline"
                 onClick={() => navigate(-1)}
                 className="border-gray-300"
               >
-                <ArrowLeft className="h-4 w-4 mr-2" />
                 Cancel
               </Button>
-              <Button 
+              <Button leftIcon={Plus} 
                 onClick={handleSubmit}
                 disabled={createMutation.isPending}
                 className="bg-green-600 hover:bg-green-700 text-white"

@@ -40,7 +40,7 @@ import {
   TrendingUp,
   ChevronDown,
   PlusCircle,
-  X
+  X, RotateCcw, Eraser, Power, Database, GitBranch
 } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
@@ -1141,7 +1141,7 @@ export default function Allocations() {
       render: (row) => (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <Button iconOnly tooltip="More actions" variant="ghost" size="sm" className="h-8 w-8 p-0">
               <MoreVertical className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
@@ -1249,7 +1249,7 @@ export default function Allocations() {
       render: (row) => (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <Button iconOnly tooltip="More actions" variant="ghost" size="sm" className="h-8 w-8 p-0">
               <MoreVertical className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
@@ -1324,7 +1324,7 @@ export default function Allocations() {
             <AlertCircle className="h-12 w-12 text-red-500" />
             <div className="text-lg font-medium text-slate-900">Failed to load allocations</div>
             <div className="text-slate-500">{basesError?.message || rulesError?.message}</div>
-            <Button onClick={handleRefresh} className="mt-2">Try Again</Button>
+            <Button leftIcon={RotateCcw} onClick={handleRefresh} className="mt-2">Try Again</Button>
           </div>
         </ContentCard>
       </div>
@@ -1370,9 +1370,9 @@ export default function Allocations() {
             value={tab}
             onValueChange={setTab}
             items={[
-              { value: 'bases', label: 'Allocation Bases' },
-              { value: 'rules', label: 'Allocation Rules' },
-              { value: 'compute', label: 'Compute & Preview' }
+              { value: 'bases', label: 'Allocation Bases', icon: Database },
+              { value: 'rules', label: 'Allocation Rules', icon: GitBranch },
+              { value: 'compute', label: 'Compute & Preview', icon: Calculator }
             ]}
           />
         </div>
@@ -1415,9 +1415,9 @@ export default function Allocations() {
               <span className="text-xs font-medium text-slate-700">Search</span>
               <button
                 onClick={() => setFilters({ status: '', search: '' })}
-                className="text-xs text-blue-600 hover:text-blue-700"
+                className="inline-flex items-center justify-center gap-1.5 text-xs text-blue-600 hover:text-blue-700"
               >
-                Clear all
+                <Eraser className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> Clear all
               </button>
             </div>
             <Input
@@ -1913,7 +1913,7 @@ export default function Allocations() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() => closeModal(modals.createRule ? 'createRule' : 'editRule')}
             disabled={createRuleMutation.isPending || updateRuleMutation.isPending}
@@ -2006,7 +2006,7 @@ export default function Allocations() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button variant="outline" onClick={() => closeModal('addTarget')}>
+          <Button leftIcon={X} variant="outline" onClick={() => closeModal('addTarget')}>
             Cancel
           </Button>
           <Button onClick={addTarget} leftIcon={PlusCircle}>
@@ -2125,7 +2125,7 @@ export default function Allocations() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() => closeModal(modals.createBase ? 'createBase' : 'editBase')}
             disabled={createBaseMutation.isPending || updateBaseMutation.isPending}
@@ -2183,7 +2183,7 @@ export default function Allocations() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button variant="outline" onClick={closeActionModal}>
+          <Button leftIcon={X} variant="outline" onClick={closeActionModal}>
             Cancel
           </Button>
           <Button
@@ -2230,7 +2230,7 @@ export default function Allocations() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={closeActionModal}
             disabled={
@@ -2239,7 +2239,7 @@ export default function Allocations() {
           >
             Cancel
           </Button>
-          <Button
+          <Button leftIcon={modals.archiveConfirm ? Archive : (modals.activateConfirm) ? Power : Trash2}
             onClick={() => {
               if (selectedRule) {
                 if (modals.archiveConfirm) archiveRuleMutation.mutate();

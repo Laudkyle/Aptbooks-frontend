@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Send, Trash2, XCircle } from 'lucide-react';
+import { CheckCircle2, Send, Trash2, XCircle, X, Save, Plus, Pencil } from 'lucide-react';
 import { Button, CalendarDays, ContentCard, ErrorBlock, FormGrid, HrShell, Input, Select, SimpleTable, StatusBadge, Textarea, asNumber, cleanPayload, rowsOf, selectOptions, toFormValues, useCrudRemove, useCrudSave, useHr, useLookupData } from './_hrShared.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 
@@ -36,13 +36,13 @@ export default function Leave() {
   const renderLeaveRequestActions = (row) => {
     const status = String(row.status ?? 'draft').toLowerCase();
     if (status === 'draft') {
-      return <><Button size="sm" leftIcon={Send} loading={isLeaveActionLoading(row, 'submit')} onClick={() => action.mutate({ id: row.id, op: 'submit' })}>Submit</Button><Button size="sm" variant="danger" leftIcon={Trash2} loading={isRemoveRequestLoading(row)} onClick={() => deleteLeaveRequest(row)}>Delete</Button></>;
+      return <><Button iconOnly size="sm" leftIcon={Send} loading={isLeaveActionLoading(row, 'submit')} onClick={() => action.mutate({ id: row.id, op: 'submit' })}>Submit</Button><Button iconOnly size="sm" variant="danger" leftIcon={Trash2} loading={isRemoveRequestLoading(row)} onClick={() => deleteLeaveRequest(row)}>Delete</Button></>;
     }
     if (status === 'submitted' || status === 'pending_approval') {
-      return <><Button size="sm" leftIcon={CheckCircle2} loading={isLeaveActionLoading(row, 'approve')} onClick={() => action.mutate({ id: row.id, op: 'approve' })}>Approve</Button><Button size="sm" variant="danger" leftIcon={XCircle} loading={isLeaveActionLoading(row, 'reject')} onClick={() => action.mutate({ id: row.id, op: 'reject' })}>Reject</Button></>;
+      return <><Button iconOnly size="sm" leftIcon={CheckCircle2} loading={isLeaveActionLoading(row, 'approve')} onClick={() => action.mutate({ id: row.id, op: 'approve' })}>Approve</Button><Button iconOnly size="sm" variant="danger" leftIcon={XCircle} loading={isLeaveActionLoading(row, 'reject')} onClick={() => action.mutate({ id: row.id, op: 'reject' })}>Reject</Button></>;
     }
     if (status === 'rejected') {
-      return <><Button size="sm" leftIcon={Send} loading={isLeaveActionLoading(row, 'submit')} onClick={() => action.mutate({ id: row.id, op: 'submit' })}>Resubmit</Button><Button size="sm" variant="danger" leftIcon={Trash2} loading={isRemoveRequestLoading(row)} onClick={() => deleteLeaveRequest(row)}>Delete</Button></>;
+      return <><Button iconOnly size="sm" leftIcon={Send} loading={isLeaveActionLoading(row, 'submit')} onClick={() => action.mutate({ id: row.id, op: 'submit' })}>Resubmit</Button><Button iconOnly size="sm" variant="danger" leftIcon={Trash2} loading={isRemoveRequestLoading(row)} onClick={() => deleteLeaveRequest(row)}>Delete</Button></>;
     }
     return <span className="text-xs text-slate-500">No action available</span>;
   };
@@ -53,13 +53,13 @@ export default function Leave() {
   return (
     <HrShell title="Leave Management" subtitle="Leave types, leave balances and request approval workflow." icon={CalendarDays}>
       <div className="grid gap-6 xl:grid-cols-2">
-        <ContentCard title={typeEditingId ? 'Edit leave type' : 'New leave type'} actions={typeEditingId ? <Button variant="outline" size="sm" onClick={resetType}>Cancel edit</Button> : null}>
+        <ContentCard title={typeEditingId ? 'Edit leave type' : 'New leave type'} actions={typeEditingId ? <Button leftIcon={X} variant="outline" size="sm" onClick={resetType}>Cancel edit</Button> : null}>
           <FormGrid onSubmit={(e) => { e.preventDefault(); saveType.mutate({ id: typeEditingId, payload: typeForm }); }}>
             <Input label="Code" value={typeForm.code} onChange={(e) => setTypeForm({ ...typeForm, code: e.target.value })} required />
             <Input label="Name" value={typeForm.name} onChange={(e) => setTypeForm({ ...typeForm, name: e.target.value })} required />
             <Select label="Paid" value={String(typeForm.is_paid)} onChange={(e) => setTypeForm({ ...typeForm, is_paid: e.target.value === 'true' })} options={[{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }]} />
             {typeEditingId ? <Select label="Status" value={typeForm.status} onChange={(e) => setTypeForm({ ...typeForm, status: e.target.value })} options={[{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }]} /> : null}
-            <div className="flex items-end"><Button type="submit" loading={saveType.isPending}>{typeEditingId ? 'Update type' : 'Create type'}</Button></div>
+            <div className="flex items-end"><Button leftIcon={typeEditingId ? Save : Plus} type="submit" loading={saveType.isPending}>{typeEditingId ? 'Update type' : 'Create type'}</Button></div>
           </FormGrid>
         </ContentCard>
         <ContentCard title="Set or edit leave balance">
@@ -68,7 +68,7 @@ export default function Leave() {
             <Select label="Leave type" value={balanceForm.leave_type_id} onChange={(e) => setBalanceForm({ ...balanceForm, leave_type_id: e.target.value })} options={selectOptions(lookups.leaveTypes, (r) => `${r.code} — ${r.name}`, 'Select type')} required />
             <Input label="Balance days" type="number" step="0.5" value={balanceForm.balance_days} onChange={(e) => setBalanceForm({ ...balanceForm, balance_days: e.target.value })} required />
             <Input label="Reason" value={balanceForm.reason} onChange={(e) => setBalanceForm({ ...balanceForm, reason: e.target.value })} />
-            <div className="flex items-end"><Button type="submit" loading={upsertBalance.isPending}>Save balance</Button></div>
+            <div className="flex items-end"><Button leftIcon={Save} type="submit" loading={upsertBalance.isPending}>Save balance</Button></div>
           </FormGrid>
         </ContentCard>
       </div>
@@ -80,12 +80,12 @@ export default function Leave() {
           <Input label="End date" type="date" value={requestForm.end_date} onChange={(e) => setRequestForm({ ...requestForm, end_date: e.target.value })} required />
           <Input label="Days" type="number" step="0.5" value={requestForm.days} onChange={(e) => setRequestForm({ ...requestForm, days: e.target.value })} required />
           <Textarea label="Reason" value={requestForm.reason} onChange={(e) => setRequestForm({ ...requestForm, reason: e.target.value })} />
-          <div className="flex items-end"><Button type="submit" loading={createRequest.isPending}>Create request</Button></div>
+          <div className="flex items-end"><Button leftIcon={Plus} type="submit" loading={createRequest.isPending}>Create request</Button></div>
         </FormGrid>
       </ContentCard>
       <div className="grid gap-6 xl:grid-cols-2">
-        <ContentCard title="Leave types"><ErrorBlock query={types} label="leave types" />{!types.isLoading && !types.isError ? <SimpleTable rows={rowsOf(types.data)} columns={[{ key: 'code', label: 'Code' }, { key: 'name', label: 'Name' }, { key: 'is_paid', label: 'Paid', render: (r) => r.is_paid ? 'Yes' : 'No' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button size="sm" variant="outline" onClick={() => startTypeEdit(r)}>Edit</Button><Button size="sm" variant="danger" loading={removeType.isPending} onClick={() => { if (confirm('Delete this leave type?')) removeType.mutate(r.id); }}>Delete</Button></>)} /> : null}</ContentCard>
-        <ContentCard title="Leave balances"><ErrorBlock query={balances} label="leave balances" />{!balances.isLoading && !balances.isError ? <SimpleTable rows={rowsOf(balances.data)} columns={[{ key: 'employee_id', label: 'Employee ID' }, { key: 'leave_type_name', label: 'Leave type' }, { key: 'balance_days', label: 'Balance days' }]} actions={(r) => <Button size="sm" variant="outline" onClick={() => startBalanceEdit(r)}>Edit balance</Button>} /> : null}</ContentCard>
+        <ContentCard title="Leave types"><ErrorBlock query={types} label="leave types" />{!types.isLoading && !types.isError ? <SimpleTable rows={rowsOf(types.data)} columns={[{ key: 'code', label: 'Code' }, { key: 'name', label: 'Name' }, { key: 'is_paid', label: 'Paid', render: (r) => r.is_paid ? 'Yes' : 'No' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startTypeEdit(r)}>Edit</Button><Button iconOnly leftIcon={Trash2} size="sm" variant="danger" loading={removeType.isPending} onClick={() => { if (confirm('Delete this leave type?')) removeType.mutate(r.id); }}>Delete</Button></>)} /> : null}</ContentCard>
+        <ContentCard title="Leave balances"><ErrorBlock query={balances} label="leave balances" />{!balances.isLoading && !balances.isError ? <SimpleTable rows={rowsOf(balances.data)} columns={[{ key: 'employee_id', label: 'Employee ID' }, { key: 'leave_type_name', label: 'Leave type' }, { key: 'balance_days', label: 'Balance days' }]} actions={(r) => <Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startBalanceEdit(r)}>Edit balance</Button>} /> : null}</ContentCard>
       </div>
       <ContentCard title="Leave requests"><ErrorBlock query={requests} label="leave requests" />{!requests.isLoading && !requests.isError ? <SimpleTable rows={rowsOf(requests.data)} columns={[{ key: 'employee_no', label: 'Employee' }, { key: 'leave_type_name', label: 'Type' }, { key: 'start_date', label: 'Start' }, { key: 'end_date', label: 'End' }, { key: 'days', label: 'Days' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={renderLeaveRequestActions} /> : null}</ContentCard>
     </HrShell>

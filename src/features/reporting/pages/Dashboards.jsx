@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { LayoutDashboard, Plus } from 'lucide-react';
+import { LayoutDashboard, Plus, RefreshCw, X } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makePlanningApi } from '../api/planning.api.js';
@@ -64,7 +64,7 @@ export default function Dashboards() {
         icon={LayoutDashboard}
         right={
           <div className="flex items-center gap-2">
-            <Button variant="outline" onClick={() => refetch()}>
+            <Button leftIcon={RefreshCw} variant="outline" onClick={() => refetch()}>
               Refresh
             </Button>
             <Button leftIcon={Plus} onClick={() => setOpen(true)}>
@@ -99,10 +99,10 @@ export default function Dashboards() {
             />
           </div>
           <div className="flex items-center justify-end gap-2 pt-2">
-            <Button variant="outline" onClick={() => setOpen(false)}>
+            <Button leftIcon={X} variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={create} disabled={!form.name}>
+            <Button leftIcon={Plus} onClick={create} disabled={!form.name}>
               Create
             </Button>
           </div>

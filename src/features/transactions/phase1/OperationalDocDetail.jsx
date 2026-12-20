@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, X, Check } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
@@ -434,8 +434,8 @@ export default function OperationalDocDetail({ moduleKey }) {
           title={`${config.singular} Action`} 
           footer={
             <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setAction(null)}>Cancel</Button>
-              <Button onClick={() => run.mutate({ key: action })} loading={run.isPending}>
+              <Button leftIcon={X} variant="outline" onClick={() => setAction(null)}>Cancel</Button>
+              <Button leftIcon={Check} onClick={() => run.mutate({ key: action })} loading={run.isPending}>
                 Confirm
               </Button>
             </div>

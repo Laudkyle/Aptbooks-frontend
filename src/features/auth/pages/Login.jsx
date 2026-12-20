@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
-import { MailCheck } from 'lucide-react';
+import { MailCheck, Send, ShieldCheck, X, ArrowRight } from 'lucide-react';
 import { AuthLayout } from '../components/AuthLayout.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
@@ -127,15 +127,15 @@ export default function Login() {
                 </div>
               </div>
               <Input label="Email verification code" inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="123456" required />
-              <button type="button" className="text-xs font-semibold text-brand-primary hover:underline" onClick={() => submitCredentials({ requestNewCode: true })} disabled={loading}>
-                Send a new code
+              <button type="button" className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-brand-primary hover:underline" onClick={() => submitCredentials({ requestNewCode: true })} disabled={loading}>
+                <Send className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> Send a new code
               </button>
             </div>
           ) : null}
 
           {error ? <div className="text-sm text-red-600">{error.message}</div> : null}
 
-          <Button className="w-full" type="submit" disabled={loading || (challengeId && otp.length !== 6)}>
+          <Button leftIcon={ShieldCheck} className="w-full" type="submit" disabled={loading || (challengeId && otp.length !== 6)}>
             {loading ? 'Please wait…' : challengeId ? 'Verify and sign in' : 'Sign in'}
           </Button>
 
@@ -150,7 +150,7 @@ export default function Login() {
         open={organizationModalOpen}
         title="Choose organization"
         onClose={() => setOrganizationModalOpen(false)}
-        footer={<div className="flex justify-end gap-3"><Button variant="outline" onClick={() => setOrganizationModalOpen(false)} disabled={finishingLogin}>Cancel</Button><Button onClick={completeLogin} loading={finishingLogin} disabled={!selectedOrganizationId}>Continue</Button></div>}
+        footer={<div className="flex justify-end gap-3"><Button leftIcon={X} variant="outline" onClick={() => setOrganizationModalOpen(false)} disabled={finishingLogin}>Cancel</Button><Button rightIcon={ArrowRight} onClick={completeLogin} loading={finishingLogin} disabled={!selectedOrganizationId}>Continue</Button></div>}
       >
         <div className="space-y-4">
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">Your account belongs to more than one organization. Select the organization by name to continue.</div>

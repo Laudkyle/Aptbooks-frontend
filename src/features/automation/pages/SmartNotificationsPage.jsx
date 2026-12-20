@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BellRing, Plus, RefreshCw } from 'lucide-react';
+import { BellRing, Plus, RefreshCw, Play, X } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeAutomationApi } from '../api/automation.api.js';
@@ -39,14 +39,14 @@ export default function SmartNotificationsPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Smart Notifications" subtitle="Configure automation-driven alerting and review delivery events from the latest runs." icon={BellRing} actions={<div className="flex gap-2"><Button variant="outline" onClick={()=>run.mutate({})}>Run now</Button><Button leftIcon={Plus} onClick={()=>setOpen(true)}>New rule</Button></div>} />
+      <PageHeader title="Smart Notifications" subtitle="Configure automation-driven alerting and review delivery events from the latest runs." icon={BellRing} actions={<div className="flex gap-2"><Button leftIcon={Play} variant="outline" onClick={()=>run.mutate({})}>Run now</Button><Button leftIcon={Plus} onClick={()=>setOpen(true)}>New rule</Button></div>} />
       <div className="grid gap-4 xl:grid-cols-2">
         <ContentCard title="Notification rules"><DataTable columns={ruleColumns} rows={rules} isLoading={rulesQ.isLoading} empty={{ title: 'No smart notification rules', description: 'Create a rule to notify users when important accounting events occur.' }} /></ContentCard>
         <ContentCard title="Recent events" actions={<Button variant="outline" leftIcon={RefreshCw} onClick={()=>eventsQ.refetch()}>Refresh</Button>}>
           <div className="space-y-3">{events.map((e)=><div key={e.id || `${e.created_at}-${e.code}`} className="rounded-2xl border border-border-subtle p-4"><div className="flex items-center justify-between gap-3"><div className="font-medium text-slate-900">{e.title ?? e.code ?? e.event_type ?? 'Event'}</div><Badge tone={e.status === 'sent' ? 'success' : e.status === 'failed' ? 'danger' : 'warning'}>{e.status ?? 'queued'}</Badge></div><div className="mt-2 text-sm text-slate-600">{e.message ?? e.summary ?? '—'}</div></div>)}{!events.length && <div className="rounded-2xl border border-dashed border-border-subtle p-8 text-center text-sm text-slate-500">No notification events yet.</div>}</div>
         </ContentCard>
       </div>
-      <Modal open={open} title="Create smart notification rule" onClose={()=>setOpen(false)} footer={<div className="flex justify-end gap-2"><Button variant="ghost" onClick={()=>setOpen(false)}>Cancel</Button><Button loading={create.isPending} onClick={()=>create.mutate(rule)}>Create rule</Button></div>}>
+      <Modal open={open} title="Create smart notification rule" onClose={()=>setOpen(false)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="ghost" onClick={()=>setOpen(false)}>Cancel</Button><Button leftIcon={Plus} loading={create.isPending} onClick={()=>create.mutate(rule)}>Create rule</Button></div>}>
         <div className="grid gap-4 md:grid-cols-2">
           <Input label="Code" value={rule.code} onChange={(e)=>setRule((s)=>({...s, code:e.target.value}))} />
           <Input label="Name" value={rule.name} onChange={(e)=>setRule((s)=>({...s, name:e.target.value}))} />

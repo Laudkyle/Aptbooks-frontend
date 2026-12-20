@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Save, CheckCircle2, Send } from 'lucide-react';
+import { ArrowLeft, Save, CheckCircle2, Send, Plus, X, BookCheck } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeInventoryApi } from '../api/inventory.api.js';
@@ -125,12 +125,10 @@ export default function StockCountDetail() {
           subtitle="Add or update counted quantities."
           actions={
             <div className="flex items-center gap-2">
-              <Button variant="ghost" onClick={() => setMode('view')}>
-                <ArrowLeft className="mr-2 h-4 w-4" />
+              <Button leftIcon={ArrowLeft} variant="ghost" onClick={() => setMode('view')}>
                 Back
               </Button>
-              <Button onClick={saveLines} disabled={saving}>
-                <Save className="mr-2 h-4 w-4" />
+              <Button leftIcon={Save} onClick={saveLines} disabled={saving}>
                 Save
               </Button>
             </div>
@@ -165,10 +163,10 @@ export default function StockCountDetail() {
               </div>
             ))}
             <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="secondary" onClick={() => setLinesForm((s) => [...s, { itemId: '', countedQty: '', unitCost: '' }])}>
+              <Button leftIcon={Plus} type="button" variant="secondary" onClick={() => setLinesForm((s) => [...s, { itemId: '', countedQty: '', unitCost: '' }])}>
                 Add line
               </Button>
-              <Button type="submit" disabled={saving}>Save lines</Button>
+              <Button leftIcon={Save} type="submit" disabled={saving}>Save lines</Button>
             </div>
           </form>
         </ContentCard>
@@ -184,12 +182,10 @@ export default function StockCountDetail() {
           subtitle="Create adjustment transactions for variances."
           actions={
             <div className="flex items-center gap-2">
-              <Button variant="ghost" onClick={() => setMode('view')}>
-                <ArrowLeft className="mr-2 h-4 w-4" />
+              <Button leftIcon={ArrowLeft} variant="ghost" onClick={() => setMode('view')}>
                 Back
               </Button>
-              <Button onClick={postAdjustments} disabled={saving}>
-                <Send className="mr-2 h-4 w-4" />
+              <Button leftIcon={Send} onClick={postAdjustments} disabled={saving}>
                 Post
               </Button>
             </div>
@@ -203,8 +199,8 @@ export default function StockCountDetail() {
             <Textarea label="Memo (optional)" value={postForm.memo} onChange={(e) => setPostForm((s) => ({ ...s, memo: e.target.value }))} />
 
             <div className="md:col-span-2 flex justify-end gap-2 pt-2">
-              <Button type="button" variant="ghost" onClick={() => setMode('view')}>Cancel</Button>
-              <Button type="submit" disabled={saving}>Post adjustments</Button>
+              <Button leftIcon={X} type="button" variant="ghost" onClick={() => setMode('view')}>Cancel</Button>
+              <Button leftIcon={BookCheck} type="submit" disabled={saving}>Post adjustments</Button>
             </div>
           </form>
         </ContentCard>
@@ -219,24 +215,19 @@ export default function StockCountDetail() {
         subtitle={`Date: ${sc.countDate ?? '—'}`}
         actions={
           <div className="flex items-center gap-2">
-            <Button variant="ghost" onClick={() => nav(-1)}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
+            <Button leftIcon={ArrowLeft} variant="ghost" onClick={() => nav(-1)}>
               Back
             </Button>
-            <Button variant="secondary" onClick={() => setMode('lines')} disabled={saving}>
-              <Save className="mr-2 h-4 w-4" />
+            <Button leftIcon={Save} variant="secondary" onClick={() => setMode('lines')} disabled={saving}>
               Record lines
             </Button>
-            <Button variant="secondary" onClick={submit} disabled={saving}>
-              <CheckCircle2 className="mr-2 h-4 w-4" />
+            <Button leftIcon={CheckCircle2} variant="secondary" onClick={submit} disabled={saving}>
               Submit
             </Button>
-            <Button variant="secondary" onClick={approve} disabled={saving}>
-              <CheckCircle2 className="mr-2 h-4 w-4" />
+            <Button leftIcon={CheckCircle2} variant="secondary" onClick={approve} disabled={saving}>
               Approve
             </Button>
-            <Button onClick={() => setMode('post')} disabled={saving}>
-              <Send className="mr-2 h-4 w-4" />
+            <Button leftIcon={Send} onClick={() => setMode('post')} disabled={saving}>
               Post
             </Button>
           </div>

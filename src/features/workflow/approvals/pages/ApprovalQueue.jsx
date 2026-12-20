@@ -13,7 +13,7 @@ import {
   Inbox,
   FileText,
   RefreshCw,
-  ArrowRight
+  ArrowRight, Eraser, RotateCcw, X
 } from 'lucide-react';
 
 import { useApi } from '../../../../shared/hooks/useApi.js';
@@ -330,9 +330,9 @@ export default function ApprovalQueue() {
             )}
             <button
               onClick={handleClearFilters}
-              className="ml-1 text-xs text-slate-500 hover:text-slate-800 underline"
+              className="inline-flex items-center justify-center gap-1.5 ml-1 text-xs text-slate-500 hover:text-slate-800 underline"
             >
-              Clear all
+              <Eraser className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> Clear all
             </button>
           </div>
         )}
@@ -356,7 +356,7 @@ export default function ApprovalQueue() {
             <AlertCircle className="h-12 w-12 text-red-500" />
             <div className="text-sm font-medium text-slate-900">Failed to load inbox</div>
             <div className="text-sm text-slate-500">{error?.message ?? 'An error occurred'}</div>
-            <Button variant="outline" onClick={handleRefresh} className="mt-2">Retry</Button>
+            <Button leftIcon={RotateCcw} variant="outline" onClick={handleRefresh} className="mt-2">Retry</Button>
           </div>
         ) : rows.length === 0 ? (
           <div className="text-center py-12">
@@ -443,7 +443,7 @@ export default function ApprovalQueue() {
 
                       <TD className="text-right">
                         <div className="flex items-center justify-end gap-2" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
-                          <Button
+                          <Button iconOnly
                             size="sm"
                             variant="ghost"
                             leftIcon={ArrowRight}
@@ -452,7 +452,7 @@ export default function ApprovalQueue() {
                           >
                             Open
                           </Button>
-                          <Button
+                          <Button iconOnly
                             size="sm"
                             leftIcon={CheckCircle2}
                             disabled={isBusy}
@@ -461,7 +461,7 @@ export default function ApprovalQueue() {
                           >
                             Approve
                           </Button>
-                          <Button
+                          <Button iconOnly
                             size="sm"
                             variant="outline"
                             leftIcon={XCircle}
@@ -531,7 +531,7 @@ export default function ApprovalQueue() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button variant="outline" onClick={() => setApproveTarget(null)} disabled={approveMutation.isPending}>
+          <Button leftIcon={X} variant="outline" onClick={() => setApproveTarget(null)} disabled={approveMutation.isPending}>
             Cancel
           </Button>
           <Button
@@ -594,7 +594,7 @@ export default function ApprovalQueue() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() => { setRejectTarget(null); setRejectReason(''); }}
             disabled={rejectMutation.isPending}

@@ -41,7 +41,7 @@ export default function GhanaVatReturn() {
     <GhanaComplianceShell
       title="Ghana VAT Return"
       subtitle="Review the VAT, NHIL and GETFund position from the canonical tax subledger before filing."
-      actions={<Button variant="outline" onClick={() => returnQuery.refetch()}><RefreshCw className="mr-2 h-4 w-4" />Refresh</Button>}
+      actions={<Button leftIcon={RefreshCw} variant="outline" onClick={() => returnQuery.refetch()}>Refresh</Button>}
     >
       <GhanaVatNav />
       <ContentCard title="Return period">

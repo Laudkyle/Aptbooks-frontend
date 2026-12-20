@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Button } from '../ui/Button.jsx';
 import { Textarea } from '../ui/Textarea.jsx';
-import { Check, Copy, Wand2 } from 'lucide-react';
+import { Check, Copy, Wand2, Send } from 'lucide-react';
 
 function safeStringify(value) {
   try {
@@ -11,7 +11,7 @@ function safeStringify(value) {
   }
 }
 
-export function JsonPanel({ title = 'Payload', value, onSubmit, submitLabel = 'Submit', hint }) {
+export function JsonPanel({ title = 'Payload', value, onSubmit, submitLabel = 'Submit', submitIcon = Send, hint }) {
   const initial = useMemo(() => safeStringify(value), [value]);
   const [text, setText] = useState(initial);
   const [copied, setCopied] = useState(false);
@@ -62,7 +62,7 @@ export function JsonPanel({ title = 'Payload', value, onSubmit, submitLabel = 'S
             {copied ? 'Copied' : 'Copy'}
           </Button>
           {onSubmit ? (
-            <Button size="sm" onClick={handleSubmit}>
+            <Button size="sm" leftIcon={submitIcon} onClick={handleSubmit}>
               {submitLabel}
             </Button>
           ) : null}

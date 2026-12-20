@@ -7,7 +7,7 @@ import {
   Layers3,
   LayoutTemplate,
   Rocket,
-  Save,
+  Save, X,
 } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
@@ -160,10 +160,10 @@ export default function TemplatesPage() {
       header: 'Actions',
       render: (row) => (
         <div className="flex justify-end gap-2">
-          <Button size="sm" variant="outline" leftIcon={Eye} onClick={() => openSamplePreview(row.id)}>
+          <Button iconOnly size="sm" variant="outline" leftIcon={Eye} onClick={() => openSamplePreview(row.id)}>
             Sample
           </Button>
-          <Button size="sm" variant="outline" leftIcon={Rocket} loading={publish.isPending} onClick={() => publish.mutate(row.id)}>
+          <Button iconOnly size="sm" variant="outline" leftIcon={Rocket} loading={publish.isPending} onClick={() => publish.mutate(row.id)}>
             Publish
           </Button>
         </div>
@@ -265,7 +265,7 @@ export default function TemplatesPage() {
           <Select label="Paper size" value={form.paperSize} onChange={(e) => setForm((s) => ({ ...s, paperSize: e.target.value }))} options={PAPER_OPTIONS} />
           <Select label="Active" value={form.isActive} onChange={(e) => setForm((s) => ({ ...s, isActive: e.target.value }))} options={[{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }]} />
           <div className="md:col-span-2 flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button leftIcon={X} type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
             <Button type="submit" leftIcon={Save} loading={createTemplate.isPending}>Save template</Button>
           </div>
         </form>

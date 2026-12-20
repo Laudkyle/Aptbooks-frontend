@@ -123,11 +123,10 @@ export default function CustomerReceiptList() {
                 Capture collections, allocate to invoices, and post to the ledger
               </p>
             </div>
-            <Button 
+            <Button leftIcon={Plus} 
               onClick={() => navigate(ROUTES.customerReceiptNew)}
               className="bg-green-600 hover:bg-green-700 text-white"
             >
-              <Plus className="h-4 w-4 mr-2" />
               New Receipt
             </Button>
           </div>
@@ -177,11 +176,10 @@ export default function CustomerReceiptList() {
                 className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none text-sm"
               />
             </div>
-            <Button
+            <Button leftIcon={Download}
               variant="outline"
               className="border-gray-300"
             >
-              <Download className="h-4 w-4 mr-2" />
               Export
             </Button>
           </div>

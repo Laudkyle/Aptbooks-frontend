@@ -15,6 +15,7 @@ import { Badge } from '../../../../shared/components/ui/Badge.jsx';
 import { ROUTES } from '../../../../app/constants/routes.js';
 import { usePermissions } from '../../../../shared/hooks/usePermissions.js';
 import { PERMISSIONS } from '../../../../app/constants/permissions.js';
+import { Plus, RefreshCw, Eraser } from 'lucide-react';
 
 
 export default function JournalList() {
@@ -124,7 +125,7 @@ export default function JournalList() {
       <PageHeader
         title="Journals"
         subtitle="Create, submit, approve/reject, post, and void journals."
-        actions={canCreate ? <Button onClick={() => navigate(ROUTES.accountingJournalNew)}>New journal</Button> : null}
+        actions={canCreate ? <Button leftIcon={Plus} onClick={() => navigate(ROUTES.accountingJournalNew)}>New journal</Button> : null}
       />
 
       <FilterBar
@@ -135,7 +136,7 @@ export default function JournalList() {
                 Loading...
               </span>
             ) : hasSelectedPeriod && (
-              <Button 
+              <Button leftIcon={RefreshCw} 
                 variant="secondary" 
                 onClick={() => listQ.refetch()} 
                 disabled={listQ.isFetching}
@@ -143,7 +144,7 @@ export default function JournalList() {
                 Refresh
               </Button>
             )}
-            <Button 
+            <Button leftIcon={Eraser} 
               variant="outline" 
               onClick={handleClear}
             >

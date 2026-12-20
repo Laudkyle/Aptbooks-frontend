@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { MailCheck, ShieldCheck } from 'lucide-react';
+import { MailCheck, ShieldCheck, Send, RotateCw, ShieldOff } from 'lucide-react';
 import { ApiContext } from '../app/providers/AppProviders.jsx';
 import { endpoints } from '../shared/api/endpoints.js';
 import { ContentCard } from '../shared/components/layout/ContentCard.jsx';
@@ -99,10 +99,10 @@ export default function Me() {
 
           {!twoFactorEnabled ? (
             <div className="space-y-3">
-              {!enableChallenge ? <Button onClick={sendEnableCode} loading={busy}>Send verification code</Button> : (
+              {!enableChallenge ? <Button leftIcon={Send} onClick={sendEnableCode} loading={busy}>Send verification code</Button> : (
                 <div className="grid gap-3 md:grid-cols-[1fr_auto]">
                   <Input label={`Code sent to ${enableChallenge.maskedEmail || auth.user?.email}`} inputMode="numeric" autoComplete="one-time-code" value={enableOtp} onChange={(e) => setEnableOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="123456" />
-                  <div className="flex items-end gap-2"><Button variant="secondary" onClick={sendEnableCode} disabled={busy}>Resend</Button><Button onClick={enableTwoFactor} loading={busy} disabled={enableOtp.length !== 6}>Verify & enable</Button></div>
+                  <div className="flex items-end gap-2"><Button leftIcon={RotateCw} variant="secondary" onClick={sendEnableCode} disabled={busy}>Resend</Button><Button leftIcon={ShieldCheck} onClick={enableTwoFactor} loading={busy} disabled={enableOtp.length !== 6}>Verify & enable</Button></div>
                 </div>
               )}
             </div>
@@ -111,9 +111,9 @@ export default function Me() {
               <div className="text-sm font-semibold text-slate-900">Disable email verification</div>
               <div className="grid gap-3 md:grid-cols-2">
                 <Input label="Current password" type="password" value={disablePassword} onChange={(e) => { setDisablePassword(e.target.value); setDisableChallenge(null); setDisableOtp(''); }} />
-                {!disableChallenge ? <div className="flex items-end"><Button variant="secondary" onClick={sendDisableCode} loading={busy} disabled={!disablePassword}>Send disable code</Button></div> : <Input label={`Email code · ${disableChallenge.maskedEmail || auth.user?.email}`} inputMode="numeric" value={disableOtp} onChange={(e) => setDisableOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="123456" />}
+                {!disableChallenge ? <div className="flex items-end"><Button leftIcon={Send} variant="secondary" onClick={sendDisableCode} loading={busy} disabled={!disablePassword}>Send disable code</Button></div> : <Input label={`Email code · ${disableChallenge.maskedEmail || auth.user?.email}`} inputMode="numeric" value={disableOtp} onChange={(e) => setDisableOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="123456" />}
               </div>
-              {disableChallenge ? <div className="flex gap-2"><Button variant="secondary" onClick={sendDisableCode} disabled={busy}>Resend code</Button><Button variant="danger" onClick={disableTwoFactor} loading={busy} disabled={disableOtp.length !== 6}>Disable verification</Button></div> : null}
+              {disableChallenge ? <div className="flex gap-2"><Button leftIcon={RotateCw} variant="secondary" onClick={sendDisableCode} disabled={busy}>Resend code</Button><Button leftIcon={ShieldOff} variant="danger" onClick={disableTwoFactor} loading={busy} disabled={disableOtp.length !== 6}>Disable verification</Button></div> : null}
             </div>
           )}
         </div>

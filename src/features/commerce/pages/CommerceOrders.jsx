@@ -1,16 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, PackageCheck, ShoppingBag, XCircle } from 'lucide-react';
+import { CheckCircle2, PackageCheck, ShoppingBag, XCircle, Undo2 } from 'lucide-react';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { Button } from '../../../shared/components/ui/Button.jsx';
 import { makeCommerceApi } from '../api/commerce.api.js';
 import { Badge, Field, Panel, SimpleTable, dateish, money, rowsOf } from './_commerceUi';
 
 const inputClass = 'w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15';
-const btnClass = 'inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-deep disabled:opacity-50';
-const softBtn = 'inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50';
-const dangerBtn = 'inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-3 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-50';
 
 export default function CommerceOrders() {
   const { http } = useApi();
@@ -52,7 +50,7 @@ export default function CommerceOrders() {
           { key: 'totalAmount', label: 'Total', render: (r) => money(r.totalAmount || r.grandTotal) },
           { key: 'status', label: 'Status', render: (r) => <Badge>{r.status}</Badge> },
           { key: 'createdAt', label: 'Date', render: (r) => dateish(r.createdAt || r.orderDate) },
-          { key: 'actions', label: 'Actions', render: (r) => <div className="flex flex-wrap gap-2">{['pending_payment', 'cart'].includes(String(r.status)) ? <button className={softBtn} onClick={() => action.mutate({ type: 'pay', id: r.id })}><CheckCircle2 className="h-4 w-4" /> Mark paid</button> : null}{['paid', 'processing'].includes(String(r.status)) ? <button className={btnClass} onClick={() => action.mutate({ type: 'fulfill', id: r.id })}><PackageCheck className="h-4 w-4" /> Fulfil</button> : null}{!['cancelled', 'fulfilled', 'refunded'].includes(String(r.status)) ? <button className={dangerBtn} onClick={() => action.mutate({ type: 'cancel', id: r.id })}><XCircle className="h-4 w-4" /> Cancel</button> : null}{['paid', 'fulfilled'].includes(String(r.status)) ? <button className={softBtn} onClick={() => action.mutate({ type: 'refund', id: r.id })}>Refund</button> : null}</div> },
+          { key: 'actions', label: 'Actions', render: (r) => <div className="flex flex-wrap gap-2">{['pending_payment', 'cart'].includes(String(r.status)) ? <Button iconOnly size="sm" variant="outline" leftIcon={CheckCircle2} onClick={() => action.mutate({ type: 'pay', id: r.id })}>Mark paid</Button> : null}{['paid', 'processing'].includes(String(r.status)) ? <Button iconOnly size="sm" variant="primary" leftIcon={PackageCheck} onClick={() => action.mutate({ type: 'fulfill', id: r.id })}>Fulfil</Button> : null}{!['cancelled', 'fulfilled', 'refunded'].includes(String(r.status)) ? <Button iconOnly size="sm" variant="danger" leftIcon={XCircle} onClick={() => action.mutate({ type: 'cancel', id: r.id })}>Cancel</Button> : null}{['paid', 'fulfilled'].includes(String(r.status)) ? <Button iconOnly size="sm" variant="outline" leftIcon={Undo2} onClick={() => action.mutate({ type: 'refund', id: r.id })}>Refund</Button> : null}</div> },
         ]} />
       </Panel>
     </div>

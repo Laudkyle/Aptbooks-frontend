@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, ShieldAlert, Save } from 'lucide-react';
 import { AccountSelect } from '../../../../shared/components/forms/AccountSelect.jsx';
 import { Button } from '../../../../shared/components/ui/Button.jsx';
 import { ContentCard } from '../../../../shared/components/layout/ContentCard.jsx';
@@ -103,7 +103,7 @@ export default function GhanaPayrollOverview() {
               <AccountSelect label="SSNIT Tier 1 payable account" value={form.ssnitTier1PayableAccountId} onChange={(e) => setForm((f) => ({ ...f, ssnitTier1PayableAccountId: e.target.value }))} allowEmpty />
               <AccountSelect label="Tier 2 payable account" value={form.tier2PayableAccountId} onChange={(e) => setForm((f) => ({ ...f, tier2PayableAccountId: e.target.value }))} allowEmpty />
               <AccountSelect label="Employer pension expense account" value={form.employerPensionExpenseAccountId} onChange={(e) => setForm((f) => ({ ...f, employerPensionExpenseAccountId: e.target.value }))} allowEmpty />
-              <div className="md:col-span-2"><Button type="submit" loading={save.isPending}>Save Ghana payroll settings</Button>{!canManage ? <span className="ml-3 text-sm text-slate-500">Read-only access.</span> : null}</div></fieldset>
+              <div className="md:col-span-2"><Button leftIcon={Save} type="submit" loading={save.isPending}>Save Ghana payroll settings</Button>{!canManage ? <span className="ml-3 text-sm text-slate-500">Read-only access.</span> : null}</div></fieldset>
             </form>
           )}
         </ContentCard>

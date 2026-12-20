@@ -20,12 +20,11 @@ import {
   TrendingUp,
   TrendingDown,
   Minus,
-  ChevronRight,
   Calendar,
   BarChart3,
   Activity,
   Shield,
-  Database,
+  Database, X, Eye, Check,
 } from 'lucide-react';
 import { useApi } from '../../../../shared/hooks/useApi.js';
 import { makeReconciliationApi } from '../api/reconciliation.api.js';
@@ -33,6 +32,7 @@ import { makePeriodsApi } from '../../periods/api/periods.api.js';
 import { Select } from '../../../../shared/components/ui/Select.jsx';
 import { useToast } from '../../../../shared/components/ui/Toast.jsx';
 import { downloadBlob, filenameFromContentDisposition } from '../../../../shared/utils/fileDownload.js';
+import { Tooltip } from '../../../../shared/components/ui/Tooltip.jsx';
 
 function formatMoney(value) {
   return new Intl.NumberFormat('en-US', {
@@ -791,14 +791,12 @@ export default function Reconciliation() {
                                 />
                               </td>
                               <td className="px-4 py-4 text-center">
-                                <button
-                                  onClick={() => handleViewDetails(diff.accountId)}
-                                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-700 opacity-0 transition-all hover:bg-blue-100 group-hover:opacity-100"
-                                >
-                                  <Search className="h-3.5 w-3.5" />
-                                  Investigate
-                                  <ChevronRight className="h-3.5 w-3.5" />
-                                </button>
+                                <Tooltip content="Investigate"><button type="button" aria-label="Investigate"
+                                    onClick={() => handleViewDetails(diff.accountId)}
+                                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-700 opacity-0 transition-all hover:bg-blue-100 focus-visible:opacity-100 group-hover:opacity-100"
+                                  >
+                                    <Search className="h-4 w-4" aria-hidden="true" />
+                                  </button></Tooltip>
                               </td>
                             </tr>
                           );
@@ -954,14 +952,13 @@ export default function Reconciliation() {
                             </td>
                             <td className="px-4 py-3 text-center">
                               {txn.drillThrough?.appPath ? (
-                                <Link
-                                  to={txn.drillThrough.appPath}
-                                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-700 transition-all hover:bg-blue-100"
-                                  onClick={closeDetails}
-                                >
-                                  Open journal
-                                  <ExternalLink className="h-3.5 w-3.5" />
-                                </Link>
+                                <Tooltip content="Open journal"><Link
+                                    to={txn.drillThrough.appPath} aria-label="Open journal"
+                                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-700 transition-all hover:bg-blue-100"
+                                    onClick={closeDetails}
+                                  >
+                                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                                  </Link></Tooltip>
                               ) : (
                                 <span className="text-sm text-gray-400">—</span>
                               )}
@@ -1051,16 +1048,16 @@ export default function Reconciliation() {
             <div className="flex items-center justify-end gap-2 border-t border-gray-200 bg-gray-50 px-6 py-4">
               <button 
                 onClick={() => setShowAutoCorrectModal(false)} 
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 hover:shadow-sm"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 hover:shadow-sm"
               >
-                Cancel
+               <X className="h-4 w-4 shrink-0" aria-hidden="true" />  Cancel
               </button>
               <button
                 onClick={() => autoCorrectMutation.mutate({ dryRun: true })}
                 disabled={autoCorrectMutation.isPending || !autoCorrectThreshold}
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Preview
+               <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />  Preview
               </button>
               <button
                 onClick={() => {
@@ -1069,9 +1066,9 @@ export default function Reconciliation() {
                   }
                 }}
                 disabled={autoCorrectMutation.isPending || !autoCorrectThreshold || !autoCorrectPreview}
-                className="rounded-lg bg-gradient-to-r from-emerald-500 to-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-lg shadow-emerald-500/25 transition-all hover:from-emerald-600 hover:to-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-lg shadow-emerald-500/25 transition-all hover:from-emerald-600 hover:to-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {autoCorrectMutation.isPending ? 'Applying...' : 'Apply Corrections'}
+                <Check className="h-4 w-4 shrink-0" aria-hidden="true" /> {autoCorrectMutation.isPending ? 'Applying...' : 'Apply Corrections'}
               </button>
             </div>
           </div>
@@ -1128,16 +1125,16 @@ export default function Reconciliation() {
             <div className="flex items-center justify-end gap-2 border-t border-gray-200 bg-gray-50 px-6 py-4">
               <button 
                 onClick={() => setShowRebuildModal(false)} 
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 hover:shadow-sm"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 hover:shadow-sm"
               >
-                Cancel
+               <X className="h-4 w-4 shrink-0" aria-hidden="true" />  Cancel
               </button>
               <button
                 onClick={() => rebuildMutation.mutate({ dryRun: true })}
                 disabled={rebuildMutation.isPending}
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Preview
+               <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />  Preview
               </button>
               <button
                 onClick={() => {
@@ -1146,9 +1143,9 @@ export default function Reconciliation() {
                   }
                 }}
                 disabled={rebuildMutation.isPending || !rebuildPreview}
-                className="rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 px-4 py-2 text-sm font-medium text-white shadow-lg shadow-amber-500/25 transition-all hover:from-amber-600 hover:to-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 px-4 py-2 text-sm font-medium text-white shadow-lg shadow-amber-500/25 transition-all hover:from-amber-600 hover:to-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {rebuildMutation.isPending ? 'Running...' : 'Rebuild Balances'}
+                <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" /> {rebuildMutation.isPending ? 'Running...' : 'Rebuild Balances'}
               </button>
             </div>
           </div>

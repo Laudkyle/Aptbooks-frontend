@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, RefreshCw, ExternalLink } from 'lucide-react';
+import { Plus, RefreshCw, ExternalLink, X, ClipboardList } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 import { ROUTES } from '../../../../../app/constants/routes.js';
@@ -28,7 +28,7 @@ export default function GhanaWithholdingReturns(){
  const listQ=useQuery({queryKey:qk.ghanaWithholdingReturns(regime?{regime}:{}),queryFn:()=>api.listGhanaWithholdingReturns(regime?{regime}:{})});
  const allReturns=listQ.data??[];
  const create=useMutation({mutationFn:()=>api.prepareGhanaWithholdingReturn({regime:form.regime,periodStart:form.periodStart,periodEnd:form.periodEnd,amendsReturnId:form.amendsReturnId||null}),onSuccess:async row=>{toast.success(`${row.form_code} return prepared`);setOpen(false);await qc.invalidateQueries({queryKey:['tax','ghana','withholding','returns']});nav(ROUTES.accountingTaxGhanaWithholdingReturnDetail(row.id));},onError:e=>toast.error(e?.message||'Unable to prepare return')});
- return <GhanaComplianceShell title="Withholding Returns" subtitle="Prepare and freeze Ghana DT110 income-withholding and WHVAT returns from canonical withholding events." actions={<div className="flex gap-2"><Button variant="outline" onClick={()=>listQ.refetch()}><RefreshCw className="mr-2 h-4 w-4"/>Refresh</Button><PermissionGate any={[PERMISSIONS.taxManage]} fallback={null}><Button onClick={()=>setOpen(true)}><Plus className="mr-2 h-4 w-4"/>Prepare return</Button></PermissionGate></div>}>
+ return <GhanaComplianceShell title="Withholding Returns" subtitle="Prepare and freeze Ghana DT110 income-withholding and WHVAT returns from canonical withholding events." actions={<div className="flex gap-2"><Button leftIcon={RefreshCw} variant="outline" onClick={()=>listQ.refetch()}>Refresh</Button><PermissionGate any={[PERMISSIONS.taxManage]} fallback={null}><Button leftIcon={Plus} onClick={()=>setOpen(true)}>Prepare return</Button></PermissionGate></div>}>
   <GhanaWithholdingNav/>
   <ContentCard title="Filter"><Select label="Regime" value={regime} onChange={e=>setRegime(e.target.value)} options={[{value:'',label:'All returns'},{value:'income_wht',label:'DT110 — Income Withholding Tax'},{value:'vat_withholding',label:'WHVAT — VAT Withholding'}]}/></ContentCard>
   <ContentCard title={`Returns (${allReturns.length})`}><Table rows={allReturns} columns={[
@@ -38,9 +38,9 @@ export default function GhanaWithholdingReturns(){
     {header:'Withheld',className:'text-right',render:r=><span className="font-semibold">{formatMoney(r.total_withheld,'GHS')}</span>},
     {header:'Status',render:r=><Badge tone={r.status==='filed'?'success':r.status==='finalized'?'info':'warning'}>{r.status}</Badge>},
     {header:'GRA reference',render:r=>r.gra_reference||'—'},
-    {header:'',render:r=><Button variant="ghost" size="sm" onClick={()=>nav(ROUTES.accountingTaxGhanaWithholdingReturnDetail(r.id))}><ExternalLink className="h-4 w-4"/></Button>},
+    {header:'',render:r=><Button iconOnly tooltip="Open" variant="ghost" size="sm" onClick={()=>nav(ROUTES.accountingTaxGhanaWithholdingReturnDetail(r.id))}><ExternalLink className="h-4 w-4"/></Button>},
   ]}/></ContentCard>
-  <Modal open={open} title="Prepare Ghana withholding return" onClose={()=>setOpen(false)} footer={<div className="flex justify-end gap-2"><Button variant="outline" onClick={()=>setOpen(false)}>Cancel</Button><Button loading={create.isPending} disabled={!form.periodStart||!form.periodEnd} onClick={()=>create.mutate()}>Prepare return</Button></div>}>
+  <Modal open={open} title="Prepare Ghana withholding return" onClose={()=>setOpen(false)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={()=>setOpen(false)}>Cancel</Button><Button leftIcon={ClipboardList} loading={create.isPending} disabled={!form.periodStart||!form.periodEnd} onClick={()=>create.mutate()}>Prepare return</Button></div>}>
     <div className="space-y-4"><Select label="Return type" value={form.regime} onChange={e=>setForm(s=>({...s,regime:e.target.value,amendsReturnId:''}))} options={[{value:'income_wht',label:'DT110 — Income Withholding Tax'},{value:'vat_withholding',label:'WHVAT — VAT Withholding'}]}/><div className="grid gap-4 sm:grid-cols-2"><Input label="Period start" type="date" value={form.periodStart} onChange={e=>setForm(s=>({...s,periodStart:e.target.value}))}/><Input label="Period end" type="date" value={form.periodEnd} onChange={e=>setForm(s=>({...s,periodEnd:e.target.value}))}/></div><Select label="Amends previous return" value={form.amendsReturnId} onChange={e=>setForm(s=>({...s,amendsReturnId:e.target.value}))} options={[{value:'',label:'No — original return'},...allReturns.filter(r=>r.regime===form.regime).map(r=>({value:r.id,label:`${r.form_code} ${r.period_start} → ${r.period_end} · v${r.version_no} · ${r.status}`}))]}/></div>
   </Modal>
  </GhanaComplianceShell>;

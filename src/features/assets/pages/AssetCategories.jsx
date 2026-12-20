@@ -31,8 +31,7 @@ export default function AssetCategories() {
         title="Asset Categories"
         subtitle="Manage fixed asset categories and GL mappings."
         actions={
-          <Button onClick={() => nav(ROUTES.assetsCategoriesNew)}>
-            <Plus className="mr-2 h-4 w-4" />
+          <Button leftIcon={Plus} onClick={() => nav(ROUTES.assetsCategoriesNew)}>
             New category
           </Button>
         }
@@ -48,8 +47,8 @@ export default function AssetCategories() {
               header: '',
               accessorKey: 'id',
               cell: ({ row }) => (
-                <Button variant="ghost" onClick={() => nav(ROUTES.assetsCategoryEdit(row.original.id))}>
-                  Edit <ArrowRight className="ml-2 h-4 w-4" />
+                <Button iconOnly rightIcon={ArrowRight} variant="ghost" onClick={() => nav(ROUTES.assetsCategoryEdit(row.original.id))}>
+                  Edit
                 </Button>
               )
             }

@@ -2,6 +2,7 @@ import React from "react";
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from"../../../shared/components/ui/Card.jsx";
 import { Button } from"../../../shared/components/ui/Button.jsx";
+import { Plus, Upload, Inbox } from 'lucide-react';
 
 export default function ApprovalLevelsPage() {
   return (
@@ -15,9 +16,9 @@ export default function ApprovalLevelsPage() {
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap items-center gap-2">
-              <Button size="sm">New document</Button>
-              <Button size="sm" variant="secondary">Upload version</Button>
-              <Button size="sm" variant="ghost">Open approvals inbox</Button>
+              <Button leftIcon={Plus} size="sm">New document</Button>
+              <Button leftIcon={Upload} size="sm" variant="secondary">Upload version</Button>
+              <Button leftIcon={Inbox} size="sm" variant="ghost">Open approvals inbox</Button>
             </div>
             <div className="mt-4 rounded-xl border bg-muted/20 p-6">
               <div className="text-sm font-medium">No data loaded</div>

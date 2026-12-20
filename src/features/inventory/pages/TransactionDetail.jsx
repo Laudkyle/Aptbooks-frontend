@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle2, Send, RotateCcw, Ban, Save } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Send, RotateCcw, Ban, Save, X } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeInventoryApi } from '../api/inventory.api.js';
@@ -87,12 +87,10 @@ export default function TransactionDetail() {
           subtitle="Provide an optional reason, then submit."
           actions={
             <div className="flex items-center gap-2">
-              <Button variant="ghost" onClick={() => setMode('view')}>
-                <ArrowLeft className="mr-2 h-4 w-4" />
+              <Button leftIcon={ArrowLeft} variant="ghost" onClick={() => setMode('view')}>
                 Back
               </Button>
-              <Button onClick={onVoidSubmit} disabled={saving}>
-                <Save className="mr-2 h-4 w-4" />
+              <Button leftIcon={Save} onClick={onVoidSubmit} disabled={saving}>
                 Void
               </Button>
             </div>
@@ -102,10 +100,10 @@ export default function TransactionDetail() {
           <form className="grid grid-cols-1 gap-4" onSubmit={onVoidSubmit}>
             <Textarea label="Reason (optional)" value={voidReason} onChange={(e) => setVoidReason(e.target.value)} />
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="ghost" onClick={() => setMode('view')}>
+              <Button leftIcon={X} type="button" variant="ghost" onClick={() => setMode('view')}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={saving}>
+              <Button leftIcon={Ban} type="submit" disabled={saving}>
                 Void transaction
               </Button>
             </div>
@@ -122,24 +120,19 @@ export default function TransactionDetail() {
         subtitle={`Type: ${txn.txnType ?? '—'} • Date: ${txn.txnDate ?? '—'}`}
         actions={
           <div className="flex items-center gap-2">
-            <Button variant="ghost" onClick={() => nav(-1)}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
+            <Button leftIcon={ArrowLeft} variant="ghost" onClick={() => nav(-1)}>
               Back
             </Button>
-            <Button variant="secondary" onClick={approve} disabled={saving}>
-              <CheckCircle2 className="mr-2 h-4 w-4" />
+            <Button leftIcon={CheckCircle2} variant="secondary" onClick={approve} disabled={saving}>
               Approve
             </Button>
-            <Button onClick={post} disabled={saving}>
-              <Send className="mr-2 h-4 w-4" />
+            <Button leftIcon={Send} onClick={post} disabled={saving}>
               Post
             </Button>
-            <Button variant="secondary" onClick={reverse} disabled={saving}>
-              <RotateCcw className="mr-2 h-4 w-4" />
+            <Button leftIcon={RotateCcw} variant="secondary" onClick={reverse} disabled={saving}>
               Reverse
             </Button>
-            <Button variant="danger" onClick={() => setMode('void')} disabled={saving}>
-              <Ban className="mr-2 h-4 w-4" />
+            <Button leftIcon={Ban} variant="danger" onClick={() => setMode('void')} disabled={saving}>
               Void
             </Button>
           </div>

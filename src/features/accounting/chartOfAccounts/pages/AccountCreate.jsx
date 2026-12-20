@@ -11,6 +11,7 @@ import { AccountSelect } from '../../../../shared/components/forms/AccountSelect
 import { Button } from '../../../../shared/components/ui/Button.jsx';
 import { useToast } from '../../../../shared/components/ui/Toast.jsx';
 import { ROUTES } from '../../../../app/constants/routes.js';
+import { X, Plus } from 'lucide-react';
 
 const TYPE_OPTIONS = [
   { value: 'ASSET', label: 'Asset' },
@@ -98,8 +99,8 @@ export default function AccountCreate() {
         </div>
 
         <div className="mt-4 flex justify-end gap-2">
-          <Button variant="secondary" onClick={() => navigate(ROUTES.accountingCoa)}>Cancel</Button>
-          <Button onClick={() => create.mutate()} disabled={create.isLoading || !code || !name}>
+          <Button leftIcon={X} variant="secondary" onClick={() => navigate(ROUTES.accountingCoa)}>Cancel</Button>
+          <Button leftIcon={Plus} onClick={() => create.mutate()} disabled={create.isLoading || !code || !name}>
             Create
           </Button>
         </div>

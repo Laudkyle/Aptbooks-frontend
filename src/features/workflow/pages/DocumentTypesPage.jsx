@@ -8,7 +8,7 @@ import {
   X,
   ArrowUp,
   ArrowDown,
-  AlertCircle 
+  AlertCircle, RotateCcw, Save, Globe 
 } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
@@ -260,7 +260,7 @@ export default function DocumentTypesPage() {
         subtitle="Configure document types and approval chains"
         actions={
           <div className="flex gap-2">
-            <Button 
+            <Button leftIcon={Layers} 
               size="sm" 
               onClick={() => {
                 resetLevelForm();
@@ -270,10 +270,9 @@ export default function DocumentTypesPage() {
               className="border-gray-300"
               disabled={isLoading}
             >
-              <Layers className="h-4 w-4 mr-2" />
               New Approval Level
             </Button>
-            <Button 
+            <Button leftIcon={Plus} 
               size="sm" 
               onClick={() => {
                 resetTypeForm();
@@ -282,7 +281,6 @@ export default function DocumentTypesPage() {
               className="bg-green-600 hover:bg-green-700"
               disabled={isLoading}
             >
-              <Plus className="h-4 w-4 mr-2" />
               New Document Type
             </Button>
           </div>
@@ -298,7 +296,7 @@ export default function DocumentTypesPage() {
               <p className="text-sm text-gray-600">
                 {typesError?.message || levelsError?.message || 'An error occurred while loading data'}
               </p>
-              <Button
+              <Button leftIcon={RotateCcw}
                 variant="outline"
                 className="mt-4"
                 onClick={() => {
@@ -340,7 +338,7 @@ export default function DocumentTypesPage() {
                   }}
                   disabled={approvalLevels.length === 0}
                 >
-                  <Edit className="h-3 w-3 mr-1" />
+                  <Edit className="h-3 w-3" />
                   Configure Global
                 </Button>
               </div>
@@ -369,13 +367,12 @@ export default function DocumentTypesPage() {
                 <div className="text-center py-8">
                   <FileText className="h-12 w-12 text-gray-300 mx-auto mb-3" />
                   <p className="text-sm text-gray-500">No document types yet</p>
-                  <Button
+                  <Button leftIcon={Plus}
                     size="sm"
                     variant="outline"
                     className="mt-4"
                     onClick={() => setActiveModal('type')}
                   >
-                    <Plus className="h-4 w-4 mr-2" />
                     Create your first type
                   </Button>
                 </div>
@@ -413,7 +410,7 @@ export default function DocumentTypesPage() {
                           className="border-gray-300 ml-2 flex-shrink-0"
                           disabled={approvalLevels.length === 0}
                         >
-                          <Edit className="h-3 w-3 mr-1" />
+                          <Edit className="h-3 w-3" />
                           Configure
                         </Button>
                       </div>
@@ -446,13 +443,12 @@ export default function DocumentTypesPage() {
                 <div className="text-center py-8">
                   <Layers className="h-12 w-12 text-gray-300 mx-auto mb-3" />
                   <p className="text-sm text-gray-500">No approval levels yet</p>
-                  <Button
+                  <Button leftIcon={Plus}
                     size="sm"
                     variant="outline"
                     className="mt-4"
                     onClick={() => setActiveModal('level')}
                   >
-                    <Plus className="h-4 w-4 mr-2" />
                     Create your first level
                   </Button>
                 </div>
@@ -597,14 +593,14 @@ export default function DocumentTypesPage() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button 
+          <Button leftIcon={X} 
             variant="outline" 
             onClick={() => setActiveModal(null)}
             className="border-gray-300"
           >
             Cancel
           </Button>
-          <Button 
+          <Button leftIcon={Plus} 
             onClick={handleCreateType}
             disabled={createTypeMutation.isPending}
             className="bg-green-600 hover:bg-green-700"
@@ -672,14 +668,14 @@ export default function DocumentTypesPage() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button 
+          <Button leftIcon={X} 
             variant="outline" 
             onClick={() => setActiveModal(null)}
             className="border-gray-300"
           >
             Cancel
           </Button>
-          <Button 
+          <Button leftIcon={Plus} 
             onClick={handleCreateLevel}
             disabled={createLevelMutation.isPending}
             className="bg-green-600 hover:bg-green-700"
@@ -746,8 +742,8 @@ export default function DocumentTypesPage() {
           </div>
         </div>
         <div className="mt-6 flex justify-end gap-3">
-          <Button variant="outline" onClick={() => { setActiveModal(null); setGlobalLevels([]); }} className="border-gray-300">Cancel</Button>
-          <Button onClick={handleSaveGlobalLevels} disabled={saveGlobalLevelsMutation.isPending} className="bg-green-600 hover:bg-green-700">{saveGlobalLevelsMutation.isPending ? 'Saving...' : 'Save Global Ladder'}</Button>
+          <Button leftIcon={X} variant="outline" onClick={() => { setActiveModal(null); setGlobalLevels([]); }} className="border-gray-300">Cancel</Button>
+          <Button leftIcon={Save} onClick={handleSaveGlobalLevels} disabled={saveGlobalLevelsMutation.isPending} className="bg-green-600 hover:bg-green-700">{saveGlobalLevelsMutation.isPending ? 'Saving...' : 'Save Global Ladder'}</Button>
         </div>
       </Modal>
 
@@ -863,7 +859,7 @@ export default function DocumentTypesPage() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button 
+          <Button leftIcon={X} 
             variant="outline" 
             onClick={() => {
               setActiveModal(null);
@@ -874,7 +870,7 @@ export default function DocumentTypesPage() {
           >
             Cancel
           </Button>
-          <Button 
+          <Button leftIcon={(selectedLevels.length === 0) ? Globe : Save} 
             onClick={handleAssignLevels}
             disabled={assignLevelsMutation.isPending}
             className="bg-green-600 hover:bg-green-700"

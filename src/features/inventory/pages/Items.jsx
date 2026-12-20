@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Pencil, Plus } from 'lucide-react';
+import { Pencil, Plus, X, Save } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeInventoryApi } from '../api/inventory.api.js';
@@ -64,8 +64,7 @@ export default function Items() {
         subtitle="Manage inventory items and keep Ghana tax classification complete."
         actions={
           <PermissionGate any={[PERMISSIONS.inventoryItemsManage]} fallback={null}>
-            <Button onClick={() => nav(ROUTES.inventoryItemsNew)}>
-              <Plus className="mr-2 h-4 w-4" />
+            <Button leftIcon={Plus} onClick={() => nav(ROUTES.inventoryItemsNew)}>
               New item
             </Button>
           </PermissionGate>
@@ -84,7 +83,7 @@ export default function Items() {
               { header: 'Sales treatment', render: (row) => row.sales_tax_scope ? <Badge tone={treatmentTone(row.sales_tax_scope)}>{String(row.sales_tax_scope).replaceAll('_', ' ')}</Badge> : '—' },
               { header: 'Purchase treatment', render: (row) => row.purchase_tax_scope ? <Badge tone={treatmentTone(row.purchase_tax_scope)}>{String(row.purchase_tax_scope).replaceAll('_', ' ')}</Badge> : '—' },
               { header: 'Status', render: (row) => <Badge tone={row.status === 'active' ? 'success' : 'muted'}>{row.status}</Badge> },
-              { header: '', render: (row) => <PermissionGate any={[PERMISSIONS.inventoryItemsManage]} fallback={null}><Button variant="ghost" size="sm" onClick={() => openClassification(row)}><Pencil className="mr-2 h-4 w-4" />Tax profile</Button></PermissionGate> },
+              { header: '', render: (row) => <PermissionGate any={[PERMISSIONS.inventoryItemsManage]} fallback={null}><Button iconOnly leftIcon={Pencil} variant="ghost" size="sm" onClick={() => openClassification(row)}>Tax profile</Button></PermissionGate> },
             ]}
           />
         )}
@@ -94,7 +93,7 @@ export default function Items() {
         open={Boolean(selectedItem)}
         title={selectedItem ? `Tax profile — ${selectedItem.name}` : 'Tax profile'}
         onClose={() => setSelectedItem(null)}
-        footer={<div className="flex justify-end gap-2"><Button variant="outline" onClick={() => setSelectedItem(null)}>Cancel</Button><Button onClick={() => classifyMutation.mutate()} disabled={classifyMutation.isPending}>Save classification</Button></div>}
+        footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={() => setSelectedItem(null)}>Cancel</Button><Button leftIcon={Save} onClick={() => classifyMutation.mutate()} disabled={classifyMutation.isPending}>Save classification</Button></div>}
       >
         <TaxCatalogProfileSelect
           label="Ghana tax profile"

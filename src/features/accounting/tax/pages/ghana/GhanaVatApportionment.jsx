@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Calculator, ExternalLink, Plus, RefreshCw } from 'lucide-react';
+import { Calculator, ExternalLink, Plus, RefreshCw, BookCheck, Ban, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 import { ROUTES } from '../../../../../app/constants/routes.js';
@@ -84,7 +84,7 @@ export default function GhanaVatApportionment() {
   const rows = listQuery.data ?? [];
 
   return (
-    <GhanaComplianceShell title="Input VAT Apportionment" subtitle="Calculate recoverable mixed-use input tax for organizations making both taxable and exempt supplies." actions={<div className="flex gap-2"><Button variant="outline" onClick={()=>listQuery.refetch()}><RefreshCw className="mr-2 h-4 w-4"/>Refresh</Button><PermissionGate any={[PERMISSIONS.taxManage]} fallback={null}><Button onClick={()=>setCalcOpen(true)}><Plus className="mr-2 h-4 w-4"/>Calculate period</Button></PermissionGate></div>}>
+    <GhanaComplianceShell title="Input VAT Apportionment" subtitle="Calculate recoverable mixed-use input tax for organizations making both taxable and exempt supplies." actions={<div className="flex gap-2"><Button leftIcon={RefreshCw} variant="outline" onClick={()=>listQuery.refetch()}>Refresh</Button><PermissionGate any={[PERMISSIONS.taxManage]} fallback={null}><Button leftIcon={Plus} onClick={()=>setCalcOpen(true)}>Calculate period</Button></PermissionGate></div>}>
       <GhanaVatNav />
       <ContentCard title="Filters"><div className="grid gap-4 sm:grid-cols-3"><Input label="From" type="date" value={filters.fromDate} onChange={(e)=>setFilters((s)=>({...s,fromDate:e.target.value}))}/><Input label="To" type="date" value={filters.toDate} onChange={(e)=>setFilters((s)=>({...s,toDate:e.target.value}))}/><Select label="Status" value={filters.status} onChange={(e)=>setFilters((s)=>({...s,status:e.target.value}))} options={[{value:'',label:'All statuses'},{value:'calculated',label:'Calculated'},{value:'posted',label:'Posted'},{value:'voided',label:'Voided'}]}/></div></ContentCard>
       <ContentCard title={`Apportionment periods (${rows.length})`}>
@@ -95,11 +95,11 @@ export default function GhanaVatApportionment() {
           {header:'Mixed input',className:'text-right',render:(r)=>formatMoney(r.mixed_input_tax,'GHS')},
           {header:'Recoverable',className:'text-right',render:(r)=><div><div className="font-semibold text-emerald-700">{formatMoney(r.total_recoverable_input_tax,'GHS')}</div><div className="text-xs text-slate-500">Adjustment {formatMoney(r.adjustment_amount,'GHS')}</div></div>},
           {header:'Status',render:(r)=><Badge tone={statusTone(r.status)}>{r.status}</Badge>},
-          {header:'Actions',render:(r)=><div className="flex flex-wrap gap-1"><PermissionGate any={[PERMISSIONS.taxManage]} fallback={null}>{r.status==='calculated'?<Button variant="ghost" size="sm" onClick={()=>{setPostRow(r);setPostMemo('');}}>Post</Button>:null}{r.status==='posted'?<Button variant="ghost" size="sm" onClick={()=>{setVoidRow(r);setVoidReason('');}}>Void</Button>:null}</PermissionGate>{r.journal_entry_id?<Button variant="ghost" size="sm" onClick={()=>nav(ROUTES.accountingJournalDetail(r.journal_entry_id))}><ExternalLink className="h-4 w-4"/></Button>:null}</div>},
+          {header:'Actions',render:(r)=><div className="flex flex-wrap gap-1"><PermissionGate any={[PERMISSIONS.taxManage]} fallback={null}>{r.status==='calculated'?<Button iconOnly leftIcon={BookCheck} variant="ghost" size="sm" onClick={()=>{setPostRow(r);setPostMemo('');}}>Post</Button>:null}{r.status==='posted'?<Button iconOnly leftIcon={Ban} variant="ghost" size="sm" onClick={()=>{setVoidRow(r);setVoidReason('');}}>Void</Button>:null}</PermissionGate>{r.journal_entry_id?<Button iconOnly tooltip="Open" variant="ghost" size="sm" onClick={()=>nav(ROUTES.accountingJournalDetail(r.journal_entry_id))}><ExternalLink className="h-4 w-4"/></Button>:null}</div>},
         ]}/>} 
       </ContentCard>
 
-      <Modal open={calcOpen} title="Calculate input VAT apportionment" onClose={()=>setCalcOpen(false)} footer={<div className="flex justify-end gap-2"><Button variant="outline" onClick={()=>setCalcOpen(false)}>Cancel</Button><Button loading={calculateMutation.isPending} onClick={()=>calculateMutation.mutate()} disabled={!calcForm.periodStart||!calcForm.periodEnd||(calcForm.method==='manual_approved'&&calcForm.approvedRecoveryPercent==='')}><Calculator className="mr-2 h-4 w-4"/>Calculate</Button></div>}>
+      <Modal open={calcOpen} title="Calculate input VAT apportionment" onClose={()=>setCalcOpen(false)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={()=>setCalcOpen(false)}>Cancel</Button><Button leftIcon={Calculator} loading={calculateMutation.isPending} onClick={()=>calculateMutation.mutate()} disabled={!calcForm.periodStart||!calcForm.periodEnd||(calcForm.method==='manual_approved'&&calcForm.approvedRecoveryPercent==='')}>Calculate</Button></div>}>
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2"><Input label="Period start" type="date" value={calcForm.periodStart} onChange={(e)=>setCalcForm((s)=>({...s,periodStart:e.target.value}))}/><Input label="Period end" type="date" value={calcForm.periodEnd} onChange={(e)=>setCalcForm((s)=>({...s,periodEnd:e.target.value}))}/></div>
           <Select label="Method" value={calcForm.method} onChange={(e)=>setCalcForm((s)=>({...s,method:e.target.value}))} options={[{value:'ghana_act1151_turnover',label:'Ghana turnover apportionment'},{value:'manual_approved',label:'Approved manual recovery ratio'}]}/>
@@ -109,8 +109,8 @@ export default function GhanaVatApportionment() {
         </div>
       </Modal>
 
-      <Modal open={Boolean(postRow)} title="Post input VAT apportionment" onClose={()=>setPostRow(null)} footer={<div className="flex justify-end gap-2"><Button variant="outline" onClick={()=>setPostRow(null)}>Cancel</Button><Button loading={postMutation.isPending} onClick={()=>postMutation.mutate()}>Post adjustment</Button></div>}><Textarea label="Journal memo (optional)" value={postMemo} onChange={(e)=>setPostMemo(e.target.value)} rows={4}/></Modal>
-      <Modal open={Boolean(voidRow)} title="Void input VAT apportionment" onClose={()=>setVoidRow(null)} footer={<div className="flex justify-end gap-2"><Button variant="outline" onClick={()=>setVoidRow(null)}>Cancel</Button><Button variant="danger" loading={voidMutation.isPending} disabled={voidReason.trim().length<2} onClick={()=>voidMutation.mutate()}>Void and reverse</Button></div>}><Textarea label="Reason" value={voidReason} onChange={(e)=>setVoidReason(e.target.value)} rows={4}/></Modal>
+      <Modal open={Boolean(postRow)} title="Post input VAT apportionment" onClose={()=>setPostRow(null)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={()=>setPostRow(null)}>Cancel</Button><Button leftIcon={BookCheck} loading={postMutation.isPending} onClick={()=>postMutation.mutate()}>Post adjustment</Button></div>}><Textarea label="Journal memo (optional)" value={postMemo} onChange={(e)=>setPostMemo(e.target.value)} rows={4}/></Modal>
+      <Modal open={Boolean(voidRow)} title="Void input VAT apportionment" onClose={()=>setVoidRow(null)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={()=>setVoidRow(null)}>Cancel</Button><Button leftIcon={Ban} variant="danger" loading={voidMutation.isPending} disabled={voidReason.trim().length<2} onClick={()=>voidMutation.mutate()}>Void and reverse</Button></div>}><Textarea label="Reason" value={voidReason} onChange={(e)=>setVoidReason(e.target.value)} rows={4}/></Modal>
     </GhanaComplianceShell>
   );
 }

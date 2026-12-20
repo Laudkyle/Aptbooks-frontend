@@ -10,6 +10,7 @@ import { Select } from '../../../../shared/components/ui/Select.jsx';
 import { useToast } from '../../../../shared/components/ui/Toast.jsx';
 import { PERMISSIONS } from '../../../../app/constants/permissions.js';
 import { usePermissions } from '../../../../shared/hooks/usePermissions.js';
+import { ArrowLeft, Lock } from 'lucide-react';
 
 export default function PeriodClose() {
   const { id } = useParams();
@@ -82,8 +83,8 @@ export default function PeriodClose() {
           />
         </div>
         <div className="mt-4 flex justify-end gap-2">
-          <Button variant="secondary" onClick={() => window.history.back()}>Back</Button>
-          <Button onClick={() => close.mutate()} disabled={close.isLoading || (force === 'true' && !canForce)}>
+          <Button leftIcon={ArrowLeft} variant="secondary" onClick={() => window.history.back()}>Back</Button>
+          <Button leftIcon={Lock} onClick={() => close.mutate()} disabled={close.isLoading || (force === 'true' && !canForce)}>
             Close period
           </Button>
         </div>

@@ -57,8 +57,7 @@ export default function GhanaComplianceOverview() {
       title="Ghana Compliance"
       subtitle="A single view of AptBooks' Ghana tax and statutory readiness."
       actions={
-        <Button variant="outline" onClick={() => readinessQuery.refetch()} disabled={readinessQuery.isFetching}>
-          <RefreshCw className="mr-2 h-4 w-4" />
+        <Button leftIcon={RefreshCw} variant="outline" onClick={() => readinessQuery.refetch()} disabled={readinessQuery.isFetching}>
           Refresh
         </Button>
       }

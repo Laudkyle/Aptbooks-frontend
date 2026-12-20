@@ -85,12 +85,10 @@ export default function TrialBalance() {
             </div>
             
             <div className="flex gap-2">
-              <Button variant="secondary" size="sm">
-                <Printer className="w-4 h-4 mr-2" />
+              <Button leftIcon={Printer} variant="secondary" size="sm">
                 Print
               </Button>
-              <Button variant="secondary" size="sm">
-                <Download className="w-4 h-4 mr-2" />
+              <Button leftIcon={Download} variant="secondary" size="sm">
                 Export
               </Button>
             </div>
@@ -124,22 +122,20 @@ export default function TrialBalance() {
                     Display Mode
                   </label>
                   <div className="flex gap-2">
-                    <Button
+                    <Button leftIcon={TrendingUp}
                       variant={viewMode === 'net' ? 'default' : 'secondary'}
                       onClick={() => setViewMode('net')}
                       className="flex-1"
                       size="sm"
                     >
-                      <TrendingUp className="w-4 h-4 mr-2" />
                       Net Balance
                     </Button>
-                    <Button
+                    <Button leftIcon={FileSpreadsheet}
                       variant={viewMode === 'debit-credit' ? 'default' : 'secondary'}
                       onClick={() => setViewMode('debit-credit')}
                       className="flex-1"
                       size="sm"
                     >
-                      <FileSpreadsheet className="w-4 h-4 mr-2" />
                       Debit/Credit
                     </Button>
                   </div>

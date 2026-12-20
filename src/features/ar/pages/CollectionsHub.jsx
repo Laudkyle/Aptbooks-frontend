@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { AlarmClock, MailWarning, PlayCircle, Plus, Receipt, Search, Shield, Users } from 'lucide-react';
+import { AlarmClock, MailWarning, PlayCircle, Plus, Receipt, Search, Shield, Users, X, Save, Play, ListOrdered, FolderOpen, Mail } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
@@ -228,7 +228,7 @@ export default function CollectionsHub() {
                   <DataTable columns={queueColumns} rows={queueRows} isLoading={queueQ.isLoading} empty={{ title: 'No partners in queue', description: 'There are no overdue balances for the current filter set.' }} />
                 </div>
               </ContentCard>
-            )
+            ), icon: ListOrdered
           },
           {
             key: 'cases',
@@ -240,7 +240,7 @@ export default function CollectionsHub() {
                   <DataTable columns={caseColumns} rows={caseRows} isLoading={casesQ.isLoading} empty={{ title: 'No cases found', description: 'Create a collections case to coordinate follow-up work.' }} />
                 </div>
               </ContentCard>
-            )
+            ), icon: FolderOpen
           },
           {
             key: 'dunning',
@@ -294,12 +294,12 @@ export default function CollectionsHub() {
                   </div>
                 </ContentCard>
               </div>
-            )
+            ), icon: Mail
           }
         ]}
       />
 
-      <Modal open={modal === 'template'} onClose={() => setModal(null)} title="New dunning template" footer={<div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button loading={createTemplate.isPending} onClick={() => createTemplate.mutate({ name: templateForm.name.trim(), channel: templateForm.channel, subject: templateForm.subject.trim() || null, body: templateForm.body.trim(), is_active: templateForm.isActive === 'true' })}>Save template</Button></div>}>
+      <Modal open={modal === 'template'} onClose={() => setModal(null)} title="New dunning template" footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button leftIcon={Save} loading={createTemplate.isPending} onClick={() => createTemplate.mutate({ name: templateForm.name.trim(), channel: templateForm.channel, subject: templateForm.subject.trim() || null, body: templateForm.body.trim(), is_active: templateForm.isActive === 'true' })}>Save template</Button></div>}>
         <div className="grid gap-4 md:grid-cols-2">
           <Input label="Template name" value={templateForm.name} onChange={(e) => setTemplateForm((s) => ({ ...s, name: e.target.value }))} required />
           <Select label="Channel" value={templateForm.channel} onChange={(e) => setTemplateForm((s) => ({ ...s, channel: e.target.value }))} options={DUNNING_CHANNEL_OPTIONS} />
@@ -309,7 +309,7 @@ export default function CollectionsHub() {
         </div>
       </Modal>
 
-      <Modal open={modal === 'rule'} onClose={() => setModal(null)} title="New dunning rule" footer={<div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button loading={createRule.isPending} onClick={() => createRule.mutate({ name: ruleForm.name.trim(), is_active: ruleForm.isActive === 'true', start_days_past_due: Number(ruleForm.startDaysPastDue || 1), cadence_days: Number(ruleForm.cadenceDays || 7), max_reminders: Number(ruleForm.maxReminders || 6), severity: ruleForm.severity, template_id: ruleForm.templateId ? Number(ruleForm.templateId) : null })}>Save rule</Button></div>}>
+      <Modal open={modal === 'rule'} onClose={() => setModal(null)} title="New dunning rule" footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button leftIcon={Save} loading={createRule.isPending} onClick={() => createRule.mutate({ name: ruleForm.name.trim(), is_active: ruleForm.isActive === 'true', start_days_past_due: Number(ruleForm.startDaysPastDue || 1), cadence_days: Number(ruleForm.cadenceDays || 7), max_reminders: Number(ruleForm.maxReminders || 6), severity: ruleForm.severity, template_id: ruleForm.templateId ? Number(ruleForm.templateId) : null })}>Save rule</Button></div>}>
         <div className="grid gap-4 md:grid-cols-2">
           <Input label="Rule name" value={ruleForm.name} onChange={(e) => setRuleForm((s) => ({ ...s, name: e.target.value }))} required />
           <Select label="Severity" value={ruleForm.severity} onChange={(e) => setRuleForm((s) => ({ ...s, severity: e.target.value }))} options={DUNNING_SEVERITY_OPTIONS} />
@@ -321,14 +321,14 @@ export default function CollectionsHub() {
         </div>
       </Modal>
 
-      <Modal open={modal === 'run'} onClose={() => setModal(null)} title="Run dunning" footer={<div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button loading={runDunning.isPending} onClick={() => runDunning.mutate({ ruleId: runForm.ruleId ? Number(runForm.ruleId) : null, asOfDate: runForm.asOfDate || null })} disabled={!runForm.ruleId}>Run now</Button></div>}>
+      <Modal open={modal === 'run'} onClose={() => setModal(null)} title="Run dunning" footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button leftIcon={Play} loading={runDunning.isPending} onClick={() => runDunning.mutate({ ruleId: runForm.ruleId ? Number(runForm.ruleId) : null, asOfDate: runForm.asOfDate || null })} disabled={!runForm.ruleId}>Run now</Button></div>}>
         <div className="space-y-4">
           <Select label="Rule" value={runForm.ruleId} onChange={(e) => setRunForm((s) => ({ ...s, ruleId: e.target.value }))} options={ruleOptions} />
           <Input type="date" label="As of date" value={runForm.asOfDate} onChange={(e) => setRunForm((s) => ({ ...s, asOfDate: e.target.value }))} />
         </div>
       </Modal>
 
-      <Modal open={modal === 'newCase'} onClose={() => setModal(null)} title="New collections case" footer={<div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button loading={createCase.isPending} onClick={() => createCase.mutate({ partner_id: caseForm.partnerId, assigned_to_user_id: caseForm.assignedToUserId || null, notes: caseForm.notes.trim() || null })} disabled={!caseForm.partnerId}>Create case</Button></div>}>
+      <Modal open={modal === 'newCase'} onClose={() => setModal(null)} title="New collections case" footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button leftIcon={Plus} loading={createCase.isPending} onClick={() => createCase.mutate({ partner_id: caseForm.partnerId, assigned_to_user_id: caseForm.assignedToUserId || null, notes: caseForm.notes.trim() || null })} disabled={!caseForm.partnerId}>Create case</Button></div>}>
         <div className="space-y-4">
           <Select label="Customer" value={caseForm.partnerId} onChange={(e) => setCaseForm((s) => ({ ...s, partnerId: e.target.value }))} options={partnerOptions} />
           <Select label="Assigned user" value={caseForm.assignedToUserId} onChange={(e) => setCaseForm((s) => ({ ...s, assignedToUserId: e.target.value }))} options={userOptions} />

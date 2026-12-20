@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Upload } from 'lucide-react';
+import { Upload, FileUp } from 'lucide-react';
 import { Button } from '../ui/Button.jsx';
 
 export function ImportDropzone({ accept = '.csv,text/csv,text/plain', onText }) {
@@ -25,7 +25,7 @@ export function ImportDropzone({ accept = '.csv,text/csv,text/plain', onText }) 
             className="hidden"
             onChange={(e) => handleFile(e.target.files?.[0])}
           />
-          <Button variant="secondary" onClick={() => inputRef.current?.click()}>
+          <Button leftIcon={FileUp} variant="secondary" onClick={() => inputRef.current?.click()}>
             Choose file
           </Button>
         </div>

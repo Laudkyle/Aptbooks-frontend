@@ -30,8 +30,7 @@ export default function Transactions() {
         title="Inventory Transactions"
         subtitle="Draft, approve, post, and reverse inventory transactions."
         actions={
-          <Button onClick={() => nav(ROUTES.inventoryTransactionsNew)}>
-            <Plus className="mr-2 h-4 w-4" />
+          <Button leftIcon={Plus} onClick={() => nav(ROUTES.inventoryTransactionsNew)}>
             New
           </Button>
         }
@@ -39,7 +38,7 @@ export default function Transactions() {
       <ContentCard>
         <Table columns={[{ header:'Date', accessorKey:'txnDate' },          { header:'Type', accessorKey:'txnType' },
           { header:'Status', accessorKey:'status' },
-          { header:'', accessorKey:'id', cell: ({row}) => (<Button variant='ghost' onClick={() => nav(ROUTES.inventoryTransactionDetail(row.original.id))}>Open <ArrowRight className='ml-2 h-4 w-4' /></Button>) }]} rows={rows} />
+          { header:'', accessorKey:'id', cell: ({row}) => (<Button iconOnly rightIcon={ArrowRight} variant='ghost' onClick={() => nav(ROUTES.inventoryTransactionDetail(row.original.id))}>Open</Button>) }]} rows={rows} />
       </ContentCard>
     </>
   );

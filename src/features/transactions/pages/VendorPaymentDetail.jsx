@@ -12,7 +12,7 @@ import {
   Wallet,
   Mail,
   Phone,
-  MapPin,
+  MapPin, ArrowUpRight, X, Check,
 } from "lucide-react";
 
 import { useApi } from "../../../shared/hooks/useApi.js";
@@ -192,12 +192,11 @@ export default function VendorPaymentDetail() {
               <p className="text-sm text-gray-600">{payment?.vendor_name ? `Vendor: ${payment.vendor_name}` : 'Vendor payment'}</p>
             </div>
             <div className="flex items-center gap-2">
-              <Button
+              <Button leftIcon={ArrowLeft}
                 variant="outline"
                 onClick={() => navigate(-1)}
                 className="border-gray-300"
               >
-                <ArrowLeft className="h-4 w-4 mr-2" />
                 Back
               </Button>
             </div>
@@ -618,7 +617,7 @@ export default function VendorPaymentDetail() {
                 <h3 className="text-base font-semibold text-gray-900 mb-3">Withholding follow-up</h3>
                 <p className="text-sm text-gray-600">This vendor payment settled net document balances. Any withheld vendor tax still needs remittance processing in the withholding workspace.</p>
                 <div className="mt-4">
-                  <Button variant="outline" onClick={() => navigate(ROUTES.accountingTaxWithholding)}>Open withholding workspace</Button>
+                  <Button leftIcon={ArrowUpRight} variant="outline" onClick={() => navigate(ROUTES.accountingTaxWithholding)}>Open withholding workspace</Button>
                 </div>
               </div>
             ) : null}
@@ -773,7 +772,7 @@ export default function VendorPaymentDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() => {
               setAction(null);
@@ -784,7 +783,7 @@ export default function VendorPaymentDetail() {
           >
             Cancel
           </Button>
-          <Button
+          <Button leftIcon={Check}
             onClick={() => run.mutate()}
             disabled={
               run.isPending || (action === "void" && reason.trim().length < 2)

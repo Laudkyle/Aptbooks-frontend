@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { FileText, PlayCircle, Plus } from 'lucide-react';
+import { FileText, PlayCircle, Plus, RefreshCw, X } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makePlanningApi } from '../api/planning.api.js';
@@ -67,7 +67,7 @@ export default function SavedReports() {
         header: '',
         render: (r) => (
           <div className="flex items-center justify-end gap-2">
-            <Button
+            <Button iconOnly
               size="sm"
               variant="outline"
               leftIcon={PlayCircle}
@@ -121,7 +121,7 @@ export default function SavedReports() {
         icon={FileText}
         right={
           <div className="flex items-center gap-2">
-            <Button variant="outline" onClick={() => refetch()}>
+            <Button leftIcon={RefreshCw} variant="outline" onClick={() => refetch()}>
               Refresh
             </Button>
             <Button leftIcon={Plus} onClick={() => setOpen(true)}>
@@ -150,10 +150,10 @@ export default function SavedReports() {
           </div>
           <Input label="Template key" value={form.templateKey} onChange={(e) => setForm((s) => ({ ...s, templateKey: e.target.value }))} placeholder="e.g., departmental-pnl" />
           <div className="flex items-center justify-end gap-2 pt-2">
-            <Button variant="outline" onClick={() => setOpen(false)}>
+            <Button leftIcon={X} variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={create} disabled={!form.name || !form.templateKey}>
+            <Button leftIcon={Plus} onClick={create} disabled={!form.name || !form.templateKey}>
               Create
             </Button>
           </div>
@@ -174,7 +174,7 @@ export default function SavedReports() {
             placeholder="500"
           />
           <div className="flex items-center justify-end gap-2 pt-2">
-            <Button variant="outline" onClick={() => setRunOpen(false)}>
+            <Button leftIcon={X} variant="outline" onClick={() => setRunOpen(false)}>
               Close
             </Button>
             <Button leftIcon={PlayCircle} onClick={run}>

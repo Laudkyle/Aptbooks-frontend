@@ -70,8 +70,8 @@ export default function OperationalDocList({ moduleKey }) {
             </div>
             <p className="text-sm text-gray-600">Manage {config.title.toLowerCase()} and their workflow.</p>
           </div>
-          <Button onClick={() => navigate(config.routeNew)} className="bg-green-600 hover:bg-green-700 text-white">
-            <Plus className="h-4 w-4 mr-2" /> New {config.singular}
+          <Button leftIcon={Plus} onClick={() => navigate(config.routeNew)} className="bg-green-600 hover:bg-green-700 text-white">
+            New {config.singular}
           </Button>
         </div>
 

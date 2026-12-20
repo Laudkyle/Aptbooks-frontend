@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ExternalLink, Plus, RefreshCw } from 'lucide-react';
+import { ExternalLink, Plus, RefreshCw, X, Save } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 import { ROUTES } from '../../../../../app/constants/routes.js';
@@ -71,7 +71,7 @@ export default function GhanaImportedServices() {
   const createMutation=useMutation({mutationFn:()=>api.createImportedService(payloadOf(form)),onSuccess:async(row)=>{toast.success('Imported service saved as draft');setCreateOpen(false);setForm({...EMPTY,serviceDate:today()});await qc.invalidateQueries({queryKey:['tax','ghana','vat','importedServices']});nav(ROUTES.accountingTaxGhanaImportedServiceDetail(row.id));},onError:(e)=>toast.error(e?.message||'Unable to create imported service')});
   const rows=listQuery.data??[]; const summary=summaryQuery.data;
 
-  return <GhanaComplianceShell title="Imported Services" subtitle="Capture Ghana reverse-charge VAT, NHIL and GETFund on services received from foreign suppliers, including recoverability and posting." actions={<div className="flex gap-2"><Button variant="outline" onClick={()=>{listQuery.refetch();summaryQuery.refetch();}}><RefreshCw className="mr-2 h-4 w-4"/>Refresh</Button><PermissionGate any={[PERMISSIONS.taxManage]} fallback={null}><Button onClick={()=>{setForm({...EMPTY,serviceDate:today()});setCreateOpen(true);}}><Plus className="mr-2 h-4 w-4"/>New imported service</Button></PermissionGate></div>}>
+  return <GhanaComplianceShell title="Imported Services" subtitle="Capture Ghana reverse-charge VAT, NHIL and GETFund on services received from foreign suppliers, including recoverability and posting." actions={<div className="flex gap-2"><Button leftIcon={RefreshCw} variant="outline" onClick={()=>{listQuery.refetch();summaryQuery.refetch();}}>Refresh</Button><PermissionGate any={[PERMISSIONS.taxManage]} fallback={null}><Button leftIcon={Plus} onClick={()=>{setForm({...EMPTY,serviceDate:today()});setCreateOpen(true);}}>New imported service</Button></PermissionGate></div>}>
     <GhanaVatNav />
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
       <ContentCard><div className="text-xs uppercase text-slate-500">Posted services</div><div className="mt-2 text-2xl font-bold">{summary?.transactionCount??0}</div></ContentCard>
@@ -89,8 +89,8 @@ export default function GhanaImportedServices() {
       {header:'Tax',className:'text-right',render:(r)=><div><div className="font-semibold">{formatMoney(r.total_tax_amount,'GHS')}</div><div className="text-xs text-emerald-700">Recoverable {formatMoney(r.recoverable_tax_amount,'GHS')}</div></div>},
       {header:'Recovery',render:(r)=><div><div className="capitalize">{String(r.recovery_basis).replaceAll('_',' ')}</div><div className="text-xs text-slate-500">{(Number(r.recoverable_percent)*100).toFixed(2)}%</div></div>},
       {header:'Status',render:(r)=><Badge tone={r.status==='posted'?'success':r.status==='voided'?'danger':'info'}>{r.status}</Badge>},
-      {header:'',render:(r)=><Button variant="ghost" size="sm" onClick={()=>nav(ROUTES.accountingTaxGhanaImportedServiceDetail(r.id))}><ExternalLink className="h-4 w-4"/></Button>},
+      {header:'',render:(r)=><Button iconOnly tooltip="Open" variant="ghost" size="sm" onClick={()=>nav(ROUTES.accountingTaxGhanaImportedServiceDetail(r.id))}><ExternalLink className="h-4 w-4"/></Button>},
     ]}/>}</ContentCard>
-    <Modal open={createOpen} title="New imported service" onClose={()=>setCreateOpen(false)} footer={<div className="flex justify-end gap-2"><Button variant="outline" onClick={()=>setCreateOpen(false)}>Cancel</Button><Button loading={createMutation.isPending} disabled={!form.serviceDate||form.description.trim().length<2||!form.taxableAmount} onClick={()=>createMutation.mutate()}>Save draft</Button></div>}><ImportedServiceForm form={form} setForm={setForm} supplierOptions={supplierOptions} taxCodeOptions={taxCodeOptions}/></Modal>
+    <Modal open={createOpen} title="New imported service" onClose={()=>setCreateOpen(false)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={()=>setCreateOpen(false)}>Cancel</Button><Button leftIcon={Save} loading={createMutation.isPending} disabled={!form.serviceDate||form.description.trim().length<2||!form.taxableAmount} onClick={()=>createMutation.mutate()}>Save draft</Button></div>}><ImportedServiceForm form={form} setForm={setForm} supplierOptions={supplierOptions} taxCodeOptions={taxCodeOptions}/></Modal>
   </GhanaComplianceShell>;
 }

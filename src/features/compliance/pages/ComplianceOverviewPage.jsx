@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../..
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { ROUTES } from '../../../app/constants/routes.js';
 import { DashboardPlacementSlot } from '../../../shared/dashboard/DashboardPlacementSlot.jsx';
+import { BookOpen } from 'lucide-react';
 
 export default function ComplianceOverviewPage() {
   return (
@@ -15,16 +16,16 @@ export default function ComplianceOverviewPage() {
         subtitle="IFRS/IAS workbench (leases, revenue, ECL, taxes)."
         actions={
           <div className="flex flex-wrap gap-2">
-            <Button asChild variant="outline">
+            <Button leftIcon={BookOpen} asChild variant="outline">
               <Link to={ROUTES.complianceIFRS16}>IFRS 16</Link>
             </Button>
-            <Button asChild variant="outline">
+            <Button leftIcon={BookOpen} asChild variant="outline">
               <Link to={ROUTES.complianceIFRS15}>IFRS 15</Link>
             </Button>
-            <Button asChild variant="outline">
+            <Button leftIcon={BookOpen} asChild variant="outline">
               <Link to={ROUTES.complianceIFRS9}>IFRS 9</Link>
             </Button>
-            <Button asChild variant="outline">
+            <Button leftIcon={BookOpen} asChild variant="outline">
               <Link to={ROUTES.complianceIAS12}>IAS 12</Link>
             </Button>
           </div>

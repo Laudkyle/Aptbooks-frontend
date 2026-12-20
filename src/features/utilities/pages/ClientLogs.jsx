@@ -9,6 +9,7 @@ import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Table, THead, TBody, TH, TD } from '../../../shared/components/ui/Table.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { RefreshCw, Send } from 'lucide-react';
 
 export default function ClientLogs() {
   const { http } = useApi();
@@ -52,7 +53,7 @@ export default function ClientLogs() {
     <div className="space-y-4">
       <PageHeader title="Client Logs" subtitle="/utilities/client-logs" />
 
-      <ContentCard title="Query" actions={<Button variant="secondary" onClick={() => q.refetch()}>Refresh</Button>}>
+      <ContentCard title="Query" actions={<Button leftIcon={RefreshCw} variant="secondary" onClick={() => q.refetch()}>Refresh</Button>}>
         <div className="flex flex-wrap items-end gap-2">
           <Input label="Limit" type="number" min={1} value={limit} onChange={(e) => setLimit(Number(e.target.value) || 100)} className="w-28" />
           <Input label="Offset" type="number" min={0} value={offset} onChange={(e) => setOffset(Number(e.target.value) || 0)} className="w-28" />
@@ -86,7 +87,7 @@ export default function ClientLogs() {
         )}
       </ContentCard>
 
-      <ContentCard title="Ingest" actions={<Button onClick={() => ingest.mutate()} disabled={ingest.isLoading || !message}>Send</Button>}>
+      <ContentCard title="Ingest" actions={<Button leftIcon={Send} onClick={() => ingest.mutate()} disabled={ingest.isLoading || !message}>Send</Button>}>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <Input label="Message" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Required" />
           <Input label="Level (optional)" value={level} onChange={(e) => setLevel(e.target.value)} placeholder="info|warn|error" />

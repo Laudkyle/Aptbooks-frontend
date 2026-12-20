@@ -10,6 +10,7 @@ import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { Table } from '../../../shared/components/ui/Table.jsx';
 import { Tabs } from '../../../shared/components/ui/Tabs.jsx';
+import { PackageCheck, Boxes, Barcode } from 'lucide-react';
 
 function transactionLabel(txn) {
   const type = String(txn.txn_type || 'transaction').replaceAll('_', ' ');
@@ -137,11 +138,11 @@ export default function Traceability() {
                       onChange={(e) => setBatchForm((state) => ({ ...state, lineId: e.target.value }))}
                     />
                     <Textarea label="Batches JSON" value={batchForm.rows} onChange={(e) => setBatchForm((state) => ({ ...state, rows: e.target.value }))} />
-                    <Button onClick={receiveBatches}>Receive batches</Button>
+                    <Button leftIcon={PackageCheck} onClick={receiveBatches}>Receive batches</Button>
                   </div>
                 </ContentCard>
               </div>
-            ),
+            ), icon: Boxes,
           },
           {
             value: 'serials',
@@ -172,11 +173,11 @@ export default function Traceability() {
                       onChange={(e) => setSerialForm((state) => ({ ...state, lineId: e.target.value }))}
                     />
                     <Textarea label="Serial numbers (one per line)" value={serialForm.values} onChange={(e) => setSerialForm((state) => ({ ...state, values: e.target.value }))} />
-                    <Button onClick={receiveSerials}>Receive serials</Button>
+                    <Button leftIcon={PackageCheck} onClick={receiveSerials}>Receive serials</Button>
                   </div>
                 </ContentCard>
               </div>
-            ),
+            ), icon: Barcode,
           },
         ]}
       />

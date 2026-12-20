@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Upload, RefreshCw, Check, X, Search, Filter, Download } from 'lucide-react';
+import { ArrowLeft, Upload, RefreshCw, Check, X, Search, Filter, Download, ShieldCheck, Lock, Unlink, GitCompareArrows, CircleCheck, CircleDashed, List } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeBankingApi } from '../api/banking.api.js';
@@ -20,6 +20,7 @@ import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { formatMoney } from '../../../shared/utils/formatMoney.js';
+import { Tooltip } from '../../../shared/components/ui/Tooltip.jsx';
 
 function normalizeRows(data) {
   return Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : data?.rows ?? [];
@@ -179,8 +180,8 @@ export default function BankStatementDetailPage() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              {statement?.status === 'draft' ? <Button size="sm" variant="secondary" onClick={() => statementAction.mutate('validate')} loading={statementAction.isPending}>Validate</Button> : null}
-              {statement?.status === 'validated' ? <Button size="sm" onClick={() => statementAction.mutate('lock')} loading={statementAction.isPending}>Lock statement</Button> : null}
+              {statement?.status === 'draft' ? <Button leftIcon={ShieldCheck} size="sm" variant="secondary" onClick={() => statementAction.mutate('validate')} loading={statementAction.isPending}>Validate</Button> : null}
+              {statement?.status === 'validated' ? <Button leftIcon={Lock} size="sm" onClick={() => statementAction.mutate('lock')} loading={statementAction.isPending}>Lock statement</Button> : null}
               <Badge variant={statement?.status === 'locked' ? 'success' : statement?.status === 'validated' ? 'info' : 'secondary'}>{statement?.status || 'draft'}</Badge>
               <button
                 disabled={statement?.status === 'locked'}
@@ -238,19 +239,24 @@ export default function BankStatementDetailPage() {
               <span className="text-sm font-medium text-gray-700">Filter:</span>
             </div>
             <div className="flex gap-2">
-              {['all', 'matched', 'unmatched'].map((filter) => (
+              {['all', 'matched', 'unmatched'].map((filter) => {
+                const FilterIcon = filter === 'matched' ? CircleCheck : filter === 'unmatched' ? CircleDashed : List;
+                return (
                 <button
                   key={filter}
+                  type="button"
                   onClick={() => setMatchedFilter(filter)}
-                  className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
+                  className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
                     matchedFilter === filter
                       ? 'bg-green-100 text-green-700 border border-green-300'
                       : 'bg-white text-gray-600 border border-gray-300 hover:bg-slate-50'
                   }`}
                 >
+                  <FilterIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {filter.charAt(0).toUpperCase() + filter.slice(1)}
                 </button>
-              ))}
+                );
+              })}
             </div>
             <div className="ml-auto">
               <button
@@ -322,11 +328,13 @@ export default function BankStatementDetailPage() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm">
                         {line.matched ? (
-                          <Button size="sm" variant="ghost" disabled={statement?.status === 'locked' || unmatchMutation.isPending} onClick={() => unmatchMutation.mutate(line.id)}>Unmatch</Button>
+                          <Button iconOnly leftIcon={Unlink} size="sm" variant="ghost" disabled={statement?.status === 'locked' || unmatchMutation.isPending} onClick={() => unmatchMutation.mutate(line.id)}>Unmatch</Button>
                         ) : (
-                          <button disabled={statement?.status === 'locked'} onClick={() => { setSelectedLineId(line.id); setTab('matching'); }} className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${String(selectedLineId) === String(line.id) ? 'bg-green-600 text-white hover:bg-green-700' : 'bg-white text-green-600 border border-green-600 hover:bg-green-50'} disabled:opacity-50`}>
-                            Find Match
+                          <Tooltip content="Find match">
+                          <button type="button" aria-label="Find match" disabled={statement?.status === 'locked'} onClick={() => { setSelectedLineId(line.id); setTab('matching'); }} className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors ${String(selectedLineId) === String(line.id) ? 'bg-green-600 text-white hover:bg-green-700' : 'bg-white text-green-600 border border-green-600 hover:bg-green-50'} disabled:opacity-50`}>
+                            <GitCompareArrows className="h-4 w-4 shrink-0" aria-hidden="true" />
                           </button>
+                          </Tooltip>
                         )}
                       </td>
                     </tr>
@@ -411,16 +419,20 @@ export default function BankStatementDetailPage() {
                             {sug.amount_diff != null ? formatMoney(String(sug.amount_diff).replace(/^-/, ''), statementCurrency) : '—'}
                           </td>
                           <td className="px-4 py-3 text-right">
+                            <Tooltip content="Match">
                             <button
+                              type="button"
+                              aria-label="Match"
                               onClick={() => matchMutation.mutate({ 
                                 lineId: selectedLineId, 
                                 journalEntryId: sug.journal_entry_id 
                               })}
                               disabled={matchMutation.isLoading}
-                              className="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+                              className="inline-flex h-8 w-8 items-center justify-center text-white bg-green-600 rounded-md hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
                             >
-                              Match
+                              <GitCompareArrows className="h-4 w-4 shrink-0" aria-hidden="true" />
                             </button>
+                            </Tooltip>
                           </td>
                         </tr>
                       ))}
@@ -447,9 +459,9 @@ export default function BankStatementDetailPage() {
                         journalEntryId: manualJournalId 
                       })}
                       disabled={!manualJournalId || matchMutation.isLoading}
-                      className="px-6 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+                      className="inline-flex items-center gap-1.5 px-6 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
                     >
-                      Match Transaction
+                      <GitCompareArrows className="h-4 w-4 shrink-0" aria-hidden="true" /> Match Transaction
                     </button>
                   </div>
                   <p className="mt-2 text-xs text-gray-500">
@@ -472,16 +484,16 @@ export default function BankStatementDetailPage() {
             <button
               onClick={() => setJsonOpen(false)}
               disabled={importJsonMutation.isLoading}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 disabled:bg-gray-100 disabled:cursor-not-allowed transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 disabled:bg-gray-100 disabled:cursor-not-allowed transition-colors"
             >
-              Cancel
+              <X className="h-4 w-4 shrink-0" aria-hidden="true" /> Cancel
             </button>
             <button
               onClick={() => importJsonMutation.mutate()}
               disabled={importJsonMutation.isLoading || !jsonText.trim()}
-              className="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
             >
-              Import
+              <Upload className="h-4 w-4 shrink-0" aria-hidden="true" /> Import
             </button>
           </div>
         }
@@ -507,16 +519,16 @@ export default function BankStatementDetailPage() {
             <button
               onClick={() => setCsvOpen(false)}
               disabled={importCsvMutation.isLoading}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 disabled:bg-gray-100 disabled:cursor-not-allowed transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 disabled:bg-gray-100 disabled:cursor-not-allowed transition-colors"
             >
-              Cancel
+              <X className="h-4 w-4 shrink-0" aria-hidden="true" /> Cancel
             </button>
             <button
               onClick={() => importCsvMutation.mutate()}
               disabled={importCsvMutation.isLoading || !csvText.trim()}
-              className="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
             >
-              Import
+              <Upload className="h-4 w-4 shrink-0" aria-hidden="true" /> Import
             </button>
           </div>
         }

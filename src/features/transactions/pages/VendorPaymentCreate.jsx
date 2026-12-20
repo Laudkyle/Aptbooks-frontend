@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Plus, Trash2, DollarSign, Building2, Save, Search, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, DollarSign, Building2, Save, Search, AlertCircle, X, Eye, Link2 } from 'lucide-react';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeVendorPaymentsApi } from '../api/vendorPayments.api.js';
 import { makePartnersApi } from '../../business/api/partners.api.js';
@@ -346,9 +346,9 @@ export default function VendorPaymentCreate() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => navigate(-1)}
-                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 transition-colors"
               >
-                Cancel
+                <X className="h-4 w-4 shrink-0" aria-hidden="true" /> Cancel
               </button>
               <button
                 onClick={() => create.mutate()}
@@ -503,15 +503,15 @@ export default function VendorPaymentCreate() {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => navigate(ROUTES.debitNoteNew)}
-                        className="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 transition-colors"
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 transition-colors"
                       >
-                        New Debit Note
+                        <Plus className="h-4 w-4 shrink-0" aria-hidden="true" /> New Debit Note
                       </button>
                       <button
                         onClick={() => navigate(ROUTES.debitNotes)}
-                        className="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 transition-colors"
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 transition-colors"
                       >
-                        View All
+                        <Eye className="h-4 w-4 shrink-0" aria-hidden="true" /> View All
                       </button>
                     </div>
                   </div>
@@ -533,9 +533,9 @@ export default function VendorPaymentCreate() {
                               </div>
                               <button
                                 onClick={() => navigate(ROUTES.debitNoteDetail(note.id))}
-                                className="px-3 py-2 text-sm font-medium text-green-700 bg-green-50 border border-green-200 rounded-md hover:bg-green-100 transition-colors"
+                                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium text-green-700 bg-green-50 border border-green-200 rounded-md hover:bg-green-100 transition-colors"
                               >
-                                Open & Apply
+                                <Link2 className="h-4 w-4 shrink-0" aria-hidden="true" /> Open & Apply
                               </button>
                             </div>
                           );

@@ -13,6 +13,7 @@ import { AccountSelect } from '../../../shared/components/forms/AccountSelect.js
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Table } from '../../../shared/components/ui/Table.jsx';
+import { RefreshCw } from 'lucide-react';
 
 function normalizeRows(data) {
   return Array.isArray(data?.data) ? data.data : Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : data?.rows ?? [];
@@ -45,7 +46,7 @@ export default function StatementStatusPage() {
       <PageHeader
         title="Statement status"
         subtitle="Reporting widget: which bank accounts are missing statements or have incomplete matching."
-        actions={<Button variant="secondary" onClick={() => statusQuery.refetch()} disabled={!params.from || !params.to}>Refresh</Button>}
+        actions={<Button leftIcon={RefreshCw} variant="secondary" onClick={() => statusQuery.refetch()} disabled={!params.from || !params.to}>Refresh</Button>}
       />
 
       <ContentCard title="Parameters" actions={<Badge variant="info">GET /reporting/banking/statement-status</Badge>}>

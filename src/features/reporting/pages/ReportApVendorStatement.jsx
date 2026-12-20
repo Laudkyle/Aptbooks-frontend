@@ -10,6 +10,7 @@ import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { makePartnersApi } from '../../business/api/partners.api.js';
 import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
+import { RotateCcw } from 'lucide-react';
 
 /* ─── helpers ─── */
 
@@ -286,7 +287,7 @@ export default function ReportApVendorStatement() {
             <p className="text-sm text-slate-500 mb-6">
               No transactions found for <span className="font-semibold text-slate-700">{selectedVendorLabel}</span> in the specified period.
             </p>
-            <Button variant="secondary" onClick={() => { setHasSearched(false); setVendorId(''); setFrom(''); setTo(''); }}>
+            <Button leftIcon={RotateCcw} variant="secondary" onClick={() => { setHasSearched(false); setVendorId(''); setFrom(''); setTo(''); }}>
               Start over
             </Button>
           </div>

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Activity, Plus, Calculator } from 'lucide-react';
+import { Activity, Plus, Calculator, RefreshCw, X, BookOpen, Hash } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makePlanningApi } from '../api/planning.api.js';
@@ -73,10 +73,10 @@ export default function KPIs() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="KPIs" subtitle="Define KPIs and compute values per period;manage targets and thresholds in subsequent phases." icon={Activity} right={<div className="flex items-center gap-2"><Button variant="outline" onClick={() => (tab === 'definitions' ? defsQ.refetch() : valuesQ.refetch())}>Refresh</Button>{tab === 'definitions' ? <Button leftIcon={Plus} onClick={() => setOpen(true)}>New definition</Button> : <Button leftIcon={Calculator} onClick={computeValues} disabled={!compute.periodId}>Compute</Button>}</div>} />
+      <PageHeader title="KPIs" subtitle="Define KPIs and compute values per period;manage targets and thresholds in subsequent phases." icon={Activity} right={<div className="flex items-center gap-2"><Button leftIcon={RefreshCw} variant="outline" onClick={() => (tab === 'definitions' ? defsQ.refetch() : valuesQ.refetch())}>Refresh</Button>{tab === 'definitions' ? <Button leftIcon={Plus} onClick={() => setOpen(true)}>New definition</Button> : <Button leftIcon={Calculator} onClick={computeValues} disabled={!compute.periodId}>Compute</Button>}</div>} />
       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-          <Tabs value={tab} onValueChange={setTab} items={[{ value: 'definitions', label: 'Definitions' }, { value: 'values', label: 'Values' }]} />
+          <Tabs value={tab} onValueChange={setTab} items={[{ value: 'definitions', label: 'Definitions', icon: BookOpen }, { value: 'values', label: 'Values', icon: Hash }]} />
           {tab === 'values' ? <div className="grid w-full gap-3 md:w-auto md:grid-cols-2"><Select label="Period" value={compute.periodId} onChange={(e) => setCompute((s) => ({ ...s, periodId: e.target.value }))} options={periodOptions} /><Input label="As of date" value={compute.asOfDate} onChange={(e) => setCompute((s) => ({ ...s, asOfDate: e.target.value }))} placeholder="YYYY-MM-DD (optional)" /></div> : null}
         </div>
         <div className="mt-4"><DataTable columns={columns} rows={rows} loading={tab === 'definitions' ? defsQ.isLoading : valuesQ.isLoading} /></div>
@@ -89,7 +89,7 @@ export default function KPIs() {
           {form.kpiType === 'ACCOUNT_BALANCE' ? <AccountSelect label="Account" value={form.accountId} onChange={(e) => setForm((s) => ({ ...s, accountId: e.target.value }))} allowEmpty /> : null}
           <Select label="Status" value={form.status} onChange={(e) => setForm((s) => ({ ...s, status: e.target.value }))} options={[{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }]} />
           <Input label="Category" value={form.category} onChange={(e) => setForm((s) => ({ ...s, category: e.target.value }))} placeholder="Optional" />
-          <div className="flex items-center justify-end gap-2 pt-2"><Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={createDefinition} disabled={!form.code || !form.name || (form.kpiType === 'ACCOUNT_BALANCE' && !form.accountId)}>Create</Button></div>
+          <div className="flex items-center justify-end gap-2 pt-2"><Button leftIcon={X} variant="outline" onClick={() => setOpen(false)}>Cancel</Button><Button leftIcon={Plus} onClick={createDefinition} disabled={!form.code || !form.name || (form.kpiType === 'ACCOUNT_BALANCE' && !form.accountId)}>Create</Button></div>
         </div>
       </Modal>
     </div>

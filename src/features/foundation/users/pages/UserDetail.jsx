@@ -17,7 +17,7 @@ import {
   CheckCircle2,
   History,
   Monitor,
-  MapPin
+  MapPin, RotateCcw
 } from 'lucide-react';
 
 import { useApi } from '../../../../shared/hooks/useApi.js';
@@ -301,7 +301,7 @@ const toast = useToast();
             <AlertCircle className="h-12 w-12 text-red-500" />
             <div className="text-sm font-medium text-slate-900">Failed to load user</div>
             <div className="text-sm text-slate-500">{userQuery.error?.message ?? 'An error occurred'}</div>
-            <Button variant="outline" onClick={() => window.location.reload()} className="mt-2">
+            <Button leftIcon={RotateCcw} variant="outline" onClick={() => window.location.reload()} className="mt-2">
               Retry
             </Button>
           </div>
@@ -520,7 +520,7 @@ const toast = useToast();
                           </span>
                         </TD>
                         <TD className="text-right">
-                          <Button
+                          <Button iconOnly leftIcon={Trash2}
                             size="sm"
                             variant="ghost"
                             onClick={() => handleRemoveRole(role.id)}

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { Pencil, Plus, RefreshCw, Trash2, X, Save } from 'lucide-react';
 
 import { useApi } from '../../../../../shared/hooks/useApi.js';
 import { qk } from '../../../../../shared/query/keys.js';
@@ -202,8 +202,8 @@ export default function TaxCatalogProfiles() {
       subtitle="Classify goods and services once, then let AptBooks determine the right Ghana tax treatment at transaction time."
       actions={
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => profilesQuery.refetch()}><RefreshCw className="mr-2 h-4 w-4" />Refresh</Button>
-          <PermissionGate any={[PERMISSIONS.taxManage]} fallback={null}><Button onClick={openCreate}><Plus className="mr-2 h-4 w-4" />New profile</Button></PermissionGate>
+          <Button leftIcon={RefreshCw} variant="outline" onClick={() => profilesQuery.refetch()}>Refresh</Button>
+          <PermissionGate any={[PERMISSIONS.taxManage]} fallback={null}><Button leftIcon={Plus} onClick={openCreate}>New profile</Button></PermissionGate>
         </div>
       }
     >
@@ -223,7 +223,7 @@ export default function TaxCatalogProfiles() {
               { header: 'Recovery', render: (row) => <div className="capitalize">{String(row.purchase_recovery_mode || 'not_applicable').replaceAll('_', ' ')}</div> },
               { header: 'Items', render: (row) => row.item_count ?? 0 },
               { header: 'Status', render: (row) => <Badge tone={row.status === 'active' ? 'success' : 'muted'}>{row.status}</Badge> },
-              { header: '', render: (row) => <PermissionGate any={[PERMISSIONS.taxManage]} fallback={null}><div className="flex justify-end gap-1"><Button variant="ghost" size="sm" onClick={() => openEdit(row)} aria-label={`Edit ${row.name}`}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="sm" onClick={() => deleteMutation.mutate(row.id)} disabled={deleteMutation.isPending} aria-label={`Remove ${row.name}`}><Trash2 className="h-4 w-4 text-red-600" /></Button></div></PermissionGate> },
+              { header: '', render: (row) => <PermissionGate any={[PERMISSIONS.taxManage]} fallback={null}><div className="flex justify-end gap-1"><Button iconOnly tooltip={`Edit ${row.name}`} variant="ghost" size="sm" onClick={() => openEdit(row)} aria-label={`Edit ${row.name}`}><Pencil className="h-4 w-4" /></Button><Button iconOnly tooltip={`Remove ${row.name}`} variant="ghost" size="sm" onClick={() => deleteMutation.mutate(row.id)} disabled={deleteMutation.isPending} aria-label={`Remove ${row.name}`}><Trash2 className="h-4 w-4 text-red-600" /></Button></div></PermissionGate> },
             ]}
           />
         )}
@@ -233,7 +233,7 @@ export default function TaxCatalogProfiles() {
         open={modalOpen}
         title={editing ? `Edit ${editing.name}` : 'New tax catalog profile'}
         onClose={() => setModalOpen(false)}
-        footer={<div className="flex justify-end gap-2"><Button variant="outline" onClick={() => setModalOpen(false)}>Cancel</Button><Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending || !form.code.trim() || !form.name.trim()}>{editing ? 'Save changes' : 'Create profile'}</Button></div>}
+        footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={() => setModalOpen(false)}>Cancel</Button><Button leftIcon={editing ? Save : Plus} onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending || !form.code.trim() || !form.name.trim()}>{editing ? 'Save changes' : 'Create profile'}</Button></div>}
       >
         <div className="grid gap-4 md:grid-cols-2">
           <Input label="Profile code" value={form.code} onChange={(e) => setForm((s) => ({ ...s, code: e.target.value.toUpperCase() }))} placeholder="GH_STANDARD_GOODS" />

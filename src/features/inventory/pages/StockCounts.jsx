@@ -30,8 +30,7 @@ export default function StockCounts() {
         title="Stock Counts"
         subtitle="Create count sheets and post adjustments."
         actions={
-          <Button onClick={() => nav(ROUTES.inventoryStockCountsNew)}>
-            <Plus className="mr-2 h-4 w-4" />
+          <Button leftIcon={Plus} onClick={() => nav(ROUTES.inventoryStockCountsNew)}>
             New
           </Button>
         }
@@ -39,7 +38,7 @@ export default function StockCounts() {
       <ContentCard>
         <Table columns={[{ header:'Date', accessorKey:'countDate' },        { header:'Warehouse', accessorKey:'warehouseName' },
           { header:'Status', accessorKey:'status' },
-          { header:'', accessorKey:'id', cell: ({row}) => (<Button variant='ghost' onClick={() => nav(ROUTES.inventoryStockCountDetail(row.original.id))}>Open <ArrowRight className='ml-2 h-4 w-4' /></Button>) }]} rows={rows} />
+          { header:'', accessorKey:'id', cell: ({row}) => (<Button iconOnly rightIcon={ArrowRight} variant='ghost' onClick={() => nav(ROUTES.inventoryStockCountDetail(row.original.id))}>Open</Button>) }]} rows={rows} />
       </ContentCard>
     </>
   );

@@ -7,7 +7,7 @@ import {
   Calendar,
   User,
   DollarSign,
-  FileMinus2,
+  FileMinus2, ArrowUpRight, Banknote, Plus, Link2, X, Check,
 } from "lucide-react";
 
 import { useApi } from "../../../shared/hooks/useApi.js";
@@ -230,12 +230,11 @@ export default function InvoiceDetail() {
               <p className="text-sm text-gray-600">{invoice?.customer_name ? `Customer: ${invoice.customer_name}` : 'Sales invoice'}</p>
             </div>
             <div className="flex items-center gap-2">
-              <Button
+              <Button leftIcon={ArrowLeft}
                 variant="outline"
                 onClick={() => navigate(-1)}
                 className="border-gray-300"
               >
-                <ArrowLeft className="h-4 w-4 mr-2" />
                 Back
               </Button>
             </div>
@@ -537,19 +536,19 @@ export default function InvoiceDetail() {
                       <span>{formatCurrency(settlementBasisTotal)}</span>
                     </div>
                     <div>
-                      <Button variant="outline" onClick={() => navigate(ROUTES.accountingTaxWithholding)}>Open withholding workspace</Button>
+                      <Button leftIcon={ArrowUpRight} variant="outline" onClick={() => navigate(ROUTES.accountingTaxWithholding)}>Open withholding workspace</Button>
                     </div>
                   </div>
                 </div>
               ) : null}
               <div className="mt-4 grid gap-2">
-                <Button
+                <Button leftIcon={Banknote}
                   onClick={() => navigate(ROUTES.customerReceiptNew)}
                   className="bg-green-600 hover:bg-green-700"
                 >
                   {withholdingTotal > 0 ? "Receive Net Payment" : "Receive Payment"}
                 </Button>
-                <Button
+                <Button leftIcon={Plus}
                   variant="outline"
                   onClick={() => navigate(ROUTES.creditNoteNew)}
                   className="border-gray-300"
@@ -584,7 +583,7 @@ export default function InvoiceDetail() {
                   <div className="rounded-lg border border-dashed border-gray-300 p-4 text-sm text-gray-600">
                     No available credit notes for this customer.
                   </div>
-                  <Button
+                  <Button leftIcon={Plus}
                     variant="outline"
                     onClick={() => navigate(ROUTES.creditNoteNew)}
                     className="border-gray-300 w-full"
@@ -624,7 +623,7 @@ export default function InvoiceDetail() {
                               Remaining: {formatCurrency(remaining)}
                             </div>
                           </div>
-                          <Button
+                          <Button leftIcon={ArrowUpRight}
                             variant="outline"
                             size="sm"
                             onClick={() =>
@@ -647,7 +646,7 @@ export default function InvoiceDetail() {
                             }))
                           }
                         />
-                        <Button
+                        <Button leftIcon={Link2}
                           onClick={() =>
                             applyCreditNote.mutate({
                               creditNoteId: note.id,
@@ -814,14 +813,14 @@ export default function InvoiceDetail() {
           </div>
         </div>
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() => setAction(null)}
             className="border-gray-300"
           >
             Cancel
           </Button>
-          <Button
+          <Button leftIcon={Check}
             onClick={() => run.mutate()}
             disabled={
               run.isPending || (action === "void" && !voidReason.trim())

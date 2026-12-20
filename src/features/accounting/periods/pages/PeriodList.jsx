@@ -14,6 +14,8 @@ import { ROUTES } from '../../../../app/constants/routes.js';
 import { Link } from 'react-router-dom';
 import { usePermissions } from '../../../../shared/hooks/usePermissions.js';
 import { PERMISSIONS } from '../../../../app/constants/permissions.js';
+import { Plus, Lock, LockOpen, FastForward, X, CalendarCheck } from 'lucide-react';
+import { Tooltip } from '../../../../shared/components/ui/Tooltip.jsx';
 
 /** Format an ISO date string (or date-time) to a locale date-only string. */
 function formatDate(value) {
@@ -107,8 +109,8 @@ export default function PeriodList() {
         title="Accounting Periods"
         subtitle="Manage fiscal periods — create, lock, close, and roll forward."
         actions={canManage ? (
-          <Button onClick={() => setCreateOpen(true)}>
-            + New Period
+          <Button leftIcon={Plus} onClick={() => setCreateOpen(true)}>
+            New Period
           </Button>
         ) : null}
       />
@@ -153,15 +155,18 @@ export default function PeriodList() {
                     <TD className="text-right">
                       <div className="flex justify-end items-center gap-2">
                         {allowed.includes('close') && canClose && (
-                          <Link
-                            className="inline-flex items-center text-sm font-medium text-brand-primary hover:underline"
-                            to={ROUTES.accountingPeriodClose(p.id)}
-                          >
-                            Close
-                          </Link>
+                          <Tooltip content="Close period">
+                            <Link
+                              aria-label="Close period"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-brand-primary transition hover:bg-brand-primary/10"
+                              to={ROUTES.accountingPeriodClose(p.id)}
+                            >
+                              <CalendarCheck className="h-4 w-4" aria-hidden="true" />
+                            </Link>
+                          </Tooltip>
                         )}
                         {allowed.includes('lock') && canLock && (
-                          <Button
+                          <Button iconOnly leftIcon={Lock}
                             size="sm"
                             variant="secondary"
                             onClick={() => lock.mutate(p.id)}
@@ -171,7 +176,7 @@ export default function PeriodList() {
                           </Button>
                         )}
                         {allowed.includes('unlock') && canUnlock && (
-                          <Button
+                          <Button iconOnly leftIcon={LockOpen}
                             size="sm"
                             variant="secondary"
                             onClick={() => unlock.mutate(p.id)}
@@ -181,7 +186,7 @@ export default function PeriodList() {
                           </Button>
                         )}
                         {allowed.includes('reopen') && canManage && (
-                          <Button
+                          <Button iconOnly leftIcon={LockOpen}
                             size="sm"
                             variant="secondary"
                             onClick={() => reopen.mutate(p.id)}
@@ -191,7 +196,7 @@ export default function PeriodList() {
                           </Button>
                         )}
                         {allowed.includes('rollForward') && canRollForward && (
-                          <Button
+                          <Button iconOnly leftIcon={FastForward}
                             size="sm"
                             variant="secondary"
                             onClick={() => rollForward.mutate(p.id)}
@@ -216,10 +221,10 @@ export default function PeriodList() {
         onClose={() => setCreateOpen(false)}
         footer={
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setCreateOpen(false)}>
+            <Button leftIcon={X} variant="secondary" onClick={() => setCreateOpen(false)}>
               Cancel
             </Button>
-            <Button
+            <Button leftIcon={Plus}
               onClick={() => create.mutate()}
               disabled={!canManage || create.isLoading || !isFormValid}
             >

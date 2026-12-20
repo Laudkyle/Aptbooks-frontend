@@ -11,7 +11,7 @@ import {
   ArrowLeft,
   Clock,
   AlertCircle,
-  User,
+  User, X, Check,
 } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
@@ -27,6 +27,7 @@ import { Table } from '../../../shared/components/ui/Table.jsx';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { Tooltip } from '../../../shared/components/ui/Tooltip.jsx';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -175,8 +176,7 @@ export default function DocumentDetailPage() {
           <p className="text-sm text-gray-500 mb-6">
             {error?.message ?? "The document doesn't exist or you don't have access."}
           </p>
-          <Button onClick={() => navigate(-1)}>
-            <ArrowLeft className="h-4 w-4 mr-2" />
+          <Button leftIcon={ArrowLeft} onClick={() => navigate(-1)}>
             Go Back
           </Button>
         </div>
@@ -217,19 +217,16 @@ export default function DocumentDetailPage() {
 
           <div className="flex gap-2 flex-shrink-0">
             {status === 'DRAFT' && (
-              <Button size="sm" onClick={() => setModalAction('submit')}>
-                <Send className="h-4 w-4 mr-2" />
+              <Button leftIcon={Send} size="sm" onClick={() => setModalAction('submit')}>
                 Submit
               </Button>
             )}
             {doc.canApprove && (
               <>
-                <Button size="sm" onClick={() => setModalAction('approve')} className="bg-green-600 hover:bg-green-700 text-white">
-                  <CheckCircle className="h-4 w-4 mr-2" />
+                <Button leftIcon={CheckCircle} size="sm" onClick={() => setModalAction('approve')} className="bg-green-600 hover:bg-green-700 text-white">
                   Approve
                 </Button>
-                <Button size="sm" onClick={() => setModalAction('reject')} className="bg-red-600 hover:bg-red-700 text-white">
-                  <XCircle className="h-4 w-4 mr-2" />
+                <Button leftIcon={XCircle} size="sm" onClick={() => setModalAction('reject')} className="bg-red-600 hover:bg-red-700 text-white">
                   Reject
                 </Button>
               </>
@@ -316,13 +313,16 @@ export default function DocumentDetailPage() {
                           <td className="py-3 text-gray-500">{formatDate(v.created_at)}</td>
                           <td className="py-3 text-gray-500">{formatBytes(v.size_bytes)}</td>
                           <td className="py-3 text-right">
-                            <button
-                              onClick={() => handleDownload(v.id)}
-                              className="inline-flex items-center gap-1 text-xs text-brand-primary hover:underline font-medium"
-                            >
-                              <Download className="h-3 w-3" />
-                              Download
-                            </button>
+                            <Tooltip content="Download">
+                              <button
+                                type="button"
+                                aria-label="Download"
+                                onClick={() => handleDownload(v.id)}
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-brand-primary transition hover:bg-brand-primary/10"
+                              >
+                                <Download className="h-4 w-4" aria-hidden="true" />
+                              </button>
+                            </Tooltip>
                           </td>
                         </tr>
                       ))}
@@ -475,10 +475,10 @@ export default function DocumentDetailPage() {
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
-            <Button variant="secondary" onClick={closeModal}>
+            <Button leftIcon={X} variant="secondary" onClick={closeModal}>
               Cancel
             </Button>
-            <Button
+            <Button leftIcon={Check}
               onClick={() => actionMutation.mutate()}
               disabled={actionMutation.isPending || (modalAction === 'reject' && !comment.trim())}
               className={

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Pencil, RefreshCw, ShieldCheck } from 'lucide-react';
+import { Pencil, RefreshCw, ShieldCheck, X, Save } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 
 import { useApi } from '../../../../../shared/hooks/useApi.js';
@@ -196,7 +196,7 @@ export default function PartnerTaxProfiles() {
     <GhanaComplianceShell
       title="Partner Tax Profiles"
       subtitle="Keep customer and vendor tax identity, residency and withholding treatment ready for Ghana tax workflows."
-      actions={<Button variant="outline" onClick={() => profilesQuery.refetch()}><RefreshCw className="mr-2 h-4 w-4" />Refresh</Button>}
+      actions={<Button leftIcon={RefreshCw} variant="outline" onClick={() => profilesQuery.refetch()}>Refresh</Button>}
     >
       <ContentCard title="Customers and vendors">
         {partnersQuery.isLoading || profilesQuery.isLoading ? (
@@ -211,7 +211,7 @@ export default function PartnerTaxProfiles() {
               { header: 'TIN / VAT identity', render: (row) => profileByPartner.get(row.id)?.tax_registration_no || '—' },
               { header: 'Residency', render: (row) => String(profileByPartner.get(row.id)?.residency_status || 'unknown').replaceAll('_', ' ') },
               { header: 'Withholding', render: (row) => { const profile = profileByPartner.get(row.id); if (!profile) return '—'; if (profile.withholding_exempt) return <Badge tone="warning">Exempt</Badge>; if (profile.withholding_applicable) return <Badge tone="info">Applicable</Badge>; return <Badge tone="muted">Not set</Badge>; } },
-              { header: '', render: (row) => <PermissionGate any={[PERMISSIONS.taxManage]} fallback={null}><Button variant="ghost" size="sm" onClick={() => openPartner(row)}><Pencil className="mr-2 h-4 w-4" />Configure</Button></PermissionGate> },
+              { header: '', render: (row) => <PermissionGate any={[PERMISSIONS.taxManage]} fallback={null}><Button iconOnly leftIcon={Pencil} variant="ghost" size="sm" onClick={() => openPartner(row)}>Configure</Button></PermissionGate> },
             ]}
           />
         )}
@@ -221,7 +221,7 @@ export default function PartnerTaxProfiles() {
         open={modalOpen}
         title={`Tax profile — ${partners.find((partner) => partner.id === form.partnerId)?.name || 'Partner'}`}
         onClose={() => setModalOpen(false)}
-        footer={<div className="flex justify-end gap-2"><Button variant="outline" onClick={() => setModalOpen(false)}>Cancel</Button><Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending || !form.partnerId}>Save tax profile</Button></div>}
+        footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={() => setModalOpen(false)}>Cancel</Button><Button leftIcon={Save} onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending || !form.partnerId}>Save tax profile</Button></div>}
       >
         <div className="mb-4 rounded-2xl border border-brand-primary/20 bg-brand-primary/5 p-4 text-sm text-slate-600">
           <div className="flex gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 text-brand-primary" /><span>Choose the readable records you need; AptBooks links them internally.</span></div>

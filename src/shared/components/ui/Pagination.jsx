@@ -1,5 +1,6 @@
 import React from 'react';
 import { Button } from './Button.jsx';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export function Pagination({ limit, offset, total, onChange }) {
   const currentPage = Math.floor((offset ?? 0) / (limit ?? 1)) + 1;
@@ -11,7 +12,7 @@ export function Pagination({ limit, offset, total, onChange }) {
         Page {currentPage}{totalPages ? ` of ${totalPages}` : ''}
       </div>
       <div className="flex items-center gap-2">
-        <Button
+        <Button leftIcon={ChevronLeft}
           variant="secondary"
           size="sm"
           onClick={() => onChange?.({ limit, offset: Math.max(0, (offset ?? 0) - limit) })}
@@ -19,7 +20,7 @@ export function Pagination({ limit, offset, total, onChange }) {
         >
           Previous
         </Button>
-        <Button
+        <Button rightIcon={ChevronRight}
           variant="secondary"
           size="sm"
           onClick={() => onChange?.({ limit, offset: (offset ?? 0) + limit })}

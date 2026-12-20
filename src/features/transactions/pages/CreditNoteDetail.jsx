@@ -16,7 +16,7 @@ import {
   Phone,
   MapPin,
   User,
-  List,
+  List, RotateCcw, X, Check, Link2,
 } from "lucide-react";
 
 import { useApi } from "../../../shared/hooks/useApi.js";
@@ -399,7 +399,7 @@ export default function CreditNoteDetail() {
             <div className="text-sm text-slate-500">
               {error?.message ?? "Credit note not found"}
             </div>
-            <Button
+            <Button leftIcon={RotateCcw}
               variant="outline"
               onClick={() => window.location.reload()}
               className="mt-2"
@@ -996,10 +996,10 @@ export default function CreditNoteDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button variant="outline" onClick={handleCloseAction}>
+          <Button leftIcon={X} variant="outline" onClick={handleCloseAction}>
             Cancel
           </Button>
-          <Button
+          <Button leftIcon={Check}
             onClick={() => runAction.mutate()}
             loading={runAction.isPending}
           >
@@ -1055,7 +1055,7 @@ export default function CreditNoteDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={handleCloseAction}
             disabled={runAction.isPending}
@@ -1122,14 +1122,14 @@ export default function CreditNoteDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={handleCloseAction}
             disabled={runAction.isPending}
           >
             Cancel
           </Button>
-          <Button
+          <Button leftIcon={Link2}
             loading={runAction.isPending}
             onClick={() => runAction.mutate()}
             disabled={!isApplyFormValid}
@@ -1211,7 +1211,7 @@ export default function CreditNoteDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={handleCloseAction}
             disabled={runAction.isPending}

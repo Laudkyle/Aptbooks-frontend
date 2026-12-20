@@ -1,7 +1,7 @@
 import { clientLogger } from "../../../shared/utils/clientLogger.js";
 import React, { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Plus, Trash2, DollarSign, Calendar, User, FileText, FilePlus2 } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, DollarSign, Calendar, User, FileText, FilePlus2, Save } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
@@ -236,15 +236,14 @@ export default function OperationalDocCreate({ moduleKey }) {
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <Button 
+              <Button leftIcon={ArrowLeft} 
                 variant="outline"
                 onClick={() => navigate(config.routeList)}
                 className="border-gray-300"
               >
-                <ArrowLeft className="h-4 w-4 mr-2" />
                 Cancel
               </Button>
-              <Button 
+              <Button leftIcon={isEditing ? Save : Plus} 
                 onClick={handleSubmit}
                 disabled={create.isPending}
                 className="bg-green-600 hover:bg-green-700 text-white"
@@ -555,13 +554,12 @@ export default function OperationalDocCreate({ moduleKey }) {
               <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                 <div className="flex items-center justify-between mb-5">
                   <h3 className="text-base font-semibold text-gray-900">Line Items</h3>
-                  <Button
+                  <Button leftIcon={Plus}
                     variant="outline"
                     size="sm"
                     onClick={addLine}
                     className="border-green-600 text-green-700 hover:bg-green-50"
                   >
-                    <Plus className="h-4 w-4 mr-2" />
                     Add Line
                   </Button>
                 </div>

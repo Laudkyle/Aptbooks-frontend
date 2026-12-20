@@ -14,7 +14,7 @@ export default function Reservations(){
  const nav=useNavigate(); const { http }=useApi(); const api=useMemo(()=>makeInventoryApi(http),[http]);
  const { data }=useQuery({ queryKey:['inventory.reservations'], queryFn:()=>api.listReservations() });
  const rows = Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : data?.rows ?? [];
- return <><PageHeader title="Stock Reservations" subtitle="Reserve stock before issue, picking, or transfer." actions={<Button onClick={()=>nav(ROUTES.inventoryReservationsNew)}><Plus className="mr-2 h-4 w-4" />New Reservation</Button>} />
+ return <><PageHeader title="Stock Reservations" subtitle="Reserve stock before issue, picking, or transfer." actions={<Button leftIcon={Plus} onClick={()=>nav(ROUTES.inventoryReservationsNew)}>New Reservation</Button>} />
  <ContentCard><Table rows={rows} columns={[
   { header:'Warehouse', accessorKey:'warehouseName' },
   { header:'Item', accessorKey:'itemName' },

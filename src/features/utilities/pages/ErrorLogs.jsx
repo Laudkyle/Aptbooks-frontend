@@ -8,6 +8,7 @@ import { Table, THead, TBody, TH, TD } from '../../../shared/components/ui/Table
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
+import { RefreshCw, Eye, X } from 'lucide-react';
 
 export default function ErrorLogs() {
   const { http } = useApi();
@@ -47,7 +48,7 @@ export default function ErrorLogs() {
     <div className="space-y-4">
       <PageHeader title="Error Logs" subtitle="/utilities/errors" />
 
-      <ContentCard title="Stats (summary)" actions={<Button variant="secondary" onClick={() => statsQ.refetch()}>Refresh</Button>}>
+      <ContentCard title="Stats (summary)" actions={<Button leftIcon={RefreshCw} variant="secondary" onClick={() => statsQ.refetch()}>Refresh</Button>}>
         {statsQ.isLoading ? (
           <div className="text-sm text-slate-700">Loading...</div>
         ) : statsQ.isError ? (
@@ -57,7 +58,7 @@ export default function ErrorLogs() {
         )}
       </ContentCard>
 
-      <ContentCard title="Filters" actions={<Button variant="secondary" onClick={() => listQ.refetch()}>Refresh</Button>}>
+      <ContentCard title="Filters" actions={<Button leftIcon={RefreshCw} variant="secondary" onClick={() => listQ.refetch()}>Refresh</Button>}>
         <div className="flex flex-wrap items-end gap-2">
           <Input label="Limit" type="number" min={1} value={limit} onChange={(e) => setLimit(Number(e.target.value) || 100)} className="w-28" />
           <Input label="Status" value={status} onChange={(e) => setStatus(e.target.value)} placeholder="e.g. 500" className="w-28" />
@@ -87,7 +88,7 @@ export default function ErrorLogs() {
                   <TD className="font-mono text-xs max-w-[12rem] truncate">{r.correlation_id}</TD>
                   <TD className="max-w-[18rem] truncate">{r.message}</TD>
                   <TD>
-                    <Button size="sm" variant="secondary" onClick={() => { setCid(r.correlation_id);setOpen(true);}}>View</Button>
+                    <Button iconOnly leftIcon={Eye} size="sm" variant="secondary" onClick={() => { setCid(r.correlation_id);setOpen(true);}}>View</Button>
                   </TD>
                 </tr>
               ))}
@@ -97,7 +98,7 @@ export default function ErrorLogs() {
         )}
       </ContentCard>
 
-      <Modal open={open} title={`Correlation: ${cid}`} onClose={() => setOpen(false)} footer={<Button variant="secondary" onClick={() => setOpen(false)}>Close</Button>}>
+      <Modal open={open} title={`Correlation: ${cid}`} onClose={() => setOpen(false)} footer={<Button leftIcon={X} variant="secondary" onClick={() => setOpen(false)}>Close</Button>}>
         {corrQ.isLoading ? (
           <div className="text-sm text-slate-700">Loading...</div>
         ) : corrQ.isError ? (

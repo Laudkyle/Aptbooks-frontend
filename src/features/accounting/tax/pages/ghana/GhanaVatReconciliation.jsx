@@ -35,7 +35,7 @@ export default function GhanaVatReconciliation() {
   const issues = data?.issues ?? [];
 
   return (
-    <GhanaComplianceShell title="VAT Reconciliation" subtitle="Reconcile Ghana VAT, NHIL, GETFund and reverse-charge tax from the tax subledger to posted GL tax-control accounts." actions={<Button variant="outline" onClick={() => query.refetch()}><RefreshCw className="mr-2 h-4 w-4" />Re-run</Button>}>
+    <GhanaComplianceShell title="VAT Reconciliation" subtitle="Reconcile Ghana VAT, NHIL, GETFund and reverse-charge tax from the tax subledger to posted GL tax-control accounts." actions={<Button leftIcon={RefreshCw} variant="outline" onClick={() => query.refetch()}>Re-run</Button>}>
       <GhanaVatNav />
       <ContentCard title="Period"><div className="grid gap-4 sm:grid-cols-2 lg:max-w-2xl"><Input label="From" type="date" value={range.from} onChange={(e)=>setRange((s)=>({...s,from:e.target.value}))}/><Input label="To" type="date" value={range.to} onChange={(e)=>setRange((s)=>({...s,to:e.target.value}))}/></div></ContentCard>
       {query.isLoading ? <ContentCard><div className="py-10 text-center text-sm text-slate-500">Reconciling tax subledger to GL…</div></ContentCard> : data ? <>

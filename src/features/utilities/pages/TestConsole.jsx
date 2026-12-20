@@ -7,6 +7,7 @@ import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { Play, FileCode2 } from 'lucide-react';
 
 export default function TestConsole() {
   const { http } = useApi();
@@ -38,9 +39,10 @@ export default function TestConsole() {
             {files.map((f) => (
               <button
                 key={f}
-                className={`rounded-md border px-3 py-2 text-sm ${testFile === f ? 'border-brand-primary bg-brand-primary text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-sm ${testFile === f ? 'border-brand-primary bg-brand-primary text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}
                 onClick={() => setTestFile(f)}
               >
+                <FileCode2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {f}
               </button>
             ))}
@@ -49,7 +51,7 @@ export default function TestConsole() {
         )}
       </ContentCard>
 
-      <ContentCard title="Run" actions={<Button onClick={() => run.mutate()} disabled={run.isLoading}>Run</Button>}>
+      <ContentCard title="Run" actions={<Button leftIcon={Play} onClick={() => run.mutate()} disabled={run.isLoading}>Run</Button>}>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <Input label="testFile (optional)" value={testFile} onChange={(e) => setTestFile(e.target.value)} placeholder="" />
           <Input label="pattern (optional)" value={pattern} onChange={(e) => setPattern(e.target.value)} placeholder="" />

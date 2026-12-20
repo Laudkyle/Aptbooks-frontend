@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, Check, CheckCircle2, LockKeyhole, Mail, MapPin, Phone, ShieldCheck, UserRound } from 'lucide-react';
+import { Building2, Check, CheckCircle2, LockKeyhole, Mail, MapPin, Phone, ShieldCheck, UserRound, RotateCcw, LogOut, CircleCheck } from 'lucide-react';
 
 import { useApi } from '../../../../shared/hooks/useApi.js';
 import { useAuth } from '../../../../shared/hooks/useAuth.js';
@@ -122,8 +122,8 @@ export function OrganizationOnboardingGate({ children }) {
           <h1 className="text-xl font-bold text-slate-900">Setup check failed</h1>
           <p className="mt-2 text-sm text-slate-600">AptBooks could not verify whether this organization has completed mandatory setup.</p>
           <div className="mt-5 flex gap-2">
-            <Button onClick={() => query.refetch()}>Retry</Button>
-            <Button variant="secondary" onClick={logout}>Sign out</Button>
+            <Button leftIcon={RotateCcw} onClick={() => query.refetch()}>Retry</Button>
+            <Button leftIcon={LogOut} variant="secondary" onClick={logout}>Sign out</Button>
           </div>
         </div>
       </div>
@@ -241,7 +241,7 @@ export function OrganizationOnboardingGate({ children }) {
 
             <div className="mt-8 flex items-center justify-between gap-4 border-t border-slate-200 pt-6">
               <p className="max-w-md text-xs leading-5 text-slate-500">This setup cannot be skipped. An administrator can refine workflow rules later in System Settings.</p>
-              <Button onClick={() => complete.mutate()} disabled={!canComplete || complete.isPending}>
+              <Button leftIcon={CircleCheck} onClick={() => complete.mutate()} disabled={!canComplete || complete.isPending}>
                 {complete.isPending ? 'Applying settings…' : 'Complete setup'}
               </Button>
             </div>

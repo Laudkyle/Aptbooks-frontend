@@ -10,6 +10,7 @@ import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { RefreshCw, ToggleLeft, Play, History, X, Eye } from 'lucide-react';
 
 export default function ScheduledTasks() {
   const { http } = useApi();
@@ -66,7 +67,7 @@ export default function ScheduledTasks() {
         </div>
       </ContentCard>
 
-      <ContentCard title="Tasks" actions={<Button variant="secondary" onClick={() => q.refetch()}>Refresh</Button>}>
+      <ContentCard title="Tasks" actions={<Button leftIcon={RefreshCw} variant="secondary" onClick={() => q.refetch()}>Refresh</Button>}>
         {q.isLoading ? (
           <div className="text-sm text-slate-700">Loading...</div>
         ) : q.isError ? (
@@ -84,13 +85,13 @@ export default function ScheduledTasks() {
                   <TD>{t.next_run_at ?? '—'}</TD>
                   <TD>
                     <div className="flex flex-wrap gap-2">
-                      <Button size="sm" variant="secondary" onClick={() => toggle.mutate({ code: t.code, status: String(!t.is_enabled) })} disabled={toggle.isLoading}>
+                      <Button iconOnly leftIcon={ToggleLeft} size="sm" variant="secondary" onClick={() => toggle.mutate({ code: t.code, status: String(!t.is_enabled) })} disabled={toggle.isLoading}>
                         Toggle
                       </Button>
-                      <Button size="sm" onClick={() => runNow.mutate(t.code)} disabled={runNow.isLoading}>
+                      <Button iconOnly leftIcon={Play} size="sm" onClick={() => runNow.mutate(t.code)} disabled={runNow.isLoading}>
                         Run now
                       </Button>
-                      <Button size="sm" variant="secondary" onClick={() => { setRunCode(t.code);setOpenRuns(true);}}>
+                      <Button iconOnly leftIcon={History} size="sm" variant="secondary" onClick={() => { setRunCode(t.code);setOpenRuns(true);}}>
                         Runs
                       </Button>
                     </div>
@@ -107,11 +108,11 @@ export default function ScheduledTasks() {
         open={openRuns}
         title={`Runs: ${runCode}`}
         onClose={() => setOpenRuns(false)}
-        footer={<Button variant="secondary" onClick={() => setOpenRuns(false)}>Close</Button>}
+        footer={<Button leftIcon={X} variant="secondary" onClick={() => setOpenRuns(false)}>Close</Button>}
       >
         <div className="mb-3 flex flex-wrap items-end gap-2">
           <Input label="Limit" type="number" min={1} value={runsLimit} onChange={(e) => setRunsLimit(Number(e.target.value) || 50)} className="w-28" />
-          <Button variant="secondary" onClick={() => runsQ.refetch()}>Refresh</Button>
+          <Button leftIcon={RefreshCw} variant="secondary" onClick={() => runsQ.refetch()}>Refresh</Button>
         </div>
         {runsQ.isLoading ? (
           <div className="text-sm text-slate-700">Loading...</div>
@@ -129,7 +130,7 @@ export default function ScheduledTasks() {
                   <TD>{r.created_at ?? '—'}</TD>
                   <TD><Badge variant={r.status === 'success' ? 'success' : r.status === 'failed' ? 'danger' : 'warning'}>{r.status}</Badge></TD>
                   <TD>
-                    <Button size="sm" variant="secondary" onClick={() => { setRunId(r.id);setOpenRunDetail(true);}}>
+                    <Button iconOnly leftIcon={Eye} size="sm" variant="secondary" onClick={() => { setRunId(r.id);setOpenRunDetail(true);}}>
                       View
                     </Button>
                   </TD>
@@ -145,7 +146,7 @@ export default function ScheduledTasks() {
         open={openRunDetail}
         title={`Run detail: ${runCode} / ${runId}`}
         onClose={() => setOpenRunDetail(false)}
-        footer={<Button variant="secondary" onClick={() => setOpenRunDetail(false)}>Close</Button>}
+        footer={<Button leftIcon={X} variant="secondary" onClick={() => setOpenRunDetail(false)}>Close</Button>}
       >
         {detailQ.isLoading ? (
           <div className="text-sm text-slate-700">Loading...</div>

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Save } from 'lucide-react';
+import { ArrowLeft, Save, X, Plus } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeInventoryApi } from '../api/inventory.api.js';
@@ -40,12 +40,10 @@ export default function WarehouseCreate() {
         subtitle="Create a warehouse/location for stock."
         actions={
           <div className="flex items-center gap-2">
-            <Button variant="ghost" onClick={() => nav(-1)}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
+            <Button leftIcon={ArrowLeft} variant="ghost" onClick={() => nav(-1)}>
               Back
             </Button>
-            <Button onClick={onSubmit} disabled={saving}>
-              <Save className="mr-2 h-4 w-4" />
+            <Button leftIcon={Save} onClick={onSubmit} disabled={saving}>
               Create
             </Button>
           </div>
@@ -59,8 +57,8 @@ export default function WarehouseCreate() {
           <Textarea className="md:col-span-2" label="Address (optional)" value={form.address} onChange={(e) => setForm((s) => ({ ...s, address: e.target.value }))} />
 
           <div className="md:col-span-2 flex justify-end gap-2 pt-2">
-            <Button type="button" variant="ghost" onClick={() => nav(-1)}>Cancel</Button>
-            <Button type="submit" disabled={saving}>Create warehouse</Button>
+            <Button leftIcon={X} type="button" variant="ghost" onClick={() => nav(-1)}>Cancel</Button>
+            <Button leftIcon={Plus} type="submit" disabled={saving}>Create warehouse</Button>
           </div>
         </form>
       </ContentCard>

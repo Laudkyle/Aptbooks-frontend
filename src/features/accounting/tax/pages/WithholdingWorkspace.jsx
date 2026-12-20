@@ -7,7 +7,7 @@ import {
   FileCheck2,
   Landmark,
   ReceiptText,
-  RefreshCw,
+  RefreshCw, Plus, ArrowUpRight,
 } from 'lucide-react';
 
 import { ROUTES } from '../../../../app/constants/routes.js';
@@ -170,11 +170,11 @@ export default function WithholdingWorkspace() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => navigate(ROUTES.accountingTaxWithholdingCertificates)}>
+          <Button leftIcon={Plus} variant="outline" onClick={() => navigate(ROUTES.accountingTaxWithholdingCertificates)}>
             Record certificate
           </Button>
-          <Button onClick={() => navigate(ROUTES.accountingTaxWithholdingRemittances)}>
-            Prepare remittance <ArrowRight className="ml-2 h-4 w-4" />
+          <Button rightIcon={ArrowRight} onClick={() => navigate(ROUTES.accountingTaxWithholdingRemittances)}>
+            Prepare remittance
           </Button>
         </div>
       </div>
@@ -225,8 +225,8 @@ export default function WithholdingWorkspace() {
           />
 
           <div className="mt-4 flex justify-end">
-            <Button variant="ghost" onClick={() => navigate(ROUTES.accountingTaxWithholdingEvents)}>
-              View complete event register <ArrowRight className="ml-2 h-4 w-4" />
+            <Button rightIcon={ArrowRight} variant="ghost" onClick={() => navigate(ROUTES.accountingTaxWithholdingEvents)}>
+              View complete event register
             </Button>
           </div>
         </ContentCard>
@@ -236,8 +236,8 @@ export default function WithholdingWorkspace() {
             <div className="text-sm">
               <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">Withholding return</div>
               <div className="mt-2 text-lg font-bold text-slate-950">{nextReturnDue ? String(nextReturnDue).slice(0, 10) : 'No open due date'}</div>
-              <Button variant="ghost" className="mt-3 px-0" onClick={() => navigate(ROUTES.accountingTaxWithholdingReturns)}>
-                Open returns <ArrowRight className="ml-2 h-4 w-4" />
+              <Button rightIcon={ArrowRight} variant="ghost" className="mt-3 px-0" onClick={() => navigate(ROUTES.accountingTaxWithholdingReturns)}>
+                Open returns
               </Button>
             </div>
           </ContentCard>
@@ -246,13 +246,13 @@ export default function WithholdingWorkspace() {
             <p className="text-sm leading-6 text-slate-500">
               Reconcile statutory open events to the withholding control accounts before filing or closing the period.
             </p>
-            <Button variant="outline" className="mt-4 w-full" onClick={() => navigate(ROUTES.accountingTaxWithholdingReconciliation)}>
+            <Button leftIcon={ArrowUpRight} variant="outline" className="mt-4 w-full" onClick={() => navigate(ROUTES.accountingTaxWithholdingReconciliation)}>
               Open reconciliation
             </Button>
           </ContentCard>
 
-          <Button variant="outline" className="w-full" onClick={() => { dashboardQ.refetch(); eventsQ.refetch(); }}>
-            <RefreshCw className="mr-2 h-4 w-4" /> Refresh withholding
+          <Button leftIcon={RefreshCw} variant="outline" className="w-full" onClick={() => { dashboardQ.refetch(); eventsQ.refetch(); }}>
+            Refresh withholding
           </Button>
         </div>
       </div>

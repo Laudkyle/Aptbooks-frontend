@@ -30,8 +30,7 @@ export default function Categories() {
         title="Item Categories"
         subtitle="Manage inventory item categories."
         actions={
-          <Button onClick={() => nav(ROUTES.inventoryCategoriesNew)}>
-            <Plus className="mr-2 h-4 w-4" />
+          <Button leftIcon={Plus} onClick={() => nav(ROUTES.inventoryCategoriesNew)}>
             New
           </Button>
         }

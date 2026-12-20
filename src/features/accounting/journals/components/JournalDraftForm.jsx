@@ -11,6 +11,7 @@ import { Button } from '../../../../shared/components/ui/Button.jsx';
 import { Table, THead, TBody, TH, TD } from '../../../../shared/components/ui/Table.jsx';
 import { useToast } from '../../../../shared/components/ui/Toast.jsx';
 import { parseAmountToCents, centsToDecimal } from '../journal.logic.mjs';
+import { Plus, Trash2, X, Save } from 'lucide-react';
 
 function todayIso() {
   const now = new Date();
@@ -136,7 +137,7 @@ export function JournalDraftForm({ initialAccountId = '', journalId = null, init
         </div>
       </ContentCard>
 
-      <ContentCard title="Lines" actions={<Button variant="secondary" onClick={addLine}>Add line</Button>}>
+      <ContentCard title="Lines" actions={<Button leftIcon={Plus} variant="secondary" onClick={addLine}>Add line</Button>}>
         <div className="overflow-x-auto">
           <Table>
             <THead><tr><TH>Account</TH><TH>Description</TH><TH className="text-right">Debit</TH><TH className="text-right">Credit</TH><TH className="text-right">...</TH></tr></THead>
@@ -147,7 +148,7 @@ export function JournalDraftForm({ initialAccountId = '', journalId = null, init
                   <TD><Input value={line.description} onChange={(e) => setLine(idx, { description: e.target.value })} placeholder="Optional while drafting" /></TD>
                   <TD className="text-right"><Input type="text" inputMode="decimal" value={line.debit} onChange={(e) => setLine(idx, { debit: e.target.value, credit: e.target.value ? '' : line.credit })} placeholder="0.00" /></TD>
                   <TD className="text-right"><Input type="text" inputMode="decimal" value={line.credit} onChange={(e) => setLine(idx, { credit: e.target.value, debit: e.target.value ? '' : line.debit })} placeholder="0.00" /></TD>
-                  <TD className="text-right"><Button variant="ghost" size="sm" onClick={() => removeLine(idx)} disabled={lines.length <= 1}>Remove</Button></TD>
+                  <TD className="text-right"><Button iconOnly leftIcon={Trash2} variant="ghost" size="sm" onClick={() => removeLine(idx)} disabled={lines.length <= 1}>Remove</Button></TD>
                 </tr>
               ))}
             </TBody>
@@ -159,8 +160,8 @@ export function JournalDraftForm({ initialAccountId = '', journalId = null, init
             Totals — Debit: {centsToDecimal(totals.debit)} | Credit: {centsToDecimal(totals.credit)} {totals.balanced ? '(Balanced)' : totals.valid ? '(Draft not balanced yet)' : '(Fix invalid amount)'}
           </div>
           <div className="flex justify-end gap-2">
-            {onCancel ? <Button variant="secondary" onClick={onCancel}>Cancel</Button> : null}
-            <Button onClick={() => save.mutate()} loading={save.isPending || save.isLoading} disabled={!periodId || !entryDate || !totals.valid || save.isPending || save.isLoading}>
+            {onCancel ? <Button leftIcon={X} variant="secondary" onClick={onCancel}>Cancel</Button> : null}
+            <Button leftIcon={Save} onClick={() => save.mutate()} loading={save.isPending || save.isLoading} disabled={!periodId || !entryDate || !totals.valid || save.isPending || save.isLoading}>
               {journalId ? 'Save changes' : 'Save draft'}
             </Button>
           </div>

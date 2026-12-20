@@ -14,6 +14,7 @@ import { AccountSelect } from '../../../shared/components/forms/AccountSelect.js
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Table } from '../../../shared/components/ui/Table.jsx';
 import { Pagination } from '../../../shared/components/ui/Pagination.jsx';
+import { RefreshCw } from 'lucide-react';
 
 function normalizeRows(data) {
   return Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : data?.rows ?? [];
@@ -59,7 +60,7 @@ export default function CashbookPage() {
         title="Cashbook"
         subtitle="Ledger-aligned bank transactions view (optionally with running balance)."
         actions={
-          <Button variant="secondary" onClick={() => cashbookQuery.refetch()}>
+          <Button leftIcon={RefreshCw} variant="secondary" onClick={() => cashbookQuery.refetch()}>
             Refresh
           </Button>
         }

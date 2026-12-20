@@ -8,6 +8,7 @@ import { ImportDropzone } from '../../../../shared/components/data/ImportDropzon
 import { Select } from '../../../../shared/components/ui/Select.jsx';
 import { Button } from '../../../../shared/components/ui/Button.jsx';
 import { useToast } from '../../../../shared/components/ui/Toast.jsx';
+import { Play } from 'lucide-react';
 
 export default function ImportsHub() {
   const { http } = useApi();
@@ -61,7 +62,7 @@ export default function ImportsHub() {
       </ContentCard>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <ContentCard title="Import COA CSV" actions={<Button onClick={() => importCoa.mutate()} disabled={!coaText || importCoa.isLoading}>Run</Button>}>
+        <ContentCard title="Import COA CSV" actions={<Button leftIcon={Play} onClick={() => importCoa.mutate()} disabled={!coaText || importCoa.isLoading}>Run</Button>}>
           <ImportDropzone onText={setCoaText} />
           <textarea className="mt-3 w-full rounded-md border border-slate-200 p-2 text-xs" rows={10} value={coaText} onChange={(e) => setCoaText(e.target.value)} placeholder="Paste CSV content here…" />
         </ContentCard>
@@ -69,7 +70,7 @@ export default function ImportsHub() {
         <ContentCard
           title="Import Journals CSV"
           actions={
-            <Button onClick={() => importJournals.mutate()} disabled={!journalsText || importJournals.isLoading}>
+            <Button leftIcon={Play} onClick={() => importJournals.mutate()} disabled={!journalsText || importJournals.isLoading}>
               Run
             </Button>
           }

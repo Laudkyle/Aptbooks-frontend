@@ -11,6 +11,7 @@ import { Modal } from '../../../../shared/components/ui/Modal.jsx';
 import { Input } from '../../../../shared/components/ui/Input.jsx';
 import { Badge } from '../../../../shared/components/ui/Badge.jsx';
 import { useToast } from '../../../../shared/components/ui/Toast.jsx';
+import { Ban, RotateCcw, Plus, X, Check, KeyRound, CircleCheck } from 'lucide-react';
 
 export default function ApiKeyList() {
   const { http } = useApi();
@@ -129,33 +130,33 @@ export default function ApiKeyList() {
           <div className="flex gap-1">
             <button
               onClick={() => setFilter('all')}
-              className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+              className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
                 filter === 'all'
                   ? 'border-brand-500 text-brand-600'
                   : 'border-transparent text-slate-600 hover:text-slate-900'
               }`}
             >
-              All Keys ({keys.length})
+              <KeyRound className="h-4 w-4 shrink-0" aria-hidden="true" /> All Keys ({keys.length})
             </button>
             <button
               onClick={() => setFilter('active')}
-              className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+              className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
                 filter === 'active'
                   ? 'border-brand-500 text-brand-600'
                   : 'border-transparent text-slate-600 hover:text-slate-900'
               }`}
             >
-              Active ({activeKeys.length})
+              <CircleCheck className="h-4 w-4 shrink-0" aria-hidden="true" /> Active ({activeKeys.length})
             </button>
             <button
               onClick={() => setFilter('revoked')}
-              className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+              className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
                 filter === 'revoked'
                   ? 'border-brand-500 text-brand-600'
                   : 'border-transparent text-slate-600 hover:text-slate-900'
               }`}
             >
-              Revoked ({revokedKeys.length})
+              <Ban className="h-4 w-4 shrink-0" aria-hidden="true" /> Revoked ({revokedKeys.length})
             </button>
           </div>
 
@@ -187,7 +188,7 @@ export default function ApiKeyList() {
             </svg>
             <h3 className="text-lg font-semibold text-red-900 mb-2">Failed to Load API Keys</h3>
             <p className="text-sm text-red-700 mb-4">{q.error?.message || 'An error occurred'}</p>
-            <Button variant="secondary" onClick={() => qc.invalidateQueries({ queryKey: ['apiKeys'] })}>
+            <Button leftIcon={RotateCcw} variant="secondary" onClick={() => qc.invalidateQueries({ queryKey: ['apiKeys'] })}>
               Try Again
             </Button>
           </div>
@@ -207,7 +208,7 @@ export default function ApiKeyList() {
                 : 'No keys have been revoked yet'}
             </p>
             {filter === 'all' && (
-              <Button onClick={() => setCreateModalOpen(true)}>Create Your First API Key</Button>
+              <Button leftIcon={Plus} onClick={() => setCreateModalOpen(true)}>Create Your First API Key</Button>
             )}
           </div>
         ) : (
@@ -264,7 +265,7 @@ export default function ApiKeyList() {
                     </TD>
                     <TD>
                       <div className="flex items-center justify-end gap-2">
-                        <Button
+                        <Button iconOnly leftIcon={Ban}
                           size="sm"
                           variant="ghost"
                           disabled={!key.is_active}
@@ -343,10 +344,10 @@ export default function ApiKeyList() {
             </div>
 
             <div className="flex justify-end gap-3 pt-4 border-t">
-              <Button variant="secondary" onClick={() => setRevokeConfirm(null)}>
+              <Button leftIcon={X} variant="secondary" onClick={() => setRevokeConfirm(null)}>
                 Cancel
               </Button>
-              <Button
+              <Button leftIcon={Ban}
                 variant="danger"
                 onClick={() => revoke.mutate(revokeConfirm.id)}
                 disabled={revoke.isLoading}
@@ -465,10 +466,10 @@ function CreateApiKeyModal({ onClose, onSuccess, api, toast }) {
         </div>
 
         <div className="flex justify-end gap-3 pt-4 border-t">
-          <Button variant="secondary" onClick={onClose}>
+          <Button leftIcon={X} variant="secondary" onClick={onClose}>
             Cancel
           </Button>
-          <Button onClick={() => create.mutate()} disabled={create.isLoading || !name.trim()}>
+          <Button leftIcon={Plus} onClick={() => create.mutate()} disabled={create.isLoading || !name.trim()}>
             {create.isLoading ? 'Creating...' : 'Create API Key'}
           </Button>
         </div>
@@ -567,7 +568,7 @@ function NewSecretModal({ secret, onClose }) {
         </div>
 
         <div className="flex justify-end pt-4 border-t">
-          <Button onClick={onClose}>
+          <Button leftIcon={Check} onClick={onClose}>
             Done
           </Button>
         </div>

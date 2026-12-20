@@ -7,6 +7,7 @@ import { useAuth } from '../../../shared/hooks/useAuth.js';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { normalizeError } from '../../../shared/api/errors.js';
 import { ROUTES } from '../../../app/constants/routes.js';
+import { RotateCcw } from 'lucide-react';
 
 export default function ResetPassword() {
   const { resetPassword } = useAuth();
@@ -39,7 +40,7 @@ export default function ResetPassword() {
       >
         <Input label="Reset token" value={token} onChange={(e) => setToken(e.target.value)} required />
         <Input label="New password (min 10 chars)" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} minLength={10} required />
-        <Button className="w-full" type="submit" disabled={loading}>
+        <Button leftIcon={RotateCcw} className="w-full" type="submit" disabled={loading}>
           {loading ? 'Resetting…' : 'Reset password'}
         </Button>
         <div className="text-center text-sm">

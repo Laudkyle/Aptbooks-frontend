@@ -1,4 +1,4 @@
-import { ArrowLeftRight, BarChart3, Boxes, ClipboardCheck, LayoutDashboard, Package, ScanLine, Settings2, Warehouse } from 'lucide-react';
+import { ArrowLeftRight, BarChart3, BookmarkCheck, Boxes, ClipboardCheck, ClipboardList, FolderTree, Grid3x3, LayoutDashboard, Package, RefreshCcw, Ruler, ScanLine, Settings2, Truck, Warehouse } from 'lucide-react';
 import { ROUTES } from '../../app/constants/routes.js';
 import { PERMISSIONS } from '../../app/constants/permissions.js';
 export const INVENTORY_PRIMARY_NAV = [
@@ -12,11 +12,11 @@ export const INVENTORY_PRIMARY_NAV = [
   {key:'setup',label:'Setup',description:'Categories, units and inventory master data',to:ROUTES.inventoryCategories,icon:Settings2,any:[PERMISSIONS.inventoryCategoriesRead,PERMISSIONS.inventoryUnitsRead]},
 ];
 export const INVENTORY_SECONDARY_NAV={
-  items:[{label:'Items',to:ROUTES.inventoryItems,end:true}],
-  stock:[{label:'Transactions',to:ROUTES.inventoryTransactions,end:true}],
-  warehousing:[{label:'Warehouses',to:ROUTES.inventoryWarehouses,end:true},{label:'Bins',to:ROUTES.inventoryBins},{label:'Transfers',to:ROUTES.inventoryTransfers}],
-  controls:[{label:'Stock counts',to:ROUTES.inventoryStockCounts,end:true},{label:'Reservations',to:ROUTES.inventoryReservations},{label:'Reorder',to:ROUTES.inventoryReorder}],
-  setup:[{label:'Categories',to:ROUTES.inventoryCategories,end:true},{label:'Units',to:ROUTES.inventoryUnits}],
+  items:[{label:'Items',to:ROUTES.inventoryItems,end:true,icon:Package}],
+  stock:[{label:'Transactions',to:ROUTES.inventoryTransactions,end:true,icon:ArrowLeftRight}],
+  warehousing:[{label:'Warehouses',to:ROUTES.inventoryWarehouses,end:true,icon:Warehouse},{label:'Bins',to:ROUTES.inventoryBins,icon:Grid3x3},{label:'Transfers',to:ROUTES.inventoryTransfers,icon:Truck}],
+  controls:[{label:'Stock counts',to:ROUTES.inventoryStockCounts,end:true,icon:ClipboardList},{label:'Reservations',to:ROUTES.inventoryReservations,icon:BookmarkCheck},{label:'Reorder',to:ROUTES.inventoryReorder,icon:RefreshCcw}],
+  setup:[{label:'Categories',to:ROUTES.inventoryCategories,end:true,icon:FolderTree},{label:'Units',to:ROUTES.inventoryUnits,icon:Ruler}],
 };
 export const INVENTORY_SECTION_META={overview:{label:'Inventory overview',icon:Boxes},items:{label:'Items',icon:Package},stock:{label:'Stock operations',icon:ArrowLeftRight},warehousing:{label:'Warehousing',icon:Warehouse},controls:{label:'Stock control',icon:ClipboardCheck},traceability:{label:'Traceability',icon:ScanLine},reports:{label:'Reports',icon:BarChart3},setup:{label:'Setup',icon:Settings2}};
 export function inventorySectionForPath(path=''){

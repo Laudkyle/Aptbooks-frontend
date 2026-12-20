@@ -63,7 +63,7 @@ import {
   Star,
   Trash2,
   RotateCcw,
-  ActivitySquare,
+  ActivitySquare, ArrowRight, Eraser,
 } from "lucide-react";
 
 import { useApi } from "../../../shared/hooks/useApi.js";
@@ -1004,7 +1004,7 @@ export default function ForecastDetail() {
         const actions = getVersionActions(row);
         return (
           <div className="flex items-center gap-2 justify-end">
-            <Button
+            <Button iconOnly
               variant="ghost"
               size="sm"
               onClick={() => setSelectedVersionId(row.id)}
@@ -1015,7 +1015,7 @@ export default function ForecastDetail() {
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                <Button iconOnly tooltip="More actions" variant="ghost" size="sm" className="h-8 w-8 p-0">
                   <MoreVertical className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
@@ -1136,7 +1136,7 @@ export default function ForecastDetail() {
       render: (row) => (
         <div className="flex items-center gap-2 justify-end">
           {!row.is_default && row.is_active && (
-            <Button
+            <Button iconOnly
               variant="ghost"
               size="sm"
               onClick={() => setDefaultScenarioMutation.mutate(row.id)}
@@ -1148,7 +1148,7 @@ export default function ForecastDetail() {
           )}
           
           {!row.is_active && row.deleted_at && (
-            <Button
+            <Button iconOnly
               variant="ghost"
               size="sm"
               onClick={() => restoreScenarioMutation.mutate(row.id)}
@@ -1161,7 +1161,7 @@ export default function ForecastDetail() {
           
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+              <Button iconOnly tooltip="More actions" variant="ghost" size="sm" className="h-8 w-8 p-0">
                 <MoreVertical className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -1277,7 +1277,7 @@ export default function ForecastDetail() {
               Failed to load forecast
             </div>
             <div className="text-slate-500">{forecastError.message}</div>
-            <Button onClick={() => refetchForecast()}>Retry</Button>
+            <Button leftIcon={RotateCcw} onClick={() => refetchForecast()}>Retry</Button>
           </div>
         </ContentCard>
       </div>
@@ -1510,10 +1510,10 @@ export default function ForecastDetail() {
                 {scenarios.length > 3 && (
                   <button
                     onClick={() => setActiveTab("scenarios")}
-                    className="text-xs text-blue-600 hover:text-blue-700 mt-2"
+                    className="inline-flex items-center justify-center gap-1.5 text-xs text-blue-600 hover:text-blue-700 mt-2"
                   >
-                    View all {scenarios.length} scenarios →
-                  </button>
+                    View all {scenarios.length} scenarios
+                   <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /></button>
                 )}
               </div>
             </ContentCard>
@@ -1594,7 +1594,7 @@ export default function ForecastDetail() {
                   <p className="text-sm text-slate-500 mb-4">
                     Create your first version to start building the forecast
                   </p>
-                  <Button
+                  <Button leftIcon={Plus}
                     onClick={() => {
                       resetVersionForm();
                       openModal("createVersion");
@@ -1928,9 +1928,9 @@ export default function ForecastDetail() {
                                             amountRange: { min: "", max: "" },
                                           })
                                         }
-                                        className="text-xs text-blue-600 hover:text-blue-700"
+                                        className="inline-flex items-center justify-center gap-1.5 text-xs text-blue-600 hover:text-blue-700"
                                       >
-                                        Clear all
+                                        <Eraser className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> Clear all
                                       </button>
                                     </div>
                                     <div className="grid gap-3 md:grid-cols-3">
@@ -2809,7 +2809,7 @@ export default function ForecastDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() => {
               setScenarioModalOpen(false);
@@ -2905,7 +2905,7 @@ export default function ForecastDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() => {
               setDeleteScenarioModalOpen(false);
@@ -3024,7 +3024,7 @@ export default function ForecastDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() => closeModal("createVersion")}
             disabled={createVersionMutation.isPending}
@@ -3191,7 +3191,7 @@ export default function ForecastDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() => {
               closeModal("editVersion");
@@ -3312,7 +3312,7 @@ export default function ForecastDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() => {
               closeModal("copyVersion");
@@ -3385,9 +3385,9 @@ export default function ForecastDetail() {
                           newLines.splice(index, 1);
                           setAddLinesForm((f) => ({ ...f, lines: newLines }));
                         }}
-                        className="text-red-600 hover:text-red-700 text-sm"
+                        className="inline-flex items-center justify-center gap-1.5 text-red-600 hover:text-red-700 text-sm"
                       >
-                        Remove
+                        <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" /> Remove
                       </button>
                     )}
                   </div>
@@ -3484,7 +3484,7 @@ export default function ForecastDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() => {
               closeModal("addLines");
@@ -3566,7 +3566,7 @@ export default function ForecastDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() => {
               closeModal("importCsv");
@@ -3628,7 +3628,7 @@ export default function ForecastDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() => {
               setRejectionModalOpen(false);

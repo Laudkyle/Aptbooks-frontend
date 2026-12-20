@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bot, Plus } from 'lucide-react';
+import { Bot, Plus, Tags, X } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeAutomationApi } from '../api/automation.api.js';
@@ -51,7 +51,7 @@ export default function AIClassificationPage() {
         <ContentCard className="xl:col-span-3" title="Classification rules">
           <DataTable columns={columns} rows={rules} isLoading={rulesQ.isLoading} empty={{ title: 'No classification rules', description: 'Create a rule to classify expense, invoice, or statement text automatically.' }} />
         </ContentCard>
-        <ContentCard className="xl:col-span-2" title="Preview classification" actions={<Button onClick={()=>classify.mutate({ text: sampleText })}>Classify</Button>}>
+        <ContentCard className="xl:col-span-2" title="Preview classification" actions={<Button leftIcon={Tags} onClick={()=>classify.mutate({ text: sampleText })}>Classify</Button>}>
           <Textarea label="Sample text" value={sampleText} onChange={(e)=>setSampleText(e.target.value)} placeholder="Paste a narration, memo, or invoice description" />
           <div className="mt-4 rounded-2xl border border-border-subtle bg-slate-50 p-4">
             <div className="text-sm font-medium text-slate-700">Result</div>
@@ -59,7 +59,7 @@ export default function AIClassificationPage() {
           </div>
         </ContentCard>
       </div>
-      <Modal open={open} title="Create classification rule" onClose={()=>setOpen(false)} footer={<div className="flex justify-end gap-2"><Button variant="ghost" onClick={()=>setOpen(false)}>Cancel</Button><Button loading={create.isPending} onClick={()=>create.mutate(rule)}>Create rule</Button></div>}>
+      <Modal open={open} title="Create classification rule" onClose={()=>setOpen(false)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="ghost" onClick={()=>setOpen(false)}>Cancel</Button><Button leftIcon={Plus} loading={create.isPending} onClick={()=>create.mutate(rule)}>Create rule</Button></div>}>
         <div className="grid gap-4 md:grid-cols-2">
           <Input label="Code" value={rule.code} onChange={(e)=>setRule((s)=>({...s, code:e.target.value}))} />
           <Input label="Name" value={rule.name} onChange={(e)=>setRule((s)=>({...s, name:e.target.value}))} />

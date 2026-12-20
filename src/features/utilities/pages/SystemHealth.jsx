@@ -9,7 +9,7 @@ import {
   RefreshCw,
   Shield,
   Timer,
-  Wrench,
+  Wrench, LayoutDashboard, Blocks, Clock, Braces
 } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
@@ -243,7 +243,7 @@ export default function SystemHealth() {
                   )}
                 </ContentCard>
               </div>
-            ),
+            ), icon: LayoutDashboard,
           },
           {
             key: 'modules',
@@ -310,7 +310,7 @@ export default function SystemHealth() {
                   )}
                 </ContentCard>
               </div>
-            ),
+            ), icon: Blocks,
           },
           {
             key: 'scheduler',
@@ -354,7 +354,7 @@ export default function SystemHealth() {
                   </div>
                 )}
               </ContentCard>
-            ),
+            ), icon: Clock,
           },
           {
             key: 'raw',
@@ -369,7 +369,7 @@ export default function SystemHealth() {
                   <pre className="max-h-[40rem] overflow-auto rounded-2xl bg-slate-950 p-4 text-xs text-slate-100">{JSON.stringify(systemQ.data, null, 2)}</pre>
                 )}
               </ContentCard>
-            ),
+            ), icon: Braces,
           },
         ]}
       />

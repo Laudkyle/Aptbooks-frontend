@@ -5,6 +5,7 @@ import { makeUtilitiesApi } from '../api/utilities.api.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
+import { Languages } from 'lucide-react';
 
 export default function I18nAdmin() {
   const { http } = useApi();
@@ -28,9 +29,10 @@ export default function I18nAdmin() {
             {locales.map((l) => (
               <button
                 key={l}
-                className={`rounded-md border px-3 py-2 text-sm ${locale === l ? 'border-brand-primary bg-brand-primary text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-sm ${locale === l ? 'border-brand-primary bg-brand-primary text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}
                 onClick={() => setLocale(l)}
               >
+                <Languages className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {l}
               </button>
             ))}

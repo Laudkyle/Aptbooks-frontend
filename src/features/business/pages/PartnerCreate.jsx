@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Building2, Save, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Building2, Save, ShieldCheck, ChevronRight, Receipt } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { qk } from '../../../shared/query/keys.js';
@@ -152,8 +152,8 @@ export default function PartnerCreate() {
         value={tab}
         onChange={setTab}
         tabs={[
-          { value: 'core', label: 'Core profile' },
-          { value: 'tax', label: 'Tax profile' }
+          { value: 'core', label: 'Core profile', icon: Building2 },
+          { value: 'tax', label: 'Tax profile', icon: Receipt }
         ]}
       />
 
@@ -552,7 +552,7 @@ export default function PartnerCreate() {
       )}
 
       <div className="flex justify-end gap-2">
-        <Button
+        <Button leftIcon={(tab === 'core') ? undefined : ArrowLeft} rightIcon={(tab === 'core') ? ChevronRight : undefined}
           variant="outline"
           onClick={() => setTab(tab === 'core' ? 'tax' : 'core')}
         >

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { FileText, Upload, CheckCircle, Clock, AlertCircle, Plus } from 'lucide-react';
+import { FileText, Upload, CheckCircle, Clock, AlertCircle, Plus, FilterX, Inbox } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeWorkflowDocumentsApi } from '../approvals/api/workflowDocuments.api.js';
@@ -119,8 +119,7 @@ export default function DocumentsLibraryPage() {
         title="Documents" 
         subtitle="Library, versions, and approval workflow"
         actions={
-          <Button onClick={handleNewDocument} size="sm">
-            <Plus className="h-4 w-4 mr-2" />
+          <Button leftIcon={Plus} onClick={handleNewDocument} size="sm">
             New Document
           </Button>
         }
@@ -167,7 +166,7 @@ export default function DocumentsLibraryPage() {
               </select>
             </div>
             <div className="flex items-end">
-              <Button
+              <Button leftIcon={FilterX}
                 variant="outline"
                 size="sm"
                 onClick={() => setFilters({ entity_type: '', entity_id: '', status: '' })}
@@ -216,15 +215,13 @@ export default function DocumentsLibraryPage() {
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap items-center gap-2">
-              <Button size="sm" onClick={handleNewDocument}>
-                <Plus className="h-4 w-4 mr-2" />
+              <Button leftIcon={Plus} size="sm" onClick={handleNewDocument}>
                 New document
               </Button>
-              <Button size="sm" variant="secondary">
-                <Upload className="h-4 w-4 mr-2" />
+              <Button leftIcon={Upload} size="sm" variant="secondary">
                 Upload version
               </Button>
-              <Button size="sm" variant="ghost">
+              <Button leftIcon={Inbox} size="sm" variant="ghost">
                 Open approvals inbox
               </Button>
             </div>

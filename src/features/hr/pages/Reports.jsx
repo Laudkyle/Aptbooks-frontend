@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { BarChart3, Button, ContentCard, ErrorBlock, FormGrid, HrShell, Input, PeriodField, Select, SimpleTable, cleanPayload, selectOptions, useHr, useLookupData } from './_hrShared.jsx';
+import { Filter, RotateCcw } from 'lucide-react';
 
 function dateOnly(value) {
   return value ? String(value).slice(0, 10) : '';
@@ -50,8 +51,8 @@ export default function Reports() {
           <Select label="Employee status" value={draftFilters.status} onChange={(e) => setDraftFilters({ ...draftFilters, status: e.target.value })} options={[{ value: '', label: 'All statuses' }, { value: 'draft', label: 'Draft' }, { value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }, { value: 'terminated', label: 'Terminated' }]} />
           <Select label="Leave type" value={draftFilters.leave_type_id} onChange={(e) => setDraftFilters({ ...draftFilters, leave_type_id: e.target.value })} options={selectOptions(lookups.leaveTypes, (r) => `${r.code} — ${r.name}`, 'All leave types')} />
           <div className="flex items-end gap-2">
-            <Button type="submit">Apply filters</Button>
-            <Button type="button" variant="outline" onClick={() => { setDraftFilters(blankFilters); setFilters(blankFilters); }}>Reset</Button>
+            <Button leftIcon={Filter} type="submit">Apply filters</Button>
+            <Button leftIcon={RotateCcw} type="button" variant="outline" onClick={() => { setDraftFilters(blankFilters); setFilters(blankFilters); }}>Reset</Button>
           </div>
         </FormGrid>
         <div className="mt-3 text-sm text-slate-500">

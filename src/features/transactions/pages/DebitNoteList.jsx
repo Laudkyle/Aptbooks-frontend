@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useCallback } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { FilePlus2, Plus, AlertCircle } from "lucide-react";
+import { FilePlus2, Plus, AlertCircle, Eraser } from "lucide-react";
 import { useApi } from "../../../shared/hooks/useApi.js";
 import { qk } from "../../../shared/query/keys.js";
 import { makeDebitNotesApi } from "../api/debitNotes.api.js";
@@ -236,7 +236,7 @@ export default function DebitNoteList() {
                 className="min-w-[240px]"
               />
               {vendorId && (
-                <Button
+                <Button leftIcon={Eraser}
                   variant="ghost"
                   size="sm"
                   onClick={handleClearFilter}

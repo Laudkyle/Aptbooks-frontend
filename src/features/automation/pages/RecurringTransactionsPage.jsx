@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarSync, PlayCircle, Plus } from 'lucide-react';
+import { CalendarSync, PlayCircle, Plus, PowerOff, Power, X } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeAutomationApi } from '../api/automation.api.js';
@@ -67,8 +67,8 @@ export default function RecurringTransactionsPage() {
       header: 'Actions',
       render: (r) => (
         <div className="flex flex-wrap justify-end gap-2">
-          <Button size="sm" variant="outline" leftIcon={PlayCircle} onClick={() => runNow.mutate(r.id)} loading={runNow.isPending}>Run now</Button>
-          <Button size="sm" onClick={() => toggle.mutate({ id:r.id, isEnabled: !(r.is_enabled ?? r.isEnabled) })}>{(r.is_enabled ?? r.isEnabled) ? 'Disable' : 'Enable'}</Button>
+          <Button iconOnly size="sm" variant="outline" leftIcon={PlayCircle} onClick={() => runNow.mutate(r.id)} loading={runNow.isPending}>Run now</Button>
+          <Button iconOnly leftIcon={(r.is_enabled ?? r.isEnabled) ? PowerOff : Power} size="sm" onClick={() => toggle.mutate({ id:r.id, isEnabled: !(r.is_enabled ?? r.isEnabled) })}>{(r.is_enabled ?? r.isEnabled) ? 'Disable' : 'Enable'}</Button>
         </div>
       )
     }
@@ -88,7 +88,7 @@ export default function RecurringTransactionsPage() {
           <DataTable columns={columns} rows={filteredRows} isLoading={q.isLoading} empty={{ title: 'No recurring transactions', description: 'Create a recurring schedule to automate repeat accounting work.' }} />
         </div>
       </ContentCard>
-      <Modal open={open} title="Create recurring transaction" onClose={()=>setOpen(false)} footer={<div className="flex justify-end gap-2"><Button variant="ghost" onClick={()=>setOpen(false)}>Cancel</Button><Button loading={create.isPending} onClick={()=>create.mutate(form)}>Create transaction</Button></div>}>
+      <Modal open={open} title="Create recurring transaction" onClose={()=>setOpen(false)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="ghost" onClick={()=>setOpen(false)}>Cancel</Button><Button leftIcon={Plus} loading={create.isPending} onClick={()=>create.mutate(form)}>Create transaction</Button></div>}>
         <div className="grid gap-4 md:grid-cols-2">
           <Input label="Code" value={form.code} onChange={(e)=>setForm((s)=>({...s, code:e.target.value}))} />
           <Input label="Name" value={form.name} onChange={(e)=>setForm((s)=>({...s, name:e.target.value}))} />

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Users, AccountField, BankAccountField, Button, ContentCard, CurrencyField, ErrorBlock, FormGrid, HrShell, Input, Select, SimpleTable, StatusBadge, asNumber, cleanPayload, rowsOf, selectOptions, toFormValues, useCrudSave, useHr, useLookupData } from './_hrShared.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { X, Save, Plus, Pencil, Power, PowerOff, OctagonX } from 'lucide-react';
 
 const blank = {
   employee_no: '', first_name: '', last_name: '', other_names: '', email: '', phone: '', hire_date: '', status: 'draft',
@@ -45,7 +46,7 @@ export default function Employees() {
 
   return (
     <HrShell title="Employees" subtitle="Employee master file and lifecycle actions." icon={Users}>
-      <ContentCard title={editingId ? 'Edit employee' : 'New employee'} actions={editingId ? <Button variant="outline" size="sm" onClick={reset}>Cancel edit</Button> : null}>
+      <ContentCard title={editingId ? 'Edit employee' : 'New employee'} actions={editingId ? <Button leftIcon={X} variant="outline" size="sm" onClick={reset}>Cancel edit</Button> : null}>
         <FormGrid onSubmit={(e) => { e.preventDefault(); save.mutate({ id: editingId, payload: form }); }}>
           <Input label="Employee No" value={form.employee_no} onChange={(e) => setForm({ ...form, employee_no: e.target.value })} required />
           <Input label="First name" value={form.first_name} onChange={(e) => setForm({ ...form, first_name: e.target.value })} required />
@@ -77,11 +78,11 @@ export default function Employees() {
           <Input label="Employment end date" type="date" value={form.employment_end_date} onChange={(e) => setForm({ ...form, employment_end_date: e.target.value })} />
           <label className="flex items-center gap-2 text-sm font-medium text-slate-700"><input type="checkbox" checked={form.qualifies_overtime_concession} onChange={(e) => setForm({ ...form, qualifies_overtime_concession: e.target.checked })} /> Qualifies for overtime concession</label>
           <label className="flex items-center gap-2 text-sm font-medium text-slate-700"><input type="checkbox" checked={form.pension_exempt} onChange={(e) => setForm({ ...form, pension_exempt: e.target.checked })} /> Pension exempt</label>
-          <div className="flex items-end"><Button type="submit" loading={save.isPending}>{editingId ? 'Update employee' : 'Create employee'}</Button></div>
+          <div className="flex items-end"><Button leftIcon={editingId ? Save : Plus} type="submit" loading={save.isPending}>{editingId ? 'Update employee' : 'Create employee'}</Button></div>
         </FormGrid>
       </ContentCard>
       <ContentCard title="Employees" actions={<div className="flex gap-2"><Input placeholder="Search" value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} /><Select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })} options={[{ value: '', label: 'All' }, { value: 'draft', label: 'Draft' }, { value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }, { value: 'terminated', label: 'Terminated' }]} /></div>}>
-        <ErrorBlock query={query} label="employees" />{!query.isLoading && !query.isError ? <SimpleTable rows={rowsOf(query.data)} columns={[{ key: 'employee_no', label: 'Employee No' }, { key: 'name', label: 'Name', render: (r) => `${r.first_name ?? ''} ${r.last_name ?? ''}`.trim() }, { key: 'department_name', label: 'Department' }, { key: 'position_name', label: 'Position' }, { key: 'base_salary_amount', label: 'Salary' }, { key: 'base_salary_currency', label: 'Currency' }, { key: 'bank_name', label: 'Bank' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button size="sm" variant="outline" onClick={() => startEdit(r)}>Edit</Button>{r.status !== 'active' ? <Button size="sm" variant="outline" onClick={() => action.mutate({ id: r.id, op: 'activate' })}>Activate</Button> : <Button size="sm" variant="outline" onClick={() => action.mutate({ id: r.id, op: 'deactivate' })}>Deactivate</Button>}<Button size="sm" variant="danger" onClick={() => action.mutate({ id: r.id, op: 'terminate' })}>Terminate</Button></>)} /> : null}
+        <ErrorBlock query={query} label="employees" />{!query.isLoading && !query.isError ? <SimpleTable rows={rowsOf(query.data)} columns={[{ key: 'employee_no', label: 'Employee No' }, { key: 'name', label: 'Name', render: (r) => `${r.first_name ?? ''} ${r.last_name ?? ''}`.trim() }, { key: 'department_name', label: 'Department' }, { key: 'position_name', label: 'Position' }, { key: 'base_salary_amount', label: 'Salary' }, { key: 'base_salary_currency', label: 'Currency' }, { key: 'bank_name', label: 'Bank' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startEdit(r)}>Edit</Button>{r.status !== 'active' ? <Button iconOnly leftIcon={Power} size="sm" variant="outline" onClick={() => action.mutate({ id: r.id, op: 'activate' })}>Activate</Button> : <Button iconOnly leftIcon={PowerOff} size="sm" variant="outline" onClick={() => action.mutate({ id: r.id, op: 'deactivate' })}>Deactivate</Button>}<Button iconOnly leftIcon={OctagonX} size="sm" variant="danger" onClick={() => action.mutate({ id: r.id, op: 'terminate' })}>Terminate</Button></>)} /> : null}
       </ContentCard>
     </HrShell>
   );

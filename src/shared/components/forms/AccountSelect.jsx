@@ -11,6 +11,7 @@ import { useApi } from '../../hooks/useApi.js';
 import { usePermissions } from '../../hooks/usePermissions.js';
 import { PERMISSIONS } from '../../../app/constants/permissions.js';
 import { makeCoaApi } from '../../../features/accounting/chartOfAccounts/api/coa.api.js';
+import { X, Plus } from 'lucide-react';
 
 const CREATE_ACCOUNT_VALUE = '__create_new_account__';
 const TYPE_OPTIONS = [
@@ -144,8 +145,8 @@ export function AccountSelect({
         onClose={() => !createAccount.isPending && setModalOpen(false)}
         footer={(
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setModalOpen(false)} disabled={createAccount.isPending}>Cancel</Button>
-            <Button
+            <Button leftIcon={X} variant="ghost" onClick={() => setModalOpen(false)} disabled={createAccount.isPending}>Cancel</Button>
+            <Button leftIcon={Plus}
               onClick={() => createAccount.mutate()}
               loading={createAccount.isPending}
               disabled={!form.code.trim() || !form.name.trim() || !form.accountTypeCode}

@@ -9,6 +9,7 @@ import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { Save, Eraser } from 'lucide-react';
 
 // Ensure these match the API's expected enum exactly
 const DOCUMENT_TYPES = [
@@ -199,7 +200,7 @@ export default function AssignmentsPage() {
                           disabled={isSaving}
                         />
                         
-                        <Button
+                        <Button leftIcon={currentTemplateId ? Save : Eraser}
                           variant="outline"
                           onClick={() => handleSave(doc.value, currentTemplateId)}
                           disabled={isSaving || (currentTemplateId === (originalAssignments[doc.value] ?? ''))}
@@ -224,7 +225,7 @@ export default function AssignmentsPage() {
             <span className="font-medium">{Object.values(selected).filter(id => id && id !== '').length}</span> of{' '}
             <span className="font-medium">{DOCUMENT_TYPES.length}</span> document types have custom templates assigned
           </div>
-          <Button
+          <Button leftIcon={Eraser}
             variant="ghost"
             size="sm"
             onClick={() => {

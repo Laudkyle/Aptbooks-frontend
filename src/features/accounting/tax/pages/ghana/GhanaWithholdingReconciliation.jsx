@@ -18,7 +18,7 @@ export default function GhanaWithholdingReconciliation(){
  const {http}=useApi();const api=useMemo(()=>makeGhanaComplianceApi(http),[http]);const [toDate,setToDate]=useState(()=>new Date().toISOString().slice(0,10));
  const query=useQuery({queryKey:qk.ghanaWithholdingReconciliation({toDate}),queryFn:()=>api.getWithholdingReconciliation({toDate})});
  const data=query.data??{asOf:toDate,regimes:[]};
- return <GhanaComplianceShell title="Withholding Reconciliation" subtitle="Reconcile open income-WHT and WHVAT events to the corresponding posted GL control-account balances." actions={<Button variant="outline" onClick={()=>query.refetch()}><RefreshCw className="mr-2 h-4 w-4"/>Re-run</Button>}>
+ return <GhanaComplianceShell title="Withholding Reconciliation" subtitle="Reconcile open income-WHT and WHVAT events to the corresponding posted GL control-account balances." actions={<Button leftIcon={RefreshCw} variant="outline" onClick={()=>query.refetch()}>Re-run</Button>}>
   <GhanaWithholdingNav/>
   <ContentCard title="Reconciliation date"><Input label="As of" type="date" value={toDate} onChange={e=>setToDate(e.target.value)}/></ContentCard>
   <ContentCard title={`Control-account reconciliation · ${data.asOf}`}><Table rows={data.regimes??[]} columns={[

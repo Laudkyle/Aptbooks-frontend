@@ -10,6 +10,7 @@ import { Modal } from '../../../../shared/components/ui/Modal.jsx';
 import { Input } from '../../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../../shared/components/ui/Select.jsx';
 import { useToast } from '../../../../shared/components/ui/Toast.jsx';
+import { RotateCcw, Plus, Pencil, Trash2, ChevronLeft, ChevronRight, X, Save } from 'lucide-react';
 
 export default function DimensionRules() {
   const { http } = useApi();
@@ -112,7 +113,7 @@ export default function DimensionRules() {
             </svg>
             <h3 className="text-lg font-semibold text-red-900 mb-2">Failed to Load Rules</h3>
             <p className="text-sm text-red-700 mb-4">{q.error?.message || 'An error occurred'}</p>
-            <Button variant="secondary" onClick={() => q.refetch()}>
+            <Button leftIcon={RotateCcw} variant="secondary" onClick={() => q.refetch()}>
               Try Again
             </Button>
           </div>
@@ -123,7 +124,7 @@ export default function DimensionRules() {
             </svg>
             <h3 className="text-lg font-semibold text-slate-900 mb-2">No Security Rules</h3>
             <p className="text-sm text-slate-600 mb-6">Get started by creating your first dimension security rule</p>
-            <Button onClick={openCreateModal}>Create Security Rule</Button>
+            <Button leftIcon={Plus} onClick={openCreateModal}>Create Security Rule</Button>
           </div>
         ) : (
           <>
@@ -186,14 +187,14 @@ export default function DimensionRules() {
                       </TD>
                       <TD>
                         <div className="flex items-center justify-end gap-2">
-                          <Button
+                          <Button iconOnly leftIcon={Pencil}
                             size="sm"
                             variant="ghost"
                             onClick={() => openEditModal(rule)}
                           >
                             Edit
                           </Button>
-                          <Button
+                          <Button iconOnly leftIcon={Trash2}
                             size="sm"
                             variant="ghost"
                             onClick={() => setDeleteConfirm(rule)}
@@ -216,7 +217,7 @@ export default function DimensionRules() {
                   Showing {(page - 1) * pageSize + 1} to {Math.min(page * pageSize, totalCount)} of {totalCount} rules
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button
+                  <Button leftIcon={ChevronLeft}
                     size="sm"
                     variant="secondary"
                     onClick={() => setPage(p => Math.max(1, p - 1))}
@@ -251,7 +252,7 @@ export default function DimensionRules() {
                       );
                     })}
                   </div>
-                  <Button
+                  <Button rightIcon={ChevronRight}
                     size="sm"
                     variant="secondary"
                     onClick={() => setPage(p => Math.min(totalPages, p + 1))}
@@ -314,10 +315,10 @@ export default function DimensionRules() {
             </div>
 
             <div className="flex justify-end gap-3 pt-4 border-t">
-              <Button variant="secondary" onClick={() => setDeleteConfirm(null)}>
+              <Button leftIcon={X} variant="secondary" onClick={() => setDeleteConfirm(null)}>
                 Cancel
               </Button>
-              <Button
+              <Button leftIcon={Trash2}
                 variant="danger"
                 onClick={() => remove.mutate(deleteConfirm.id)}
                 disabled={remove.isLoading}
@@ -562,10 +563,10 @@ function RuleFormModal({ rule, onClose, api, qc, toast, options = {} }) {
 
         {/* Actions */}
         <div className="flex justify-end gap-3 pt-4 border-t">
-          <Button variant="secondary" onClick={onClose}>
+          <Button leftIcon={X} variant="secondary" onClick={onClose}>
             Cancel
           </Button>
-          <Button onClick={() => save.mutate()} disabled={save.isLoading}>
+          <Button leftIcon={isEditing ? Save : Plus} onClick={() => save.mutate()} disabled={save.isLoading}>
             {save.isLoading ? (isEditing ? 'Updating...' : 'Creating...') : (isEditing ? 'Update Rule' : 'Create Rule')}
           </Button>
         </div>

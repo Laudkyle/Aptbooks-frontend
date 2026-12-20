@@ -10,7 +10,7 @@ import {
   Bell,
   Shield,
   Search,
-  ShieldCheck
+  ShieldCheck, ArrowUpRight, Eye
 } from 'lucide-react';
 import { ROUTES } from '../app/constants/routes.js';
 import { PERMISSIONS } from '../app/constants/permissions.js';
@@ -30,7 +30,7 @@ function GhanaComplianceCard() {
   const q = useQuery({ queryKey: ['tax','ghana','readiness'], queryFn: () => api.getReadiness(), staleTime: 60_000 });
   const r = q.data;
   return (
-    <ContentCard title="Ghana Compliance" actions={<Link to={ROUTES.accountingTaxGhana}><Button variant="ghost" size="sm">Open</Button></Link>}>
+    <ContentCard title="Ghana Compliance" actions={<Link to={ROUTES.accountingTaxGhana}><Button leftIcon={ArrowUpRight} variant="ghost" size="sm">Open</Button></Link>}>
       {q.isLoading ? <div className="text-sm text-slate-500">Checking compliance readiness…</div> : q.isError ? <div className="text-sm text-slate-500">Compliance readiness is unavailable.</div> : (
         <Link to={ROUTES.accountingTaxGhana} className="app-surface flex items-center justify-between gap-4 p-4 hover:bg-white">
           <span className="flex items-center gap-3"><span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-primary/10 text-brand-deep"><ShieldCheck className="h-5 w-5" /></span><span><span className="block text-2xl font-bold text-brand-deep">{r?.score ?? 0}%</span><span className="block text-xs text-slate-600">{r?.blockers?.length ?? 0} blockers · {r?.warnings?.length ?? 0} warnings</span></span></span>
@@ -52,12 +52,10 @@ export default function Dashboard() {
         subtitle={`Signed in as ${user?.email ?? '—'}`}
         actions={
           <div className="flex items-center gap-2">
-            <Button variant="primary" size="sm" onClick={() => navigate(ROUTES.accountingJournals)}>
-              <FileText className="h-4 w-4" />
+            <Button leftIcon={FileText} variant="primary" size="sm" onClick={() => navigate(ROUTES.accountingJournals)}>
               New journal
             </Button>
-            <Button variant="outline" size="sm" onClick={() => navigate(ROUTES.search)}>
-              <Search className="h-4 w-4" />
+            <Button leftIcon={Search} variant="outline" size="sm" onClick={() => navigate(ROUTES.search)}>
               Search
             </Button>
           </div>
@@ -94,7 +92,7 @@ export default function Dashboard() {
       <div className="grid gap-4 lg:grid-cols-3">
         <ContentCard
           title="Accounting"
-          actions={<Link to={ROUTES.accountingCoa}><Button variant="ghost" size="sm">Open</Button></Link>}
+          actions={<Link to={ROUTES.accountingCoa}><Button leftIcon={ArrowUpRight} variant="ghost" size="sm">Open</Button></Link>}
         >
           <div className="grid gap-2">
             <Link className="group flex items-center justify-between rounded-xl border border-border-subtle bg-white/60 px-4 py-3 shadow-sm transition hover:bg-white" to={ROUTES.accountingCoa}>
@@ -138,7 +136,7 @@ export default function Dashboard() {
           </div>
         </ContentCard>
 
-        <ContentCard title="Reports" actions={<Link to={ROUTES.accountingPnL}><Button variant="ghost" size="sm">View</Button></Link>}>
+        <ContentCard title="Reports" actions={<Link to={ROUTES.accountingPnL}><Button leftIcon={Eye} variant="ghost" size="sm">View</Button></Link>}>
           <div className="grid gap-2">
             <Link className="app-surface flex items-center gap-3 p-4 hover:bg-white" to={ROUTES.accountingPnL}>
               <BarChart3 className="h-4 w-4 text-slate-600" />
@@ -157,7 +155,7 @@ export default function Dashboard() {
           </div>
         </ContentCard>
 
-        <ContentCard title="Work queue" actions={<Link to={ROUTES.notifications}><Button variant="ghost" size="sm">Open</Button></Link>}>
+        <ContentCard title="Work queue" actions={<Link to={ROUTES.notifications}><Button leftIcon={ArrowUpRight} variant="ghost" size="sm">Open</Button></Link>}>
           <div className="grid gap-2">
             <Link className="app-surface flex items-center gap-3 p-4 hover:bg-white" to={ROUTES.notifications}>
               <Bell className="h-4 w-4 text-slate-600" />

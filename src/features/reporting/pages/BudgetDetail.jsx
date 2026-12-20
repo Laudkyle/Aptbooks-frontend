@@ -50,7 +50,7 @@ import {
   Archive,
   Clock,
   UserCheck,
-  XCircle
+  XCircle, RotateCcw, Eraser, Trash2
 } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
@@ -766,7 +766,7 @@ export default function BudgetDetail() {
         const actions = getVersionActions(row);
         return (
           <div className="flex items-center gap-2 justify-end">
-            <Button
+            <Button iconOnly
               variant="ghost"
               size="sm"
               onClick={() => setSelectedVersionId(row.id)}
@@ -776,7 +776,7 @@ export default function BudgetDetail() {
             </Button>
             
             {actions.canEdit && (
-              <Button
+              <Button iconOnly
                 variant="ghost"
                 size="sm"
                 onClick={() => handleEditVersion(row)}
@@ -787,7 +787,7 @@ export default function BudgetDetail() {
             )}
             
             {actions.canSubmit && (
-              <Button
+              <Button iconOnly
                 variant="ghost"
                 size="sm"
                 onClick={() => handleSubmitVersion(row.id)}
@@ -799,7 +799,7 @@ export default function BudgetDetail() {
             )}
             
             {actions.canApprove && (
-              <Button
+              <Button iconOnly
                 variant="ghost"
                 size="sm"
                 onClick={() => handleApproveVersion(row.id)}
@@ -812,7 +812,7 @@ export default function BudgetDetail() {
             )}
             
             {actions.canReject && (
-              <Button
+              <Button iconOnly
                 variant="ghost"
                 size="sm"
                 onClick={() => handleRejectVersion(row.id)}
@@ -824,7 +824,7 @@ export default function BudgetDetail() {
             )}
             
             {actions.canFinalize && (
-              <Button
+              <Button iconOnly
                 variant="ghost"
                 size="sm"
                 onClick={() => handleFinalizeVersion(row.id)}
@@ -916,7 +916,7 @@ export default function BudgetDetail() {
             <AlertCircle className="h-12 w-12 text-red-500" />
             <div className="text-lg font-medium text-slate-900">Failed to load budget</div>
             <div className="text-slate-500">{budgetError.message}</div>
-            <Button onClick={() => refetchBudget()}>Retry</Button>
+            <Button leftIcon={RotateCcw} onClick={() => refetchBudget()}>Retry</Button>
           </div>
         </ContentCard>
       </div>
@@ -1130,7 +1130,7 @@ export default function BudgetDetail() {
                 <p className="text-sm text-slate-500 mb-4">
                   Create your first version to start building the budget
                 </p>
-                <Button
+                <Button leftIcon={Plus}
                   onClick={() => {
                     resetVersionForm();
                     openModal('createVersion');
@@ -1392,9 +1392,9 @@ export default function BudgetDetail() {
                                     <span className="text-xs font-medium text-slate-700">Filters</span>
                                     <button
                                       onClick={() => setFilters({ account: '', period: '', amountRange: { min: '', max: '' } })}
-                                      className="text-xs text-blue-600 hover:text-blue-700"
+                                      className="inline-flex items-center justify-center gap-1.5 text-xs text-blue-600 hover:text-blue-700"
                                     >
-                                      Clear all
+                                      <Eraser className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> Clear all
                                     </button>
                                   </div>
                                   <div className="grid gap-3 md:grid-cols-3">
@@ -1584,7 +1584,7 @@ export default function BudgetDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() => closeModal('createVersion')}
             disabled={createVersionMutation.isPending}
@@ -1742,7 +1742,7 @@ export default function BudgetDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() => {
               closeModal('editVersion');
@@ -1816,9 +1816,9 @@ export default function BudgetDetail() {
                           newLines.splice(index, 1);
                           setAddLinesForm(f => ({ ...f, lines: newLines }));
                         }}
-                        className="text-red-600 hover:text-red-700 text-sm"
+                        className="inline-flex items-center justify-center gap-1.5 text-red-600 hover:text-red-700 text-sm"
                       >
-                        Remove
+                        <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" /> Remove
                       </button>
                     )}
                   </div>
@@ -1903,7 +1903,7 @@ export default function BudgetDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() => {
               closeModal('addLines');
@@ -1965,9 +1965,9 @@ export default function BudgetDetail() {
                           newItems.splice(index, 1);
                           setUpsertAnnualForm(f => ({ ...f, items: newItems }));
                         }}
-                        className="text-red-600 hover:text-red-700 text-sm"
+                        className="inline-flex items-center justify-center gap-1.5 text-red-600 hover:text-red-700 text-sm"
                       >
-                        Remove
+                        <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" /> Remove
                       </button>
                     )}
                   </div>
@@ -2045,7 +2045,7 @@ export default function BudgetDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() => {
               closeModal('upsertAnnual');
@@ -2168,7 +2168,7 @@ export default function BudgetDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() => {
               closeModal('distribute');
@@ -2246,7 +2246,7 @@ export default function BudgetDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() => {
               closeModal('importCsv');
@@ -2306,7 +2306,7 @@ export default function BudgetDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() => {
               setRejectionModalOpen(false);

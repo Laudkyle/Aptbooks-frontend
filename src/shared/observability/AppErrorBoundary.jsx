@@ -1,5 +1,6 @@
 import React from 'react';
 import { clientLogger } from '../utils/clientLogger.js';
+import { RefreshCw } from 'lucide-react';
 
 export class AppErrorBoundary extends React.Component {
   constructor(props) {
@@ -28,10 +29,10 @@ export class AppErrorBoundary extends React.Component {
           </p>
           <button
             type="button"
-            className="mt-5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+            className="inline-flex items-center gap-1.5 mt-5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white"
             onClick={() => globalThis.location.reload()}
           >
-            Reload AptBooks
+            <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" /> Reload AptBooks
           </button>
         </div>
       </main>

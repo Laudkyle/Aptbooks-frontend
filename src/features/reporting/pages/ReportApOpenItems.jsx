@@ -10,6 +10,7 @@ import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { makePartnersApi } from '../../business/api/partners.api.js';
 import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
+import { Search } from 'lucide-react';
 
 function rowsFrom(data) {
   if (!data) return [];
@@ -369,7 +370,7 @@ export default function ReportApOpenItems() {
             <p className="text-sm text-slate-600 mb-6">
               Vendor <span className="font-semibold">{selectedVendorLabel}</span> has no outstanding payable items.
             </p>
-            <Button
+            <Button leftIcon={Search}
               variant="secondary"
               onClick={() => {
                 setVendorId('');

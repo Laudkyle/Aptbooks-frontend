@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { PlayCircle, RefreshCw, Workflow } from 'lucide-react';
+import { PlayCircle, RefreshCw, Workflow, History } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeAutomationApi } from '../api/automation.api.js';
@@ -29,7 +29,7 @@ export default function AccountingJobsPage() {
     { header: 'Name', render: (j) => j.name ?? '—' },
     { header: 'Status', render: (j) => <Badge tone={(j.is_enabled ?? j.isEnabled) ? 'success' : 'muted'}>{(j.is_enabled ?? j.isEnabled) ? 'enabled' : 'disabled'}</Badge> },
     { header: 'Schedule', render: (j) => j.cron_expression ?? j.cronExpression ?? j.schedule ?? '—' },
-    { header: 'Actions', render: (j) => <div className="flex flex-wrap justify-end gap-2"><Button size="sm" variant="outline" onClick={()=>setJobCode(j.code)}>Runs</Button><Button size="sm" leftIcon={PlayCircle} onClick={()=>runNow.mutate(j.code)}>Run now</Button></div> }
+    { header: 'Actions', render: (j) => <div className="flex flex-wrap justify-end gap-2"><Button iconOnly leftIcon={History} size="sm" variant="outline" onClick={()=>setJobCode(j.code)}>Runs</Button><Button iconOnly size="sm" leftIcon={PlayCircle} onClick={()=>runNow.mutate(j.code)}>Run now</Button></div> }
   ];
 
   return (

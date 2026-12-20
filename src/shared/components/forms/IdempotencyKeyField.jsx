@@ -2,6 +2,7 @@ import React from 'react';
 import { Input } from '../ui/Input.jsx';
 import { Button } from '../ui/Button.jsx';
 import { generateRequestId } from '../../api/request-id.js';
+import { RefreshCw } from 'lucide-react';
 
 export function IdempotencyKeyField({
   value,
@@ -21,7 +22,7 @@ export function IdempotencyKeyField({
           <div className="text-xs font-semibold text-slate-700">{label}</div>
           <div className="mt-1 text-xs text-slate-500">{hint}</div>
         </div>
-        <Button size="sm" variant="outline" onClick={() => onChange?.(generateRequestId())}>
+        <Button leftIcon={RefreshCw} size="sm" variant="outline" onClick={() => onChange?.(generateRequestId())}>
           Regenerate
         </Button>
       </div>

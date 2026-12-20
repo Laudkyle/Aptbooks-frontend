@@ -28,7 +28,7 @@ export function DomainWorkspaceShell({ title, subtitle, icon: WorkspaceIcon, bad
             </nav>
           </aside>
           <main className="min-w-0 p-4 sm:p-5 lg:p-6">
-            {secondary?.length ? <div className="mb-5 overflow-x-auto border-b border-slate-200"><nav className="flex min-w-max gap-6">{secondary.map((item)=><NavLink key={item.to} to={item.to} end={item.end} className={({isActive})=>clsx('-mb-px border-b-2 px-0.5 pb-3 pt-1 text-sm font-semibold transition',isActive?'border-brand-primary text-brand-deep':'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-900')}>{item.label}</NavLink>)}</nav></div>:null}
+            {secondary?.length ? <div className="mb-5 overflow-x-auto border-b border-slate-200"><nav className="flex min-w-max gap-6">{secondary.map((item)=><NavLink key={item.to} to={item.to} end={item.end} className={({isActive})=>clsx('-mb-px inline-flex items-center gap-1.5 border-b-2 px-0.5 pb-3 pt-1 text-sm font-semibold transition',isActive?'border-brand-primary text-brand-deep':'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-900')}>{item.icon?<item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />:null}{item.label}</NavLink>)}</nav></div>:null}
             <Outlet />
           </main>
         </div>

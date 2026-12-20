@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Users, Plus, Mail, Lock, AlertCircle, CheckCircle2, UserCheck, UserX, Clock } from 'lucide-react';
+import { Users, Plus, Mail, Lock, AlertCircle, CheckCircle2, UserCheck, UserX, Clock, RotateCcw, Eye, X } from 'lucide-react';
 import { useApi } from '../../../../shared/hooks/useApi.js';
 import { makeUsersApi } from '../api/users.api.js';
 import { PageHeader } from '../../../../shared/components/layout/PageHeader.jsx';
@@ -229,7 +229,7 @@ const toast = useToast();
             <AlertCircle className="h-12 w-12 text-red-500" />
             <div className="text-sm font-medium text-slate-900">Failed to load users</div>
             <div className="text-sm text-slate-500">{error?.message ?? 'An error occurred'}</div>
-            <Button variant="outline" onClick={() => window.location.reload()} className="mt-2">
+            <Button leftIcon={RotateCcw} variant="outline" onClick={() => window.location.reload()} className="mt-2">
               Retry
             </Button>
           </div>
@@ -323,7 +323,7 @@ const toast = useToast();
                     </TD>
                     <TD className="text-right">
                       <Link to={ROUTES.adminUserDetail(user.id)}>
-                        <Button 
+                        <Button iconOnly leftIcon={Eye} 
                           variant="ghost" 
                           size="sm"
                           aria-label={`View ${user.email}`}
@@ -347,7 +347,7 @@ const toast = useToast();
         onClose={handleCloseModal}
         footer={
           <div className="flex justify-end gap-3">
-            <Button 
+            <Button leftIcon={X} 
               variant="outline" 
               onClick={handleCloseModal}
               disabled={createMutation.isPending}

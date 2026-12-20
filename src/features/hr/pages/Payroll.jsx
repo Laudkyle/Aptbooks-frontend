@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Calculator, CheckCircle2, FilePlus2, Send, Trash2, UploadCloud, XCircle } from 'lucide-react';
+import { Calculator, CheckCircle2, FilePlus2, Send, Trash2, UploadCloud, XCircle, X, Save, Plus, UserPlus, Pencil } from 'lucide-react';
 import { AccountField, Button, ContentCard, CurrencyField, ErrorBlock, FormGrid, HrShell, Input, Landmark, PeriodField, Select, SimpleTable, StatusBadge, asNumber, cleanPayload, rowsOf, selectOptions, toFormValues, useCrudRemove, useCrudSave, useHr, useLookupData } from './_hrShared.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 
@@ -50,25 +50,25 @@ export default function Payroll() {
   const renderPayrollRunActions = (row) => {
     const status = String(row.status ?? 'draft').toLowerCase();
     if (status === 'draft') {
-      return <><Button size="sm" variant="outline" leftIcon={Calculator} loading={isActionLoading(row, 'calculate')} onClick={() => action.mutate({ id: row.id, op: 'calculate' })}>Calculate</Button><Button size="sm" variant="danger" leftIcon={Trash2} loading={isRemoveRunLoading(row)} onClick={() => deletePayrollRun(row)}>Delete</Button></>;
+      return <><Button iconOnly size="sm" variant="outline" leftIcon={Calculator} loading={isActionLoading(row, 'calculate')} onClick={() => action.mutate({ id: row.id, op: 'calculate' })}>Calculate</Button><Button iconOnly size="sm" variant="danger" leftIcon={Trash2} loading={isRemoveRunLoading(row)} onClick={() => deletePayrollRun(row)}>Delete</Button></>;
     }
     if (status === 'calculated') {
-      return <><Button size="sm" leftIcon={Send} loading={isActionLoading(row, 'submit')} onClick={() => action.mutate({ id: row.id, op: 'submit' })}>Submit</Button><Button size="sm" variant="danger" leftIcon={Trash2} loading={isRemoveRunLoading(row)} onClick={() => deletePayrollRun(row)}>Delete</Button></>;
+      return <><Button iconOnly size="sm" leftIcon={Send} loading={isActionLoading(row, 'submit')} onClick={() => action.mutate({ id: row.id, op: 'submit' })}>Submit</Button><Button iconOnly size="sm" variant="danger" leftIcon={Trash2} loading={isRemoveRunLoading(row)} onClick={() => deletePayrollRun(row)}>Delete</Button></>;
     }
     if (status === 'submitted' || status === 'pending_approval') {
-      return <><Button size="sm" leftIcon={CheckCircle2} loading={isActionLoading(row, 'approve')} onClick={() => action.mutate({ id: row.id, op: 'approve' })}>Approve</Button><Button size="sm" variant="danger" leftIcon={XCircle} loading={isActionLoading(row, 'reject')} onClick={() => action.mutate({ id: row.id, op: 'reject' })}>Reject</Button></>;
+      return <><Button iconOnly size="sm" leftIcon={CheckCircle2} loading={isActionLoading(row, 'approve')} onClick={() => action.mutate({ id: row.id, op: 'approve' })}>Approve</Button><Button iconOnly size="sm" variant="danger" leftIcon={XCircle} loading={isActionLoading(row, 'reject')} onClick={() => action.mutate({ id: row.id, op: 'reject' })}>Reject</Button></>;
     }
     if (status === 'approved') {
       if (knowsJournalState(row) && hasJournal(row)) {
-        return <Button size="sm" leftIcon={UploadCloud} loading={isActionLoading(row, 'postJournal')} onClick={() => action.mutate({ id: row.id, op: 'postJournal' })}>Post</Button>;
+        return <Button iconOnly size="sm" leftIcon={UploadCloud} loading={isActionLoading(row, 'postJournal')} onClick={() => action.mutate({ id: row.id, op: 'postJournal' })}>Post</Button>;
       }
       if (knowsJournalState(row) && !hasJournal(row)) {
-        return <Button size="sm" leftIcon={FilePlus2} loading={isActionLoading(row, 'buildJournal')} onClick={() => action.mutate({ id: row.id, op: 'buildJournal' })}>Build journal</Button>;
+        return <Button iconOnly size="sm" leftIcon={FilePlus2} loading={isActionLoading(row, 'buildJournal')} onClick={() => action.mutate({ id: row.id, op: 'buildJournal' })}>Build journal</Button>;
       }
-      return <><Button size="sm" variant="outline" leftIcon={FilePlus2} loading={isActionLoading(row, 'buildJournal')} onClick={() => action.mutate({ id: row.id, op: 'buildJournal' })}>Build journal</Button><Button size="sm" leftIcon={UploadCloud} loading={isActionLoading(row, 'postJournal')} onClick={() => action.mutate({ id: row.id, op: 'postJournal' })}>Post</Button></>;
+      return <><Button iconOnly size="sm" variant="outline" leftIcon={FilePlus2} loading={isActionLoading(row, 'buildJournal')} onClick={() => action.mutate({ id: row.id, op: 'buildJournal' })}>Build journal</Button><Button iconOnly size="sm" leftIcon={UploadCloud} loading={isActionLoading(row, 'postJournal')} onClick={() => action.mutate({ id: row.id, op: 'postJournal' })}>Post</Button></>;
     }
     if (status === 'rejected') {
-      return <><Button size="sm" variant="outline" leftIcon={Calculator} loading={isActionLoading(row, 'calculate')} onClick={() => action.mutate({ id: row.id, op: 'calculate' })}>Recalculate</Button><Button size="sm" variant="danger" leftIcon={Trash2} loading={isRemoveRunLoading(row)} onClick={() => deletePayrollRun(row)}>Delete</Button></>;
+      return <><Button iconOnly size="sm" variant="outline" leftIcon={Calculator} loading={isActionLoading(row, 'calculate')} onClick={() => action.mutate({ id: row.id, op: 'calculate' })}>Recalculate</Button><Button iconOnly size="sm" variant="danger" leftIcon={Trash2} loading={isRemoveRunLoading(row)} onClick={() => deletePayrollRun(row)}>Delete</Button></>;
     }
     return <span className="text-xs text-slate-500">No action available</span>;
   };
@@ -93,7 +93,7 @@ export default function Payroll() {
 
   return (
     <HrShell title="Payroll" subtitle="Payroll components, employee assignments, payroll runs and journal workflow." icon={Landmark}>
-      <ContentCard title={componentEditingId ? 'Edit payroll component' : 'New payroll component'} actions={componentEditingId ? <Button variant="outline" size="sm" onClick={resetComponent}>Cancel edit</Button> : null}>
+      <ContentCard title={componentEditingId ? 'Edit payroll component' : 'New payroll component'} actions={componentEditingId ? <Button leftIcon={X} variant="outline" size="sm" onClick={resetComponent}>Cancel edit</Button> : null}>
         <FormGrid onSubmit={(e) => { e.preventDefault(); saveComponent.mutate({ id: componentEditingId, payload: component }); }}>
           <Input label="Code" value={component.code} onChange={(e) => setComponent({ ...component, code: e.target.value })} required />
           <Input label="Name" value={component.name} onChange={(e) => setComponent({ ...component, name: e.target.value })} required />
@@ -106,11 +106,11 @@ export default function Payroll() {
           <Select label="Taxable" value={String(component.is_taxable)} onChange={(e) => setComponent({ ...component, is_taxable: e.target.value === 'true' })} options={[{ value: 'false', label: 'No' }, { value: 'true', label: 'Yes' }]} />
           <Select label="Statutory" value={String(component.is_statutory)} onChange={(e) => setComponent({ ...component, is_statutory: e.target.value === 'true' })} options={[{ value: 'false', label: 'No' }, { value: 'true', label: 'Yes' }]} />
           {componentEditingId ? <Select label="Status" value={component.status} onChange={(e) => setComponent({ ...component, status: e.target.value })} options={[{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }]} /> : null}
-          <div className="flex items-end"><Button type="submit" loading={saveComponent.isPending}>{componentEditingId ? 'Update component' : 'Create component'}</Button></div>
+          <div className="flex items-end"><Button leftIcon={componentEditingId ? Save : Plus} type="submit" loading={saveComponent.isPending}>{componentEditingId ? 'Update component' : 'Create component'}</Button></div>
         </FormGrid>
       </ContentCard>
 
-      <ContentCard title={assignmentEditingId ? 'Edit employee component assignment' : 'Assign component to employee'} actions={assignmentEditingId ? <Button variant="outline" size="sm" onClick={resetAssignment}>Cancel edit</Button> : null}>
+      <ContentCard title={assignmentEditingId ? 'Edit employee component assignment' : 'Assign component to employee'} actions={assignmentEditingId ? <Button leftIcon={X} variant="outline" size="sm" onClick={resetAssignment}>Cancel edit</Button> : null}>
         <FormGrid onSubmit={handleAssignmentSubmit}>
           <Select label="Employee" value={assignment.employee_id} onChange={(e) => setAssignment({ ...assignment, employee_id: e.target.value })} options={selectOptions(lookups.employees, (r) => `${r.employee_no} — ${r.first_name} ${r.last_name}`, 'Select employee')} required />
           <Select label="Component" value={assignment.component_id} onChange={(e) => {
@@ -124,7 +124,7 @@ export default function Payroll() {
           <Input label="Percentage rate" type="number" step="0.01" min="0" max="100" value={assignment.percent} onChange={(e) => setAssignment({ ...assignment, amount: '', percent: e.target.value })} disabled={assignmentIsFixed} required={!assignmentIsFixed} />
           <Select label="Status" value={assignment.status} onChange={(e) => setAssignment({ ...assignment, status: e.target.value })} options={[{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }]} />
           <div className="text-xs text-slate-500 xl:col-span-2">{selectedComponent?.calculation_method ? `Selected component default: ${selectedComponent.calculation_method === 'percent_base' ? 'percentage of base' : 'fixed amount'}. ` : ''}Use either a fixed amount or a percentage rate.</div>
-          <div className="flex items-end"><Button type="submit" loading={saveAssignment.isPending}>{assignmentEditingId ? 'Update assignment' : 'Assign'}</Button></div>
+          <div className="flex items-end"><Button leftIcon={assignmentEditingId ? Save : UserPlus} type="submit" loading={saveAssignment.isPending}>{assignmentEditingId ? 'Update assignment' : 'Assign'}</Button></div>
         </FormGrid>
       </ContentCard>
 
@@ -133,13 +133,13 @@ export default function Payroll() {
           <PeriodField label="Accounting period" value={run.period_id} onChange={(e) => setRun({ ...run, period_id: e.target.value })} required />
           <Input label="Pay date" type="date" value={run.pay_date} onChange={(e) => setRun({ ...run, pay_date: e.target.value })} required />
           <CurrencyField label="Currency" value={run.currency} onChange={(e) => setRun({ ...run, currency: e.target.value })} />
-          <div className="flex items-end"><Button type="submit" loading={createRun.isPending}>Create run</Button></div>
+          <div className="flex items-end"><Button leftIcon={Plus} type="submit" loading={createRun.isPending}>Create run</Button></div>
         </FormGrid>
       </ContentCard>
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <ContentCard title="Components"><ErrorBlock query={components} label="components" />{!components.isLoading && !components.isError ? <SimpleTable rows={rowsOf(components.data)} columns={[{ key: 'code', label: 'Code' }, { key: 'name', label: 'Name' }, { key: 'kind', label: 'Kind' }, { key: 'calculation_method', label: 'Method' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button size="sm" variant="outline" onClick={() => startComponentEdit(r)}>Edit</Button><Button size="sm" variant="danger" loading={removeComponent.isPending} onClick={() => { if (confirm('Delete this payroll component?')) removeComponent.mutate(r.id); }}>Delete</Button></>)} /> : null}</ContentCard>
-        <ContentCard title="Employee assignments"><ErrorBlock query={assignments} label="assignments" />{!assignments.isLoading && !assignments.isError ? <SimpleTable rows={rowsOf(assignments.data)} columns={[{ key: 'employee_id', label: 'Employee' }, { key: 'component_name', label: 'Component' }, { key: 'component_kind', label: 'Kind' }, { key: 'amount', label: 'Amount' }, { key: 'percent', label: 'Percent' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button size="sm" variant="outline" onClick={() => startAssignmentEdit(r)}>Edit</Button><Button size="sm" variant="danger" loading={removeAssignment.isPending} onClick={() => { if (confirm('Delete this employee component assignment?')) removeAssignment.mutate(r.id); }}>Delete</Button></>)} /> : null}</ContentCard>
+        <ContentCard title="Components"><ErrorBlock query={components} label="components" />{!components.isLoading && !components.isError ? <SimpleTable rows={rowsOf(components.data)} columns={[{ key: 'code', label: 'Code' }, { key: 'name', label: 'Name' }, { key: 'kind', label: 'Kind' }, { key: 'calculation_method', label: 'Method' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startComponentEdit(r)}>Edit</Button><Button iconOnly leftIcon={Trash2} size="sm" variant="danger" loading={removeComponent.isPending} onClick={() => { if (confirm('Delete this payroll component?')) removeComponent.mutate(r.id); }}>Delete</Button></>)} /> : null}</ContentCard>
+        <ContentCard title="Employee assignments"><ErrorBlock query={assignments} label="assignments" />{!assignments.isLoading && !assignments.isError ? <SimpleTable rows={rowsOf(assignments.data)} columns={[{ key: 'employee_id', label: 'Employee' }, { key: 'component_name', label: 'Component' }, { key: 'component_kind', label: 'Kind' }, { key: 'amount', label: 'Amount' }, { key: 'percent', label: 'Percent' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startAssignmentEdit(r)}>Edit</Button><Button iconOnly leftIcon={Trash2} size="sm" variant="danger" loading={removeAssignment.isPending} onClick={() => { if (confirm('Delete this employee component assignment?')) removeAssignment.mutate(r.id); }}>Delete</Button></>)} /> : null}</ContentCard>
       </div>
       <ContentCard title="Payroll runs"><ErrorBlock query={runs} label="payroll runs" />{!runs.isLoading && !runs.isError ? <SimpleTable rows={rowsOf(runs.data)} columns={[{ key: 'period_code', label: 'Period' }, { key: 'pay_date', label: 'Pay date' }, { key: 'currency', label: 'Currency' }, { key: 'gross_amount', label: 'Gross' }, { key: 'net_amount', label: 'Net' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={renderPayrollRunActions} /> : null}</ContentCard>
     </HrShell>

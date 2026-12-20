@@ -70,12 +70,13 @@ function SecondaryNavigation({ items = [] }) {
             to={item.to}
             end={item.end}
             className={({ isActive }) => clsx(
-              '-mb-px border-b-2 px-0.5 pb-3 pt-1 text-sm font-semibold transition',
+              '-mb-px inline-flex items-center gap-1.5 border-b-2 px-0.5 pb-3 pt-1 text-sm font-semibold transition',
               isActive
                 ? 'border-brand-primary text-brand-deep'
                 : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-900',
             )}
           >
+            {item.icon ? <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" /> : null}
             {item.label}
           </NavLink>
         ))}

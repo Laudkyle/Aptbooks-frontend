@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Activity, ArrowUpRight, BookOpenText, TrendingUp, WalletCards, BookPlus } from 'lucide-react';
+import { Activity, ArrowUpRight, BookOpenText, TrendingUp, WalletCards, BookPlus, ArrowLeft, Archive, RotateCcw, RefreshCw, Save } from 'lucide-react';
 import { useApi } from '../../../../shared/hooks/useApi.js';
 import { makeCoaApi } from '../api/coa.api.js';
 import { PageHeader } from '../../../../shared/components/layout/PageHeader.jsx';
@@ -184,13 +184,13 @@ export default function AccountDetail() {
                 New journal for this account
               </Button>
             ) : null}
-            <Button variant="secondary" onClick={() => navigate(ROUTES.accountingCoa)}>Back</Button>
-            {canArchive && <Button variant="danger" onClick={() => setArchiveOpen(true)} disabled={archive.isLoading}>Archive</Button>}
+            <Button leftIcon={ArrowLeft} variant="secondary" onClick={() => navigate(ROUTES.accountingCoa)}>Back</Button>
+            {canArchive && <Button leftIcon={Archive} variant="danger" onClick={() => setArchiveOpen(true)} disabled={archive.isLoading}>Archive</Button>}
           </div>
         }
       />
 
-      {reportQ.isError ? <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">Account details loaded, but the activity report could not be built. <button className="font-semibold underline" onClick={() => reportQ.refetch()}>Retry</button></div> : null}
+      {reportQ.isError ? <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">Account details loaded, but the activity report could not be built. <button className="inline-flex items-center justify-center gap-1.5 font-semibold underline" onClick={() => reportQ.refetch()}><RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" /> Retry</button></div> : null}
       <AccountPulse report={reportQ.data} loading={reportQ.isLoading} onJournal={(journalId) => navigate(ROUTES.accountingJournalDetail(journalId))} />
 
       <ContentCard title="Account settings" subtitle="Classification and posting controls for this ledger account.">
@@ -215,7 +215,7 @@ export default function AccountDetail() {
             />
             <Select label="Postable" value={String(isPostable)} onChange={(e) => setIsPostable(e.target.value === 'true')} options={[{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }]} disabled={!canManage} />
             <Select label="Status" value={status} onChange={(e) => setStatus(e.target.value)} options={[{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }]} disabled={!canManage} />
-            <div className="md:col-span-2 mt-2 flex justify-end gap-2"><Button variant="secondary" onClick={() => { q.refetch(); reportQ.refetch(); }} disabled={q.isFetching || reportQ.isFetching}>Refresh</Button>{canManage && <Button onClick={() => update.mutate()} disabled={update.isLoading || !name}>Save changes</Button>}</div>
+            <div className="md:col-span-2 mt-2 flex justify-end gap-2"><Button leftIcon={RefreshCw} variant="secondary" onClick={() => { q.refetch(); reportQ.refetch(); }} disabled={q.isFetching || reportQ.isFetching}>Refresh</Button>{canManage && <Button leftIcon={Save} onClick={() => update.mutate()} disabled={update.isLoading || !name}>Save changes</Button>}</div>
           </div>
         )}
       </ContentCard>

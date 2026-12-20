@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ArrowLeft, HandCoins, Plus, Trash2, DollarSign, Calendar, User, FileText } from 'lucide-react';
+import { ArrowLeft, HandCoins, Plus, Trash2, DollarSign, Calendar, User, FileText, Save, Eye, Link2 } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeCustomerReceiptsApi } from '../api/customerReceipts.api.js';
@@ -234,15 +234,14 @@ export default function CustomerReceiptCreate() {
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <Button 
+              <Button leftIcon={ArrowLeft} 
                 variant="outline"
                 onClick={() => navigate(-1)}
                 className="border-gray-300"
               >
-                <ArrowLeft className="h-4 w-4 mr-2" />
                 Cancel
               </Button>
-              <Button 
+              <Button leftIcon={isEditing ? Save : Plus} 
                 onClick={() => create.mutate()}
                 disabled={create.isPending}
                 className="bg-green-600 hover:bg-green-700 text-white"
@@ -455,7 +454,7 @@ export default function CustomerReceiptCreate() {
                     <p className="text-xs text-gray-500 mt-1">Credit notes are non-cash settlements. Open one to apply it to the relevant invoice before or after cash allocation.</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Button
+                    <Button leftIcon={Plus}
                       variant="outline"
                       size="sm"
                       onClick={() => navigate(ROUTES.creditNoteNew)}
@@ -463,7 +462,7 @@ export default function CustomerReceiptCreate() {
                     >
                       New Credit Note
                     </Button>
-                    <Button
+                    <Button leftIcon={Eye}
                       variant="outline"
                       size="sm"
                       onClick={() => navigate(ROUTES.creditNotes)}
@@ -489,7 +488,7 @@ export default function CustomerReceiptCreate() {
                             <div className="text-sm font-semibold text-gray-900">{noteNo}</div>
                             <div className="text-xs text-gray-500 mt-1">Remaining: ${remaining.toFixed(2)}</div>
                           </div>
-                          <Button
+                          <Button leftIcon={Link2}
                             variant="outline"
                             size="sm"
                             onClick={() => navigate(ROUTES.creditNoteDetail(note.id))}
@@ -512,14 +511,13 @@ export default function CustomerReceiptCreate() {
                   <h3 className="text-base font-semibold text-gray-900">Invoice Allocations</h3>
                   <p className="text-xs text-gray-500 mt-1">Optional: Allocate this payment to specific invoices</p>
                 </div>
-                <Button
+                <Button leftIcon={Plus}
                   variant="outline"
                   size="sm"
                   onClick={addAllocation}
                   className="border-green-600 text-green-700 hover:bg-green-50"
                   disabled={!payload.customerId}
                 >
-                  <Plus className="h-4 w-4 mr-2" />
                   Add Allocation
                 </Button>
               </div>

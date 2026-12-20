@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, RefreshCw } from 'lucide-react';
+import { Plus, RefreshCw, Pencil, Save, Calculator, BookCheck, X, Play, Settings, Database, Scale } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { qk } from '../../../shared/query/keys.js';
@@ -206,7 +206,7 @@ export default function IAS12TaxesPage() {
         header: '',
         render: (r) => (
           <div className="flex justify-end">
-            <Button size="sm" variant="secondary" onClick={() => openEditAuthority(r)}>
+            <Button iconOnly leftIcon={Pencil} size="sm" variant="secondary" onClick={() => openEditAuthority(r)}>
               Edit
             </Button>
           </div>
@@ -284,12 +284,12 @@ export default function IAS12TaxesPage() {
           </div>
 
           <div className="mt-4 flex justify-end">
-            <Button variant="primary" onClick={() => saveSettings.mutate()} disabled={saveSettings.isPending || settingsLoading}>
+            <Button leftIcon={Save} variant="primary" onClick={() => saveSettings.mutate()} disabled={saveSettings.isPending || settingsLoading}>
               Save settings
             </Button>
           </div>
         </ContentCard>
-      )
+      ), icon: Settings
     },
     {
       value: 'master',
@@ -324,7 +324,7 @@ export default function IAS12TaxesPage() {
             </div>
           </div>
         </ContentCard>
-      )
+      ), icon: Database
     },
     {
       value: 'temp',
@@ -363,7 +363,7 @@ export default function IAS12TaxesPage() {
             />
           </div>
         </ContentCard>
-      )
+      ), icon: Scale
     },
     {
       value: 'runs',
@@ -380,10 +380,10 @@ export default function IAS12TaxesPage() {
             }
             right={
               <div className="flex gap-2">
-                <Button variant="secondary" onClick={() => setComputeOpen(true)}>
+                <Button leftIcon={Calculator} variant="secondary" onClick={() => setComputeOpen(true)}>
                   Compute
                 </Button>
-                <Button variant="primary" onClick={() => setPostOpen(true)}>
+                <Button leftIcon={BookCheck} variant="primary" onClick={() => setPostOpen(true)}>
                   Post
                 </Button>
               </div>
@@ -399,7 +399,7 @@ export default function IAS12TaxesPage() {
             />
           </div>
         </ContentCard>
-      )
+      ), icon: Calculator
     }
   ];
 
@@ -413,7 +413,7 @@ export default function IAS12TaxesPage() {
             <Button variant="secondary" onClick={openNewAuthority} leftIcon={Plus}>
               New authority
             </Button>
-            <Button variant="primary" onClick={() => setComputeOpen(true)}>
+            <Button leftIcon={Calculator} variant="primary" onClick={() => setComputeOpen(true)}>
               Compute deferred tax
             </Button>
           </div>
@@ -428,10 +428,10 @@ export default function IAS12TaxesPage() {
         onClose={() => setAuthModal({ open: false, mode: 'create', row: null })}
         footer={
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setAuthModal({ open: false, mode: 'create', row: null })}>
+            <Button leftIcon={X} variant="secondary" onClick={() => setAuthModal({ open: false, mode: 'create', row: null })}>
               Cancel
             </Button>
-            <Button variant="primary" onClick={() => saveAuthority.mutate()} disabled={saveAuthority.isPending}>
+            <Button leftIcon={Save} variant="primary" onClick={() => saveAuthority.mutate()} disabled={saveAuthority.isPending}>
               Save
             </Button>
           </div>
@@ -451,10 +451,10 @@ export default function IAS12TaxesPage() {
         onClose={() => setTdModalOpen(false)}
         footer={
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setTdModalOpen(false)}>
+            <Button leftIcon={X} variant="secondary" onClick={() => setTdModalOpen(false)}>
               Cancel
             </Button>
-            <Button variant="primary" onClick={() => createTempDiff.mutate()} disabled={createTempDiff.isPending}>
+            <Button leftIcon={Save} variant="primary" onClick={() => createTempDiff.mutate()} disabled={createTempDiff.isPending}>
               Save
             </Button>
           </div>
@@ -479,10 +479,10 @@ export default function IAS12TaxesPage() {
         onClose={() => setComputeOpen(false)}
         footer={
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setComputeOpen(false)}>
+            <Button leftIcon={X} variant="secondary" onClick={() => setComputeOpen(false)}>
               Cancel
             </Button>
-            <Button variant="primary" onClick={() => compute.mutate()} disabled={compute.isPending}>
+            <Button leftIcon={Play} variant="primary" onClick={() => compute.mutate()} disabled={compute.isPending}>
               Run
             </Button>
           </div>
@@ -503,10 +503,10 @@ export default function IAS12TaxesPage() {
         onClose={() => setPostOpen(false)}
         footer={
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setPostOpen(false)}>
+            <Button leftIcon={X} variant="secondary" onClick={() => setPostOpen(false)}>
               Cancel
             </Button>
-            <Button variant="primary" onClick={() => postRun.mutate()} disabled={postRun.isPending}>
+            <Button leftIcon={BookCheck} variant="primary" onClick={() => postRun.mutate()} disabled={postRun.isPending}>
               Post
             </Button>
           </div>

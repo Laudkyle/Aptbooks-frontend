@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Calculator, FileSearch, ReceiptText, RefreshCw, WalletCards } from 'lucide-react';
+import { Calculator, FileSearch, ReceiptText, RefreshCw, WalletCards, Eraser, LayoutDashboard, FileText, ArrowLeftRight, Scale, RotateCcw } from 'lucide-react';
 
 import { useApi } from '../../../../shared/hooks/useApi.js';
 import { qk } from '../../../../shared/query/keys.js';
@@ -73,7 +73,7 @@ export default function TaxReports({ embedded = false } = {}) {
   return (
     <div className="space-y-6 pb-8">
       {!embedded ? <PageHeader title="Tax reporting" subtitle="Unified tax reporting for tax balances, returns, transactions, reconciliation and recoverability. Operational compliance workflows stay in their canonical workspaces." icon={ReceiptText} /> : null}
-      <Tabs value={tab} onChange={setTab} tabs={[{ value: 'summary', label: 'Summary' }, { value: 'returns', label: 'Return summaries' }, { value: 'transactions', label: 'Transactions' }, { value: 'reconciliation', label: 'Tax-to-GL reconciliation' }, { value: 'recoverability', label: 'Recoverability' }]} />
+      <Tabs value={tab} onChange={setTab} tabs={[{ value: 'summary', label: 'Summary', icon: LayoutDashboard }, { value: 'returns', label: 'Return summaries', icon: FileText }, { value: 'transactions', label: 'Transactions', icon: ArrowLeftRight }, { value: 'reconciliation', label: 'Tax-to-GL reconciliation', icon: Scale }, { value: 'recoverability', label: 'Recoverability', icon: RotateCcw }]} />
       <ContentCard title="Filters">
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
           <Input label="Date from" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
@@ -82,7 +82,7 @@ export default function TaxReports({ embedded = false } = {}) {
           <Select label="Tax type" value={taxType} onChange={(e) => setTaxType(e.target.value)} options={[{ value: '', label: 'All' }, { value: 'VAT', label: 'VAT' }, { value: 'GST', label: 'GST' }, { value: 'WITHHOLDING', label: 'Withholding' }]} />
           <Select label="Status" value={status} onChange={(e) => setStatus(e.target.value)} options={[{ value: '', label: 'All' }, { value: 'draft', label: 'Draft' }, { value: 'submitted', label: 'Submitted' }, { value: 'posted', label: 'Posted' }, { value: 'accepted', label: 'Accepted' }]} />
         </div>
-        <div className="mt-4 flex justify-end gap-2"><Button variant="outline" onClick={() => { setDateFrom(startOfMonth()); setDateTo(today()); setJurisdictionCode(''); setTaxType(''); setStatus(''); }}>Clear</Button><Button leftIcon={FileSearch} onClick={() => setRunToken((v) => v + 1)} loading={active?.isLoading}>Run report</Button></div>
+        <div className="mt-4 flex justify-end gap-2"><Button leftIcon={Eraser} variant="outline" onClick={() => { setDateFrom(startOfMonth()); setDateTo(today()); setJurisdictionCode(''); setTaxType(''); setStatus(''); }}>Clear</Button><Button leftIcon={FileSearch} onClick={() => setRunToken((v) => v + 1)} loading={active?.isLoading}>Run report</Button></div>
       </ContentCard>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">{cards.map((card) => <ContentCard key={card.label}><div className="flex items-center justify-between"><div><div className="text-xs uppercase text-text-muted">{card.label}</div><div className="mt-1 text-2xl font-semibold text-text-strong">{card.value}</div></div><card.icon className="h-5 w-5 text-brand-deep" /></div></ContentCard>)}</div>
       <div className="grid gap-6 xl:grid-cols-[1.5fr,1fr]">

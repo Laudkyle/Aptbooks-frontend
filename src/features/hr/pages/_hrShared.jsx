@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Users, Building2, Briefcase, BadgeDollarSign, CalendarDays, HeartHandshake, Landmark, BarChart3, Wallet } from 'lucide-react';
+import { Users, Building2, Briefcase, BadgeDollarSign, CalendarDays, HeartHandshake, Landmark, BarChart3, Wallet, Save } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeHrApi } from '../api/hr.api.js';
@@ -147,7 +147,7 @@ export function selectOptions(query, labelFn, empty = 'Select') {
 }
 
 export function CreateActions({ mutation, disabledLabel = 'Save', children }) {
-  return <Button type="submit" loading={mutation.isPending}>{children ?? disabledLabel}</Button>;
+  return <Button type="submit" leftIcon={Save} loading={mutation.isPending}>{children ?? disabledLabel}</Button>;
 }
 
 export function FormGrid({ children, onSubmit }) {

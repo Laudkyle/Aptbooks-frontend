@@ -2,7 +2,7 @@ import { clientLogger } from "../../../shared/utils/clientLogger.js";
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ArrowLeft, FileMinus2, Plus, Trash2, DollarSign, Calendar, User, FileText, Percent } from 'lucide-react';
+import { ArrowLeft, FileMinus2, Plus, Trash2, DollarSign, Calendar, User, FileText, Percent, Save } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeDebitNotesApi } from '../api/debitNotes.api.js';
@@ -306,16 +306,15 @@ export default function DebitNoteCreate() {
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <Button 
+              <Button leftIcon={ArrowLeft} 
                 variant="outline"
                 onClick={handleBack}
                 disabled={create.isPending}
                 className="border-gray-300"
               >
-                <ArrowLeft className="h-4 w-4 mr-2" />
                 Cancel
               </Button>
-              <Button 
+              <Button leftIcon={isEditing ? Save : Plus} 
                 onClick={handleSubmit}
                 disabled={create.isPending}
                 className="bg-blue-600 hover:bg-blue-700 text-white"
@@ -508,13 +507,12 @@ export default function DebitNoteCreate() {
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
               <div className="flex items-center justify-between mb-5">
                 <h3 className="text-base font-semibold text-gray-900">Line Items</h3>
-                <Button
+                <Button leftIcon={Plus}
                   variant="outline"
                   size="sm"
                   onClick={addLine}
                   className="border-blue-600 text-blue-700 hover:bg-blue-50"
                 >
-                  <Plus className="h-4 w-4 mr-2" />
                   Add Line
                 </Button>
               </div>

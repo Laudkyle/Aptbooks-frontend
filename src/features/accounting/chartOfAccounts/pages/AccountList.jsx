@@ -16,6 +16,7 @@ import { useToast } from '../../../../shared/components/ui/Toast.jsx';
 import { ROUTES } from '../../../../app/constants/routes.js';
 import { usePermissions } from '../../../../shared/hooks/usePermissions.js';
 import { PERMISSIONS } from '../../../../app/constants/permissions.js';
+import { Tooltip } from '../../../../shared/components/ui/Tooltip.jsx';
 
 
 const ACCOUNT_TYPES = [
@@ -209,29 +210,41 @@ export default function AccountList() {
         if (editingId === r.id) {
           return (
             <div className="flex items-center gap-2">
-              <button
-                onClick={() => saveEdit(r.id)}
-                disabled={updateMutation.isPending}
-                className="text-green-600 hover:text-green-700 p-1 rounded hover:bg-green-50"
-              >
-                <Save className="h-4 w-4" />
-              </button>
-              <button
-                onClick={cancelEdit}
-                className="text-red-600 hover:text-red-700 p-1 rounded hover:bg-red-50"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <Tooltip content="Save">
+                <button
+                  type="button"
+                  aria-label="Save"
+                  onClick={() => saveEdit(r.id)}
+                  disabled={updateMutation.isPending}
+                  className="text-green-600 hover:text-green-700 p-1 rounded hover:bg-green-50"
+                >
+                  <Save className="h-4 w-4" />
+                </button>
+              </Tooltip>
+              <Tooltip content="Cancel">
+                <button
+                  type="button"
+                  aria-label="Cancel"
+                  onClick={cancelEdit}
+                  className="text-red-600 hover:text-red-700 p-1 rounded hover:bg-red-50"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </Tooltip>
             </div>
           );
         }
         return (
-          <button
-            onClick={() => startEdit(r)}
-            className="text-blue-600 hover:text-blue-700 p-1 rounded hover:bg-blue-50"
-          >
-            <Edit2 className="h-4 w-4" />
-          </button>
+          <Tooltip content="Edit">
+            <button
+              type="button"
+              aria-label="Edit"
+              onClick={() => startEdit(r)}
+              className="text-blue-600 hover:text-blue-700 p-1 rounded hover:bg-blue-50"
+            >
+              <Edit2 className="h-4 w-4" />
+            </button>
+          </Tooltip>
         );
       }
     }
@@ -250,11 +263,10 @@ export default function AccountList() {
               </p>
             </div>
             {canManage && (
-              <Button 
+              <Button leftIcon={Plus} 
                 onClick={() => navigate(ROUTES.accountingCoaNew)}
                 className="bg-green-600 hover:bg-green-700 text-white"
               >
-                <Plus className="h-4 w-4 mr-2" />
                 New Account
               </Button>
             )}

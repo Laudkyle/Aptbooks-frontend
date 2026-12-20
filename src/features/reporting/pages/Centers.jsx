@@ -19,8 +19,7 @@ import {
   TrendingUp,
   PieChart,
   Filter,
-  Search,
-  X
+  X, FilterX, RotateCcw
 } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
@@ -382,7 +381,7 @@ export default function Centers() {
       header: 'Actions',
       render: (r) => (
         <div className="flex items-center justify-end gap-2">
-          <Button
+          <Button iconOnly
             size="sm"
             variant="ghost"
             leftIcon={Edit2}
@@ -391,7 +390,7 @@ export default function Centers() {
           >
             Edit
           </Button>
-          <Button
+          <Button iconOnly
             size="sm"
             variant="ghost"
             leftIcon={Archive}
@@ -721,7 +720,7 @@ export default function Centers() {
             <div className="text-sm text-slate-500">
               {rows.length} {rows.length === 1 ? 'center' : 'centers'} found
               {(statusFilter || typeFilter || searchQuery) && (
-                <Button
+                <Button leftIcon={FilterX}
                   variant="ghost"
                   size="sm"
                   onClick={clearFilters}
@@ -738,12 +737,10 @@ export default function Centers() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-slate-50 rounded-lg border border-slate-200">
               <div className="md:col-span-2">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
                   <Input
                     placeholder="Search by name or code..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-9"
                   />
                   {searchQuery && (
                     <button
@@ -791,7 +788,7 @@ export default function Centers() {
             <AlertCircle className="h-12 w-12 text-red-500" />
             <div className="text-sm font-medium text-slate-900">Failed to load centers</div>
             <div className="text-sm text-slate-500">{error?.message ?? 'An error occurred'}</div>
-            <Button variant="outline" onClick={handleRefresh} className="mt-2">Retry</Button>
+            <Button leftIcon={RotateCcw} variant="outline" onClick={handleRefresh} className="mt-2">Retry</Button>
           </div>
         ) : rows.length === 0 ? (
           <div className="text-center py-12">
@@ -929,7 +926,7 @@ export default function Centers() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button variant="outline" onClick={handleCloseCreateModal} disabled={createMutation.isPending}>Cancel</Button>
+          <Button leftIcon={X} variant="outline" onClick={handleCloseCreateModal} disabled={createMutation.isPending}>Cancel</Button>
           <Button 
             onClick={handleCreateCenter} 
             loading={createMutation.isPending} 
@@ -1049,7 +1046,7 @@ export default function Centers() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button variant="outline" onClick={handleCloseEditModal} disabled={updateMutation.isPending}>Cancel</Button>
+          <Button leftIcon={X} variant="outline" onClick={handleCloseEditModal} disabled={updateMutation.isPending}>Cancel</Button>
           <Button 
             onClick={handleUpdateCenter} 
             loading={updateMutation.isPending} 

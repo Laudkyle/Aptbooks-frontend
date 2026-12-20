@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, X, LockOpen } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeBankingApi } from '../api/banking.api.js';
@@ -80,14 +80,13 @@ export default function ReconciliationDetailPage() {
         subtitle={rec ? `${[rec.bank_account_code, rec.bank_account_name].filter(Boolean).join(' — ') || 'Bank account'} · ${rec.period_code || 'Period'}` : 'Reconciliation'}
         actions={
           <>
-            <Button variant="secondary" onClick={() => nav(ROUTES.bankingReconciliations)}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
+            <Button leftIcon={ArrowLeft} variant="secondary" onClick={() => nav(ROUTES.bankingReconciliations)}>
               Back
             </Button>
-            <Button disabled={closeMutation.isLoading} onClick={() => closeMutation.mutate()}>
+            <Button leftIcon={X} disabled={closeMutation.isLoading} onClick={() => closeMutation.mutate()}>
               Close
             </Button>
-            <Button variant="secondary" disabled={unlockMutation.isLoading} onClick={() => unlockMutation.mutate()}>
+            <Button leftIcon={LockOpen} variant="secondary" disabled={unlockMutation.isLoading} onClick={() => unlockMutation.mutate()}>
               Unlock
             </Button>
           </>

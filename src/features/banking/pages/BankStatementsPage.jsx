@@ -16,6 +16,7 @@ import { Table } from '../../../shared/components/ui/Table.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { Plus, RefreshCw, ArrowUpRight, X } from 'lucide-react';
 
 function normalizeRows(data) {
   return Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : data?.rows ?? [];
@@ -68,7 +69,7 @@ export default function BankStatementsPage() {
         title="Statements"
         subtitle="Create statements, import lines, and match to posted journals."
         actions={
-          <Button onClick={() => setCreateOpen(true)}>
+          <Button leftIcon={Plus} onClick={() => setCreateOpen(true)}>
             Create statement
           </Button>
         }
@@ -81,7 +82,7 @@ export default function BankStatementsPage() {
         <div className="grid gap-3 md:grid-cols-3">
           <Input label="Search" placeholder="Date, bank account" value={q} onChange={(e) => setQ(e.target.value)} />
           <div className="md:col-span-2 flex items-end justify-end gap-2">
-            <Button variant="secondary" onClick={() => statementsQuery.refetch()}>
+            <Button leftIcon={RefreshCw} variant="secondary" onClick={() => statementsQuery.refetch()}>
               Refresh
             </Button>
           </div>
@@ -132,7 +133,7 @@ export default function BankStatementsPage() {
                   header: '',
                   key: 'actions',
                   render: (r) => (
-                    <Button size="sm" onClick={() => nav(ROUTES.bankingStatementDetail(r.id))}>
+                    <Button iconOnly leftIcon={ArrowUpRight} size="sm" onClick={() => nav(ROUTES.bankingStatementDetail(r.id))}>
                       Open
                     </Button>
                   )
@@ -152,10 +153,10 @@ export default function BankStatementsPage() {
         onClose={() => (createMutation.isLoading ? null : setCreateOpen(false))}
         footer={
           <div className="flex items-center justify-end gap-2">
-            <Button variant="secondary" onClick={() => setCreateOpen(false)} disabled={createMutation.isLoading}>
+            <Button leftIcon={X} variant="secondary" onClick={() => setCreateOpen(false)} disabled={createMutation.isLoading}>
               Cancel
             </Button>
-            <Button
+            <Button leftIcon={Plus}
               onClick={() =>
                 createMutation.mutate({
                   bankAccountId: form.bankAccountId,

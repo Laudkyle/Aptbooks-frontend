@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { FileMinus2, Plus, AlertCircle } from 'lucide-react';
+import { FileMinus2, Plus, AlertCircle, Eraser } from 'lucide-react';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { qk } from '../../../shared/query/keys.js';
 import { makeCreditNotesApi } from '../api/creditNotes.api.js';
@@ -228,7 +228,7 @@ export default function CreditNoteList() {
                 className="min-w-[240px]"
               />
               {customerId && (
-                <Button 
+                <Button leftIcon={Eraser} 
                   variant="ghost" 
                   size="sm" 
                   onClick={handleClearFilter}

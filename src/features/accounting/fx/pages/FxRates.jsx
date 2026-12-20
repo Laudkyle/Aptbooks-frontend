@@ -156,12 +156,11 @@ export default function FxRates() {
                       placeholder="e.g., Spot Rate, Forward Rate"
                     />
                     <div className="flex items-end">
-                      <Button 
+                      <Button leftIcon={Plus} 
                         onClick={() => createType.mutate()} 
                         disabled={!canManage || createType.isLoading || !code || !name}
                         className="w-full"
                       >
-                        <Plus className="w-4 h-4 mr-2" />
                         Create Type
                       </Button>
                     </div>
@@ -263,12 +262,11 @@ export default function FxRates() {
                       allowEmpty
                     />
                     <div className="flex items-end">
-                      <Button 
+                      <Button leftIcon={RefreshCw} 
                         onClick={() => ratesQ.refetch()} 
                         variant="secondary"
                         className="w-full"
                       >
-                        <RefreshCw className="w-4 h-4 mr-2" />
                         Refresh
                       </Button>
                     </div>
@@ -301,12 +299,11 @@ export default function FxRates() {
                       placeholder="e.g., 15.5"
                     />
                     <div className="flex items-end">
-                      <Button 
+                      <Button leftIcon={Plus} 
                         onClick={() => upsert.mutate()} 
                         disabled={!canManage || upsert.isLoading || !rateTypeCode || !fromCurrency || !toCurrency || !effectiveDate || !rate}
                         className="w-full"
                       >
-                        <Plus className="w-4 h-4 mr-2" />
                         Upsert Rate
                       </Button>
                     </div>

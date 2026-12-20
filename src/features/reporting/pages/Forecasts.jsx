@@ -12,7 +12,7 @@ import {
   Info,
   Archive,
   PlayCircle,
-  MoreVertical
+  MoreVertical, RotateCcw, X
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -286,7 +286,7 @@ export default function Forecasts() {
           return (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                <Button iconOnly tooltip="More actions" variant="ghost" size="sm" className="h-8 w-8 p-0">
                   <MoreVertical className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
@@ -545,7 +545,7 @@ export default function Forecasts() {
             <div className="text-sm text-slate-500">
               {error?.message ?? "An error occurred"}
             </div>
-            <Button variant="outline" onClick={handleRefresh} className="mt-2">
+            <Button leftIcon={RotateCcw} variant="outline" onClick={handleRefresh} className="mt-2">
               Try Again
             </Button>
           </div>
@@ -623,14 +623,14 @@ export default function Forecasts() {
         onClose={() => (createMutation.isPending ? null : handleCloseModal())}
         footer={
           <div className="flex items-center justify-end gap-3 px-6 py-4  border-t border-gray-200">
-            <Button
+            <Button leftIcon={X}
               onClick={handleCloseModal}
               disabled={createMutation.isPending}
               className="px-5 py-2.5 border border-gray-300 text-gray-700 rounded-md font-medium hover:bg-slate-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Cancel
             </Button>
-            <Button
+            <Button leftIcon={Plus}
               onClick={handleCreateForecast}
               disabled={
                 createMutation.isPending ||
@@ -799,14 +799,14 @@ export default function Forecasts() {
           onClose={actionContent.isPending ? null : handleCloseActionModal}
           footer={
             <div className="flex items-center justify-end gap-3 px-6 py-4  border-t border-gray-200">
-              <Button
+              <Button leftIcon={X}
                 onClick={handleCloseActionModal}
                 disabled={actionContent.isPending}
                 className="px-5 py-2.5 border border-gray-300 text-gray-700 rounded-md font-medium hover:bg-slate-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Cancel
               </Button>
-              <Button
+              <Button leftIcon={actionContent.confirmText === "Archive" ? Archive : PlayCircle}
                 onClick={actionContent.onConfirm}
                 disabled={actionContent.isPending}
                 className={`px-5 py-2.5 text-white rounded-md font-medium transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed ${

@@ -12,7 +12,7 @@ import { formatMoney } from '../../../../shared/utils/formatMoney.js';
 import { formatDate } from '../../../../shared/utils/formatDate.js';
 import { usePermissions } from '../../../../shared/hooks/usePermissions.js';
 import { PERMISSIONS } from '../../../../app/constants/permissions.js';
-import { Calendar, Hash, CheckCircle2, XCircle, Clock, ChevronLeft, RefreshCw, Pencil } from 'lucide-react';
+import { Calendar, Hash, CheckCircle2, XCircle, Clock, ChevronLeft, RefreshCw, Pencil, SendHorizontal, BookCheck, X, CircleCheck, CircleX, Ban } from 'lucide-react';
 import { allowedJournalActions, centsToDecimal, sumJournalLines, parseAmountToCents } from '../journal.logic.mjs';
 import { TransactionPrintButtons } from '../../../printing/components/TransactionPrintButtons.jsx';
 import { useAuth } from '../../../../shared/hooks/useAuth.js';
@@ -120,30 +120,30 @@ export default function JournalDetail() {
           && creatorMayPost;
         return (
           <>
-            {workflow.approvalRequired && allowed.includes('submit') && <Button onClick={() => submit.mutate()} disabled={submit.isLoading} size="sm">Submit for approval</Button>}
-            {directPostAllowed && <Button onClick={() => post.mutate()} disabled={post.isLoading} size="sm">Post journal</Button>}
-            {allowed.includes('cancel') && <Button variant="secondary" onClick={() => cancel.mutate()} disabled={cancel.isLoading} size="sm">Cancel</Button>}
+            {workflow.approvalRequired && allowed.includes('submit') && <Button leftIcon={SendHorizontal} onClick={() => submit.mutate()} disabled={submit.isLoading} size="sm">Submit for approval</Button>}
+            {directPostAllowed && <Button leftIcon={BookCheck} onClick={() => post.mutate()} disabled={post.isLoading} size="sm">Post journal</Button>}
+            {allowed.includes('cancel') && <Button leftIcon={X} variant="secondary" onClick={() => cancel.mutate()} disabled={cancel.isLoading} size="sm">Cancel</Button>}
           </>
         );
       }
       case 'submitted':
         return (
           <>
-            {allowed.includes('approve') && creatorMayApprove && <Button onClick={() => approve.mutate()} disabled={approve.isLoading} size="sm">Approve</Button>}
-            {allowed.includes('reject') && creatorMayApprove && <Button variant="secondary" onClick={() => openReason('reject')} size="sm">Reject</Button>}
+            {allowed.includes('approve') && creatorMayApprove && <Button leftIcon={CircleCheck} onClick={() => approve.mutate()} disabled={approve.isLoading} size="sm">Approve</Button>}
+            {allowed.includes('reject') && creatorMayApprove && <Button leftIcon={CircleX} variant="secondary" onClick={() => openReason('reject')} size="sm">Reject</Button>}
           </>
         );
       case 'approved':
         return allowed.includes('post') && creatorMayPost ? (
-          <Button onClick={() => post.mutate()} disabled={post.isLoading} size="sm">Post</Button>
+          <Button leftIcon={BookCheck} onClick={() => post.mutate()} disabled={post.isLoading} size="sm">Post</Button>
         ) : null;
       case 'rejected':
         return allowed.includes('cancel') ? (
-          <Button variant="secondary" onClick={() => cancel.mutate()} disabled={cancel.isLoading} size="sm">Cancel</Button>
+          <Button leftIcon={X} variant="secondary" onClick={() => cancel.mutate()} disabled={cancel.isLoading} size="sm">Cancel</Button>
         ) : null;
       case 'posted':
         return allowed.includes('void') ? (
-          <Button variant="danger" onClick={() => openReason('void')} size="sm">Void</Button>
+          <Button leftIcon={Ban} variant="danger" onClick={() => openReason('void')} size="sm">Void</Button>
         ) : null;
       default:
         return null;
@@ -198,13 +198,12 @@ export default function JournalDetail() {
             </div>
             
             <div className="flex gap-2">
-              <Button variant="secondary" onClick={() => q.refetch()} disabled={q.isFetching} size="sm">
-                <RefreshCw className="w-4 h-4 mr-2" />
+              <Button leftIcon={RefreshCw} variant="secondary" onClick={() => q.refetch()} disabled={q.isFetching} size="sm">
                 Refresh
               </Button>
               {permissions.can(PERMISSIONS.printingRender) ? <TransactionPrintButtons documentType="journal_entry" documentId={id} /> : null}
               {['draft', 'rejected'].includes(String(j?.status || '').toLowerCase()) && permissions.can(PERMISSIONS.accountingJournalEdit) ? (
-                <Button variant="secondary" onClick={() => setEditOpen(true)} size="sm"><Pencil className="mr-2 h-4 w-4" />Edit draft</Button>
+                <Button leftIcon={Pencil} variant="secondary" onClick={() => setEditOpen(true)} size="sm">Edit draft</Button>
               ) : null}
               {getStatusActions()}
             </div>
@@ -481,7 +480,7 @@ export default function JournalDetail() {
                 <h2 className="text-lg font-semibold text-slate-900">Additional Actions</h2>
               </div>
               <div className="p-6 space-y-2">
-                <Button 
+                <Button leftIcon={CircleX} 
                   variant="secondary" 
                   className="w-full justify-center"
                   onClick={() => openReason('reject')}
@@ -489,7 +488,7 @@ export default function JournalDetail() {
                 >
                   Reject Entry
                 </Button>
-                <Button 
+                <Button leftIcon={Ban} 
                   variant="secondary" 
                   className="w-full justify-center"
                   onClick={() => cancel.mutate()} 
@@ -498,7 +497,7 @@ export default function JournalDetail() {
                 >
                   Cancel Entry
                 </Button>
-                <Button 
+                <Button leftIcon={Ban} 
                   variant="danger" 
                   className="w-full justify-center"
                   onClick={() => openReason('void')}
@@ -535,8 +534,8 @@ export default function JournalDetail() {
         onClose={() => setReasonOpen(false)}
         footer={
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setReasonOpen(false)}>Cancel</Button>
-            <Button 
+            <Button leftIcon={X} variant="secondary" onClick={() => setReasonOpen(false)}>Cancel</Button>
+            <Button leftIcon={(action === 'reject') ? CircleX : Ban} 
               onClick={confirmReason} 
               disabled={!reason || reason.length < 1}
               variant={action === 'void' ? 'danger' : 'default'}

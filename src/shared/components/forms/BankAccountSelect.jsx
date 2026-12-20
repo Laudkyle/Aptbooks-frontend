@@ -12,6 +12,7 @@ import { useApi } from '../../hooks/useApi.js';
 import { usePermissions } from '../../hooks/usePermissions.js';
 import { PERMISSIONS } from '../../../app/constants/permissions.js';
 import { makeBankingApi } from '../../../features/banking/api/banking.api.js';
+import { X, Plus } from 'lucide-react';
 
 const CREATE_BANK_ACCOUNT_VALUE = '__create_new_bank_account__';
 
@@ -142,8 +143,8 @@ export function BankAccountSelect({
         onClose={() => !createBankAccount.isPending && setModalOpen(false)}
         footer={(
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setModalOpen(false)} disabled={createBankAccount.isPending}>Cancel</Button>
-            <Button
+            <Button leftIcon={X} variant="ghost" onClick={() => setModalOpen(false)} disabled={createBankAccount.isPending}>Cancel</Button>
+            <Button leftIcon={Plus}
               onClick={() => createBankAccount.mutate()}
               loading={createBankAccount.isPending}
               disabled={!form.code.trim() || !form.name.trim() || !form.currencyCode || !form.glAccountId}

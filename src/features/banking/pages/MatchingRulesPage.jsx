@@ -12,7 +12,7 @@ import {
   Target,
   Calendar,
   DollarSign,
-  Zap
+  Zap, RotateCcw, X
 } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
@@ -311,7 +311,7 @@ const  toast = useToast();
             <AlertCircle className="h-12 w-12 text-red-500" />
             <div className="text-sm font-medium text-slate-900">Failed to load rules</div>
             <div className="text-sm text-slate-500">{error?.message ?? 'An error occurred'}</div>
-            <Button variant="outline" onClick={handleRefresh} className="mt-2">
+            <Button leftIcon={RotateCcw} variant="outline" onClick={handleRefresh} className="mt-2">
               Retry
             </Button>
           </div>
@@ -401,7 +401,7 @@ const  toast = useToast();
                         </div>
                       </TD>
                       <TD className="text-right">
-                        <Button
+                        <Button iconOnly
                           size="sm"
                           variant="ghost"
                           leftIcon={Edit2}
@@ -446,7 +446,7 @@ const  toast = useToast();
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={handleCloseCreateModal}
             disabled={createMutation.isPending}
@@ -491,7 +491,7 @@ const  toast = useToast();
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={handleCloseEditModal}
             disabled={updateMutation.isPending}

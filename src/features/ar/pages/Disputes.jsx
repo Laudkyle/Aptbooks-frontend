@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Plus, Trash2 } from 'lucide-react';
+import { AlertTriangle, Plus, Trash2, X, MessageSquareWarning, Tags } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { qk } from '../../../shared/query/keys.js';
@@ -114,7 +114,7 @@ export default function Disputes() {
                   <DataTable columns={columns} rows={disputes} empty={{ title: 'No disputes', description: 'Create a dispute to pause collections while it is investigated.' }} />
                 </div>
               </ContentCard>
-            )
+            ), icon: MessageSquareWarning
           },
           {
             key: 'reasons',
@@ -146,7 +146,7 @@ export default function Disputes() {
                   )) : <div className="rounded-2xl border border-dashed border-border-subtle bg-white/60 p-8 text-center text-sm text-slate-600 md:col-span-2 lg:col-span-3">No reason codes.</div>}
                 </div>
               </ContentCard>
-            )
+            ), icon: Tags
           }
         ]}
       />
@@ -155,7 +155,7 @@ export default function Disputes() {
         open={modal === 'newDispute'}
         onClose={() => setModal(null)}
         title="New dispute"
-        footer={<div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button loading={createDispute.isPending} onClick={submitDispute} disabled={!disputeForm.entityValue}>Create dispute</Button></div>}
+        footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button leftIcon={Plus} loading={createDispute.isPending} onClick={submitDispute} disabled={!disputeForm.entityValue}>Create dispute</Button></div>}
       >
         <div className="grid gap-4 md:grid-cols-2">
           <ArEntitySelectFields
@@ -179,7 +179,7 @@ export default function Disputes() {
         open={modal === 'newReason'}
         onClose={() => setModal(null)}
         title="New reason code"
-        footer={<div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button loading={createReason.isPending} onClick={() => createReason.mutate({ ...reasonForm, code: reasonForm.code.trim(), description: reasonForm.description.trim() || null })} disabled={!reasonForm.code.trim()}>Create code</Button></div>}
+        footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button leftIcon={Plus} loading={createReason.isPending} onClick={() => createReason.mutate({ ...reasonForm, code: reasonForm.code.trim(), description: reasonForm.description.trim() || null })} disabled={!reasonForm.code.trim()}>Create code</Button></div>}
       >
         <div className="grid gap-4 md:grid-cols-2">
           <Input label="Code" value={reasonForm.code} onChange={(e) => setReasonForm((s) => ({ ...s, code: e.target.value }))} placeholder="PRICE_ERROR" />

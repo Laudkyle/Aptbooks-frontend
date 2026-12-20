@@ -44,13 +44,11 @@ export default function AssetDetail() {
         subtitle={asset.code ? `Code: ${asset.code}` : 'Fixed asset'}
         actions={
           <div className="flex items-center gap-2">
-            <Button variant="ghost" onClick={() => nav(-1)}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
+            <Button leftIcon={ArrowLeft} variant="ghost" onClick={() => nav(-1)}>
               Back
             </Button>
             {asset.status === 'draft' ? (
-              <Button variant="danger" onClick={onDeleteDraft}>
-                <Trash2 className="mr-2 h-4 w-4" />
+              <Button leftIcon={Trash2} variant="danger" onClick={onDeleteDraft}>
                 Delete draft
               </Button>
             ) : null}
@@ -99,26 +97,26 @@ export default function AssetDetail() {
         <ContentCard>
           <div className="text-sm font-semibold mb-2">Actions</div>
           <div className="grid grid-cols-1 gap-2">
-            <Button onClick={() => nav(ROUTES.assetsAssetAcquire(id))}>
-              Acquire <ArrowRight className="ml-2 h-4 w-4" />
+            <Button rightIcon={ArrowRight} onClick={() => nav(ROUTES.assetsAssetAcquire(id))}>
+              Acquire
             </Button>
-            <Button onClick={() => nav(ROUTES.assetsAssetTransfer(id))} variant="secondary">
-              Transfer <ArrowRight className="ml-2 h-4 w-4" />
+            <Button rightIcon={ArrowRight} onClick={() => nav(ROUTES.assetsAssetTransfer(id))} variant="secondary">
+              Transfer
             </Button>
-            <Button onClick={() => nav(ROUTES.assetsAssetRevalue(id))} variant="secondary">
-              Revalue <ArrowRight className="ml-2 h-4 w-4" />
+            <Button rightIcon={ArrowRight} onClick={() => nav(ROUTES.assetsAssetRevalue(id))} variant="secondary">
+              Revalue
             </Button>
-            <Button onClick={() => nav(ROUTES.assetsAssetImpair(id))} variant="secondary">
-              Impair <ArrowRight className="ml-2 h-4 w-4" />
+            <Button rightIcon={ArrowRight} onClick={() => nav(ROUTES.assetsAssetImpair(id))} variant="secondary">
+              Impair
             </Button>
-            <Button onClick={() => nav(ROUTES.assetsAssetDispose(id))} variant="secondary">
-              Dispose <ArrowRight className="ml-2 h-4 w-4" />
+            <Button rightIcon={ArrowRight} onClick={() => nav(ROUTES.assetsAssetDispose(id))} variant="secondary">
+              Dispose
             </Button>
 
             <div className="border-t my-2" />
 
-            <Button onClick={() => nav(ROUTES.assetsAssetDeprScheduleNew(id))} variant="secondary">
-              New depreciation schedule <ArrowRight className="ml-2 h-4 w-4" />
+            <Button rightIcon={ArrowRight} onClick={() => nav(ROUTES.assetsAssetDeprScheduleNew(id))} variant="secondary">
+              New depreciation schedule
             </Button>
           </div>
         </ContentCard>

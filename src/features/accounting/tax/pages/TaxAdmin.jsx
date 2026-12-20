@@ -10,7 +10,7 @@ import {
   Settings2,
   ShieldCheck,
   WalletCards,
-  RefreshCw,
+  RefreshCw, Save,
 } from "lucide-react";
 
 import { useApi } from "../../../../shared/hooks/useApi.js";
@@ -927,7 +927,7 @@ export default function TaxAdmin() {
               </label>
             </div>
             <div className="flex items-end">
-              <Button
+              <Button leftIcon={Save}
                 onClick={() => saveSettings.mutate()}
                 loading={saveSettings.isPending}
               >
@@ -1016,7 +1016,7 @@ export default function TaxAdmin() {
                   header: 'Action',
                   accessorKey: 'action',
                   render: (row) => (
-                    <Button
+                    <Button iconOnly
                       size="sm"
                       variant={row.is_installed || row.isInstalled ? 'outline' : 'primary'}
                       leftIcon={DownloadCloud}

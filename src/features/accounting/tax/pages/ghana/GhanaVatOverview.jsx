@@ -68,7 +68,7 @@ export default function GhanaVatOverview() {
     <GhanaComplianceShell
       title="Ghana VAT"
       subtitle="Monitor VAT exposure, registration readiness, recoverable input tax and imported-services obligations from one workspace."
-      actions={<Button variant="outline" onClick={() => { vatQuery.refetch(); monitorQuery.refetch(); importedSummaryQuery.refetch(); }}><RefreshCw className="mr-2 h-4 w-4" />Refresh</Button>}
+      actions={<Button leftIcon={RefreshCw} variant="outline" onClick={() => { vatQuery.refetch(); monitorQuery.refetch(); importedSummaryQuery.refetch(); }}>Refresh</Button>}
     >
       <GhanaVatNav />
 

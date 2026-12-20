@@ -20,6 +20,7 @@ import {
 import { useToast } from "../../../../shared/components/ui/Toast.jsx";
 import { Modal } from "../../../../shared/components/ui/Modal.jsx";
 import { uiStore } from "../../../../app/store/ui.store.js";
+import { Plus, Pencil, Trash2, X, Save, UserPlus, Settings2, Globe, RefreshCw, RotateCcw, Send, Layers, FileText, GitBranch, UserCheck, SlidersHorizontal, Palette, Mail, FileCheck, Workflow } from 'lucide-react';
 
 // ---------------------------------------------------------------------------
 // Root page
@@ -45,11 +46,11 @@ export default function SystemSettings() {
         value={tab}
         onChange={setTab}
         tabs={[
-          { value: "general",   label: "General Preferences"        },
-          { value: "appearance", label: "Appearance"                  },
-          { value: "email",     label: "Email Settings"             },
-          { value: "approvals", label: "Approvals & Document Types" },
-          { value: "workflow",  label: "Workflow Rules"             },
+          { value: "general",   label: "General Preferences", icon: SlidersHorizontal        },
+          { value: "appearance", label: "Appearance", icon: Palette                  },
+          { value: "email",     label: "Email Settings", icon: Mail             },
+          { value: "approvals", label: "Approvals & Document Types", icon: FileCheck },
+          { value: "workflow",  label: "Workflow Rules", icon: Workflow             },
         ]}
       />
 
@@ -115,7 +116,7 @@ function WorkflowRulesTab({ settingsApi, documentsApi, qc, toast }) {
       <ContentCard
         title="Workflow Rules"
         subtitle="Define per-organisation approval behaviour, scoped by document type and entity type"
-        actions={<Button onClick={() => setShowCreateModal(true)}>+ Add Rule</Button>}
+        actions={<Button leftIcon={Plus} onClick={() => setShowCreateModal(true)}>Add Rule</Button>}
       >
         <div className="space-y-4">
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex gap-3">
@@ -174,8 +175,8 @@ function WorkflowRulesTab({ settingsApi, documentsApi, qc, toast }) {
                       </TD>
                       <TD className="text-right">
                         <div className="flex items-center justify-end gap-2">
-                          <Button size="sm" variant="secondary" onClick={() => setEditingRule(rule)}>Edit</Button>
-                          <Button size="sm" variant="danger"    onClick={() => setDeletingRule(rule)}>Delete</Button>
+                          <Button iconOnly leftIcon={Pencil} size="sm" variant="secondary" onClick={() => setEditingRule(rule)}>Edit</Button>
+                          <Button iconOnly leftIcon={Trash2} size="sm" variant="danger"    onClick={() => setDeletingRule(rule)}>Delete</Button>
                         </div>
                       </TD>
                     </tr>
@@ -221,8 +222,8 @@ function WorkflowRulesTab({ settingsApi, documentsApi, qc, toast }) {
               This cannot be undone.
             </p>
             <div className="flex justify-end gap-3 pt-2 border-t">
-              <Button variant="secondary" onClick={() => setDeletingRule(null)}>Cancel</Button>
-              <Button variant="danger" onClick={() => deleteRule.mutate(deletingRule.id)} disabled={deleteRule.isLoading}>
+              <Button leftIcon={X} variant="secondary" onClick={() => setDeletingRule(null)}>Cancel</Button>
+              <Button leftIcon={Trash2} variant="danger" onClick={() => deleteRule.mutate(deletingRule.id)} disabled={deleteRule.isLoading}>
                 {deleteRule.isLoading ? "Deleting..." : "Delete Rule"}
               </Button>
             </div>
@@ -394,8 +395,8 @@ function WorkflowRuleModal({ mode, rule, docTypes, entityTypes, onClose, setting
         </div>
 
         <div className="flex justify-end gap-3 pt-2 border-t">
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button onClick={() => save.mutate()} disabled={save.isLoading}>
+          <Button leftIcon={X} variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button leftIcon={(mode === "edit") ? Save : Plus} onClick={() => save.mutate()} disabled={save.isLoading}>
             {save.isLoading ? "Saving..." : mode === "edit" ? "Save Changes" : "Create Rule"}
           </Button>
         </div>
@@ -549,19 +550,18 @@ function ApprovalsTab({ documentsApi, qc, toast }) {
     <div className="space-y-6">
       <div className="flex gap-1 bg-slate-100 p-1 rounded-lg w-fit">
         {[
-          { value: "levels",    label: "Approval Levels"  },
-          { value: "types",     label: "Document Types"   },
-          { value: "ladder",    label: "Approval Ladders" },
-          { value: "approvers", label: "Approvers"        },
+          { value: "levels",    label: "Approval Levels",  icon: Layers    },
+          { value: "types",     label: "Document Types",   icon: FileText  },
+          { value: "ladder",    label: "Approval Ladders", icon: GitBranch },
+          { value: "approvers", label: "Approvers",        icon: UserCheck },
         ].map((t) => (
           <button
             key={t.value}
             onClick={() => setSubTab(t.value)}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+            className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md text-sm font-medium transition-all ${
               subTab === t.value ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
             }`}
-          >
-            {t.label}
+          ><t.icon className="h-4 w-4 shrink-0" aria-hidden="true" />{t.label}
           </button>
         ))}
       </div>
@@ -586,7 +586,7 @@ function ApprovalLevelsPanel({ documentsApi, qc, toast, showModal, setShowModal 
       <ContentCard
         title="Approval Levels"
         subtitle="Define the sequential approval tiers used in your organisation's document workflow"
-        actions={<Button onClick={() => setShowModal(true)}>+ Add Level</Button>}
+        actions={<Button leftIcon={Plus} onClick={() => setShowModal(true)}>Add Level</Button>}
       >
         <div className="space-y-4">
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex gap-3">
@@ -666,7 +666,7 @@ function ApproverLevelRow({ level, documentsApi, onEdit }) {
         )}
       </TD>
       <TD className="text-right">
-        <Button size="sm" variant="secondary" onClick={onEdit}>Assign</Button>
+        <Button iconOnly leftIcon={UserPlus} size="sm" variant="secondary" onClick={onEdit}>Assign</Button>
       </TD>
     </tr>
   );
@@ -783,8 +783,8 @@ function AssignApproversModal({ level, onClose, documentsApi, qc, toast }) {
             {selectedIds.length === 0 ? "Open level — no restriction on approver" : `${selectedIds.length} user${selectedIds.length > 1 ? "s" : ""} assigned`}
           </p>
           <div className="flex gap-3">
-            <Button variant="secondary" onClick={onClose}>Cancel</Button>
-            <Button onClick={() => save.mutate()} disabled={save.isLoading || isLoading}>
+            <Button leftIcon={X} variant="secondary" onClick={onClose}>Cancel</Button>
+            <Button leftIcon={Save} onClick={() => save.mutate()} disabled={save.isLoading || isLoading}>
               {save.isLoading ? "Saving..." : "Save Approvers"}
             </Button>
           </div>
@@ -855,8 +855,8 @@ function CreateApprovalLevelModal({ onClose, documentsApi, qc, toast, existingLe
           <span className="text-xs text-slate-500">(inactive levels are excluded from new document ladders)</span>
         </label>
         <div className="flex justify-end gap-3 pt-2 border-t">
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button onClick={() => save.mutate()} disabled={save.isLoading}>{save.isLoading ? "Saving..." : "Create Level"}</Button>
+          <Button leftIcon={X} variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button leftIcon={Plus} onClick={() => save.mutate()} disabled={save.isLoading}>{save.isLoading ? "Saving..." : "Create Level"}</Button>
         </div>
       </div>
     </Modal>
@@ -869,7 +869,7 @@ function DocumentTypesPanel({ documentsApi, qc, toast, showModal, setShowModal }
 
   return (
     <>
-      <ContentCard title="Document Types" subtitle="Categorise documents that flow through your approval workflow" actions={<Button onClick={() => setShowModal(true)}>+ Add Type</Button>}>
+      <ContentCard title="Document Types" subtitle="Categorise documents that flow through your approval workflow" actions={<Button leftIcon={Plus} onClick={() => setShowModal(true)}>Add Type</Button>}>
         <div className="space-y-4">
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex gap-3">
             <svg className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
@@ -952,8 +952,8 @@ function CreateDocumentTypeModal({ onClose, documentsApi, qc, toast }) {
           <span className="text-sm font-medium text-slate-700">Active</span>
         </label>
         <div className="flex justify-end gap-3 pt-2 border-t">
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button onClick={() => save.mutate()} disabled={save.isLoading}>{save.isLoading ? "Saving..." : "Create Type"}</Button>
+          <Button leftIcon={X} variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button leftIcon={Plus} onClick={() => save.mutate()} disabled={save.isLoading}>{save.isLoading ? "Saving..." : "Create Type"}</Button>
         </div>
       </div>
     </Modal>
@@ -1000,7 +1000,7 @@ function ApprovalLadderPanel({ documentsApi, qc, toast, editingTypeId, setEditin
                     <p className="mt-1 text-sm text-brand-800">{formatChainSummary(globalLevels)}</p>
                     <p className="mt-2 text-xs text-brand-700">Used for all document types unless a document-specific ladder is configured.</p>
                   </div>
-                  <Button onClick={() => setShowGlobalModal(true)}>Configure Global</Button>
+                  <Button leftIcon={Settings2} onClick={() => setShowGlobalModal(true)}>Configure Global</Button>
                 </div>
 
                 {types.length === 0 ? <EmptyState message="No document types found. Create document types first, then come back here to assign overrides." /> : (
@@ -1030,7 +1030,7 @@ function ApprovalLadderPanel({ documentsApi, qc, toast, editingTypeId, setEditin
                                   </div>
                                 )}
                               </TD>
-                              <TD className="text-right"><Button onClick={() => setEditingTypeId(docType.id)}>Configure Override</Button></TD>
+                              <TD className="text-right"><Button iconOnly leftIcon={Settings2} onClick={() => setEditingTypeId(docType.id)}>Configure Override</Button></TD>
                             </tr>
                           );
                         })}
@@ -1104,7 +1104,7 @@ function GlobalLadderModal({ allLevels, currentLevels, onClose, documentsApi, qc
         </div>
         <div className="flex justify-between items-center pt-2 border-t">
           <p className="text-xs text-slate-500">{selectedLevels.length === 0 ? "No levels selected — documents without overrides will skip approval." : `${selectedLevels.length} level${selectedLevels.length > 1 ? "s" : ""} in global chain`}</p>
-          <div className="flex gap-3"><Button variant="secondary" onClick={onClose}>Cancel</Button><Button onClick={() => save.mutate()} disabled={save.isLoading}>{save.isLoading ? "Saving..." : "Save Global Ladder"}</Button></div>
+          <div className="flex gap-3"><Button leftIcon={X} variant="secondary" onClick={onClose}>Cancel</Button><Button leftIcon={Save} onClick={() => save.mutate()} disabled={save.isLoading}>{save.isLoading ? "Saving..." : "Save Global Ladder"}</Button></div>
         </div>
       </div>
     </Modal>
@@ -1193,7 +1193,7 @@ function EditLadderModal({ docType, allLevels, onClose, documentsApi, qc, toast,
 
         <div className="flex justify-between items-center pt-2 border-t">
           <p className="text-xs text-slate-500">{selectedLevels.length === 0 ? "No override selected — saving will make this type inherit the global chain." : `${selectedLevels.length} level${selectedLevels.length > 1 ? "s" : ""} in override chain`}</p>
-          <div className="flex gap-3"><Button variant="secondary" onClick={onClose}>Cancel</Button><Button variant="secondary" onClick={() => setSelectedIds([])} disabled={selectedIds.length === 0}>Use Global Instead</Button><Button onClick={() => save.mutate()} disabled={save.isLoading || ladderQ.isLoading}>{save.isLoading ? "Saving..." : "Save Ladder"}</Button></div>
+          <div className="flex gap-3"><Button leftIcon={X} variant="secondary" onClick={onClose}>Cancel</Button><Button leftIcon={Globe} variant="secondary" onClick={() => setSelectedIds([])} disabled={selectedIds.length === 0}>Use Global Instead</Button><Button leftIcon={Save} onClick={() => save.mutate()} disabled={save.isLoading || ladderQ.isLoading}>{save.isLoading ? "Saving..." : "Save Ladder"}</Button></div>
         </div>
       </div>
     </Modal>
@@ -1225,7 +1225,7 @@ function GeneralSettingsTab({ settingsApi, qc, toast }) {
                   <div className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-md text-sm font-medium text-slate-900">
                     {currentMethod === "WEIGHTED_AVERAGE" ? "Weighted Average" : "First In, First Out (FIFO)"}
                   </div>
-                  <Button variant="secondary" onClick={() => setEditModal({ type: "inventory", key: "inventoryCostMethod", currentValue: currentMethod })}>Change</Button>
+                  <Button leftIcon={Pencil} variant="secondary" onClick={() => setEditModal({ type: "inventory", key: "inventoryCostMethod", currentValue: currentMethod })}>Change</Button>
                 </div>
                 <p className="mt-2 text-xs text-slate-600">This determines how inventory costs are calculated across all products</p>
               </div>
@@ -1244,7 +1244,7 @@ function GeneralSettingsTab({ settingsApi, qc, toast }) {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <Input placeholder="Search settings..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="max-w-sm" />
-              <Button variant="secondary" onClick={() => qc.invalidateQueries({ queryKey: ["settings"] })} disabled={listQ.isLoading}>
+              <Button leftIcon={RefreshCw} variant="secondary" onClick={() => qc.invalidateQueries({ queryKey: ["settings"] })} disabled={listQ.isLoading}>
                 {listQ.isLoading ? "Refreshing..." : "Refresh"}
               </Button>
             </div>
@@ -1259,7 +1259,7 @@ function GeneralSettingsTab({ settingsApi, qc, toast }) {
                       <tr key={s.key} className="hover:bg-slate-50">
                         <TD className="font-medium text-slate-900">{formatSettingName(s.key)}</TD>
                         <TD className="text-slate-600 text-sm">{formatSettingValue(s)}</TD>
-                        <TD className="text-right"><Button size="sm" variant="ghost" onClick={() => setEditModal({ type: "custom", key: s.key, currentValue: s.value_json })}>Edit</Button></TD>
+                        <TD className="text-right"><Button iconOnly leftIcon={Pencil} size="sm" variant="ghost" onClick={() => setEditModal({ type: "custom", key: s.key, currentValue: s.value_json })}>Edit</Button></TD>
                       </tr>
                     ))}
                     {filteredSettings.length === 0 && (
@@ -1335,8 +1335,8 @@ function EditSettingModal({ modal, onClose, settingsApi, qc, toast }) {
           </div>
         )}
         <div className="flex justify-end gap-3 pt-4 border-t">
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button onClick={handleSave} disabled={save.isLoading || modal.type === "custom"}>{save.isLoading ? "Saving..." : "Save Changes"}</Button>
+          <Button leftIcon={X} variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button leftIcon={Save} onClick={handleSave} disabled={save.isLoading || modal.type === "custom"}>{save.isLoading ? "Saving..." : "Save Changes"}</Button>
         </div>
       </div>
     </Modal>
@@ -1511,7 +1511,7 @@ function EmailSettingsTab({ notifApi, qc, toast }) {
       <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
         <h3 className="text-lg font-semibold text-red-900 mb-2">Failed to Load Settings</h3>
         <p className="text-sm text-red-700 mb-4">{q.error?.message || "An error occurred"}</p>
-        <Button variant="secondary" onClick={() => qc.invalidateQueries({ queryKey: ["smtp"] })}>Try Again</Button>
+        <Button leftIcon={RotateCcw} variant="secondary" onClick={() => qc.invalidateQueries({ queryKey: ["smtp"] })}>Try Again</Button>
       </div>
     </ContentCard>
   );
@@ -1522,8 +1522,8 @@ function EmailSettingsTab({ notifApi, qc, toast }) {
         actions={
           <div className="flex items-center gap-3">
             {hasUnsavedChanges && <span className="text-sm text-amber-600 font-medium">Unsaved changes</span>}
-            <Button variant="secondary" onClick={() => qc.invalidateQueries({ queryKey: ["smtp"] })} disabled={q.isLoading}>Refresh</Button>
-            <Button onClick={() => save.mutate()} disabled={save.isLoading || !hasUnsavedChanges}>{save.isLoading ? "Saving..." : "Save Settings"}</Button>
+            <Button leftIcon={RefreshCw} variant="secondary" onClick={() => qc.invalidateQueries({ queryKey: ["smtp"] })} disabled={q.isLoading}>Refresh</Button>
+            <Button leftIcon={Save} onClick={() => save.mutate()} disabled={save.isLoading || !hasUnsavedChanges}>{save.isLoading ? "Saving..." : "Save Settings"}</Button>
           </div>
         }
       >
@@ -1579,7 +1579,7 @@ function EmailSettingsTab({ notifApi, qc, toast }) {
             <div className="flex-1 max-w-md">
               <Input label="Test Recipient Email" type="email" value={testEmail} onChange={(e) => setTestEmail(e.target.value)} placeholder="recipient@example.com" />
             </div>
-            <Button variant="secondary" onClick={() => test.mutate(testEmail)} disabled={!testEmail || test.isLoading}>
+            <Button leftIcon={Send} variant="secondary" onClick={() => test.mutate(testEmail)} disabled={!testEmail || test.isLoading}>
               {test.isLoading ? "Testing..." : "Send Test"}
             </Button>
           </div>
@@ -1612,7 +1612,7 @@ function ErrorBanner({ message, onRetry }) {
   return (
     <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-center justify-between">
       <p className="text-sm text-red-800">{message}</p>
-      {onRetry && <Button size="sm" variant="secondary" onClick={onRetry}>Retry</Button>}
+      {onRetry && <Button leftIcon={RotateCcw} size="sm" variant="secondary" onClick={onRetry}>Retry</Button>}
     </div>
   );
 }

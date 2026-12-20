@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Shield, Plus, Zap, AlertCircle, CheckCircle2, Calendar, Users } from 'lucide-react';
+import { Shield, Plus, Zap, AlertCircle, CheckCircle2, Calendar, Users, RotateCcw, Settings2, X } from 'lucide-react';
 import { useApi } from '../../../../shared/hooks/useApi.js';
 import { makeRolesApi } from '../api/roles.api.js';
 import { PageHeader } from '../../../../shared/components/layout/PageHeader.jsx';
@@ -215,7 +215,7 @@ const toast = useToast();
             <AlertCircle className="h-12 w-12 text-red-500" />
             <div className="text-sm font-medium text-slate-900">Failed to load roles</div>
             <div className="text-sm text-slate-500">{error?.message ?? 'An error occurred'}</div>
-            <Button variant="outline" onClick={() => window.location.reload()} className="mt-2">
+            <Button leftIcon={RotateCcw} variant="outline" onClick={() => window.location.reload()} className="mt-2">
               Retry
             </Button>
           </div>
@@ -365,7 +365,7 @@ const toast = useToast();
                   </TD>
                   <TD>
                     <Link to={ROUTES.adminRoleDetail(role.id)}>
-                      <Button 
+                      <Button iconOnly leftIcon={Settings2} 
                         variant="ghost" 
                         size="sm"
                         aria-label={`Manage ${role.name}`}
@@ -388,7 +388,7 @@ const toast = useToast();
         onClose={handleCloseCreateModal}
         footer={
           <div className="flex justify-end gap-3">
-            <Button 
+            <Button leftIcon={X} 
               variant="outline" 
               onClick={handleCloseCreateModal}
               disabled={createMutation.isPending}

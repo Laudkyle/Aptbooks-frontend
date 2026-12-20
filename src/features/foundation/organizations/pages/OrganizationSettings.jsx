@@ -133,8 +133,7 @@ export default function OrganizationSettings() {
         subtitle="Manage your organization profile, contact details, address, and brand identity."
         icon={Building2}
         actions={
-          <Button onClick={() => update.mutate()} disabled={update.isPending || q.isLoading}>
-            <Save className="mr-2 h-4 w-4" />
+          <Button leftIcon={Save} onClick={() => update.mutate()} disabled={update.isPending || q.isLoading}>
             Save changes
           </Button>
         }

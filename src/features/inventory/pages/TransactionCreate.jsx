@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Plus, Save, Trash2 } from 'lucide-react';
+import { ArrowLeft, Plus, Save, Trash2, X } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeInventoryApi } from '../api/inventory.api.js';
@@ -114,12 +114,10 @@ export default function TransactionCreate() {
         subtitle="Create a draft inventory transaction."
         actions={
           <div className="flex items-center gap-2">
-            <Button variant="ghost" onClick={() => nav(-1)}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
+            <Button leftIcon={ArrowLeft} variant="ghost" onClick={() => nav(-1)}>
               Back
             </Button>
-            <Button onClick={onSubmit} disabled={saving}>
-              <Save className="mr-2 h-4 w-4" />
+            <Button leftIcon={Save} onClick={onSubmit} disabled={saving}>
               Create
             </Button>
           </div>
@@ -167,8 +165,7 @@ export default function TransactionCreate() {
 
           <div className="flex items-center justify-between">
             <div className="text-sm font-semibold">Lines</div>
-            <Button type="button" variant="secondary" onClick={addLine}>
-              <Plus className="mr-2 h-4 w-4" />
+            <Button leftIcon={Plus} type="button" variant="secondary" onClick={addLine}>
               Add line
             </Button>
           </div>
@@ -224,8 +221,7 @@ export default function TransactionCreate() {
 
                 {requiresDirection() ? (
                   <div className="mt-2 flex justify-end">
-                    <Button type="button" variant="ghost" onClick={() => removeLine(idx)} disabled={form.lines.length === 1}>
-                      <Trash2 className="mr-2 h-4 w-4" />
+                    <Button leftIcon={Trash2} type="button" variant="ghost" onClick={() => removeLine(idx)} disabled={form.lines.length === 1}>
                       Remove line
                     </Button>
                   </div>
@@ -235,8 +231,8 @@ export default function TransactionCreate() {
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="ghost" onClick={() => nav(-1)}>Cancel</Button>
-            <Button type="submit" disabled={saving}>Create transaction</Button>
+            <Button leftIcon={X} type="button" variant="ghost" onClick={() => nav(-1)}>Cancel</Button>
+            <Button leftIcon={Plus} type="submit" disabled={saving}>Create transaction</Button>
           </div>
         </form>
       </ContentCard>

@@ -8,6 +8,7 @@ import { useAuth } from '../../../shared/hooks/useAuth.js';
 import { CurrencySelect } from '../../../shared/components/forms/CurrencySelect.jsx';
 import { normalizeError } from '../../../shared/api/errors.js';
 import { ROUTES } from '../../../app/constants/routes.js';
+import { Plus } from 'lucide-react';
 
 export default function Register() {
   const { register } = useAuth();
@@ -63,7 +64,7 @@ export default function Register() {
 
         {error ? <div className="text-sm text-red-600">{error.message}</div> : null}
 
-        <Button className="w-full" type="submit" disabled={loading || !canSubmit}>
+        <Button leftIcon={Plus} className="w-full" type="submit" disabled={loading || !canSubmit}>
           {loading ? 'Creating…' : 'Create organization'}
         </Button>
 

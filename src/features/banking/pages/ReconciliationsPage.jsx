@@ -18,6 +18,7 @@ import { Pagination } from '../../../shared/components/ui/Pagination.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { RefreshCw, Play, ArrowUpRight, X, LockOpen } from 'lucide-react';
 
 function normalizeRows(data) {
   return Array.isArray(data?.data) ? data.data : Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : data?.rows ?? [];
@@ -115,10 +116,10 @@ export default function ReconciliationsPage() {
         subtitle="Run and manage bank reconciliations per period."
         actions={
           <div className="flex items-center gap-2">
-            <Button variant="secondary" onClick={() => recsQuery.refetch()}>
+            <Button leftIcon={RefreshCw} variant="secondary" onClick={() => recsQuery.refetch()}>
               Refresh
             </Button>
-            <Button onClick={() => setRunOpen(true)}>Run reconciliation</Button>
+            <Button leftIcon={Play} onClick={() => setRunOpen(true)}>Run reconciliation</Button>
           </div>
         }
       />
@@ -199,13 +200,13 @@ export default function ReconciliationsPage() {
                     key: 'act',
                     render: (r) => (
                       <div className="flex items-center gap-2">
-                        <Button size="sm" variant="secondary" onClick={() => nav(ROUTES.bankingReconciliationDetail(r.id))}>
+                        <Button iconOnly leftIcon={ArrowUpRight} size="sm" variant="secondary" onClick={() => nav(ROUTES.bankingReconciliationDetail(r.id))}>
                           Open
                         </Button>
-                        <Button size="sm" disabled={closeMutation.isLoading} onClick={() => closeMutation.mutate(r.id)}>
+                        <Button iconOnly leftIcon={X} size="sm" disabled={closeMutation.isLoading} onClick={() => closeMutation.mutate(r.id)}>
                           Close
                         </Button>
-                        <Button size="sm" variant="secondary" disabled={unlockMutation.isLoading} onClick={() => unlockMutation.mutate(r.id)}>
+                        <Button iconOnly leftIcon={LockOpen} size="sm" variant="secondary" disabled={unlockMutation.isLoading} onClick={() => unlockMutation.mutate(r.id)}>
                           Unlock
                         </Button>
                       </div>
@@ -234,10 +235,10 @@ export default function ReconciliationsPage() {
         onClose={() => (runMutation.isLoading ? null : setRunOpen(false))}
         footer={
           <div className="flex items-center justify-end gap-2">
-            <Button variant="secondary" onClick={() => setRunOpen(false)} disabled={runMutation.isLoading}>
+            <Button leftIcon={X} variant="secondary" onClick={() => setRunOpen(false)} disabled={runMutation.isLoading}>
               Cancel
             </Button>
-            <Button
+            <Button leftIcon={Play}
               onClick={() => runMutation.mutate({ bankAccountId: runForm.bankAccountId, periodId: runForm.periodId })}
               disabled={runMutation.isLoading || !runForm.bankAccountId || !runForm.periodId}
             >

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Landmark, Plus, XCircle } from 'lucide-react';
+import { Landmark, Plus, XCircle, X, BadgeCheck } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { qk } from '../../../shared/query/keys.js';
@@ -103,7 +103,7 @@ export default function PaymentPlans() {
         header: '',
         render: (r) => (
           <div className="flex justify-end">
-            <Button size="sm" variant="outline" leftIcon={XCircle} disabled={(r.status ?? 'active') !== 'active'} loading={cancelPlan.isPending} onClick={() => cancelPlan.mutate(r.id)}>Cancel</Button>
+            <Button iconOnly size="sm" variant="outline" leftIcon={XCircle} disabled={(r.status ?? 'active') !== 'active'} loading={cancelPlan.isPending} onClick={() => cancelPlan.mutate(r.id)}>Cancel</Button>
           </div>
         )
       }
@@ -155,7 +155,7 @@ export default function PaymentPlans() {
         open={modal === 'new'}
         onClose={() => setModal(null)}
         title="Create payment plan"
-        footer={<div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button loading={createPlan.isPending} onClick={submitCreate} disabled={!draft.entityValue || !draft.startDate || !draft.totalAmount || !draft.installmentCount}>Create plan</Button></div>}
+        footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button leftIcon={Plus} loading={createPlan.isPending} onClick={submitCreate} disabled={!draft.entityValue || !draft.startDate || !draft.totalAmount || !draft.installmentCount}>Create plan</Button></div>}
       >
         <div className="grid gap-4 md:grid-cols-2">
           <ArEntitySelectFields
@@ -212,7 +212,7 @@ export default function PaymentPlans() {
               <Input label="Settlement reference" value={markPaidForm.settlementRef} onChange={(e) => setMarkPaidForm((s) => ({ ...s, settlementRef: e.target.value }))} placeholder="Bank ref / receipt ref" />
             </div>
             <div className="mt-4 flex justify-end">
-              <Button loading={markPaid.isPending} onClick={() => {
+              <Button leftIcon={BadgeCheck} loading={markPaid.isPending} onClick={() => {
                 if (!selectedId || !markPaidForm.installmentId) return toast.error('Select an installment');
                 markPaid.mutate({ id: selectedId, installmentId: markPaidForm.installmentId, body: { settlement_ref: markPaidForm.settlementRef.trim() || null } });
               }}>Mark paid</Button>

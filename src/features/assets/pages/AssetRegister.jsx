@@ -31,8 +31,7 @@ export default function AssetRegister() {
         title="Fixed Asset Register"
         subtitle="Create and manage fixed assets."
         actions={
-          <Button onClick={() => nav(ROUTES.assetsRegisterNew)}>
-            <Plus className="mr-2 h-4 w-4" />
+          <Button leftIcon={Plus} onClick={() => nav(ROUTES.assetsRegisterNew)}>
             Register asset
           </Button>
         }
@@ -51,8 +50,8 @@ export default function AssetRegister() {
               header: '',
               accessorKey: 'id',
               cell: ({ row }) => (
-                <Button variant="ghost" onClick={() => nav(ROUTES.assetsAssetDetail(row.original.id))}>
-                  Open <ArrowRight className="ml-2 h-4 w-4" />
+                <Button iconOnly rightIcon={ArrowRight} variant="ghost" onClick={() => nav(ROUTES.assetsAssetDetail(row.original.id))}>
+                  Open
                 </Button>
               )
             }

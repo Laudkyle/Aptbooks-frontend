@@ -10,7 +10,7 @@ import {
   CheckCircle2,
   AlertCircle,
   FolderKanban,
-  BarChart3,
+  BarChart3, ArrowUpRight, X, Save,
 } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
@@ -382,7 +382,7 @@ export default function IFRS15RevenuePage() {
                     </td>
                     <td className="py-3 text-right">
                       <Link to={ROUTES.complianceIFRS15ContractDetail(contract.id)}>
-                        <Button size="sm">Open</Button>
+                        <Button iconOnly leftIcon={ArrowUpRight} size="sm">Open</Button>
                       </Link>
                     </td>
                   </tr>
@@ -399,8 +399,8 @@ export default function IFRS15RevenuePage() {
         onClose={() => setCreateOpen(false)}
         footer={
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setCreateOpen(false)}>Cancel</Button>
-            <Button
+            <Button leftIcon={X} variant="ghost" onClick={() => setCreateOpen(false)}>Cancel</Button>
+            <Button leftIcon={Plus}
               loading={createMutation.isPending}
               onClick={() => {
                 if (!validateContract()) return;
@@ -443,8 +443,8 @@ export default function IFRS15RevenuePage() {
         onClose={() => setSettingsOpen(false)}
         footer={
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setSettingsOpen(false)}>Cancel</Button>
-            <Button loading={settingsMutation.isPending} onClick={() => settingsMutation.mutate()}>
+            <Button leftIcon={X} variant="ghost" onClick={() => setSettingsOpen(false)}>Cancel</Button>
+            <Button leftIcon={Save} loading={settingsMutation.isPending} onClick={() => settingsMutation.mutate()}>
               Save settings
             </Button>
           </div>

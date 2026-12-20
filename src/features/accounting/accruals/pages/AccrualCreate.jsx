@@ -14,6 +14,7 @@ import { Button } from '../../../../shared/components/ui/Button.jsx';
 import { Table, THead, TBody, TH, TD } from '../../../../shared/components/ui/Table.jsx';
 import { useToast } from '../../../../shared/components/ui/Toast.jsx';
 import { ROUTES } from '../../../../app/constants/routes.js';
+import { Plus, Trash2, X } from 'lucide-react';
 
 
 export default function AccrualCreate() {
@@ -257,7 +258,7 @@ export default function AccrualCreate() {
         </ContentCard>
       )}
 
-      <ContentCard title="Lines" actions={<Button variant="secondary" onClick={addLine}>Add line</Button>}>
+      <ContentCard title="Lines" actions={<Button leftIcon={Plus} variant="secondary" onClick={addLine}>Add line</Button>}>
         <Table>
           <THead>
             <tr>
@@ -302,7 +303,7 @@ export default function AccrualCreate() {
                   />
                 </TD>
                 <TD className="text-right">
-                  <Button 
+                  <Button iconOnly leftIcon={Trash2} 
                     variant="ghost" 
                     size="sm" 
                     onClick={() => removeLine(idx)} 
@@ -317,10 +318,10 @@ export default function AccrualCreate() {
         </Table>
 
         <div className="mt-4 flex justify-end gap-2">
-          <Button variant="secondary" onClick={() => navigate(ROUTES.accountingAccruals)}>
+          <Button leftIcon={X} variant="secondary" onClick={() => navigate(ROUTES.accountingAccruals)}>
             Cancel
           </Button>
-          <Button
+          <Button leftIcon={Plus}
             onClick={() => create.mutate()}
             disabled={
               create.isLoading ||

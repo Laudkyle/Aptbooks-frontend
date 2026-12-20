@@ -26,7 +26,7 @@ export default function TransferCreate(){
  const addLine=()=> setForm(s=>({...s, lines:[...s.lines,{ itemId:'', quantity:'', notes:'' }]}));
  const removeLine=(idx)=> setForm(s=>({...s, lines:s.lines.filter((_,i)=>i!==idx)}));
  async function onSubmit(e){ e.preventDefault(); try{ await api.createTransfer({ ...form, memo: form.memo || null, reference: form.reference || null, lines: form.lines.map(l=>({ ...l, quantity:Number(l.quantity||0), notes:l.notes||null })) }); await qc.invalidateQueries({ queryKey:['inventory.transfers']}); toast.success('Transfer request created'); nav(-1);} catch(err){ toast.error(err?.response?.data?.message || 'Failed to create transfer request'); } }
- return <><PageHeader title="New Transfer Request" subtitle="Create an internal stock transfer between warehouses." actions={<div className='flex gap-2'><Button variant='ghost' onClick={()=>nav(-1)}><ArrowLeft className='mr-2 h-4 w-4' />Back</Button><Button onClick={onSubmit}><Save className='mr-2 h-4 w-4' />Create</Button></div>} />
+ return <><PageHeader title="New Transfer Request" subtitle="Create an internal stock transfer between warehouses." actions={<div className='flex gap-2'><Button leftIcon={ArrowLeft} variant='ghost' onClick={()=>nav(-1)}>Back</Button><Button leftIcon={Save} onClick={onSubmit}>Create</Button></div>} />
  <div className='grid grid-cols-1 gap-4'><ContentCard><form className='grid grid-cols-1 gap-4 md:grid-cols-2' onSubmit={onSubmit}>
  <Select label='Open Period' value={form.periodId} onChange={(e)=>setForm(s=>({...s, periodId:e.target.value}))} options={[{value:'',label:'Select period'}, ...periodRows.map(p=>({value:p.id,label:`${p.code || p.name || p.period_code || p.id}`}))]} required />
  <Input label='Request Date' type='date' value={form.requestDate} onChange={(e)=>setForm(s=>({...s, requestDate:e.target.value}))} required />
@@ -35,12 +35,12 @@ export default function TransferCreate(){
  <Input label='Reference' value={form.reference} onChange={(e)=>setForm(s=>({...s, reference:e.target.value}))} />
  <Textarea className='md:col-span-2' label='Memo' value={form.memo} onChange={(e)=>setForm(s=>({...s, memo:e.target.value}))} />
  </form></ContentCard>
- <ContentCard><div className='mb-3 flex items-center justify-between'><div className='font-semibold text-sm'>Lines</div><Button variant='secondary' onClick={addLine}><Plus className='mr-2 h-4 w-4' />Add line</Button></div>
+ <ContentCard><div className='mb-3 flex items-center justify-between'><div className='font-semibold text-sm'>Lines</div><Button leftIcon={Plus} variant='secondary' onClick={addLine}>Add line</Button></div>
  <Table rows={form.lines.map((l,idx)=>({...l,_idx:idx}))} columns={[
   { header:'Item', accessorKey:'itemId', cell:({row})=><div className='min-w-64'><InventoryItemSelect value={row.original.itemId} onChange={(e)=>updateLine(row.original._idx,{ itemId:e.target.value })} /></div> },
   { header:'Quantity', accessorKey:'quantity', cell:({row})=><input className='w-32 rounded-xl border px-3 py-2 text-sm' type='number' min='0' step='0.000001' value={row.original.quantity} onChange={(e)=>updateLine(row.original._idx,{ quantity:e.target.value })} /> },
   { header:'Notes', accessorKey:'notes', cell:({row})=><input className='w-full rounded-xl border px-3 py-2 text-sm' value={row.original.notes} onChange={(e)=>updateLine(row.original._idx,{ notes:e.target.value })} /> },
-  { header:'', accessorKey:'_idx', cell:({row})=><Button variant='ghost' onClick={()=>removeLine(row.original._idx)} disabled={form.lines.length===1}><Trash2 className='h-4 w-4' /></Button> },
+  { header:'', accessorKey:'_idx', cell:({row})=><Button iconOnly tooltip="Delete" variant='ghost' onClick={()=>removeLine(row.original._idx)} disabled={form.lines.length===1}><Trash2 className='h-4 w-4' /></Button> },
  ]} />
  </ContentCard></div></>;
 }

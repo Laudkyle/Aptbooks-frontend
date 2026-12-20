@@ -7,6 +7,7 @@ import { useAuth } from '../../../shared/hooks/useAuth.js';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { normalizeError } from '../../../shared/api/errors.js';
 import { ROUTES } from '../../../app/constants/routes.js';
+import { Send } from 'lucide-react';
 
 export default function ForgotPassword() {
   const { forgotPassword } = useAuth();
@@ -36,7 +37,7 @@ export default function ForgotPassword() {
         }}
       >
         <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <Button className="w-full" type="submit" disabled={loading}>
+        <Button leftIcon={Send} className="w-full" type="submit" disabled={loading}>
           {loading ? 'Sending…' : 'Send reset instructions'}
         </Button>
 

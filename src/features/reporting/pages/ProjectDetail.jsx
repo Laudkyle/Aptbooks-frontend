@@ -32,7 +32,7 @@ import {
   Filter,
   Search,
   PauseCircle,
-  RotateCcw,
+  RotateCcw, Eraser, X, Power, CircleCheck,
 } from "lucide-react";
 
 import { useApi } from "../../../shared/hooks/useApi.js";
@@ -904,7 +904,7 @@ export default function ProjectDetail() {
         render: (row) => (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+              <Button iconOnly tooltip="More actions" variant="ghost" size="sm" className="h-8 w-8 p-0">
                 <MoreVertical className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -1061,7 +1061,7 @@ export default function ProjectDetail() {
         render: (row) => (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+              <Button iconOnly tooltip="More actions" variant="ghost" size="sm" className="h-8 w-8 p-0">
                 <MoreVertical className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -1174,7 +1174,7 @@ export default function ProjectDetail() {
               Failed to load project
             </div>
             <div className="text-slate-500">{projectError.message}</div>
-            <Button onClick={() => refetchProject()}>Retry</Button>
+            <Button leftIcon={RotateCcw} onClick={() => refetchProject()}>Retry</Button>
           </div>
         </ContentCard>
       </div>
@@ -1298,7 +1298,7 @@ export default function ProjectDetail() {
               <p className="text-sm text-slate-500 mb-4">
                 Create your first phase to organize project work
               </p>
-              <Button onClick={() => openModal("createPhase")} size="sm">
+              <Button leftIcon={Plus} onClick={() => openModal("createPhase")} size="sm">
                 Create Phase
               </Button>
             </div>
@@ -1713,9 +1713,9 @@ export default function ProjectDetail() {
                   onClick={() =>
                     setFilters({ status: "", search: "", priority: "" })
                   }
-                  className="text-xs text-blue-600 hover:text-blue-700"
+                  className="inline-flex items-center justify-center gap-1.5 text-xs text-blue-600 hover:text-blue-700"
                 >
-                  Clear all
+                  <Eraser className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> Clear all
                 </button>
               </div>
               <div className="grid gap-3 md:grid-cols-3">
@@ -1785,7 +1785,7 @@ export default function ProjectDetail() {
                   : "Create your first task to start tracking work"}
               </p>
               {!filters.status && !filters.search && !filters.priority && (
-                <Button onClick={() => openModal("createTask")} size="sm">
+                <Button leftIcon={Plus} onClick={() => openModal("createTask")} size="sm">
                   Create Task
                 </Button>
               )}
@@ -1951,7 +1951,7 @@ export default function ProjectDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() =>
               closeModal(modals.createPhase ? "createPhase" : "editPhase")
@@ -2199,7 +2199,7 @@ export default function ProjectDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() =>
               closeModal(modals.createTask ? "createTask" : "editTask")
@@ -2280,7 +2280,7 @@ export default function ProjectDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={closeActionModal}
             disabled={
@@ -2294,7 +2294,7 @@ export default function ProjectDetail() {
           >
             Cancel
           </Button>
-          <Button
+          <Button leftIcon={modals.archiveConfirm ? Archive : (modals.activateConfirm) ? Power : CircleCheck}
             onClick={() => {
               if (selectedPhase) {
                 if (modals.archiveConfirm) archivePhaseMutation.mutate();

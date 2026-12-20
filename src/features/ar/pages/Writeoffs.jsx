@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { BadgeDollarSign, Plus, Save, Trash2 } from 'lucide-react';
+import { BadgeDollarSign, Plus, Save, Trash2, X, FileX, Tags, Settings } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { qk } from '../../../shared/query/keys.js';
@@ -139,7 +139,7 @@ export default function Writeoffs() {
                   <DataTable columns={columns} rows={writeoffs} empty={{ title: 'No write-offs', description: 'Create a write-off to adjust AR balances.' }} />
                 </div>
               </ContentCard>
-            )
+            ), icon: FileX
           },
           {
             key: 'reasons',
@@ -177,7 +177,7 @@ export default function Writeoffs() {
                   )}
                 </div>
               </ContentCard>
-            )
+            ), icon: Tags
           },
           {
             key: 'settings',
@@ -209,7 +209,7 @@ export default function Writeoffs() {
                   />
                 </div>
               </ContentCard>
-            )
+            ), icon: Settings
           }
         ]}
       />
@@ -218,7 +218,7 @@ export default function Writeoffs() {
         open={modal === 'newWriteoff'}
         onClose={() => setModal(null)}
         title="New write-off"
-        footer={<div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button loading={createWriteoff.isPending} onClick={submitWriteoff} disabled={!writeoffForm.entityValue || !writeoffForm.amount}>Create write-off</Button></div>}
+        footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button leftIcon={Plus} loading={createWriteoff.isPending} onClick={submitWriteoff} disabled={!writeoffForm.entityValue || !writeoffForm.amount}>Create write-off</Button></div>}
       >
         <div className="grid gap-4 md:grid-cols-2">
           <ArEntitySelectFields
@@ -239,7 +239,7 @@ export default function Writeoffs() {
         open={modal === 'newReason'}
         onClose={() => setModal(null)}
         title="New reason code"
-        footer={<div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button loading={createReason.isPending} onClick={() => createReason.mutate({ ...reasonForm, code: reasonForm.code.trim(), description: reasonForm.description.trim() || null })} disabled={!reasonForm.code.trim()}>Create code</Button></div>}
+        footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button leftIcon={Plus} loading={createReason.isPending} onClick={() => createReason.mutate({ ...reasonForm, code: reasonForm.code.trim(), description: reasonForm.description.trim() || null })} disabled={!reasonForm.code.trim()}>Create code</Button></div>}
       >
         <div className="grid gap-4 md:grid-cols-2">
           <Input label="Code" value={reasonForm.code} onChange={(e) => setReasonForm((s) => ({ ...s, code: e.target.value }))} placeholder="BAD_DEBT" />

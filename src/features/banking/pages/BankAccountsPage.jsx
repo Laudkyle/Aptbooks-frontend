@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, CreditCard, ShieldCheck } from 'lucide-react';
+import { Building2, CreditCard, ShieldCheck, Plus, Pencil, X, Save } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeBankingApi } from '../api/banking.api.js';
@@ -76,7 +76,7 @@ export default function BankAccountsPage() {
           <h2 className="text-xl font-bold text-slate-950">Bank accounts</h2>
           <p className="mt-1 text-sm text-slate-500">GL-linked bank masters with native currency, operating limits and reconciliation policy.</p>
         </div>
-        <Button onClick={openCreate}>New bank account</Button>
+        <Button leftIcon={Plus} onClick={openCreate}>New bank account</Button>
       </div>
 
       <div className="grid gap-3 md:grid-cols-3">
@@ -98,7 +98,7 @@ export default function BankAccountsPage() {
                 <td className="text-right">{formatMoney(row.minimum_balance || '0', row.currency_code)}</td>
                 <td className="text-right">{formatMoney(row.reconciliation_tolerance || '0', row.currency_code)}</td>
                 <td><span className={row.is_active !== false ? 'text-emerald-700' : 'text-slate-400'}>{row.is_active !== false ? 'Active' : 'Inactive'}</span></td>
-                <td className="text-right"><Button size="sm" variant="secondary" onClick={() => openEdit(row)}>Edit</Button></td>
+                <td className="text-right"><Button iconOnly leftIcon={Pencil} size="sm" variant="secondary" onClick={() => openEdit(row)}>Edit</Button></td>
               </tr>
             ))}</tbody>
           </table>
@@ -109,7 +109,7 @@ export default function BankAccountsPage() {
         open={!!modal}
         title={modal?.id ? 'Edit bank account' : 'Create bank account'}
         onClose={() => !save.isPending && setModal(null)}
-        footer={<div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button onClick={() => save.mutate()} loading={save.isPending} disabled={!form.code || !form.name || !form.currencyCode || !form.glAccountId}>Save account</Button></div>}
+        footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button leftIcon={Save} onClick={() => save.mutate()} loading={save.isPending} disabled={!form.code || !form.name || !form.currencyCode || !form.glAccountId}>Save account</Button></div>}
       >
         <div className="grid gap-4 md:grid-cols-2">
           <Input label="Account code" value={form.code} onChange={(event) => setForm((state) => ({ ...state, code: event.target.value }))}/>

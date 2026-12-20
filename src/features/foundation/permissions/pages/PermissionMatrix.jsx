@@ -12,7 +12,7 @@ import {
   ChevronRight,
   FolderTree,
   Tag,
-  Layers
+  Layers, RotateCcw, Eraser, FilterX
 } from 'lucide-react';
 
 import { useApi } from '../../../../shared/hooks/useApi.js';
@@ -305,9 +305,9 @@ export default function PermissionMatrix() {
             <div className="text-sm text-slate-500">{error?.message ?? 'An error occurred'}</div>
             <button
               onClick={() => window.location.reload()}
-              className="mt-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 mt-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
             >
-              Retry
+              <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" /> Retry
             </button>
           </div>
         </ContentCard>
@@ -389,9 +389,9 @@ export default function PermissionMatrix() {
           {filter && (
             <button
               onClick={handleClearFilter}
-              className="text-sm text-slate-600 hover:text-slate-900 font-medium transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 text-sm text-slate-600 hover:text-slate-900 font-medium transition-colors"
             >
-              Clear
+              <Eraser className="h-4 w-4 shrink-0" aria-hidden="true" /> Clear
             </button>
           )}
         </div>
@@ -443,9 +443,9 @@ export default function PermissionMatrix() {
                 </div>
                 <button
                   onClick={handleClearFilter}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors"
                 >
-                  Clear Filter
+                  <FilterX className="h-4 w-4 shrink-0" aria-hidden="true" /> Clear Filter
                 </button>
               </>
             ) : (

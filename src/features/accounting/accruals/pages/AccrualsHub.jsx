@@ -13,6 +13,7 @@ import { Button } from '../../../../shared/components/ui/Button.jsx';
 import { Table, THead, TBody, TH, TD } from '../../../../shared/components/ui/Table.jsx';
 import { useToast } from '../../../../shared/components/ui/Toast.jsx';
 import { ROUTES } from '../../../../app/constants/routes.js';
+import { Plus, Play } from 'lucide-react';
 
 
 export default function AccrualsHub() {
@@ -76,9 +77,9 @@ export default function AccrualsHub() {
           </div>
           <button
             onClick={() => navigate(ROUTES.accountingAccrualNew)}
-            className="bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-md font-medium transition-colors shadow-sm"
+            className="inline-flex items-center justify-center gap-1.5 bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-md font-medium transition-colors shadow-sm"
           >
-            New Rule
+           <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />  New Rule
           </button>
         </div>
 
@@ -108,21 +109,21 @@ export default function AccrualsHub() {
                 </div>
 
                 <div className="flex flex-wrap gap-3">
-                  <Button 
+                  <Button leftIcon={Play} 
                     onClick={() => runDue.mutate()} 
                     disabled={!asOfDate || runDue.isLoading}
                     className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
                   >
                     {runDue.isLoading ? 'Running...' : 'Run Due'}
                   </Button>
-                  <Button 
+                  <Button leftIcon={Play} 
                     onClick={() => runReversals.mutate()} 
                     disabled={!periodId || runReversals.isLoading}
                     className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md font-medium disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
                   >
                     {runReversals.isLoading ? 'Running...' : 'Run Reversals'}
                   </Button>
-                  <Button 
+                  <Button leftIcon={Play} 
                     onClick={() => runPeriodEnd.mutate()} 
                     disabled={!periodId || runPeriodEnd.isLoading}
                     className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-md font-medium disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"

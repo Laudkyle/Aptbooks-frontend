@@ -23,7 +23,7 @@ function ActionButton({ action, onClick, size = 'sm' }) {
       onClick={() => onClick(action.key)}
       className={`${action.className}`}
     >
-      {Icon ? <Icon className="h-4 w-4 mr-2" /> : null}
+      {Icon ? <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /> : null}
       {action.label}
     </Button>
   );
@@ -58,8 +58,8 @@ export function TransactionWorkflowActionBar({ actions, onAction, documentType, 
       <div className="flex items-center gap-3 flex-wrap">
         <span className="text-sm font-medium text-gray-700">Actions:</span>
         {editHref ? (
-          <Button size="sm" variant="outline" onClick={() => navigate(editHref)}>
-            <Pencil className="h-4 w-4 mr-2" /> Edit draft
+          <Button leftIcon={Pencil} size="sm" variant="outline" onClick={() => navigate(editHref)}>
+            Edit draft
           </Button>
         ) : null}
         <ActionButton action={forwardAction} onClick={onAction} size="sm" />

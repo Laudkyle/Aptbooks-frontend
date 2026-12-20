@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, CalendarDays, CreditCard, Package, Percent, ReceiptText, RefreshCw, TrendingUp } from 'lucide-react';
+import { BarChart3, CalendarDays, CreditCard, Package, Percent, ReceiptText, RefreshCw, TrendingUp, Undo2, Tag, ShoppingCart } from 'lucide-react';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { makeCommerceApi } from '../api/commerce.api.js';
@@ -64,7 +64,7 @@ export default function CommerceReports() {
         <div className="grid gap-3 md:grid-cols-3"><Field label="From"><input type="date" className={inputClass} value={filters.from} onChange={(e) => setFilters((f) => ({ ...f, from: e.target.value }))} /></Field><Field label="To"><input type="date" className={inputClass} value={filters.to} onChange={(e) => setFilters((f) => ({ ...f, to: e.target.value }))} /></Field><Field label="Store"><select className={inputClass} value={filters.storeId} onChange={(e) => setFilters((f) => ({ ...f, storeId: e.target.value }))}><option value="">All stores</option>{stores.map((store) => <option key={store.id} value={store.id}>{store.code} — {store.name}</option>)}</select></Field></div>
       </Panel>
       <div className="grid gap-4 md:grid-cols-4"><Kpi title="Sales" value={money(kpiValue(dailyQ.data, ['netSales', 'totalSales']))} icon={TrendingUp} /><Kpi title="Payments" value={money(kpiValue(paymentsQ.data, ['confirmedAmount', 'amount']))} icon={CreditCard} /><Kpi title="Tax" value={money(kpiValue(taxQ.data, ['taxAmount']))} icon={Percent} /><Kpi title="Returns" value={money(kpiValue(returnsQ.data, ['amount']))} icon={RefreshCw} /></div>
-      <div className="flex flex-wrap gap-2">{[{ id: 'daily', label: 'Daily sales' }, { id: 'products', label: 'Products' }, { id: 'margin', label: 'Gross margin' }, { id: 'tax', label: 'Tax' }, { id: 'payments', label: 'Payments' }, { id: 'returns', label: 'Returns/refunds' }, { id: 'discounts', label: 'Discounts' }, { id: 'orders', label: 'E-commerce' }].map((tab) => <button key={tab.id} className={active === tab.id ? btnClass : softBtn} onClick={() => setActive(tab.id)}>{tab.label}</button>)}</div>
+      <div className="flex flex-wrap gap-2">{[{ id: 'daily', label: 'Daily sales', icon: CalendarDays }, { id: 'products', label: 'Products', icon: Package }, { id: 'margin', label: 'Gross margin', icon: TrendingUp }, { id: 'tax', label: 'Tax', icon: Percent }, { id: 'payments', label: 'Payments', icon: CreditCard }, { id: 'returns', label: 'Returns/refunds', icon: Undo2 }, { id: 'discounts', label: 'Discounts', icon: Tag }, { id: 'orders', label: 'E-commerce', icon: ShoppingCart }].map((tab) => <button key={tab.id} className={active === tab.id ? btnClass : softBtn} onClick={() => setActive(tab.id)}><tab.icon className="h-4 w-4" /> {tab.label}</button>)}</div>
       <Panel title="Report detail" subtitle="Drill-down rows returned by the backend reporting endpoint."><SimpleTable rows={activeRows} columns={columns[active] || columns.daily} /></Panel>
     </div>
   );

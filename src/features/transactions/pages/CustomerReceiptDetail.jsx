@@ -8,7 +8,7 @@ import {
   Trash2,
   Calendar,
   User,
-  DollarSign,
+  DollarSign, ArrowUpRight, X, Check,
 } from "lucide-react";
 
 import { useApi } from "../../../shared/hooks/useApi.js";
@@ -176,12 +176,11 @@ export default function CustomerReceiptDetail() {
               <p className="text-sm text-gray-600">{receipt?.customer_name ? `Customer: ${receipt.customer_name}` : 'Customer receipt'}</p>
             </div>
             <div className="flex items-center gap-2">
-              <Button
+              <Button leftIcon={ArrowLeft}
                 variant="outline"
                 onClick={() => navigate(-1)}
                 className="border-gray-300"
               >
-                <ArrowLeft className="h-4 w-4 mr-2" />
                 Back
               </Button>
             </div>
@@ -437,7 +436,7 @@ export default function CustomerReceiptDetail() {
                 <h3 className="text-base font-semibold text-gray-900 mb-3">Withholding follow-up</h3>
                 <p className="text-sm text-gray-600">This receipt settled net document balances. Any withheld customer tax still needs certificate or reconciliation processing in the withholding workspace.</p>
                 <div className="mt-4">
-                  <Button variant="outline" onClick={() => navigate(ROUTES.accountingTaxWithholding)}>Open withholding workspace</Button>
+                  <Button leftIcon={ArrowUpRight} variant="outline" onClick={() => navigate(ROUTES.accountingTaxWithholding)}>Open withholding workspace</Button>
                 </div>
               </div>
             ) : null}
@@ -567,7 +566,7 @@ export default function CustomerReceiptDetail() {
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button
+          <Button leftIcon={X}
             variant="outline"
             onClick={() => {
               setAction(null);
@@ -578,7 +577,7 @@ export default function CustomerReceiptDetail() {
           >
             Cancel
           </Button>
-          <Button
+          <Button leftIcon={Check}
             onClick={() => run.mutate()}
             disabled={
               run.isPending || (action === "void" && reason.trim().length < 2)

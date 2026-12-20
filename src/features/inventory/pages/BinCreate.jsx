@@ -21,7 +21,7 @@ export default function BinCreate() {
   const warehouseRows = Array.isArray(warehouses?.items) ? warehouses.items : Array.isArray(warehouses) ? warehouses : warehouses?.rows ?? [];
   async function onSubmit(e){ e.preventDefault(); try { await api.createBin({ ...form, notes: form.notes || null }); await qc.invalidateQueries({ queryKey:['inventory.bins']}); toast.success('Bin created successfully'); nav(-1); } catch(err){ toast.error(err?.response?.data?.message || 'Failed to create bin'); } }
   return <>
-    <PageHeader title="New Bin" subtitle="Create a warehouse bin or shelf location." actions={<div className="flex gap-2"><Button variant="ghost" onClick={()=>nav(-1)}><ArrowLeft className="mr-2 h-4 w-4" />Back</Button><Button onClick={onSubmit}><Save className="mr-2 h-4 w-4" />Create</Button></div>} />
+    <PageHeader title="New Bin" subtitle="Create a warehouse bin or shelf location." actions={<div className="flex gap-2"><Button leftIcon={ArrowLeft} variant="ghost" onClick={()=>nav(-1)}>Back</Button><Button leftIcon={Save} onClick={onSubmit}>Create</Button></div>} />
     <ContentCard>
       <form className="grid grid-cols-1 gap-4 md:grid-cols-2" onSubmit={onSubmit}>
         <InventoryWarehouseSelect label="Warehouse" value={form.warehouseId} onChange={(e)=>setForm(s=>({...s, warehouseId:e.target.value}))} required />

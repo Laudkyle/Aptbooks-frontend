@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Banknote, Plus, AlertCircle } from 'lucide-react';
+import { Banknote, Plus, AlertCircle, Eraser } from 'lucide-react';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { qk } from '../../../shared/query/keys.js';
 import { makeVendorPaymentsApi } from '../api/vendorPayments.api.js';
@@ -245,7 +245,7 @@ export default function VendorPaymentList() {
                 className="min-w-[240px]"
               />
               {vendorId && (
-                <Button 
+                <Button leftIcon={Eraser} 
                   variant="ghost" 
                   size="sm" 
                   onClick={handleClearFilter}

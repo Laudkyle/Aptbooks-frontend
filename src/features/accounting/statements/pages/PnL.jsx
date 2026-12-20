@@ -329,12 +329,10 @@ export default function PnL() {
             </div>
             
             <div className="flex gap-2">
-              <Button variant="secondary" size="sm">
-                <Printer className="w-4 h-4 mr-2" />
+              <Button leftIcon={Printer} variant="secondary" size="sm">
                 Print
               </Button>
-              <Button variant="secondary" size="sm">
-                <Download className="w-4 h-4 mr-2" />
+              <Button leftIcon={Download} variant="secondary" size="sm">
                 Export
               </Button>
             </div>

@@ -33,7 +33,7 @@ import {
   Zap,
   Mail,
   FileCheck,
-  Scale
+  Scale, RotateCcw, List, ChevronsUpDown, ChevronsDownUp, ListChecks, Eraser
 } from 'lucide-react';
 
 import { useApi } from '../../../../shared/hooks/useApi.js';
@@ -546,7 +546,7 @@ export default function RoleDetail() {
             <div className="text-sm text-slate-500">
               {rolesQuery.error?.message ?? permissionsQuery.error?.message ?? 'An error occurred'}
             </div>
-            <Button variant="outline" onClick={() => window.location.reload()} className="mt-2">
+            <Button leftIcon={RotateCcw} variant="outline" onClick={() => window.location.reload()} className="mt-2">
               Retry
             </Button>
           </div>
@@ -660,23 +660,23 @@ export default function RoleDetail() {
                 <div className="flex items-center gap-1 bg-slate-100 rounded-lg p-1 mr-2">
                   <button
                     onClick={() => setViewMode('grouped')}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                    className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
                       viewMode === 'grouped' 
                         ? 'bg-white text-slate-900 shadow-sm' 
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    Grouped
+                    <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> Grouped
                   </button>
                   <button
                     onClick={() => setViewMode('flat')}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                    className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
                       viewMode === 'flat' 
                         ? 'bg-white text-slate-900 shadow-sm' 
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    Flat
+                    <List className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> Flat
                   </button>
                 </div>
                 <Button
@@ -715,14 +715,14 @@ export default function RoleDetail() {
               <div className="flex items-center gap-2">
                 {viewMode === 'grouped' && filteredGroupedPermissions.length > 0 && (
                   <>
-                    <Button
+                    <Button leftIcon={ChevronsUpDown}
                       variant="ghost"
                       size="sm"
                       onClick={expandAllDomains}
                     >
                       Expand All
                     </Button>
-                    <Button
+                    <Button leftIcon={ChevronsDownUp}
                       variant="ghost"
                       size="sm"
                       onClick={collapseAllDomains}
@@ -731,7 +731,7 @@ export default function RoleDetail() {
                     </Button>
                   </>
                 )}
-                <Button
+                <Button leftIcon={ListChecks}
                   variant="ghost"
                   size="sm"
                   onClick={handleSelectAllFiltered}
@@ -739,7 +739,7 @@ export default function RoleDetail() {
                 >
                   Select All
                 </Button>
-                <Button
+                <Button leftIcon={Eraser}
                   variant="ghost"
                   size="sm"
                   onClick={handleDeselectAll}
@@ -815,7 +815,7 @@ export default function RoleDetail() {
                                 {domainSelectedCount} selected
                               </Badge>
                             )}
-                            <Button
+                            <Button leftIcon={ListChecks}
                               variant="ghost"
                               size="sm"
                               onClick={() => handleSelectAllInDomain(domain.permissions)}
@@ -823,7 +823,7 @@ export default function RoleDetail() {
                             >
                               Select All
                             </Button>
-                            <Button
+                            <Button leftIcon={Eraser}
                               variant="ghost"
                               size="sm"
                               onClick={() => handleDeselectAllInDomain(domain.permissions)}

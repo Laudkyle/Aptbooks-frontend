@@ -18,7 +18,7 @@ export default function Bins() {
   const rows = Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : data?.rows ?? [];
   return <>
     <PageHeader title="Warehouse Bins" subtitle="Manage internal bin and shelf locations within warehouses."
-      actions={<Button onClick={() => nav(ROUTES.inventoryBinsNew)}><Plus className="mr-2 h-4 w-4" />New Bin</Button>} />
+      actions={<Button leftIcon={Plus} onClick={() => nav(ROUTES.inventoryBinsNew)}>New Bin</Button>} />
     <ContentCard>
       <Table rows={rows} columns={[
         { header: 'Warehouse', accessorKey: 'warehouseName' },

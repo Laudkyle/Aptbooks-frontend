@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, CheckCircle, Circle, RefreshCw, Mail, MailOpen, ChevronDown, FileCheck } from 'lucide-react';
+import { Bell, CheckCircle, Circle, RefreshCw, Mail, MailOpen, ChevronDown, FileCheck, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeNotificationsApi } from '../api/notifications.api.js';
@@ -96,19 +96,18 @@ export default function NotificationCenter() {
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Button
+              <Button leftIcon={MailOpen}
                 variant="primary"
                 size="sm"
                 disabled={selected.size === 0 || bulk.isLoading}
                 onClick={() => bulk.mutate(Array.from(selected))}
                 className="bg-green-600 hover:bg-green-700 text-white"
               >
-                <MailOpen className="h-4 w-4 mr-2" />
                 Mark {selected.size > 0 ? `${selected.size}` : ''} as Read
               </Button>
               
               {selected.size > 0 && (
-                <Button
+                <Button leftIcon={X}
                   variant="ghost"
                   size="sm"
                   onClick={() => setSelected(new Set())}
@@ -119,13 +118,12 @@ export default function NotificationCenter() {
               )}
             </div>
 
-            <Button
+            <Button leftIcon={RefreshCw}
               variant="outline"
               size="sm"
               onClick={() => qc.invalidateQueries({ queryKey: ['notifications'] })}
               className="border-gray-300"
             >
-              <RefreshCw className="h-4 w-4 mr-2" />
               Refresh
             </Button>
           </div>
@@ -255,23 +253,21 @@ export default function NotificationCenter() {
                           <td className="px-6 py-4 text-right">
                             <div className="inline-flex items-center gap-2">
                               {n.type === 'approval' && (
-                                <Button
+                                <Button iconOnly leftIcon={FileCheck}
                                   size="sm"
                                   variant="outline"
                                   onClick={() => navigate(ROUTES.approvalsInbox)}
                                 >
-                                  <FileCheck className="h-4 w-4 mr-1" />
                                   Open approval
                                 </Button>
                               )}
-                              <Button
+                              <Button iconOnly leftIcon={MailOpen}
                                 size="sm"
                                 variant="ghost"
                                 disabled={id === 'payload' || markOne.isLoading || !isUnread}
                                 onClick={() => markOne.mutate(id)}
                                 className="text-green-700 hover:text-green-800 hover:bg-green-50"
                               >
-                                <MailOpen className="h-4 w-4 mr-1" />
                                 Mark read
                               </Button>
                             </div>

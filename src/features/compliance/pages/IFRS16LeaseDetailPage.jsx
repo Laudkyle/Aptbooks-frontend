@@ -26,7 +26,7 @@ import {
   FileCheck2,
   FilePlus2,
   ReceiptText,
-  RotateCcw,
+  RotateCcw, X, WandSparkles, BookCheck,
 } from 'lucide-react';
 
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
@@ -533,22 +533,22 @@ export default function IFRS16LeaseDetailPage() {
     if (status === 'draft' || status === 'rejected') {
       return (
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="outline" leftIcon={PencilLine} onClick={() => openEditModification(row)}>Edit</Button>
-          <Button size="sm" leftIcon={Send} loading={modSubmitMutation.isPending} onClick={() => modSubmitMutation.mutate({ modificationId: row.id })}>Submit</Button>
-          <Button size="sm" variant="danger" leftIcon={Trash2} loading={deleteModificationMutation.isPending} onClick={() => deleteModificationMutation.mutate(row.id)}>Delete</Button>
+          <Button iconOnly size="sm" variant="outline" leftIcon={PencilLine} onClick={() => openEditModification(row)}>Edit</Button>
+          <Button iconOnly size="sm" leftIcon={Send} loading={modSubmitMutation.isPending} onClick={() => modSubmitMutation.mutate({ modificationId: row.id })}>Submit</Button>
+          <Button iconOnly size="sm" variant="danger" leftIcon={Trash2} loading={deleteModificationMutation.isPending} onClick={() => deleteModificationMutation.mutate(row.id)}>Delete</Button>
         </div>
       );
     }
     if (status === 'submitted') {
       return (
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" leftIcon={CheckCircle2} loading={modApproveMutation.isPending} onClick={() => modApproveMutation.mutate({ modificationId: row.id })}>Approve</Button>
-          <Button size="sm" variant="danger" leftIcon={XCircle} loading={modRejectMutation.isPending} onClick={() => modRejectMutation.mutate({ modificationId: row.id })}>Reject</Button>
+          <Button iconOnly size="sm" leftIcon={CheckCircle2} loading={modApproveMutation.isPending} onClick={() => modApproveMutation.mutate({ modificationId: row.id })}>Approve</Button>
+          <Button iconOnly size="sm" variant="danger" leftIcon={XCircle} loading={modRejectMutation.isPending} onClick={() => modRejectMutation.mutate({ modificationId: row.id })}>Reject</Button>
         </div>
       );
     }
     if (status === 'approved') {
-      return <Button size="sm" leftIcon={FileCheck2} loading={modApplyMutation.isPending} onClick={() => modApplyMutation.mutate({ modificationId: row.id })}>Apply</Button>;
+      return <Button iconOnly size="sm" leftIcon={FileCheck2} loading={modApplyMutation.isPending} onClick={() => modApplyMutation.mutate({ modificationId: row.id })}>Apply</Button>;
     }
     return <span className="text-xs text-slate-500">No action</span>;
   };
@@ -565,8 +565,8 @@ export default function IFRS16LeaseDetailPage() {
           { key: 'is_primary', label: 'Primary', render: (row) => String(Boolean(row.is_primary)) },
           { key: 'actions', label: 'Actions', render: (row) => (
             <div className="flex flex-wrap gap-2">
-              <Button size="sm" variant="outline" leftIcon={PencilLine} onClick={() => openEditAsset(row)}>Edit</Button>
-              <Button size="sm" variant="danger" leftIcon={Trash2} loading={deleteAssetMutation.isPending} onClick={() => deleteAssetMutation.mutate(row.id)}>Delete</Button>
+              <Button iconOnly size="sm" variant="outline" leftIcon={PencilLine} onClick={() => openEditAsset(row)}>Edit</Button>
+              <Button iconOnly size="sm" variant="danger" leftIcon={Trash2} loading={deleteAssetMutation.isPending} onClick={() => deleteAssetMutation.mutate(row.id)}>Delete</Button>
             </div>
           ) },
         ]} />
@@ -581,8 +581,8 @@ export default function IFRS16LeaseDetailPage() {
           { key: 'reference', label: 'Reference' },
           { key: 'actions', label: 'Actions', render: (row) => (
             <div className="flex flex-wrap gap-2">
-              <Button size="sm" variant="outline" leftIcon={PencilLine} onClick={() => openEditPayment(row)}>Edit</Button>
-              <Button size="sm" variant="danger" leftIcon={Trash2} loading={deletePaymentMutation.isPending} onClick={() => deletePaymentMutation.mutate(row.id)}>Delete</Button>
+              <Button iconOnly size="sm" variant="outline" leftIcon={PencilLine} onClick={() => openEditPayment(row)}>Edit</Button>
+              <Button iconOnly size="sm" variant="danger" leftIcon={Trash2} loading={deletePaymentMutation.isPending} onClick={() => deletePaymentMutation.mutate(row.id)}>Delete</Button>
             </div>
           ) },
         ]} />
@@ -698,7 +698,7 @@ export default function IFRS16LeaseDetailPage() {
         ]}
       />
 
-      <Modal open={statusOpen} title="Update lease status" onClose={() => setStatusOpen(false)} footer={<div className="flex justify-end gap-2"><Button variant="outline" onClick={() => setStatusOpen(false)}>Cancel</Button><Button loading={statusMutation.isPending} onClick={() => statusMutation.mutate()}>Save</Button></div>}>
+      <Modal open={statusOpen} title="Update lease status" onClose={() => setStatusOpen(false)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={() => setStatusOpen(false)}>Cancel</Button><Button leftIcon={Save} loading={statusMutation.isPending} onClick={() => statusMutation.mutate()}>Save</Button></div>}>
         <div className="grid gap-4 md:grid-cols-2">
           <Select label="Status" value={statusForm.status} onChange={(e) => setStatusForm((s) => ({ ...s, status: e.target.value }))} options={[{ value: 'draft', label: 'Draft' }, { value: 'active', label: 'Active' }, { value: 'terminated', label: 'Terminated' }, { value: 'closed', label: 'Closed' }]} />
           <Input label="Known periods" value={periods.length ? `${periods.length} periods available` : 'No periods loaded'} disabled />
@@ -706,18 +706,18 @@ export default function IFRS16LeaseDetailPage() {
         </div>
       </Modal>
 
-      <Modal open={scheduleOpen} title="Generate measurement schedule" onClose={() => setScheduleOpen(false)} footer={<div className="flex justify-end gap-2"><Button variant="outline" onClick={() => setScheduleOpen(false)}>Cancel</Button><Button loading={scheduleMutation.isPending} onClick={() => scheduleMutation.mutate()}>Generate</Button></div>}>
+      <Modal open={scheduleOpen} title="Generate measurement schedule" onClose={() => setScheduleOpen(false)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={() => setScheduleOpen(false)}>Cancel</Button><Button leftIcon={WandSparkles} loading={scheduleMutation.isPending} onClick={() => scheduleMutation.mutate()}>Generate</Button></div>}>
         <div className="text-sm text-slate-600">This will call the backend schedule generation endpoint and refresh the schedule, snapshots, and disclosure views.</div>
       </Modal>
 
-      <Modal open={initialOpen} title="Post initial recognition" onClose={() => setInitialOpen(false)} footer={<div className="flex justify-end gap-2"><Button variant="outline" onClick={() => setInitialOpen(false)}>Cancel</Button><Button loading={initialMutation.isPending} onClick={() => initialMutation.mutate()}>Post</Button></div>}>
+      <Modal open={initialOpen} title="Post initial recognition" onClose={() => setInitialOpen(false)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={() => setInitialOpen(false)}>Cancel</Button><Button leftIcon={BookCheck} loading={initialMutation.isPending} onClick={() => initialMutation.mutate()}>Post</Button></div>}>
         <div className="grid gap-4 md:grid-cols-2">
           <Input label="Entry date" type="date" value={initialForm.entry_date} onChange={(e) => setInitialForm((s) => ({ ...s, entry_date: e.target.value }))} />
           <Textarea label="Memo" value={initialForm.memo} onChange={(e) => setInitialForm((s) => ({ ...s, memo: e.target.value }))} rows={3} className="md:col-span-2" />
         </div>
       </Modal>
 
-      <Modal open={postOpen} title="Post lease period" onClose={() => setPostOpen(false)} footer={<div className="flex justify-end gap-2"><Button variant="outline" onClick={() => setPostOpen(false)}>Cancel</Button><Button loading={postMutation.isPending} onClick={() => postMutation.mutate()}>Post</Button></div>}>
+      <Modal open={postOpen} title="Post lease period" onClose={() => setPostOpen(false)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={() => setPostOpen(false)}>Cancel</Button><Button leftIcon={BookCheck} loading={postMutation.isPending} onClick={() => postMutation.mutate()}>Post</Button></div>}>
         <div className="grid gap-4 md:grid-cols-2">
           <Input label="From date" type="date" value={postForm.from_date} onChange={(e) => setPostForm((s) => ({ ...s, from_date: e.target.value }))} />
           <Input label="To date" type="date" value={postForm.to_date} onChange={(e) => setPostForm((s) => ({ ...s, to_date: e.target.value }))} />
@@ -727,7 +727,7 @@ export default function IFRS16LeaseDetailPage() {
         </div>
       </Modal>
 
-      <Modal open={contractOpen} title="Update contract details" onClose={() => setContractOpen(false)} footer={<div className="flex justify-end gap-2"><Button variant="outline" onClick={() => setContractOpen(false)}>Cancel</Button><Button loading={contractMutation.isPending} onClick={() => contractMutation.mutate()}>Save contract</Button></div>}>
+      <Modal open={contractOpen} title="Update contract details" onClose={() => setContractOpen(false)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={() => setContractOpen(false)}>Cancel</Button><Button leftIcon={Save} loading={contractMutation.isPending} onClick={() => contractMutation.mutate()}>Save contract</Button></div>}>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           <Input label="Contract reference" value={contractForm.contract_reference} onChange={(e) => setContractForm((s) => ({ ...s, contract_reference: e.target.value }))} />
           <CurrencySelect label="Currency" value={contractForm.currency_code} onChange={(e) => setContractForm((s) => ({ ...s, currency_code: e.target.value }))} />
@@ -746,7 +746,7 @@ export default function IFRS16LeaseDetailPage() {
         </div>
       </Modal>
 
-      <Modal open={assetOpen} title={editingAssetId ? "Edit ROU asset" : "Add ROU asset"} onClose={() => { setAssetOpen(false); setEditingAssetId(null); setAssetForm(emptyAssetForm); }} footer={<div className="flex justify-end gap-2"><Button variant="outline" onClick={() => { setAssetOpen(false); setEditingAssetId(null); setAssetForm(emptyAssetForm); }}>Cancel</Button><Button loading={assetMutation.isPending} onClick={() => assetMutation.mutate()}>{editingAssetId ? "Save asset" : "Add asset"}</Button></div>}>
+      <Modal open={assetOpen} title={editingAssetId ? "Edit ROU asset" : "Add ROU asset"} onClose={() => { setAssetOpen(false); setEditingAssetId(null); setAssetForm(emptyAssetForm); }} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={() => { setAssetOpen(false); setEditingAssetId(null); setAssetForm(emptyAssetForm); }}>Cancel</Button><Button leftIcon={editingAssetId ? Save : Plus} loading={assetMutation.isPending} onClick={() => assetMutation.mutate()}>{editingAssetId ? "Save asset" : "Add asset"}</Button></div>}>
         <div className="grid gap-4 md:grid-cols-2">
           <Input label="Description" value={assetForm.description} onChange={(e) => setAssetForm((s) => ({ ...s, description: e.target.value }))} />
           <Input label="Asset code" value={assetForm.asset_code} onChange={(e) => setAssetForm((s) => ({ ...s, asset_code: e.target.value }))} />
@@ -757,7 +757,7 @@ export default function IFRS16LeaseDetailPage() {
         </div>
       </Modal>
 
-      <Modal open={paymentOpen} title={editingPaymentId ? "Edit lease payment" : "Add lease payment"} onClose={() => { setPaymentOpen(false); setEditingPaymentId(null); setPaymentForm(emptyPaymentForm); }} footer={<div className="flex justify-end gap-2"><Button variant="outline" onClick={() => { setPaymentOpen(false); setEditingPaymentId(null); setPaymentForm(emptyPaymentForm); }}>Cancel</Button><Button loading={paymentMutation.isPending} onClick={() => paymentMutation.mutate()}>{editingPaymentId ? "Save payment" : "Add payment"}</Button></div>}>
+      <Modal open={paymentOpen} title={editingPaymentId ? "Edit lease payment" : "Add lease payment"} onClose={() => { setPaymentOpen(false); setEditingPaymentId(null); setPaymentForm(emptyPaymentForm); }} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={() => { setPaymentOpen(false); setEditingPaymentId(null); setPaymentForm(emptyPaymentForm); }}>Cancel</Button><Button leftIcon={editingPaymentId ? Save : Plus} loading={paymentMutation.isPending} onClick={() => paymentMutation.mutate()}>{editingPaymentId ? "Save payment" : "Add payment"}</Button></div>}>
         <div className="grid gap-4 md:grid-cols-2">
           <Input label="Due date" type="date" value={paymentForm.due_date} onChange={(e) => setPaymentForm((s) => ({ ...s, due_date: e.target.value }))} />
           <Input label="Amount" type="number" value={paymentForm.amount} onChange={(e) => setPaymentForm((s) => ({ ...s, amount: e.target.value }))} />
@@ -768,7 +768,7 @@ export default function IFRS16LeaseDetailPage() {
         </div>
       </Modal>
 
-      <Modal open={modOpen} title={editingModificationId ? "Edit lease modification" : "Create lease modification"} onClose={() => { setModOpen(false); setEditingModificationId(null); setModForm(emptyModForm); }} footer={<div className="flex justify-end gap-2"><Button variant="outline" onClick={() => { setModOpen(false); setEditingModificationId(null); setModForm(emptyModForm); }}>Cancel</Button><Button loading={modificationMutation.isPending} onClick={() => modificationMutation.mutate()}>{editingModificationId ? "Save modification" : "Create modification"}</Button></div>}>
+      <Modal open={modOpen} title={editingModificationId ? "Edit lease modification" : "Create lease modification"} onClose={() => { setModOpen(false); setEditingModificationId(null); setModForm(emptyModForm); }} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={() => { setModOpen(false); setEditingModificationId(null); setModForm(emptyModForm); }}>Cancel</Button><Button leftIcon={editingModificationId ? Save : Plus} loading={modificationMutation.isPending} onClick={() => modificationMutation.mutate()}>{editingModificationId ? "Save modification" : "Create modification"}</Button></div>}>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           <Input label="Effective date" type="date" value={modForm.effective_date} onChange={(e) => setModForm((s) => ({ ...s, effective_date: e.target.value }))} />
           <Input label="New term (months)" type="number" value={modForm.new_term_months} onChange={(e) => setModForm((s) => ({ ...s, new_term_months: e.target.value }))} />
