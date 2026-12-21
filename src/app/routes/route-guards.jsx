@@ -7,10 +7,14 @@ import { usePermissions } from '../../shared/hooks/usePermissions.js';
 export function ProtectedRoute() {
   const isAuthed = authStore((s) => Boolean(s.accessToken));
   const sessionStatus = authStore((s) => s.sessionStatus);
+  const orgChoicePending = authStore((s) => s.orgChoicePending);
   const location = useLocation();
   if (sessionStatus !== 'ready') return null;
   if (!isAuthed) {
     return <Navigate to={ROUTES.login} replace state={{ from: location }} />;
+  }
+  if (orgChoicePending && location.pathname !== ROUTES.selectOrganization) {
+    return <Navigate to={ROUTES.selectOrganization} replace state={{ from: location }} />;
   }
   return <Outlet />;
 }
@@ -18,8 +22,15 @@ export function ProtectedRoute() {
 export function GuestRoute() {
   const isAuthed = authStore((s) => Boolean(s.accessToken));
   const sessionStatus = authStore((s) => s.sessionStatus);
+  const orgChoicePending = authStore((s) => s.orgChoicePending);
+  const location = useLocation();
   if (sessionStatus !== 'ready') return null;
-  if (isAuthed) return <Navigate to={ROUTES.dashboard} replace />;
+  if (isAuthed) {
+    if (orgChoicePending) {
+      return <Navigate to={ROUTES.selectOrganization} replace state={location.state} />;
+    }
+    return <Navigate to={location.state?.from ?? ROUTES.dashboard} replace />;
+  }
   return <Outlet />;
 }
 

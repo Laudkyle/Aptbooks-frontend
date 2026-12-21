@@ -1,0 +1,1 @@
+import{j as t}from"./index-D_SbXnvg.js";import{O as o}from"./OperationalDocList-Btu2UATz.js";import"./DataTable-B5ELj32C.js";import"./Table-ClmhoOTA.js";import"./Skeleton-Cio0RNy4.js";import"./formatDate-o7z3CJft.js";import"./helpers-pBx3_1NI.js";import"./plus-DUu1w5hb.js";function a(){return t.jsx(o,{moduleKey:"refunds"})}export{a as default};

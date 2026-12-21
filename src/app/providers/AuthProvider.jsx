@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useEffect, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiContext } from './AppProviders.jsx';
 import { authStore } from '../store/auth.store.js';
+import { orgStore } from '../store/org.store.js';
 import { qk } from '../../shared/query/keys.js';
 import { normalizeError } from '../../shared/api/errors.js';
 import { endpoints } from '../../shared/api/endpoints.js';
@@ -73,7 +74,9 @@ export function AuthProvider({ children }) {
       if (res.data?.twoFactorRequired) return res.data;
       const { accessToken: at } = res.data ?? {};
       if (!at) throw new Error('Login did not return an access token');
-      authStore.getState().setTokens({ accessToken: at });
+      // Set the token and the pending org choice together so route guards send
+      // the user to the organization picker instead of straight into the app.
+      authStore.setState({ accessToken: at, orgChoicePending: true });
       await qc.invalidateQueries({ queryKey: qk.me });
       return res.data;
     },
@@ -118,6 +121,7 @@ export function AuthProvider({ children }) {
         await http.post(endpoints.auth.logout);
       } finally {
         authStore.getState().clear();
+        orgStore.getState().clear();
         qc.clear();
       }
     },
@@ -130,6 +134,7 @@ export function AuthProvider({ children }) {
         await http.post(endpoints.auth.logoutAll);
       } finally {
         authStore.getState().clear();
+        orgStore.getState().clear();
         qc.clear();
       }
     },

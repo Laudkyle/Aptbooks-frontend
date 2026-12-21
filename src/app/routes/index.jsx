@@ -1,6 +1,6 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { Lazy, RequirePermission } from "./route-elements.jsx";
-import { ApprovalQueue, ForgotPassword, GlobalSearch, Login, NotificationCenter, Register, ResetPassword } from "./lazy-pages.jsx";
+import { ApprovalQueue, ForgotPassword, GlobalSearch, Login, NotificationCenter, Register, ResetPassword, SelectOrganization } from "./lazy-pages.jsx";
 import { accountingRoutes } from "./modules/accounting.routes.jsx";
 import { taxRoutes } from "./modules/tax.routes.jsx";
 import { businessRoutes } from "./modules/business.routes.jsx";
@@ -69,6 +69,14 @@ export const router = createBrowserRouter([
   {
     element: <ProtectedRoute />,
     children: [
+      {
+        path: ROUTES.selectOrganization,
+        element: (
+          <Lazy>
+            <SelectOrganization />
+          </Lazy>
+        ),
+      },
       {
         element: <AppShell />,
         children: [

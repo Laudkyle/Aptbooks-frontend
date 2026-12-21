@@ -46,10 +46,10 @@ export function makeAutomationApi(http) {
 
 
     listDocumentMatches(params) {
-      return http.get(`/modules/automation/document-matching/profiles${qs(params)}`).then((r) => r.data);
+      return http.get(`/modules/automation/document-matching/results${qs(params)}`).then((r) => r.data);
     },
     runDocumentMatching(payload) {
-      return http.post('/modules/automation/document-matching/profiles/runs', payload ?? {}, { headers: ensureIdempotencyKey() }).then((r) => r.data);
+      return http.post('/modules/automation/document-matching/runs', payload ?? {}, { headers: ensureIdempotencyKey() }).then((r) => r.data);
     },
 
     listClassificationRules(params) {

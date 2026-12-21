@@ -41,9 +41,13 @@ export function OrgProvider({ children }) {
       if (tokens?.accessToken) {
         authStore.getState().setTokens({ accessToken: tokens.accessToken });
       }
-      // Rebootstrap identity and org list
+      const next = orgStore.getState().organizations.find((o) => o.id === organizationId);
+      if (next) orgStore.getState().setCurrentOrg({ ...next, is_current: true });
+      // Every cached query belongs to the previous organization, so refetch
+      // identity, the org list and all other data under the new context.
       await qc.invalidateQueries({ queryKey: qk.me });
       await qc.invalidateQueries({ queryKey: qk.meOrganizations });
+      await qc.invalidateQueries();
       return res.data;
     },
     [http, qc]

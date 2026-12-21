@@ -1,0 +1,1 @@
+import{c as r,b9 as l,ba as m,j as a,P as p}from"./index-D_SbXnvg.js";function h({title:o,subtitle:s,actions:n,children:c}){const t=r(),e=l(t.pathname),i=m[e]?.icon;return a.jsxs("div",{className:"space-y-5",children:[a.jsx(p,{title:o,subtitle:s,icon:i,actions:n}),c]})}export{h as G};

@@ -1,13 +1,18 @@
 import { clientLogger } from "../../../../shared/utils/clientLogger.js";
 import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { useOrg } from '../../../../shared/hooks/useOrg.js';
-import { Button } from '../../../../shared/components/ui/Button.jsx';
+import { useNavigate } from 'react-router-dom';
+import { CheckCircle2, ChevronDown } from 'lucide-react';
+import { ROUTES } from '../../../../app/constants/routes.js';
+import { useToast } from '../../../../shared/components/ui/Toast.jsx';
 
 export function OrgSwitcher() {
   const { organizations, currentOrg, switchOrganization } = useOrg();
   const [open, setOpen] = useState(false);
   const [switching, setSwitching] = useState(false);
   const dropdownRef = useRef(null);
+  const nav = useNavigate();
+  const toast = useToast();
   
   const items = useMemo(() => organizations ?? [], [organizations]);
 
@@ -49,8 +54,12 @@ export function OrgSwitcher() {
     try {
       await switchOrganization(org.id);
       setOpen(false);
+      // The page you were on belongs to the previous organization.
+      nav(ROUTES.dashboard);
+      toast.success(`Switched to ${org.name}.`);
     } catch (error) {
       clientLogger.error('Failed to switch organization', error);
+      toast.error('Could not switch organization.');
     } finally {
       setSwitching(false);
     }
@@ -85,16 +94,10 @@ export function OrgSwitcher() {
         </div>
 
         {/* Chevron Icon */}
-        <svg
-          className={`w-4 h-4 text-slate-400 transition-transform duration-200 flex-shrink-0 ${
-            open ? 'rotate-180' : ''
-          }`}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
+        <ChevronDown
+          className={`w-4 h-4 text-slate-400 transition-transform duration-200 flex-shrink-0 ${open ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+        />
       </button>
 
       {/* Dropdown Menu */}
@@ -166,19 +169,7 @@ export function OrgSwitcher() {
                   </div>
 
                   {/* Check Icon for Current Org */}
-                  {isCurrent && (
-                    <svg
-                      className="w-5 h-5 text-brand-600 flex-shrink-0"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  )}
+                  {isCurrent && <CheckCircle2 className="w-5 h-5 text-brand-600 flex-shrink-0" aria-hidden="true" />}
                 </button>
               );
             })}

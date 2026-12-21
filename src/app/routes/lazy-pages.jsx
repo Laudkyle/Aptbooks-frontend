@@ -1,6 +1,7 @@
 import { lazy } from "react";
 
 export const Login = lazy(() => import("../../features/auth/pages/Login.jsx"));
+export const SelectOrganization = lazy(() => import("../../features/auth/pages/SelectOrganization.jsx"));
 export const Register = lazy(() => import("../../features/auth/pages/Register.jsx"));
 export const ForgotPassword = lazy(() =>
   import("../../features/auth/pages/ForgotPassword.jsx")
