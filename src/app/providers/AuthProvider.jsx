@@ -18,9 +18,12 @@ export function AuthProvider({ children }) {
   const sessionStatus = authStore((s) => s.sessionStatus);
 
   useEffect(() => {
-    if (sessionStatus !== 'idle') return undefined;
-    let cancelled = false;
+    if (sessionStatus !== 'idle') return;
 
+    // Runs once per page load. No cancellation flag on purpose: under React
+    // StrictMode the effect is mounted twice, and cancelling the first run left
+    // the session stuck in 'restoring' (blank screen) because the second run
+    // sees a non-idle status and skips. Store updates are safe after unmount.
     const restore = async () => {
       authStore.getState().setSessionStatus('restoring');
       if (!config.cookieRefreshMode) {
@@ -29,18 +32,17 @@ export function AuthProvider({ children }) {
       }
       try {
         const res = await http.post(endpoints.auth.refresh, undefined, { skipAuthRefresh: true });
-        if (!cancelled && res.data?.accessToken) {
+        if (res.data?.accessToken) {
           authStore.getState().setTokens({ accessToken: res.data.accessToken });
         }
       } catch {
-        if (!cancelled) authStore.getState().clear();
+        authStore.getState().clear();
       } finally {
-        if (!cancelled) authStore.getState().setSessionStatus('ready');
+        authStore.getState().setSessionStatus('ready');
       }
     };
 
     void restore();
-    return () => { cancelled = true; };
   }, [config.cookieRefreshMode, http, sessionStatus]);
 
   const meQuery = useQuery({

@@ -1,9 +1,10 @@
 import React from 'react';
 import { MetricWidget } from './MetricWidget.jsx';
+import { dashboardTypographyStyle } from '../styles/typography.js';
 
 const ROW_HEIGHT = 88;
 
-export function DashboardDisplayGrid({ widgets = [], filters = {}, compact = false }) {
+export function DashboardDisplayGrid({ widgets = [], filters = {}, compact = false, typography = null }) {
   const maxRow = Math.max(2, ...widgets.map((widget, index) => {
     const p = { x: (index * 4) % 12, y: Math.floor(index / 3) * 3, w: 4, h: 3, ...(widget.position_json || widget.position || {}) };
     return Number(p.y || 0) + Number(p.h || 3);
@@ -11,8 +12,8 @@ export function DashboardDisplayGrid({ widgets = [], filters = {}, compact = fal
   if (!widgets.length) return null;
   return (
     <div
-      className="grid grid-cols-12 gap-3"
-      style={{ gridAutoRows: `${ROW_HEIGHT}px`, minHeight: compact ? undefined : `${maxRow * ROW_HEIGHT}px` }}
+      className="dash-typography grid grid-cols-12 gap-3"
+      style={{ ...dashboardTypographyStyle(typography || {}), gridAutoRows: `${ROW_HEIGHT}px`, minHeight: compact ? undefined : `${maxRow * ROW_HEIGHT}px` }}
     >
       {widgets.map((widget, index) => {
         const p = { x: (index * 4) % 12, y: Math.floor(index / 3) * 3, w: 4, h: 3, ...(widget.position_json || widget.position || {}) };

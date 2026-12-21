@@ -21,6 +21,7 @@ import { useToast } from "../../../../shared/components/ui/Toast.jsx";
 import { Modal } from "../../../../shared/components/ui/Modal.jsx";
 import { uiStore } from "../../../../app/store/ui.store.js";
 import { Plus, Pencil, Trash2, X, Save, UserPlus, Settings2, Globe, RefreshCw, RotateCcw, Send, Layers, FileText, GitBranch, UserCheck, SlidersHorizontal, Palette, Mail, FileCheck, Workflow } from 'lucide-react';
+import { TypographySettingsCard } from '../components/TypographySettingsCard.jsx';
 
 // ---------------------------------------------------------------------------
 // Root page
@@ -1347,7 +1348,6 @@ function EditSettingModal({ modal, onClose, settingsApi, qc, toast }) {
 function AppearanceSettingsTab({ toast }) {
   const theme = uiStore((s) => s.theme);
   const setTheme = uiStore((s) => s.setTheme);
-
   const isDark = theme === 'dark';
 
   const applyTheme = (nextTheme) => {
@@ -1363,7 +1363,6 @@ function AppearanceSettingsTab({ toast }) {
       >
         <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="space-y-4">
-          
 
             <div className="grid gap-3 sm:grid-cols-2">
               <button
@@ -1425,6 +1424,7 @@ function AppearanceSettingsTab({ toast }) {
           </div>
         </div>
       </ContentCard>
+      <TypographySettingsCard toast={toast} />
     </div>
   );
 }

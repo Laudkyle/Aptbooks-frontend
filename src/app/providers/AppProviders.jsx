@@ -10,6 +10,7 @@ import { ToastProvider } from '../../shared/components/ui/Toast.jsx';
 import { uiStore } from '../store/ui.store.js';
 import { ValidationEffects } from '../../shared/forms/ValidationEffects.jsx';
 import { startBrowserPerformanceDiagnostics } from '../../shared/observability/browserPerformance.js';
+import { DEFAULT_FONT_FAMILY, fontStack } from '../../shared/styles/typography.js';
 
 export const ConfigContext = createContext(null);
 export const ApiContext = createContext(null);
@@ -19,6 +20,8 @@ const queryClient = makeQueryClient();
 
 function ThemeSync({ children }) {
   const theme = uiStore((s) => s.theme);
+  const fontFamily = uiStore((s) => s.fontFamily);
+  const fontScale = uiStore((s) => s.fontScale);
 
   useEffect(() => {
     uiStore.getState().hydrate();
@@ -30,6 +33,13 @@ function ThemeSync({ children }) {
     root.dataset.theme = resolvedTheme;
     root.style.colorScheme = resolvedTheme;
   }, [theme]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (fontFamily && fontFamily !== DEFAULT_FONT_FAMILY) root.style.setProperty('--app-font-family', fontStack(fontFamily));
+    else root.style.removeProperty('--app-font-family');
+    root.style.setProperty('--app-font-scale', String(fontScale || 1));
+  }, [fontFamily, fontScale]);
 
   return children;
 }

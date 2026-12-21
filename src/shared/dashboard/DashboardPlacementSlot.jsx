@@ -46,7 +46,7 @@ export function DashboardPlacementSlot({ locationKey, title = 'Custom dashboards
         <Link to="/analytics/dashboards" className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-primary hover:underline"><Settings2 className="h-3.5 w-3.5" />Manage dashboards</Link>
       </div>
       {dashboards.length > 1 ? <div className="flex flex-wrap gap-2">{dashboards.map((d) => <button key={d.id} type="button" onClick={() => setSelectedId(d.id)} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${selectedId === d.id ? 'bg-brand-primary text-white' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}`}>{d.name}</button>)}</div> : null}
-      {definition.isLoading ? <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">Loading dashboard…</div> : definition.isError ? <div className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-500">This dashboard is temporarily unavailable.</div> : current ? <DashboardDisplayGrid widgets={current.widgets || []} filters={resolveDashboardFilters(current.dashboard?.default_filters_json || {})} compact={embedded} /> : null}
+      {definition.isLoading ? <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">Loading dashboard…</div> : definition.isError ? <div className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-500">This dashboard is temporarily unavailable.</div> : current ? <DashboardDisplayGrid widgets={current.widgets || []} filters={resolveDashboardFilters(current.dashboard?.default_filters_json || {})} compact={embedded} typography={current.dashboard?.layout_json?.typography} /> : null}
     </section>
   );
 }

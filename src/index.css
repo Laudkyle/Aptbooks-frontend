@@ -58,9 +58,45 @@ html, body, #root {
   height: 100%;
 }
 
+/* ------------------------------------------------------------------
+   Typography preferences (Settings > Appearance, Dashboard Studio).
+   Tailwind v4 text utilities read --text-*; overriding them here
+   (unlayered, so it beats @layer theme) scales text without
+   scaling spacing or layout.
+   ------------------------------------------------------------------ */
+:root {
+  --app-font-scale: 1;
+  --text-xs: calc(0.75rem * var(--app-font-scale));
+  --text-sm: calc(0.875rem * var(--app-font-scale));
+  --text-base: calc(1rem * var(--app-font-scale));
+  --text-lg: calc(1.125rem * var(--app-font-scale));
+  --text-xl: calc(1.25rem * var(--app-font-scale));
+  --text-2xl: calc(1.5rem * var(--app-font-scale));
+  --text-3xl: calc(1.875rem * var(--app-font-scale));
+  --text-4xl: calc(2.25rem * var(--app-font-scale));
+  --text-5xl: calc(3rem * var(--app-font-scale));
+  --text-6xl: calc(3.75rem * var(--app-font-scale));
+}
+
+/* Dashboard-level and widget-level text scaling. --dash-font-scale is set on the
+   dashboard wrapper, --widget-font-scale on an individual widget body. */
+.dash-typography,
+.dash-typography-widget {
+  --text-xs: calc(0.75rem * var(--app-font-scale, 1) * var(--dash-font-scale, 1) * var(--widget-font-scale, 1));
+  --text-sm: calc(0.875rem * var(--app-font-scale, 1) * var(--dash-font-scale, 1) * var(--widget-font-scale, 1));
+  --text-base: calc(1rem * var(--app-font-scale, 1) * var(--dash-font-scale, 1) * var(--widget-font-scale, 1));
+  --text-lg: calc(1.125rem * var(--app-font-scale, 1) * var(--dash-font-scale, 1) * var(--widget-font-scale, 1));
+  --text-xl: calc(1.25rem * var(--app-font-scale, 1) * var(--dash-font-scale, 1) * var(--widget-font-scale, 1));
+  --text-2xl: calc(1.5rem * var(--app-font-scale, 1) * var(--dash-font-scale, 1) * var(--widget-font-scale, 1));
+  --text-3xl: calc(1.875rem * var(--app-font-scale, 1) * var(--dash-font-scale, 1) * var(--widget-font-scale, 1));
+  --text-4xl: calc(2.25rem * var(--app-font-scale, 1) * var(--dash-font-scale, 1) * var(--widget-font-scale, 1));
+}
+.dash-typography { --widget-font-scale: 1; }
+
 body {
   margin: 0;
-  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  font-family: var(--app-font-family, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji");
+  font-size: var(--text-base);
   background: var(--color-bg-main);
   color: var(--color-text-body);
 }
@@ -163,6 +199,13 @@ body {
   background-color: rgba(15, 23, 42, 0.88) !important;
   color: rgb(226 232 240) !important;
   border-color: rgba(148, 163, 184, 0.20) !important;
+}
+
+/* Native dropdown lists ignore the translucent select background; give options a solid one. */
+[data-theme="dark"] select option,
+[data-theme="dark"] select optgroup {
+  background-color: rgb(15 23 42);
+  color: rgb(226 232 240);
 }
 
 [data-theme="dark"] input::placeholder,
