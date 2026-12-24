@@ -10,7 +10,8 @@ import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { makePartnersApi } from '../../business/api/partners.api.js';
 import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
-import { Search } from 'lucide-react';
+import { Search } from 'lucide-react';
+import { FitText } from '../../../shared/components/ui/FitText.jsx';
 
 function rowsFrom(data) {
   if (!data) return [];
@@ -249,7 +250,7 @@ export default function ReportArOpenItems() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             </div>
-            <p className="text-2xl font-bold text-slate-900">{summary.totalItems}</p>
+            <FitText as="p" className="text-2xl font-bold text-slate-900" size="2xl">{summary.totalItems}</FitText>
           </div>
 
           <div className="bg-white border border-slate-200 rounded-lg p-4">
@@ -259,7 +260,7 @@ export default function ReportArOpenItems() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
-            <p className="text-2xl font-bold text-slate-900">{formatCurrency(summary.totalAmount)}</p>
+            <FitText as="p" className="text-2xl font-bold text-slate-900" size="2xl">{formatCurrency(summary.totalAmount)}</FitText>
           </div>
 
           {summary.pastDue > 0 && (
@@ -270,7 +271,7 @@ export default function ReportArOpenItems() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
               </div>
-              <p className="text-2xl font-bold text-red-700">{formatCurrency(summary.pastDue)}</p>
+              <FitText as="p" className="text-2xl font-bold text-red-700" size="2xl">{formatCurrency(summary.pastDue)}</FitText>
             </div>
           )}
 
@@ -282,7 +283,7 @@ export default function ReportArOpenItems() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
-              <p className="text-2xl font-bold text-green-700">{formatCurrency(summary.current)}</p>
+              <FitText as="p" className="text-2xl font-bold text-green-700" size="2xl">{formatCurrency(summary.current)}</FitText>
             </div>
           )}
         </div>

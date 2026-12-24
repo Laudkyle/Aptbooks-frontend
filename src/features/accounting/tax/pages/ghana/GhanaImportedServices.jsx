@@ -21,7 +21,8 @@ import { makePartnersApi } from '../../../../business/api/partners.api.js';
 import { makeGhanaComplianceApi } from '../../api/ghanaCompliance.api.js';
 import { GhanaComplianceShell } from '../../components/GhanaComplianceShell.jsx';
 import { GhanaVatNav } from '../../components/GhanaVatNav.jsx';
-import { ImportedServiceForm } from '../../components/ImportedServiceForm.jsx';
+import { ImportedServiceForm } from '../../components/ImportedServiceForm.jsx';
+import { FitText } from '../../../../../shared/components/ui/FitText.jsx';
 
 function today() { return new Date().toISOString().slice(0,10); }
 function monthRange() { const d=new Date(); const y=d.getFullYear(),m=d.getMonth(); const f=(x)=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; return {fromDate:f(new Date(y,m,1)),toDate:f(new Date(y,m+1,0))}; }
@@ -74,11 +75,11 @@ export default function GhanaImportedServices() {
   return <GhanaComplianceShell title="Imported Services" subtitle="Capture Ghana reverse-charge VAT, NHIL and GETFund on services received from foreign suppliers, including recoverability and posting." actions={<div className="flex gap-2"><Button leftIcon={RefreshCw} variant="outline" onClick={()=>{listQuery.refetch();summaryQuery.refetch();}}>Refresh</Button><PermissionGate any={[PERMISSIONS.taxManage]} fallback={null}><Button leftIcon={Plus} onClick={()=>{setForm({...EMPTY,serviceDate:today()});setCreateOpen(true);}}>New imported service</Button></PermissionGate></div>}>
     <GhanaVatNav />
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-      <ContentCard><div className="text-xs uppercase text-slate-500">Posted services</div><div className="mt-2 text-2xl font-bold">{summary?.transactionCount??0}</div></ContentCard>
-      <ContentCard><div className="text-xs uppercase text-slate-500">Taxable amount</div><div className="mt-2 text-2xl font-bold">{formatMoney(summary?.taxableAmount||'0.00','GHS')}</div></ContentCard>
-      <ContentCard><div className="text-xs uppercase text-slate-500">Output tax due</div><div className="mt-2 text-2xl font-bold">{formatMoney(summary?.outputTaxDue||'0.00','GHS')}</div></ContentCard>
-      <ContentCard><div className="text-xs uppercase text-slate-500">Recoverable input</div><div className="mt-2 text-2xl font-bold text-emerald-700">{formatMoney(summary?.recoverableInputTax||'0.00','GHS')}</div></ContentCard>
-      <ContentCard><div className="text-xs uppercase text-slate-500">Net tax cost</div><div className="mt-2 text-2xl font-bold text-amber-700">{formatMoney(summary?.netTaxCost||'0.00','GHS')}</div></ContentCard>
+      <ContentCard><div className="text-xs uppercase text-slate-500">Posted services</div><FitText className="mt-2 text-2xl font-bold" size="2xl">{summary?.transactionCount??0}</FitText></ContentCard>
+      <ContentCard><div className="text-xs uppercase text-slate-500">Taxable amount</div><FitText className="mt-2 text-2xl font-bold" size="2xl">{formatMoney(summary?.taxableAmount||'0.00','GHS')}</FitText></ContentCard>
+      <ContentCard><div className="text-xs uppercase text-slate-500">Output tax due</div><FitText className="mt-2 text-2xl font-bold" size="2xl">{formatMoney(summary?.outputTaxDue||'0.00','GHS')}</FitText></ContentCard>
+      <ContentCard><div className="text-xs uppercase text-slate-500">Recoverable input</div><FitText className="mt-2 text-2xl font-bold text-emerald-700" size="2xl">{formatMoney(summary?.recoverableInputTax||'0.00','GHS')}</FitText></ContentCard>
+      <ContentCard><div className="text-xs uppercase text-slate-500">Net tax cost</div><FitText className="mt-2 text-2xl font-bold text-amber-700" size="2xl">{formatMoney(summary?.netTaxCost||'0.00','GHS')}</FitText></ContentCard>
     </div>
     <ContentCard title="Filters"><div className="grid gap-4 sm:grid-cols-3"><Input label="From" type="date" value={filters.fromDate} onChange={(e)=>setFilters((s)=>({...s,fromDate:e.target.value}))}/><Input label="To" type="date" value={filters.toDate} onChange={(e)=>setFilters((s)=>({...s,toDate:e.target.value}))}/><Select label="Status" value={filters.status} onChange={(e)=>setFilters((s)=>({...s,status:e.target.value}))} options={[{value:'',label:'All statuses'},{value:'draft',label:'Draft'},{value:'posted',label:'Posted'},{value:'voided',label:'Voided'}]}/></div></ContentCard>
     <ContentCard title={`Imported services (${rows.length})`}>{listQuery.isLoading?<div className="py-10 text-center text-sm text-slate-500">Loading imported services…</div>:rows.length===0?<div className="py-10 text-center text-sm text-slate-500">No imported services match the selected filters.</div>:<Table rows={rows} columns={[

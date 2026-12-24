@@ -37,7 +37,8 @@ import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { formatDate } from '../../../shared/utils/formatDate.js';
-import { generateUUID } from '../../../shared/utils/generateUUID.js';
+import { generateUUID } from '../../../shared/utils/generateUUID.js';
+import { FitText } from '../../../shared/components/ui/FitText.jsx';
 
 function rowsFrom(data) {
   if (!data) return [];
@@ -659,28 +660,28 @@ export default function Centers() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="bg-white rounded-xl border border-slate-200 p-4">
             <div className="text-sm text-slate-500">Total Centers</div>
-            <div className="text-2xl font-semibold text-slate-900">{stats.total}</div>
+            <FitText className="text-2xl font-semibold text-slate-900" size="2xl">{stats.total}</FitText>
           </div>
           <div className="bg-blue-50 rounded-xl border border-blue-200 p-4">
             <div className="flex items-center gap-2 text-sm text-blue-700">
               <DollarSign className="h-4 w-4" />
               <span>Cost Centers</span>
             </div>
-            <div className="text-2xl font-semibold text-blue-900">{stats.byType.cost}</div>
+            <FitText className="text-2xl font-semibold text-blue-900" size="2xl">{stats.byType.cost}</FitText>
           </div>
           <div className="bg-green-50 rounded-xl border border-green-200 p-4">
             <div className="flex items-center gap-2 text-sm text-green-700">
               <TrendingUp className="h-4 w-4" />
               <span>Profit Centers</span>
             </div>
-            <div className="text-2xl font-semibold text-green-900">{stats.byType.profit}</div>
+            <FitText className="text-2xl font-semibold text-green-900" size="2xl">{stats.byType.profit}</FitText>
           </div>
           <div className="bg-purple-50 rounded-xl border border-purple-200 p-4">
             <div className="flex items-center gap-2 text-sm text-purple-700">
               <PieChart className="h-4 w-4" />
               <span>Investment Centers</span>
             </div>
-            <div className="text-2xl font-semibold text-purple-900">{stats.byType.investment}</div>
+            <FitText className="text-2xl font-semibold text-purple-900" size="2xl">{stats.byType.investment}</FitText>
           </div>
         </div>
       )}

@@ -29,7 +29,8 @@ import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { formatMoney } from '../../../shared/utils/formatMoney.js';
-import { formatDate } from '../../../shared/utils/formatDate.js';
+import { formatDate } from '../../../shared/utils/formatDate.js';
+import { FitText } from '../../../shared/components/ui/FitText.jsx';
 
 function rowsOf(data, keys = ['items', 'data', 'rows', 'contracts']) {
   if (Array.isArray(data)) return data;
@@ -271,7 +272,7 @@ export default function IFRS15RevenuePage() {
           <div className="flex items-center justify-between p-5">
             <div>
               <div className="text-sm text-slate-500">Contracts</div>
-              <div className="mt-2 text-2xl font-semibold text-slate-900">{metrics.total}</div>
+              <FitText className="mt-2 text-2xl font-semibold text-slate-900" size="2xl">{metrics.total}</FitText>
             </div>
             <FileText className="h-8 w-8 text-slate-400" />
           </div>
@@ -280,7 +281,7 @@ export default function IFRS15RevenuePage() {
           <div className="flex items-center justify-between p-5">
             <div>
               <div className="text-sm text-slate-500">Recognized revenue</div>
-              <div className="mt-2 text-2xl font-semibold text-slate-900">{formatMoney(metrics.recognized)}</div>
+              <FitText className="mt-2 text-2xl font-semibold text-slate-900" size="2xl">{formatMoney(metrics.recognized)}</FitText>
             </div>
             <BarChart3 className="h-8 w-8 text-slate-400" />
           </div>
@@ -289,7 +290,7 @@ export default function IFRS15RevenuePage() {
           <div className="flex items-center justify-between p-5">
             <div>
               <div className="text-sm text-slate-500">Contract asset</div>
-              <div className="mt-2 text-2xl font-semibold text-slate-900">{formatMoney(metrics.contractAsset)}</div>
+              <FitText className="mt-2 text-2xl font-semibold text-slate-900" size="2xl">{formatMoney(metrics.contractAsset)}</FitText>
             </div>
             <CheckCircle2 className="h-8 w-8 text-slate-400" />
           </div>
@@ -298,7 +299,7 @@ export default function IFRS15RevenuePage() {
           <div className="flex items-center justify-between p-5">
             <div>
               <div className="text-sm text-slate-500">Contract liability</div>
-              <div className="mt-2 text-2xl font-semibold text-slate-900">{formatMoney(metrics.contractLiability)}</div>
+              <FitText className="mt-2 text-2xl font-semibold text-slate-900" size="2xl">{formatMoney(metrics.contractLiability)}</FitText>
             </div>
             <AlertCircle className="h-8 w-8 text-slate-400" />
           </div>

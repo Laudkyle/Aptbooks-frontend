@@ -10,7 +10,8 @@ import { ContentCard } from '../../../../../shared/components/layout/ContentCard
 import { Button } from '../../../../../shared/components/ui/Button.jsx';
 import { Badge } from '../../../../../shared/components/ui/Badge.jsx';
 import { makeGhanaComplianceApi } from '../../api/ghanaCompliance.api.js';
-import { GhanaComplianceShell } from '../../components/GhanaComplianceShell.jsx';
+import { GhanaComplianceShell } from '../../components/GhanaComplianceShell.jsx';
+import { FitText } from '../../../../../shared/components/ui/FitText.jsx';
 
 const actionRoutes = {
   taxpayer_id: ROUTES.accountingTaxGhanaCit,
@@ -93,14 +94,14 @@ export default function GhanaComplianceOverview() {
             <ContentCard>
               <div className="flex items-center gap-3">
                 <div className="rounded-xl bg-red-50 p-2"><XCircle className="h-5 w-5 text-red-600" /></div>
-                <div><div className="text-2xl font-bold text-slate-950">{blockers.length}</div><div className="text-sm text-slate-500">Blockers</div></div>
+                <div><FitText className="text-2xl font-bold text-slate-950" size="2xl">{blockers.length}</FitText><div className="text-sm text-slate-500">Blockers</div></div>
               </div>
             </ContentCard>
 
             <ContentCard>
               <div className="flex items-center gap-3">
                 <div className="rounded-xl bg-amber-50 p-2"><AlertTriangle className="h-5 w-5 text-amber-600" /></div>
-                <div><div className="text-2xl font-bold text-slate-950">{warnings.length}</div><div className="text-sm text-slate-500">Warnings</div></div>
+                <div><FitText className="text-2xl font-bold text-slate-950" size="2xl">{warnings.length}</FitText><div className="text-sm text-slate-500">Warnings</div></div>
               </div>
             </ContentCard>
           </div>

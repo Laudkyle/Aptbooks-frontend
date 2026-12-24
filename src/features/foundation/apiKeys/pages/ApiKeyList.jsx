@@ -11,7 +11,8 @@ import { Modal } from '../../../../shared/components/ui/Modal.jsx';
 import { Input } from '../../../../shared/components/ui/Input.jsx';
 import { Badge } from '../../../../shared/components/ui/Badge.jsx';
 import { useToast } from '../../../../shared/components/ui/Toast.jsx';
-import { Ban, RotateCcw, Plus, X, Check, KeyRound, CircleCheck } from 'lucide-react';
+import { Ban, RotateCcw, Plus, X, Check, KeyRound, CircleCheck } from 'lucide-react';
+import { FitText } from '../../../../shared/components/ui/FitText.jsx';
 
 export default function ApiKeyList() {
   const { http } = useApi();
@@ -67,7 +68,7 @@ export default function ApiKeyList() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-slate-600">Total Keys</p>
-              <p className="text-3xl font-bold text-slate-900 mt-2">{keys.length}</p>
+              <FitText as="p" className="text-3xl font-bold text-slate-900 mt-2" size="3xl">{keys.length}</FitText>
             </div>
             <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
               <svg className="w-6 h-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -81,7 +82,7 @@ export default function ApiKeyList() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-slate-600">Active Keys</p>
-              <p className="text-3xl font-bold text-green-600 mt-2">{activeKeys.length}</p>
+              <FitText as="p" className="text-3xl font-bold text-green-600 mt-2" size="3xl">{activeKeys.length}</FitText>
             </div>
             <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
               <svg className="w-6 h-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -95,7 +96,7 @@ export default function ApiKeyList() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-slate-600">Revoked Keys</p>
-              <p className="text-3xl font-bold text-slate-400 mt-2">{revokedKeys.length}</p>
+              <FitText as="p" className="text-3xl font-bold text-slate-400 mt-2" size="3xl">{revokedKeys.length}</FitText>
             </div>
             <div className="w-12 h-12 bg-slate-100 rounded-lg flex items-center justify-center">
               <svg className="w-6 h-6 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">

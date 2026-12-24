@@ -12,7 +12,8 @@ import { CurrencySelect } from '../../../shared/components/forms/CurrencySelect.
 import { AccountSelect } from '../../../shared/components/forms/AccountSelect.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
-import { formatMoney } from '../../../shared/utils/formatMoney.js';
+import { formatMoney } from '../../../shared/utils/formatMoney.js';
+import { FitText } from '../../../shared/components/ui/FitText.jsx';
 
 function rowsOf(data) {
   if (Array.isArray(data?.items)) return data.items;
@@ -80,9 +81,9 @@ export default function BankAccountsPage() {
       </div>
 
       <div className="grid gap-3 md:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><Building2 className="h-5 w-5 text-slate-500"/><div className="mt-3 text-2xl font-bold">{activeCount}</div><div className="text-xs text-slate-500">Active bank accounts</div></div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><ShieldCheck className="h-5 w-5 text-slate-500"/><div className="mt-3 text-2xl font-bold">{controlledCount}</div><div className="text-xs text-slate-500">Accounts with explicit tolerance</div></div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><CreditCard className="h-5 w-5 text-slate-500"/><div className="mt-3 text-2xl font-bold">{currencies}</div><div className="text-xs text-slate-500">Operating currencies</div></div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><Building2 className="h-5 w-5 text-slate-500"/><FitText className="mt-3 text-2xl font-bold" size="2xl">{activeCount}</FitText><div className="text-xs text-slate-500">Active bank accounts</div></div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><ShieldCheck className="h-5 w-5 text-slate-500"/><FitText className="mt-3 text-2xl font-bold" size="2xl">{controlledCount}</FitText><div className="text-xs text-slate-500">Accounts with explicit tolerance</div></div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><CreditCard className="h-5 w-5 text-slate-500"/><FitText className="mt-3 text-2xl font-bold" size="2xl">{currencies}</FitText><div className="text-xs text-slate-500">Operating currencies</div></div>
       </div>
 
       <ContentCard>

@@ -14,7 +14,8 @@ import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
 import { DataTable } from '../../../shared/components/data/DataTable.jsx';
 import { FilterBar } from '../../../shared/components/data/FilterBar.jsx';
-import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { FitText } from '../../../shared/components/ui/FitText.jsx';
 
 function rowsOf(d){ return Array.isArray(d?.items) ? d.items : Array.isArray(d?.data) ? d.data : Array.isArray(d) ? d : []; }
 
@@ -78,8 +79,8 @@ export default function RecurringTransactionsPage() {
     <div className="space-y-4">
       <PageHeader title="Recurring Transactions" subtitle="Manage scheduled accounting entries and operational repeats without manual re-entry." icon={CalendarSync} actions={<Button leftIcon={Plus} onClick={()=>setOpen(true)}>New recurring transaction</Button>} />
       <div className="grid gap-4 md:grid-cols-3">
-        <ContentCard title="Total schedules"><div className="text-2xl font-semibold text-brand-deep">{rows.length}</div></ContentCard>
-        <ContentCard title="Enabled"><div className="text-2xl font-semibold text-brand-deep">{enabledCount}</div></ContentCard>
+        <ContentCard title="Total schedules"><FitText className="text-2xl font-semibold text-brand-deep" size="2xl">{rows.length}</FitText></ContentCard>
+        <ContentCard title="Enabled"><FitText className="text-2xl font-semibold text-brand-deep" size="2xl">{enabledCount}</FitText></ContentCard>
         <ContentCard title="Due soon"><div className="text-2xl font-semibold text-brand-deep">{rows.filter((r) => !!(r.next_run_at ?? r.nextRunAt)).length}</div></ContentCard>
       </div>
       <ContentCard>

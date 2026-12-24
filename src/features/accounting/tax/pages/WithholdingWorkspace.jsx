@@ -19,7 +19,8 @@ import { Input } from '../../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../../shared/components/ui/Select.jsx';
 import { Badge } from '../../../../shared/components/ui/Badge.jsx';
 import { DataTable } from '../../../../shared/components/data/DataTable.jsx';
-import { makeGhanaComplianceApi } from '../api/ghanaCompliance.api.js';
+import { makeGhanaComplianceApi } from '../api/ghanaCompliance.api.js';
+import { FitText } from '../../../../shared/components/ui/FitText.jsx';
 
 function money(value) {
   const amount = Number(value || 0);
@@ -183,9 +184,9 @@ export default function WithholdingWorkspace() {
         {cards.map((card) => (
           <ContentCard key={card.label}>
             <div className="flex items-start justify-between gap-4">
-              <div>
+              <div className="min-w-0 flex-1">
                 <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">{card.label}</div>
-                <div className="mt-2 text-2xl font-bold tracking-tight text-slate-950">{card.value}</div>
+                <FitText className="mt-2 text-2xl font-bold tracking-tight text-slate-950" size="2xl">{card.value}</FitText>
                 <div className="mt-1 text-xs leading-5 text-slate-500">{card.helper}</div>
               </div>
               <div className="rounded-xl bg-slate-50 p-2.5 text-slate-600 ring-1 ring-slate-100">

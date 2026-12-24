@@ -16,7 +16,8 @@ import { useToast } from '../../../../shared/components/ui/Toast.jsx';
 import { ROUTES } from '../../../../app/constants/routes.js';
 import { usePermissions } from '../../../../shared/hooks/usePermissions.js';
 import { PERMISSIONS } from '../../../../app/constants/permissions.js';
-import { Tooltip } from '../../../../shared/components/ui/Tooltip.jsx';
+import { Tooltip } from '../../../../shared/components/ui/Tooltip.jsx';
+import { FitText } from '../../../../shared/components/ui/FitText.jsx';
 
 
 const ACCOUNT_TYPES = [
@@ -281,7 +282,7 @@ export default function AccountList() {
               typeFilter === '' ? 'border-green-500 shadow-sm' : 'border-gray-200'
             }`}
           >
-            <div className="text-xl font-bold text-gray-900">{typeCounts.all}</div>
+            <FitText className="text-xl font-bold text-gray-900" size="xl">{typeCounts.all}</FitText>
             <div className="text-xs text-gray-600 mt-1">All</div>
           </button>
           <button
@@ -290,7 +291,7 @@ export default function AccountList() {
               typeFilter === 'ASSET' ? 'border-blue-500 shadow-sm' : 'border-gray-200'
             }`}
           >
-            <div className="text-xl font-bold text-blue-600">{typeCounts.ASSET}</div>
+            <FitText className="text-xl font-bold text-blue-600" size="xl">{typeCounts.ASSET}</FitText>
             <div className="text-xs text-gray-600 mt-1">Assets</div>
           </button>
           <button
@@ -299,7 +300,7 @@ export default function AccountList() {
               typeFilter === 'LIABILITY' ? 'border-red-500 shadow-sm' : 'border-gray-200'
             }`}
           >
-            <div className="text-xl font-bold text-red-600">{typeCounts.LIABILITY}</div>
+            <FitText className="text-xl font-bold text-red-600" size="xl">{typeCounts.LIABILITY}</FitText>
             <div className="text-xs text-gray-600 mt-1">Liabilities</div>
           </button>
           <button
@@ -308,7 +309,7 @@ export default function AccountList() {
               typeFilter === 'EQUITY' ? 'border-purple-500 shadow-sm' : 'border-gray-200'
             }`}
           >
-            <div className="text-xl font-bold text-purple-600">{typeCounts.EQUITY}</div>
+            <FitText className="text-xl font-bold text-purple-600" size="xl">{typeCounts.EQUITY}</FitText>
             <div className="text-xs text-gray-600 mt-1">Equity</div>
           </button>
           <button
@@ -317,7 +318,7 @@ export default function AccountList() {
               typeFilter === 'REVENUE' ? 'border-green-500 shadow-sm' : 'border-gray-200'
             }`}
           >
-            <div className="text-xl font-bold text-green-600">{typeCounts.REVENUE}</div>
+            <FitText className="text-xl font-bold text-green-600" size="xl">{typeCounts.REVENUE}</FitText>
             <div className="text-xs text-gray-600 mt-1">Revenue</div>
           </button>
           <button
@@ -326,7 +327,7 @@ export default function AccountList() {
               typeFilter === 'EXPENSE' ? 'border-orange-500 shadow-sm' : 'border-gray-200'
             }`}
           >
-            <div className="text-xl font-bold text-orange-600">{typeCounts.EXPENSE}</div>
+            <FitText className="text-xl font-bold text-orange-600" size="xl">{typeCounts.EXPENSE}</FitText>
             <div className="text-xs text-gray-600 mt-1">Expenses</div>
           </button>
         </div>

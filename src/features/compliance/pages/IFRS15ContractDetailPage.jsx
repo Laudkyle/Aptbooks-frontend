@@ -21,7 +21,8 @@ import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeIfrs15Api } from '../api/ifrs15.api.js';
 import { makePeriodsApi } from '../../accounting/periods/api/periods.api.js';
 import { formatMoney } from '../../../shared/utils/formatMoney.js';
-import { formatDate } from '../../../shared/utils/formatDate.js';
+import { formatDate } from '../../../shared/utils/formatDate.js';
+import { FitText } from '../../../shared/components/ui/FitText.jsx';
 
 function rowsOf(data, keys = ['items', 'data', 'rows', 'lines', 'costs', 'events', 'modifications']) {
   if (Array.isArray(data)) return data;
@@ -211,8 +212,8 @@ export default function IFRS15ContractDetailPage() {
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
       <ContentCard><div className="text-sm text-slate-500">Lifecycle status</div><div className="mt-2"><Badge tone={tone(status)} size="lg">{status}</Badge></div></ContentCard>
       <ContentCard><div className="text-sm text-slate-500">Approval status</div><div className="mt-2"><Badge tone={tone(approval)} size="lg">{approval}</Badge></div></ContentCard>
-      <ContentCard><div className="text-sm text-slate-500">Transaction price</div><div className="mt-2 text-2xl font-semibold">{formatMoney(n(core.transaction_price ?? core.base_transaction_price), currency)}</div></ContentCard>
-      <ContentCard><div className="text-sm text-slate-500">Recognised revenue</div><div className="mt-2 text-2xl font-semibold">{formatMoney(n(core.recognized_revenue ?? core.recognised_revenue), currency)}</div></ContentCard>
+      <ContentCard><div className="text-sm text-slate-500">Transaction price</div><FitText className="mt-2 text-2xl font-semibold" size="2xl">{formatMoney(n(core.transaction_price ?? core.base_transaction_price), currency)}</FitText></ContentCard>
+      <ContentCard><div className="text-sm text-slate-500">Recognised revenue</div><FitText className="mt-2 text-2xl font-semibold" size="2xl">{formatMoney(n(core.recognized_revenue ?? core.recognised_revenue), currency)}</FitText></ContentCard>
     </div>
 
     <ContentCard><Tabs tabs={tabItems} value={tab} onChange={setTab} /></ContentCard>

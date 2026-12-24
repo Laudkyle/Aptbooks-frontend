@@ -4,7 +4,8 @@ import { BarChart3, CalendarDays, CreditCard, Package, Percent, ReceiptText, Ref
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { makeCommerceApi } from '../api/commerce.api.js';
-import { Field, Panel, SimpleTable, dateish, money, rowsOf } from './_commerceUi';
+import { Field, Panel, SimpleTable, dateish, money, rowsOf } from './_commerceUi';
+import { FitText } from '../../../shared/components/ui/FitText.jsx';
 
 const inputClass = 'w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15';
 const btnClass = 'inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-deep disabled:opacity-50';
@@ -21,7 +22,7 @@ function kpiValue(data, keys) {
 }
 
 function Kpi({ title, value, icon: Icon }) {
-  return <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div className="flex items-center justify-between"><span className="text-sm text-slate-500">{title}</span><Icon className="h-4 w-4 text-brand-primary" /></div><div className="mt-2 text-2xl font-semibold text-slate-900">{value}</div></div>;
+  return <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div className="flex items-center justify-between"><span className="text-sm text-slate-500">{title}</span><Icon className="h-4 w-4 text-brand-primary" /></div><FitText className="mt-2 text-2xl font-semibold text-slate-900" size="2xl">{value}</FitText></div>;
 }
 
 export default function CommerceReports() {

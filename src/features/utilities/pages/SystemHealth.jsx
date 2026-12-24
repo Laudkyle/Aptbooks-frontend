@@ -20,7 +20,8 @@ import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
 import { DataTable } from '../../../shared/components/data/DataTable.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
-import { Tabs } from '../../../shared/components/ui/Tabs.jsx';
+import { Tabs } from '../../../shared/components/ui/Tabs.jsx';
+import { FitText } from '../../../shared/components/ui/FitText.jsx';
 
 function StatusBadge({ ok, trueLabel = 'Healthy', falseLabel = 'Issue detected' }) {
   return <Badge tone={ok ? 'success' : 'danger'}>{ok ? trueLabel : falseLabel}</Badge>;
@@ -39,7 +40,7 @@ function StatCard({ icon: Icon, label, value, tone = 'default', helper }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</div>
-          <div className="mt-2 text-2xl font-semibold text-slate-900">{value}</div>
+          <FitText className="mt-2 text-2xl font-semibold text-slate-900" size="2xl">{value}</FitText>
           {helper ? <div className="mt-1 text-xs text-slate-500">{helper}</div> : null}
         </div>
         <div className={`rounded-2xl p-2 ${toneMap[tone] ?? toneMap.default}`}>

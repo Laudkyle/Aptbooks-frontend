@@ -20,7 +20,8 @@ import { makeRolesApi } from '../../roles/api/roles.api.js';
 import { PageHeader } from '../../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../../shared/components/layout/ContentCard.jsx';
 import { Input } from '../../../../shared/components/ui/Input.jsx';
-import { Badge } from '../../../../shared/components/ui/Badge.jsx';
+import { Badge } from '../../../../shared/components/ui/Badge.jsx';
+import { FitText } from '../../../../shared/components/ui/FitText.jsx';
 
 /**
  * Parse permission code into domain, entity, and action
@@ -332,7 +333,7 @@ export default function PermissionMatrix() {
             </div>
             <div>
               <div className="text-xs text-slate-500">Total Roles</div>
-              <div className="text-xl font-bold text-slate-900">{stats.totalRoles}</div>
+              <FitText className="text-xl font-bold text-slate-900" size="xl">{stats.totalRoles}</FitText>
             </div>
           </div>
         </ContentCard>
@@ -344,7 +345,7 @@ export default function PermissionMatrix() {
             </div>
             <div>
               <div className="text-xs text-slate-500">Total Permissions</div>
-              <div className="text-xl font-bold text-slate-900">{stats.totalPermissions}</div>
+              <FitText className="text-xl font-bold text-slate-900" size="xl">{stats.totalPermissions}</FitText>
             </div>
           </div>
         </ContentCard>
@@ -356,7 +357,7 @@ export default function PermissionMatrix() {
             </div>
             <div>
               <div className="text-xs text-slate-500">Configured Roles</div>
-              <div className="text-xl font-bold text-slate-900">{stats.rolesWithPermissions}</div>
+              <FitText className="text-xl font-bold text-slate-900" size="xl">{stats.rolesWithPermissions}</FitText>
             </div>
           </div>
         </ContentCard>
@@ -368,7 +369,7 @@ export default function PermissionMatrix() {
             </div>
             <div>
               <div className="text-xs text-slate-500">Avg per Role</div>
-              <div className="text-xl font-bold text-slate-900">{stats.averagePermissionsPerRole}</div>
+              <FitText className="text-xl font-bold text-slate-900" size="xl">{stats.averagePermissionsPerRole}</FitText>
             </div>
           </div>
         </ContentCard>

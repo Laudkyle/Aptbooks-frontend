@@ -7,7 +7,8 @@ import { qk } from '../../../shared/query/keys.js';
 import { makeCustomerReceiptsApi } from '../api/customerReceipts.api.js';
 import { ROUTES } from '../../../app/constants/routes.js';
 import { DataTable } from '../../../shared/components/data/DataTable.jsx';
-import { Button } from '../../../shared/components/ui/Button.jsx';
+import { Button } from '../../../shared/components/ui/Button.jsx';
+import { FitText } from '../../../shared/components/ui/FitText.jsx';
 import {formatDate} from '../../../shared/utils/formatDate.js'
 
 export default function CustomerReceiptList() {
@@ -140,7 +141,7 @@ export default function CustomerReceiptList() {
               statusFilter === 'all' ? 'border-green-500 shadow-sm' : 'border-gray-200'
             }`}
           >
-            <div className="text-2xl font-bold text-gray-900">{statusCounts.all}</div>
+            <FitText className="text-2xl font-bold text-gray-900" size="2xl">{statusCounts.all}</FitText>
             <div className="text-xs text-gray-600 mt-1">All Receipts</div>
           </button>
           <button
@@ -149,7 +150,7 @@ export default function CustomerReceiptList() {
               statusFilter === 'draft' ? 'border-amber-500 shadow-sm' : 'border-gray-200'
             }`}
           >
-            <div className="text-2xl font-bold text-amber-600">{statusCounts.draft}</div>
+            <FitText className="text-2xl font-bold text-amber-600" size="2xl">{statusCounts.draft}</FitText>
             <div className="text-xs text-gray-600 mt-1">Draft</div>
           </button>
           <button
@@ -158,7 +159,7 @@ export default function CustomerReceiptList() {
               statusFilter === 'posted' ? 'border-green-500 shadow-sm' : 'border-gray-200'
             }`}
           >
-            <div className="text-2xl font-bold text-green-600">{statusCounts.posted}</div>
+            <FitText className="text-2xl font-bold text-green-600" size="2xl">{statusCounts.posted}</FitText>
             <div className="text-xs text-gray-600 mt-1">Posted</div>
           </button>
         </div>

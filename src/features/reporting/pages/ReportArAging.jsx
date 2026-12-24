@@ -11,7 +11,8 @@ import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { formatMoney } from '../../../shared/utils/formatMoney.js';
 import { divideRoundHalfUp } from '../../../shared/finance/fixedPoint.js';
-import { moneyStringFromUnits, moneyUnits } from '../../../shared/finance/money.js';
+import { moneyStringFromUnits, moneyUnits } from '../../../shared/finance/money.js';
+import { FitText } from '../../../shared/components/ui/FitText.jsx';
 /* ─── data helpers ─── */
 function rowsFrom(data) {
   if (!data) return [];
@@ -447,28 +448,28 @@ export default function ReportArAging() {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
           <div className="bg-white border border-slate-200 rounded-lg p-4">
             <p className="text-xs font-medium text-slate-500 mb-1">Total customers</p>
-            <p className="text-2xl font-bold text-slate-900">{summary.totalCustomers}</p>
+            <FitText as="p" className="text-2xl font-bold text-slate-900" size="2xl">{summary.totalCustomers}</FitText>
           </div>
           <div className="bg-white border border-slate-200 rounded-lg p-4">
             <p className="text-xs font-medium text-slate-500 mb-1">Total outstanding</p>
-            <p className="text-2xl font-bold text-slate-900">{formatCurrency(summary.totalOutstanding, currencyCode)}</p>
+            <FitText as="p" className="text-2xl font-bold text-slate-900" size="2xl">{formatCurrency(summary.totalOutstanding, currencyCode)}</FitText>
           </div>
           {positiveMoney(summary.current) && (
             <div className="bg-white border border-green-200 rounded-lg p-4">
               <p className="text-xs font-medium text-green-700 mb-1">Current</p>
-              <p className="text-2xl font-bold text-green-700">{formatCurrency(summary.current, currencyCode)}</p>
+              <FitText as="p" className="text-2xl font-bold text-green-700" size="2xl">{formatCurrency(summary.current, currencyCode)}</FitText>
             </div>
           )}
           {positiveMoney(summary.days30) && (
             <div className="bg-white border border-yellow-200 rounded-lg p-4">
               <p className="text-xs font-medium text-yellow-700 mb-1">1–30 days</p>
-              <p className="text-2xl font-bold text-yellow-700">{formatCurrency(summary.days30, currencyCode)}</p>
+              <FitText as="p" className="text-2xl font-bold text-yellow-700" size="2xl">{formatCurrency(summary.days30, currencyCode)}</FitText>
             </div>
           )}
           {positiveMoney(summary.days60) && (
             <div className="bg-white border border-orange-200 rounded-lg p-4">
               <p className="text-xs font-medium text-orange-700 mb-1">31–60 days</p>
-              <p className="text-2xl font-bold text-orange-700">{formatCurrency(summary.days60, currencyCode)}</p>
+              <FitText as="p" className="text-2xl font-bold text-orange-700" size="2xl">{formatCurrency(summary.days60, currencyCode)}</FitText>
             </div>
           )}
           {(positiveMoney(summary.days90) || positiveMoney(summary.days91_120) || positiveMoney(summary.days120Plus)) && (

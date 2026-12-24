@@ -8,7 +8,8 @@ import { Button } from '../../../../shared/components/ui/Button.jsx';
 import { formatMoney } from '../../../../shared/utils/formatMoney.js';
 import { moneyStringFromUnits, moneyUnits } from '../../../../shared/finance/money.js';
 import { formatDate } from '../../../../shared/utils/formatDate.js';
-import { Download, Printer, Calendar, Scale, TrendingUp, TrendingDown, FileSpreadsheet } from 'lucide-react';
+import { Download, Printer, Calendar, Scale, TrendingUp, TrendingDown, FileSpreadsheet } from 'lucide-react';
+import { FitText } from '../../../../shared/components/ui/FitText.jsx';
 
 export default function TrialBalance() {
   const { http } = useApi();
@@ -166,9 +167,9 @@ export default function TrialBalance() {
                 </div>
                 <div className="text-right">
                   <div className="text-xs font-medium text-slate-500 uppercase tracking-wide">Total Debit</div>
-                  <div className="text-xl font-bold text-slate-900">{displayUnits(totals.debitUnits)}</div>
+                  <FitText className="text-xl font-bold text-slate-900" size="xl">{displayUnits(totals.debitUnits)}</FitText>
                   <div className="text-xs font-medium text-slate-500 uppercase tracking-wide mt-2">Total Credit</div>
-                  <div className="text-xl font-bold text-slate-900">{displayUnits(totals.creditUnits)}</div>
+                  <FitText className="text-xl font-bold text-slate-900" size="xl">{displayUnits(totals.creditUnits)}</FitText>
                 </div>
               </div>
             </div>

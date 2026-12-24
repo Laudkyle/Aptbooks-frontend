@@ -34,7 +34,7 @@ import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { Tabs } from '../../../shared/components/ui/Tabs.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { formatMoney } from '../../../shared/utils/formatMoney.js';
-import { formatDate } from '../../../shared/utils/formatDate.js';
+import { formatDate } from '../../../shared/utils/formatDate.js'; import { FitText } from '../../../shared/components/ui/FitText.jsx';
 
 function rowsOf(data, keys = ['items', 'data', 'rows', 'leases']) {
   if (Array.isArray(data)) return data;
@@ -525,7 +525,7 @@ export default function IFRS16LeasesPage() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <div className="text-sm text-slate-500">Lease register</div>
-              <div className="mt-2 text-2xl font-semibold text-slate-900">{metrics.total}</div>
+              <FitText className="mt-2 text-2xl font-semibold text-slate-900" size="2xl">{metrics.total}</FitText>
               <div className="mt-2 text-xs text-slate-500">{metrics.active} active · {metrics.draft} draft</div>
             </div>
             <FileText className="h-8 w-8 text-slate-300" />
@@ -535,7 +535,7 @@ export default function IFRS16LeasesPage() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <div className="text-sm text-slate-500">Recurring lease payments</div>
-              <div className="mt-2 text-2xl font-semibold text-slate-900">{formatMoney(metrics.paymentBase, 'GHS')}</div>
+              <FitText className="mt-2 text-2xl font-semibold text-slate-900" size="2xl">{formatMoney(metrics.paymentBase, 'GHS')}</FitText>
               <div className="mt-2 text-xs text-slate-500">Current payment inputs across shown leases</div>
             </div>
             <Landmark className="h-8 w-8 text-slate-300" />
@@ -545,7 +545,7 @@ export default function IFRS16LeasesPage() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <div className="text-sm text-slate-500">Measured liability base</div>
-              <div className="mt-2 text-2xl font-semibold text-slate-900">{formatMoney(metrics.discountedBase, 'GHS')}</div>
+              <FitText className="mt-2 text-2xl font-semibold text-slate-900" size="2xl">{formatMoney(metrics.discountedBase, 'GHS')}</FitText>
               <div className="mt-2 text-xs text-slate-500">Present-value oriented balances where available</div>
             </div>
             <BarChart3 className="h-8 w-8 text-slate-300" />
@@ -555,7 +555,7 @@ export default function IFRS16LeasesPage() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <div className="text-sm text-slate-500">Closed / terminated</div>
-              <div className="mt-2 text-2xl font-semibold text-slate-900">{metrics.closed}</div>
+              <FitText className="mt-2 text-2xl font-semibold text-slate-900" size="2xl">{metrics.closed}</FitText>
               <div className="mt-2 text-xs text-slate-500">Portfolio lifecycle visibility</div>
             </div>
             <CheckCircle2 className="h-8 w-8 text-slate-300" />

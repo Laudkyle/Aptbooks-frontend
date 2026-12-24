@@ -18,7 +18,8 @@ import { ContentCard } from '../../../../shared/components/layout/ContentCard.js
 import { Badge } from '../../../../shared/components/ui/Badge.jsx';
 import { Button } from '../../../../shared/components/ui/Button.jsx';
 import { makeTaxApi } from '../api/tax.api.js';
-import { DashboardPlacementSlot } from '../../../../shared/dashboard/DashboardPlacementSlot.jsx';
+import { DashboardPlacementSlot } from '../../../../shared/dashboard/DashboardPlacementSlot.jsx';
+import { FitText } from '../../../../shared/components/ui/FitText.jsx';
 
 function money(value) {
   const n = Number(value || 0);
@@ -57,9 +58,9 @@ function MetricCard({ label, value, helper, icon: Icon, tone = 'muted' }) {
   return (
     <ContentCard>
       <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">{label}</div>
-          <div className="mt-2 truncate text-2xl font-bold tracking-tight text-slate-950">{value}</div>
+          <FitText className="mt-2 text-2xl font-bold tracking-tight text-slate-950" size="2xl">{value}</FitText>
           {helper ? <div className="mt-1 text-xs leading-5 text-slate-500">{helper}</div> : null}
         </div>
         <div className="rounded-xl bg-slate-50 p-2.5 text-slate-600 ring-1 ring-slate-100">

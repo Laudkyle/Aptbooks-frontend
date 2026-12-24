@@ -21,7 +21,8 @@ import { FilterBar } from '../../../shared/components/data/FilterBar.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
-import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { FitText } from '../../../shared/components/ui/FitText.jsx';
 
 const YES_NO_OPTIONS = [
   { value: 'false', label: 'No' },
@@ -206,10 +207,10 @@ export default function CollectionsHub() {
       <PageHeader title="AR Collections" subtitle="Manage collections risk, dunning strategy, and recovery activity." icon={Users} />
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <ContentCard title="Outstanding queue"><div className="text-2xl font-semibold text-brand-deep">{formatMoneyLike(summary.openAmount)}</div><p className="mt-1 text-sm text-slate-600">Open partner exposure in the current queue.</p></ContentCard>
-        <ContentCard title="Partners in queue"><div className="text-2xl font-semibold text-brand-deep">{summary.partnerCount}</div><p className="mt-1 text-sm text-slate-600">Partners currently overdue for follow-up.</p></ContentCard>
-        <ContentCard title="Open cases"><div className="text-2xl font-semibold text-brand-deep">{summary.openCases}</div><p className="mt-1 text-sm text-slate-600">Collections cases still being worked.</p></ContentCard>
-        <ContentCard title="Active rules"><div className="text-2xl font-semibold text-brand-deep">{summary.activeRules}</div><p className="mt-1 text-sm text-slate-600">Dunning rules currently enabled.</p></ContentCard>
+        <ContentCard title="Outstanding queue"><FitText className="text-2xl font-semibold text-brand-deep" size="2xl">{formatMoneyLike(summary.openAmount)}</FitText><p className="mt-1 text-sm text-slate-600">Open partner exposure in the current queue.</p></ContentCard>
+        <ContentCard title="Partners in queue"><FitText className="text-2xl font-semibold text-brand-deep" size="2xl">{summary.partnerCount}</FitText><p className="mt-1 text-sm text-slate-600">Partners currently overdue for follow-up.</p></ContentCard>
+        <ContentCard title="Open cases"><FitText className="text-2xl font-semibold text-brand-deep" size="2xl">{summary.openCases}</FitText><p className="mt-1 text-sm text-slate-600">Collections cases still being worked.</p></ContentCard>
+        <ContentCard title="Active rules"><FitText className="text-2xl font-semibold text-brand-deep" size="2xl">{summary.activeRules}</FitText><p className="mt-1 text-sm text-slate-600">Dunning rules currently enabled.</p></ContentCard>
       </div>
 
       <Tabs

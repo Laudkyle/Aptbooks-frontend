@@ -11,7 +11,8 @@ import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { ROUTES } from '../../../app/constants/routes.js';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
-import { normalizeRows } from '../../../shared/tax/frontendTax.js';
+import { normalizeRows } from '../../../shared/tax/frontendTax.js';
+import { FitText } from '../../../shared/components/ui/FitText.jsx';
 
 export default function AutomationOverview() {
   const { http } = useApi();
@@ -52,7 +53,7 @@ export default function AutomationOverview() {
               <div className="flex items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="text-sm font-medium text-slate-500">{card.title}</div>
-                  <div className="text-3xl font-semibold text-brand-deep">{card.value}</div>
+                  <FitText className="text-3xl font-semibold text-brand-deep" size="3xl">{card.value}</FitText>
                   <p className="text-sm text-slate-600">{card.desc}</p>
                 </div>
                 <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-primary/10 text-brand-deep"><Icon className="h-5 w-5" /></div>

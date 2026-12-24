@@ -14,7 +14,8 @@ import { JsonPanel } from '../../../../shared/components/data/JsonPanel.jsx';
 import { Select } from '../../../../shared/components/ui/Select.jsx';
 import { Badge } from '../../../../shared/components/ui/Badge.jsx';
 import { ContentCard } from '../../../../shared/components/layout/ContentCard.jsx';
-import { normalizeRows } from '../../../../shared/tax/frontendTax.js';
+import { normalizeRows } from '../../../../shared/tax/frontendTax.js';
+import { FitText } from '../../../../shared/components/ui/FitText.jsx';
 
 function formatLabel(value) {
   return String(value ?? '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').replace(/^./, (c) => c.toUpperCase());
@@ -84,7 +85,7 @@ export default function TaxReports({ embedded = false } = {}) {
         </div>
         <div className="mt-4 flex justify-end gap-2"><Button leftIcon={Eraser} variant="outline" onClick={() => { setDateFrom(startOfMonth()); setDateTo(today()); setJurisdictionCode(''); setTaxType(''); setStatus(''); }}>Clear</Button><Button leftIcon={FileSearch} onClick={() => setRunToken((v) => v + 1)} loading={active?.isLoading}>Run report</Button></div>
       </ContentCard>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">{cards.map((card) => <ContentCard key={card.label}><div className="flex items-center justify-between"><div><div className="text-xs uppercase text-text-muted">{card.label}</div><div className="mt-1 text-2xl font-semibold text-text-strong">{card.value}</div></div><card.icon className="h-5 w-5 text-brand-deep" /></div></ContentCard>)}</div>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">{cards.map((card) => <ContentCard key={card.label}><div className="flex items-center justify-between gap-3"><div className="min-w-0 flex-1"><div className="text-xs uppercase text-text-muted">{card.label}</div><FitText className="mt-1 text-2xl font-semibold text-text-strong" size="2xl">{card.value}</FitText></div><card.icon className="h-5 w-5 text-brand-deep" /></div></ContentCard>)}</div>
       <div className="grid gap-6 xl:grid-cols-[1.5fr,1fr]">
         <ContentCard title={formatLabel(tab)} actions={rows.length ? <Badge tone="success">{rows.length} rows</Badge> : null}>
           <DataTable columns={columns} rows={rows} isLoading={active?.isLoading} emptyTitle={runToken ? 'No data returned' : 'Run a report'} emptyDescription="Adjust the filters or switch report views." />

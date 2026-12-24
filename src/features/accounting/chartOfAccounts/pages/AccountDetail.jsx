@@ -18,7 +18,8 @@ import { ROUTES } from '../../../../app/constants/routes.js';
 import { usePermissions } from '../../../../shared/hooks/usePermissions.js';
 import { PERMISSIONS } from '../../../../app/constants/permissions.js';
 import { formatMoney } from '../../../../shared/utils/formatMoney.js';
-import { formatDate } from '../../../../shared/utils/formatDate.js';
+import { formatDate } from '../../../../shared/utils/formatDate.js';
+import { FitText } from '../../../../shared/components/ui/FitText.jsx';
 
 function Stat({ icon: Icon, label, value, helper }) {
   return (
@@ -26,7 +27,7 @@ function Stat({ icon: Icon, label, value, helper }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="text-[10px] font-bold uppercase tracking-[.16em] text-slate-500">{label}</div>
-          <div className="mt-2 text-xl font-bold tracking-tight text-slate-950">{value}</div>
+          <FitText className="mt-2 text-xl font-bold tracking-tight text-slate-950" size="xl">{value}</FitText>
           {helper ? <div className="mt-1 text-xs text-slate-500">{helper}</div> : null}
         </div>
         <div className="rounded-xl bg-slate-100 p-2 text-slate-600"><Icon className="h-4 w-4" /></div>

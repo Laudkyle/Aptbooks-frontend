@@ -32,7 +32,8 @@ import { makePeriodsApi } from '../../periods/api/periods.api.js';
 import { Select } from '../../../../shared/components/ui/Select.jsx';
 import { useToast } from '../../../../shared/components/ui/Toast.jsx';
 import { downloadBlob, filenameFromContentDisposition } from '../../../../shared/utils/fileDownload.js';
-import { Tooltip } from '../../../../shared/components/ui/Tooltip.jsx';
+import { Tooltip } from '../../../../shared/components/ui/Tooltip.jsx';
+import { FitText } from '../../../../shared/components/ui/FitText.jsx';
 
 function formatMoney(value) {
   return new Intl.NumberFormat('en-US', {
@@ -85,7 +86,7 @@ function StatCard({ label, value, hint, tone = 'default', icon: Icon, trend }) {
               </span>
             )}
           </div>
-          <div className="mt-2 text-3xl font-bold tracking-tight text-gray-900">{value}</div>
+          <FitText className="mt-2 text-3xl font-bold tracking-tight text-gray-900" size="3xl">{value}</FitText>
           {hint && <div className="mt-1.5 text-xs text-gray-500">{hint}</div>}
         </div>
         {Icon && (
@@ -1011,15 +1012,15 @@ export default function Reconciliation() {
                   <div className="mt-3 grid grid-cols-3 gap-4">
                     <div className="rounded-lg bg-white/50 p-3">
                       <div className="text-xs font-medium text-blue-700">Correctable Accounts</div>
-                      <div className="mt-1 text-2xl font-bold text-blue-900">{autoCorrectPreview.summary.correctableAccounts}</div>
+                      <FitText className="mt-1 text-2xl font-bold text-blue-900" size="2xl">{autoCorrectPreview.summary.correctableAccounts}</FitText>
                     </div>
                     <div className="rounded-lg bg-white/50 p-3">
                       <div className="text-xs font-medium text-blue-700">Total Mismatches</div>
-                      <div className="mt-1 text-2xl font-bold text-blue-900">{autoCorrectPreview.summary.totalMismatches}</div>
+                      <FitText className="mt-1 text-2xl font-bold text-blue-900" size="2xl">{autoCorrectPreview.summary.totalMismatches}</FitText>
                     </div>
                     <div className="rounded-lg bg-white/50 p-3">
                       <div className="text-xs font-medium text-blue-700">Variance to Correct</div>
-                      <div className="mt-1 text-2xl font-bold text-blue-900">{formatMoney(autoCorrectPreview.summary.totalVarianceCorrected)}</div>
+                      <FitText className="mt-1 text-2xl font-bold text-blue-900" size="2xl">{formatMoney(autoCorrectPreview.summary.totalVarianceCorrected)}</FitText>
                     </div>
                   </div>
                   {autoCorrectPreview.corrections?.length > 0 && (
@@ -1102,20 +1103,20 @@ export default function Reconciliation() {
                   <div className="mt-3 grid grid-cols-2 gap-4">
                     <div className="rounded-lg bg-white/50 p-3">
                       <div className="text-xs font-medium text-blue-700">Rows to Rebuild</div>
-                      <div className="mt-1 text-2xl font-bold text-blue-900">{rebuildPreview.rowsToRebuild}</div>
+                      <FitText className="mt-1 text-2xl font-bold text-blue-900" size="2xl">{rebuildPreview.rowsToRebuild}</FitText>
                     </div>
                     <div className="rounded-lg bg-white/50 p-3">
                       <div className="text-xs font-medium text-blue-700">Mismatches Before</div>
-                      <div className="mt-1 text-2xl font-bold text-blue-900">{rebuildPreview.mismatchesBefore}</div>
+                      <FitText className="mt-1 text-2xl font-bold text-blue-900" size="2xl">{rebuildPreview.mismatchesBefore}</FitText>
                     </div>
                     <div className="rounded-lg bg-white/50 p-3">
                       <div className="text-xs font-medium text-blue-700">Total Variance Before</div>
-                      <div className="mt-1 text-2xl font-bold text-blue-900">{formatMoney(rebuildPreview.totalVarianceBefore)}</div>
+                      <FitText className="mt-1 text-2xl font-bold text-blue-900" size="2xl">{formatMoney(rebuildPreview.totalVarianceBefore)}</FitText>
                     </div>
                     {rebuildPreview.mismatchesAfter != null && (
                       <div className="rounded-lg bg-white/50 p-3">
                         <div className="text-xs font-medium text-blue-700">Mismatches After</div>
-                        <div className="mt-1 text-2xl font-bold text-blue-900">{rebuildPreview.mismatchesAfter}</div>
+                        <FitText className="mt-1 text-2xl font-bold text-blue-900" size="2xl">{rebuildPreview.mismatchesAfter}</FitText>
                       </div>
                     )}
                   </div>

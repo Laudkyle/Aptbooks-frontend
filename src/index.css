@@ -93,6 +93,19 @@ html, body, #root {
 }
 .dash-typography { --widget-font-scale: 1; }
 
+/* FitText (shared/components/ui/FitText.jsx) is a size container, so it adds no width
+   of its own. Let the flex item that holds it grow into the free space instead of
+   collapsing to nothing. */
+.fit-text { width: 100%; }
+.flex:not(.flex-col) > .fit-text,
+.inline-flex:not(.flex-col) > .fit-text,
+.flex:not(.flex-col) > :has(> .fit-text),
+.flex:not(.flex-col) > :has(> * > .fit-text),
+.inline-flex:not(.flex-col) > :has(> .fit-text) {
+  flex-grow: 1;
+  min-width: 0;
+}
+
 body {
   margin: 0;
   font-family: var(--app-font-family, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji");

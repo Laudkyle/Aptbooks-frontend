@@ -10,7 +10,8 @@ import { ROUTES } from '../../../app/constants/routes.js';
 import { formatDate } from '../../../shared/utils/formatDate.js';
 
 import { DataTable } from '../../../shared/components/data/DataTable.jsx';
-import { Button } from '../../../shared/components/ui/Button.jsx';
+import { Button } from '../../../shared/components/ui/Button.jsx';
+import { FitText } from '../../../shared/components/ui/FitText.jsx';
 
 export default function BillList() {
   const navigate = useNavigate();
@@ -167,7 +168,7 @@ export default function BillList() {
               statusFilter === 'all' ? 'border-green-500 shadow-sm' : 'border-gray-200'
             }`}
           >
-            <div className="text-2xl font-bold text-gray-900">{statusCounts.all}</div>
+            <FitText className="text-2xl font-bold text-gray-900" size="2xl">{statusCounts.all}</FitText>
             <div className="text-xs text-gray-600 mt-1">All Bills</div>
           </button>
           <button
@@ -176,7 +177,7 @@ export default function BillList() {
               statusFilter === 'draft' ? 'border-amber-500 shadow-sm' : 'border-gray-200'
             }`}
           >
-            <div className="text-2xl font-bold text-amber-600">{statusCounts.draft}</div>
+            <FitText className="text-2xl font-bold text-amber-600" size="2xl">{statusCounts.draft}</FitText>
             <div className="text-xs text-gray-600 mt-1">Draft</div>
           </button>
           <button
@@ -185,7 +186,7 @@ export default function BillList() {
               statusFilter === 'issued' ? 'border-blue-500 shadow-sm' : 'border-gray-200'
             }`}
           >
-            <div className="text-2xl font-bold text-blue-600">{statusCounts.issued}</div>
+            <FitText className="text-2xl font-bold text-blue-600" size="2xl">{statusCounts.issued}</FitText>
             <div className="text-xs text-gray-600 mt-1">Issued</div>
           </button>
           <button
@@ -194,7 +195,7 @@ export default function BillList() {
               statusFilter === 'paid' ? 'border-green-500 shadow-sm' : 'border-gray-200'
             }`}
           >
-            <div className="text-2xl font-bold text-green-600">{statusCounts.paid}</div>
+            <FitText className="text-2xl font-bold text-green-600" size="2xl">{statusCounts.paid}</FitText>
             <div className="text-xs text-gray-600 mt-1">Paid</div>
           </button>
           <button
@@ -203,7 +204,7 @@ export default function BillList() {
               statusFilter === 'voided' ? 'border-gray-500 shadow-sm' : 'border-gray-200'
             }`}
           >
-            <div className="text-2xl font-bold text-gray-600">{statusCounts.voided}</div>
+            <FitText className="text-2xl font-bold text-gray-600" size="2xl">{statusCounts.voided}</FitText>
             <div className="text-xs text-gray-600 mt-1">Voided</div>
           </button>
         </div>

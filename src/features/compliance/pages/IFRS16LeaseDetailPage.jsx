@@ -47,7 +47,7 @@ import { makePeriodsApi } from '../../accounting/periods/api/periods.api.js';
 import { formatMoney } from '../../../shared/utils/formatMoney.js';
 import { formatDate } from '../../../shared/utils/formatDate.js';
 import { PartnerSelect } from '../../../shared/components/forms/PartnerSelect.jsx';
-import { CurrencySelect } from '../../../shared/components/forms/CurrencySelect.jsx';
+import { CurrencySelect } from '../../../shared/components/forms/CurrencySelect.jsx'; import { FitText } from '../../../shared/components/ui/FitText.jsx';
 
 function rowsOf(data, keys = ['items', 'data', 'rows', 'lines']) {
   if (Array.isArray(data)) return data;
@@ -101,7 +101,7 @@ function StatCard({ label, value, subvalue, icon: Icon }) {
       <div className="flex items-start justify-between p-5">
         <div>
           <div className="text-sm text-slate-500">{label}</div>
-          <div className="mt-2 text-2xl font-semibold text-slate-900">{value}</div>
+          <FitText className="mt-2 text-2xl font-semibold text-slate-900" size="2xl">{value}</FitText>
           {subvalue ? <div className="mt-1 text-xs text-slate-500">{subvalue}</div> : null}
         </div>
         {Icon ? <Icon className="h-7 w-7 text-slate-400" /> : null}

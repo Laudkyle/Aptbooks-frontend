@@ -16,7 +16,8 @@ import { makeOpsDocsApi } from '../api/opsDocs.api.js';
 import { getPhase1ModuleConfig } from './moduleConfigs.js';
 import { getPhase1Actions, getStatusBadgeClass, toCurrency } from './helpers.js';
 import { formatDate } from '../../../shared/utils/formatDate.js';
-import { buildTaxDetailModel, formatTaxAmount } from '../utils/taxDetail.js';
+import { buildTaxDetailModel, formatTaxAmount } from '../utils/taxDetail.js';
+import { FitText } from '../../../shared/components/ui/FitText.jsx';
 
 export default function OperationalDocDetail({ moduleKey }) {
   const config = getPhase1ModuleConfig(moduleKey);
@@ -330,7 +331,7 @@ export default function OperationalDocDetail({ moduleKey }) {
           <div className="space-y-6">
             <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 h-fit">
               <div className="text-sm text-gray-500 mb-1">Total Amount</div>
-              <div className="text-3xl font-bold text-gray-900 mb-6">{toCurrency(total, currency)}</div>
+              <FitText className="text-3xl font-bold text-gray-900 mb-6" size="3xl">{toCurrency(total, currency)}</FitText>
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between">
                   <span className="text-gray-600">Currency</span>

@@ -13,7 +13,8 @@ import { Input } from '../../../../../shared/components/ui/Input.jsx';
 import { Badge } from '../../../../../shared/components/ui/Badge.jsx';
 import { makeGhanaComplianceApi } from '../../api/ghanaCompliance.api.js';
 import { GhanaComplianceShell } from '../../components/GhanaComplianceShell.jsx';
-import { GhanaVatNav } from '../../components/GhanaVatNav.jsx';
+import { GhanaVatNav } from '../../components/GhanaVatNav.jsx';
+import { FitText } from '../../../../../shared/components/ui/FitText.jsx';
 
 function monthRange() {
   const now = new Date();
@@ -81,10 +82,10 @@ export default function GhanaVatOverview() {
       </ContentCard>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <ContentCard><div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Output tax</div><div className="mt-2 text-2xl font-bold text-slate-950">{formatMoney(vat?.totals?.output_tax || '0.00', 'GHS')}</div><div className="mt-1 text-xs text-slate-500">VAT, NHIL, GETFund and reverse charge in period</div></ContentCard>
-        <ContentCard><div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Recoverable input</div><div className="mt-2 text-2xl font-bold text-emerald-700">{formatMoney(vat?.totals?.input_tax || '0.00', 'GHS')}</div><div className="mt-1 text-xs text-slate-500">Input tax currently recoverable</div></ContentCard>
-        <ContentCard><div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Non-recoverable input</div><div className="mt-2 text-2xl font-bold text-amber-700">{formatMoney(vat?.totals?.nonrecoverable_input_tax || '0.00', 'GHS')}</div><div className="mt-1 text-xs text-slate-500">Input tax treated as tax cost</div></ContentCard>
-        <ContentCard><div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Net VAT position</div><div className="mt-2 text-2xl font-bold text-brand-deep">{formatMoney(vat?.totals?.net_tax_payable || '0.00', 'GHS')}</div><div className="mt-1 text-xs text-slate-500">After recoverable input and WHVAT credits</div></ContentCard>
+        <ContentCard><div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Output tax</div><FitText className="mt-2 text-2xl font-bold text-slate-950" size="2xl">{formatMoney(vat?.totals?.output_tax || '0.00', 'GHS')}</FitText><div className="mt-1 text-xs text-slate-500">VAT, NHIL, GETFund and reverse charge in period</div></ContentCard>
+        <ContentCard><div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Recoverable input</div><FitText className="mt-2 text-2xl font-bold text-emerald-700" size="2xl">{formatMoney(vat?.totals?.input_tax || '0.00', 'GHS')}</FitText><div className="mt-1 text-xs text-slate-500">Input tax currently recoverable</div></ContentCard>
+        <ContentCard><div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Non-recoverable input</div><FitText className="mt-2 text-2xl font-bold text-amber-700" size="2xl">{formatMoney(vat?.totals?.nonrecoverable_input_tax || '0.00', 'GHS')}</FitText><div className="mt-1 text-xs text-slate-500">Input tax treated as tax cost</div></ContentCard>
+        <ContentCard><div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Net VAT position</div><FitText className="mt-2 text-2xl font-bold text-brand-deep" size="2xl">{formatMoney(vat?.totals?.net_tax_payable || '0.00', 'GHS')}</FitText><div className="mt-1 text-xs text-slate-500">After recoverable input and WHVAT credits</div></ContentCard>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-3">
@@ -92,9 +93,9 @@ export default function GhanaVatOverview() {
           {monitorQuery.isLoading ? <div className="py-8 text-center text-sm text-slate-500">Calculating registration position…</div> : monitor ? (
             <div className="space-y-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
+                <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2"><Badge tone={monitorTone(monitor.status)} size="md">{label(monitor.status)}</Badge>{monitor.registration ? <Badge tone="success">VAT registration on file</Badge> : null}</div>
-                  <div className="mt-3 text-3xl font-bold text-slate-950">{formatMoney(monitor.taxableGoodsTurnover || '0.00', 'GHS')}</div>
+                  <FitText className="mt-3 text-3xl font-bold text-slate-950" size="3xl">{formatMoney(monitor.taxableGoodsTurnover || '0.00', 'GHS')}</FitText>
                   <div className="mt-1 text-sm text-slate-500">Qualifying taxable-goods turnover for the monitor window</div>
                 </div>
                 <div className="rounded-2xl bg-brand-primary/10 p-3"><TrendingUp className="h-6 w-6 text-brand-primary" /></div>
@@ -116,7 +117,7 @@ export default function GhanaVatOverview() {
         </ContentCard>
 
         <ContentCard title="Imported services">
-          <div className="flex items-center gap-3"><div className="rounded-xl bg-blue-50 p-2"><CalendarDays className="h-5 w-5 text-blue-600" /></div><div><div className="text-2xl font-bold">{imported?.transactionCount ?? 0}</div><div className="text-xs text-slate-500">Posted transactions</div></div></div>
+          <div className="flex items-center gap-3"><div className="rounded-xl bg-blue-50 p-2"><CalendarDays className="h-5 w-5 text-blue-600" /></div><div><FitText className="text-2xl font-bold" size="2xl">{imported?.transactionCount ?? 0}</FitText><div className="text-xs text-slate-500">Posted transactions</div></div></div>
           <div className="mt-5 space-y-3 text-sm">
             <div className="flex justify-between"><span className="text-slate-500">Taxable amount</span><span className="font-semibold">{formatMoney(imported?.taxableAmount || '0.00', 'GHS')}</span></div>
             <div className="flex justify-between"><span className="text-slate-500">Output tax due</span><span className="font-semibold">{formatMoney(imported?.outputTaxDue || '0.00', 'GHS')}</span></div>

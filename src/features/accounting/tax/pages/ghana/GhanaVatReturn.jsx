@@ -12,7 +12,8 @@ import { Badge } from '../../../../../shared/components/ui/Badge.jsx';
 import { Table } from '../../../../../shared/components/ui/Table.jsx';
 import { makeGhanaComplianceApi } from '../../api/ghanaCompliance.api.js';
 import { GhanaComplianceShell } from '../../components/GhanaComplianceShell.jsx';
-import { GhanaVatNav } from '../../components/GhanaVatNav.jsx';
+import { GhanaVatNav } from '../../components/GhanaVatNav.jsx';
+import { FitText } from '../../../../../shared/components/ui/FitText.jsx';
 
 function monthRange() {
   const now = new Date();
@@ -54,10 +55,10 @@ export default function GhanaVatReturn() {
       {returnQuery.isLoading ? <ContentCard><div className="py-10 text-center text-sm text-slate-500">Preparing VAT return…</div></ContentCard> : data ? (
         <>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <ContentCard><div className="text-xs font-semibold uppercase text-slate-500">Taxable value</div><div className="mt-2 text-2xl font-bold">{formatMoney(data.totals.taxable_amount, 'GHS')}</div></ContentCard>
-            <ContentCard><div className="text-xs font-semibold uppercase text-slate-500">Output tax</div><div className="mt-2 text-2xl font-bold">{formatMoney(data.totals.output_tax, 'GHS')}</div></ContentCard>
-            <ContentCard><div className="text-xs font-semibold uppercase text-slate-500">Recoverable input</div><div className="mt-2 text-2xl font-bold text-emerald-700">{formatMoney(data.totals.input_tax, 'GHS')}</div></ContentCard>
-            <ContentCard><div className="text-xs font-semibold uppercase text-slate-500">Non-recoverable input</div><div className="mt-2 text-2xl font-bold text-amber-700">{formatMoney(data.totals.nonrecoverable_input_tax, 'GHS')}</div></ContentCard>
+            <ContentCard><div className="text-xs font-semibold uppercase text-slate-500">Taxable value</div><FitText className="mt-2 text-2xl font-bold" size="2xl">{formatMoney(data.totals.taxable_amount, 'GHS')}</FitText></ContentCard>
+            <ContentCard><div className="text-xs font-semibold uppercase text-slate-500">Output tax</div><FitText className="mt-2 text-2xl font-bold" size="2xl">{formatMoney(data.totals.output_tax, 'GHS')}</FitText></ContentCard>
+            <ContentCard><div className="text-xs font-semibold uppercase text-slate-500">Recoverable input</div><FitText className="mt-2 text-2xl font-bold text-emerald-700" size="2xl">{formatMoney(data.totals.input_tax, 'GHS')}</FitText></ContentCard>
+            <ContentCard><div className="text-xs font-semibold uppercase text-slate-500">Non-recoverable input</div><FitText className="mt-2 text-2xl font-bold text-amber-700" size="2xl">{formatMoney(data.totals.nonrecoverable_input_tax, 'GHS')}</FitText></ContentCard>
           </div>
 
           <div className="grid gap-4 lg:grid-cols-3">
@@ -75,7 +76,7 @@ export default function GhanaVatReturn() {
             </ContentCard>
 
             <ContentCard title="WHVAT credits">
-              <div className="text-3xl font-bold text-slate-950">{formatMoney(whvat?.amount || '0.00', 'GHS')}</div>
+              <FitText className="text-3xl font-bold text-slate-950" size="3xl">{formatMoney(whvat?.amount || '0.00', 'GHS')}</FitText>
               <div className="mt-1 text-sm text-slate-500">{whvat?.certificateCount ?? 0} certificate(s) in this period</div>
               <div className="mt-4 text-xs leading-5 text-slate-500">Received VAT-withholding certificates are applied as a separate credit after the VAT/NHIL/GETFund position is calculated.</div>
             </ContentCard>

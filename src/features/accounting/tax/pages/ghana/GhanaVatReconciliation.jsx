@@ -12,7 +12,8 @@ import { Badge } from '../../../../../shared/components/ui/Badge.jsx';
 import { Table } from '../../../../../shared/components/ui/Table.jsx';
 import { makeGhanaComplianceApi } from '../../api/ghanaCompliance.api.js';
 import { GhanaComplianceShell } from '../../components/GhanaComplianceShell.jsx';
-import { GhanaVatNav } from '../../components/GhanaVatNav.jsx';
+import { GhanaVatNav } from '../../components/GhanaVatNav.jsx';
+import { FitText } from '../../../../../shared/components/ui/FitText.jsx';
 
 function monthRange() {
   const now = new Date(); const y = now.getFullYear(); const m = now.getMonth();
@@ -46,10 +47,10 @@ export default function GhanaVatReconciliation() {
           </div>
         </ContentCard>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <ContentCard><div className="text-xs uppercase text-slate-500">Output tax</div><div className="mt-2 text-2xl font-bold">{formatMoney(data.sourceTotals.outputTax,'GHS')}</div></ContentCard>
-          <ContentCard><div className="text-xs uppercase text-slate-500">Recoverable input</div><div className="mt-2 text-2xl font-bold text-emerald-700">{formatMoney(data.sourceTotals.inputTax,'GHS')}</div></ContentCard>
-          <ContentCard><div className="text-xs uppercase text-slate-500">GL tax balance</div><div className="mt-2 text-2xl font-bold">{formatMoney(data.glTotals.netAmount,'GHS')}</div><div className="mt-1 text-xs text-slate-500">Debit minus credit</div></ContentCard>
-          <ContentCard><div className="text-xs uppercase text-slate-500">Difference</div><div className={`mt-2 text-2xl font-bold ${data.status === 'balanced' ? 'text-emerald-700' : 'text-red-700'}`}>{formatMoney(data.difference,'GHS')}</div></ContentCard>
+          <ContentCard><div className="text-xs uppercase text-slate-500">Output tax</div><FitText className="mt-2 text-2xl font-bold" size="2xl">{formatMoney(data.sourceTotals.outputTax,'GHS')}</FitText></ContentCard>
+          <ContentCard><div className="text-xs uppercase text-slate-500">Recoverable input</div><FitText className="mt-2 text-2xl font-bold text-emerald-700" size="2xl">{formatMoney(data.sourceTotals.inputTax,'GHS')}</FitText></ContentCard>
+          <ContentCard><div className="text-xs uppercase text-slate-500">GL tax balance</div><FitText className="mt-2 text-2xl font-bold" size="2xl">{formatMoney(data.glTotals.netAmount,'GHS')}</FitText><div className="mt-1 text-xs text-slate-500">Debit minus credit</div></ContentCard>
+          <ContentCard><div className="text-xs uppercase text-slate-500">Difference</div><FitText className={`mt-2 text-2xl font-bold ${data.status === 'balanced' ? 'text-emerald-700' : 'text-red-700'}`} size="2xl">{formatMoney(data.difference,'GHS')}</FitText></ContentCard>
         </div>
         <div className="grid gap-4 xl:grid-cols-2">
           <ContentCard title="Ghana tax components"><Table rows={components} columns={[{header:'Component',render:(r)=><span className="font-medium">{r.code}</span>},{header:'Amount',className:'text-right',render:(r)=><span className="font-semibold">{formatMoney(r.amount,'GHS')}</span>}]} /></ContentCard>

@@ -10,7 +10,8 @@ import { formatMoney } from '../../../../shared/utils/formatMoney.js';
 import { divideRoundHalfUp } from '../../../../shared/finance/fixedPoint.js';
 import { moneyStringFromUnits, moneyUnits } from '../../../../shared/finance/money.js';
 import { formatDate } from '../../../../shared/utils/formatDate.js';
-import { TrendingUp, TrendingDown, Download, Printer, Calendar, FileText, ChevronDown, ChevronRight } from 'lucide-react';
+import { TrendingUp, TrendingDown, Download, Printer, Calendar, FileText, ChevronDown, ChevronRight } from 'lucide-react';
+import { FitText } from '../../../../shared/components/ui/FitText.jsx';
 
 export default function PnL() {
   const { http } = useApi();
@@ -394,13 +395,13 @@ export default function PnL() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
                 <div className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-2">Revenue</div>
-                <div className="text-2xl font-bold text-slate-900">{displayUnits(revenueAmount)}</div>
+                <FitText className="text-2xl font-bold text-slate-900" size="2xl">{displayUnits(revenueAmount)}</FitText>
                 <div className="text-xs text-slate-600 mt-1">Gross sales</div>
               </div>
               
               <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
                 <div className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-2">Gross Profit</div>
-                <div className="text-2xl font-bold text-slate-900">{displayUnits(grossProfit)}</div>
+                <FitText className="text-2xl font-bold text-slate-900" size="2xl">{displayUnits(grossProfit)}</FitText>
                 <div className="text-xs text-slate-600 mt-1">Margin: {grossMargin}%</div>
               </div>
               
