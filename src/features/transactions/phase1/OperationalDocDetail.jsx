@@ -10,13 +10,15 @@ import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
+import { NextStepActions } from '../components/NextStepActions.jsx';
 import { TransactionWorkflowActionBar } from '../components/TransactionWorkflowActionBar.jsx';
 import { normalizeTransactionWorkflow } from '../workflow/normalizeTransactionWorkflow.js';
 import { makeOpsDocsApi } from '../api/opsDocs.api.js';
 import { getPhase1ModuleConfig } from './moduleConfigs.js';
 import { getPhase1Actions, getStatusBadgeClass, isEditableStatus, statusLabel, toCurrency } from './helpers.js';
 import { formatDate } from '../../../shared/utils/formatDate.js';
-import { buildTaxDetailModel, formatTaxAmount } from '../utils/taxDetail.js';
+import { buildTaxDetailModel, formatTaxAmount } from '../utils/taxDetail.js';
+
 import { FitText } from '../../../shared/components/ui/FitText.jsx';
 
 export default function OperationalDocDetail({ moduleKey }) {
@@ -75,8 +77,12 @@ export default function OperationalDocDetail({ moduleKey }) {
       throw new Error('Unsupported action');
     },
     onSuccess: (res, vars) => {
-      toast.success(`${config.singular} ${vars.key} action completed.`);
+      // Final approval also posts the document, and that part can fail on its own.
+      if (res?.posting?.status === 'failed') toast.error(`Approved, but not posted: ${res.posting.error?.message ?? 'please try posting it again'}`);
+      else toast.success(`${config.singular} ${vars.key} action completed.`);
       if (vars.key === 'void') invalidateFinancialImpact(qc);
+      // A refund changes what is left on the receipt, payment or note it came from.
+      if (moduleKey === 'refunds') qc.invalidateQueries({ queryKey: ['transactions'] });
       setAction(null); 
       setComment(''); 
       setVoidReason('');
@@ -329,6 +335,8 @@ export default function OperationalDocDetail({ moduleKey }) {
 
           {/* Sidebar */}
           <div className="space-y-6">
+            <NextStepActions type={config.type} id={id} status={state.businessStatus} title="Next Steps" className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 h-fit" />
+
             <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 h-fit">
               <div className="text-sm text-gray-500 mb-1">Total Amount</div>
               <FitText className="text-3xl font-bold text-gray-900 mb-6" size="3xl">{toCurrency(total, currency)}</FitText>

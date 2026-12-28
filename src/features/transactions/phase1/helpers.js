@@ -73,8 +73,28 @@ export function makeEmptyForm(config) {
     advanceType: 'customer',
     returnType: 'sales_return',
     refundType: 'customer_refund',
+    refundSourceType: '',
+    refundSourceId: '',
     lines: config?.lineMode === 'none' ? [] : [{ description: '', quantity: 1, unitPrice: 0, lineTotal: 0, accountId: '' }]
   };
+}
+
+/** The form with another partner, and without the records that belonged to the old one. */
+export function withPartner(form, partnerId) {
+  return { ...form, partnerId, sourceDocumentId: '', refundSourceType: '', refundSourceId: '' };
+}
+
+/** Whether a document is with a customer, a vendor, or (staff advances) nobody outside. */
+export function partnerRoleOf(config, form) {
+  if (config.partnerRole) return config.partnerRole;
+  if (config.key === 'returns') return form.returnType === 'purchase_return' ? 'vendor' : 'customer';
+  if (config.key === 'refunds') return form.refundType === 'vendor_refund' ? 'vendor' : 'customer';
+  if (config.key === 'advances') return form.advanceType === 'staff' ? null : form.advanceType;
+  return null;
+}
+
+export function hasBlankLines(form) {
+  return (form.lines ?? []).every((line) => !line.description && !line.accountId && !Number(line.unitPrice || 0));
 }
 
 export function sanitizePayload(config, form) {
@@ -94,6 +114,10 @@ export function sanitizePayload(config, form) {
   (config.extraFields || []).forEach((f) => {
     if (form[f.key] !== undefined && form[f.key] !== '') payload[f.key] = form[f.key];
   });
+  if (config.key === 'refunds' && form.refundSourceId) {
+    payload.refundSourceType = form.refundSourceType;
+    payload.refundSourceId = form.refundSourceId;
+  }
   if (config.lineMode !== 'none') {
     payload.lines = (form.lines || [])
       .filter((line) => line.description || line.accountId || Number(line.lineTotal || 0) || Number(line.unitPrice || 0))
@@ -101,7 +125,7 @@ export function sanitizePayload(config, form) {
         description: line.description,
         quantity: line.quantity === '' ? undefined : String(line.quantity ?? '1').trim(),
         unitPrice: line.unitPrice === '' ? undefined : String(line.unitPrice ?? '0').trim(),
-        lineTotal: line.lineTotal === '' ? undefined : String(line.lineTotal ?? '0').trim(),
+        lineTotal: line.lineTotal === '' || line.lineTotal == null ? undefined : String(line.lineTotal).trim(),
         accountId: line.accountId || undefined,
         itemId: line.itemId || undefined,
         taxCodeId: line.taxCodeId || undefined,

@@ -5,6 +5,7 @@ import React, { useMemo, useState } from 'react';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { qk } from '../../../shared/query/keys.js';
 import { makePartnersApi } from '../api/partners.api.js';
+import { PartnerQuickActions } from '../components/PartnerQuickActions.jsx';
 import { ROUTES } from '../../../app/constants/routes.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
@@ -76,6 +77,7 @@ export default function PartnerDetail() {
   return (
     <div className="space-y-4 pb-8">
       <PageHeader title={p.name ?? (isLoading ? 'Loading partner…' : 'Partner')} subtitle={`${String(p.type ?? 'business partner').replace(/^./, (c) => c.toUpperCase())} profile and operating defaults`} icon={Building2} actions={<div className="flex items-center gap-2"><Button variant="outline" leftIcon={ArrowLeft} onClick={() => window.history.back()}>Back</Button><Button variant="primary" leftIcon={Save} onClick={() => setEditOpen(true)}>Edit</Button></div>} crumbs={[{ label: 'Customers', href: ROUTES.businessCustomers }, { label: p.name ?? 'Partner' }]} />
+      <PartnerQuickActions partner={p} />
       <div className="grid gap-4 lg:grid-cols-3">
         <ContentCard className="lg:col-span-2">
           <div className="flex items-center justify-between"><SectionTitle icon={Building2} title="Profile" subtitle="Core partner information and defaults." /><Badge tone={(p.status ?? 'active') === 'active' ? 'success' : 'muted'}>{p.status ?? 'active'}</Badge></div>

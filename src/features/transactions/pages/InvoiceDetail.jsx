@@ -8,7 +8,7 @@ import {
   Calendar,
   User,
   DollarSign,
-  FileMinus2, ArrowUpRight, Banknote, Plus, Link2, X, Check,
+  FileMinus2, ArrowUpRight, Plus, Link2, X, Check,
 } from "lucide-react";
 
 import { useApi } from "../../../shared/hooks/useApi.js";
@@ -20,6 +20,8 @@ import { formatDate } from "../../../shared/utils/formatDate.js";
 import { Button } from "../../../shared/components/ui/Button.jsx";
 import { Modal } from "../../../shared/components/ui/Modal.jsx";
 import { Input } from "../../../shared/components/ui/Input.jsx";
+import { NextStepActions } from "../components/NextStepActions.jsx";
+import { prefillHref } from "../../../shared/navigation/prefill.js";
 import { TransactionWorkflowActionBar } from "../components/TransactionWorkflowActionBar.jsx";
 import { normalizeTransactionWorkflow } from "../workflow/normalizeTransactionWorkflow.js";
 import { resolveTransactionActions } from "../workflow/resolveTransactionActions.js";
@@ -58,7 +60,7 @@ export default function InvoiceDetail() {
   const lines = invoiceData?.lines || [];
   const allocationsSummary = invoiceData?.allocations_summary || {};
   const paid = allocationsSummary?.paid || 0;
-  const outstanding = allocationsSummary?.outstanding || invoice?.total || 0;
+  const outstanding = allocationsSummary?.outstanding ?? invoice?.total ?? 0;
   const customerId = invoice?.customer_id || invoice?.customerId;
 
   const creditNotesQ = useQuery({
@@ -536,21 +538,7 @@ export default function InvoiceDetail() {
                   </div>
                 </div>
               ) : null}
-              <div className="mt-4 grid gap-2">
-                <Button leftIcon={Banknote}
-                  onClick={() => navigate(ROUTES.customerReceiptNew)}
-                  className="bg-green-600 hover:bg-green-700"
-                >
-                  {withholdingTotal > 0 ? "Receive Net Payment" : "Receive Payment"}
-                </Button>
-                <Button leftIcon={Plus}
-                  variant="outline"
-                  onClick={() => navigate(ROUTES.creditNoteNew)}
-                  className="border-gray-300"
-                >
-                  New Credit Note
-                </Button>
-              </div>
+              <NextStepActions type="invoice" id={id} status={status} outstanding={outstandingAmount} hasWithholding={withholdingTotal > 0} className="mt-4" />
             </div>
 
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
@@ -580,7 +568,7 @@ export default function InvoiceDetail() {
                   </div>
                   <Button leftIcon={Plus}
                     variant="outline"
-                    onClick={() => navigate(ROUTES.creditNoteNew)}
+                    onClick={() => navigate(prefillHref(ROUTES.creditNoteNew, { type: "invoice", id }))}
                     className="border-gray-300 w-full"
                   >
                     Create Credit Note

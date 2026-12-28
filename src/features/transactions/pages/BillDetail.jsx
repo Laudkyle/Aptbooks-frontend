@@ -7,7 +7,7 @@ import {
   Calendar,
   User,
   DollarSign,
-  FileMinus2, ArrowUpRight, Banknote, Plus, Link2, X, Check,
+  FileMinus2, ArrowUpRight, Plus, Link2, X, Check,
 } from "lucide-react";
 
 import { useApi } from "../../../shared/hooks/useApi.js";
@@ -19,6 +19,8 @@ import { formatDate } from "../../../shared/utils/formatDate.js";
 import { Button } from "../../../shared/components/ui/Button.jsx";
 import { Modal } from "../../../shared/components/ui/Modal.jsx";
 import { Input } from "../../../shared/components/ui/Input.jsx";
+import { NextStepActions } from "../components/NextStepActions.jsx";
+import { prefillHref } from "../../../shared/navigation/prefill.js";
 import { TransactionWorkflowActionBar } from "../components/TransactionWorkflowActionBar.jsx";
 import { normalizeTransactionWorkflow } from "../workflow/normalizeTransactionWorkflow.js";
 import { resolveTransactionActions } from "../workflow/resolveTransactionActions.js";
@@ -537,22 +539,7 @@ export default function BillDetail() {
                   </div>
                 </div>
               ) : null}
-              <div className="mt-4 grid gap-2">
-                <Button leftIcon={Banknote}
-                  onClick={() => navigate(ROUTES.vendorPaymentNew)}
-                  className="bg-green-600 hover:bg-green-700"
-                  disabled={outstandingAmount <= 0}
-                >
-                  {withholdingTotal > 0 ? "Pay Net Amount" : "Pay Vendor"}
-                </Button>
-                <Button leftIcon={Plus}
-                  variant="outline"
-                  onClick={() => navigate(ROUTES.debitNoteNew)}
-                  className="border-gray-300"
-                >
-                  New Debit Note
-                </Button>
-              </div>
+              <NextStepActions type="bill" id={id} status={status} outstanding={outstandingAmount} hasWithholding={withholdingTotal > 0} className="mt-4" />
             </div>
 
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
@@ -582,7 +569,7 @@ export default function BillDetail() {
                   </div>
                   <Button leftIcon={Plus}
                     variant="outline"
-                    onClick={() => navigate(ROUTES.debitNoteNew)}
+                    onClick={() => navigate(prefillHref(ROUTES.debitNoteNew, { type: "bill", id }))}
                     className="border-gray-300 w-full"
                   >
                     Create Debit Note

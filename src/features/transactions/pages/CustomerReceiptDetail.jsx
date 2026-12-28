@@ -22,6 +22,7 @@ import { buildTaxDetailModel } from "../utils/taxDetail.js";
 import { Button } from "../../../shared/components/ui/Button.jsx";
 import { Modal } from "../../../shared/components/ui/Modal.jsx";
 import { TransactionWorkflowActionBar } from "../components/TransactionWorkflowActionBar.jsx";
+import { RefundPanel } from "../components/RefundPanel.jsx";
 import { normalizeTransactionWorkflow } from "../workflow/normalizeTransactionWorkflow.js";
 import { resolveTransactionActions } from "../workflow/resolveTransactionActions.js";
 import { Textarea } from "../../../shared/components/ui/Textarea.jsx";
@@ -128,7 +129,8 @@ export default function CustomerReceiptDetail() {
   };
 
   const allocatedTotal = calculateAllocatedTotal();
-  const unallocated = parseFloat(receipt?.amount_total ?? 0) - allocatedTotal;
+  const refund = data?.refund ?? data?.data?.refund;
+  const unallocated = parseFloat(receipt?.amount_total ?? 0) - allocatedTotal - Number(refund?.refunded ?? 0);
 
   // Currency formatting
   const currency = receipt?.currency_code || getBaseCurrency();
@@ -400,6 +402,7 @@ export default function CustomerReceiptDetail() {
                 </div>
               </div>
             </div>
+            <RefundPanel type="customerReceipt" id={id} status={status} refund={refund} currency={currency} className="my-6" />
             {allocations.length > 0 ? (
               <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                 <h3 className="text-base font-semibold text-gray-900 mb-4">Settlement Basis Breakdown</h3>

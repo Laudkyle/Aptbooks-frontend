@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ArrowLeft, FilePlus2, Plus, ReceiptText, RefreshCw, Trash2 } from 'lucide-react';
@@ -20,6 +20,11 @@ import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { JsonPanel } from '../../../shared/components/data/JsonPanel.jsx';
 import { applyTaxProfileToDocument, buildTransactionTaxPayload, computeDocumentSummary, normalizeRows } from '../../../shared/tax/frontendTax.js';
 import { hydrateInvoiceDraft } from '../utils/draftHydration.js';
+import { invoiceFromOperational } from '../utils/sourcePrefill.js';
+import { useSourcePrefill } from '../hooks/useSourcePrefill.js';
+import { SourcePrefillBanner } from '../components/SourcePrefillBanner.jsx';
+import { usePaymentTermsDueDate } from '../../../shared/hooks/usePaymentTermsDueDate.js';
+import { getBaseCurrency } from '../../../shared/utils/baseCurrency.js';
 import { cellText } from '../../../shared/utils/formatDate.js';
 
 function generateUUID() {
@@ -72,6 +77,18 @@ export default function InvoiceCreate() {
   });
   const [taxPreview, setTaxPreview] = useState(null);
 
+  const prefill = useSourcePrefill({
+    accepts: ['quotation', 'salesOrder'],
+    enabled: !isEditing,
+    onApply: ({ type, detail, partnerId, today }) => setPayload((current) => ({
+      ...current,
+      ...(detail ? invoiceFromOperational(type, detail, today) : { customerId: partnerId })
+    }))
+  });
+  const currencyNote = prefill.source?.currency && prefill.source.currency !== getBaseCurrency()
+    ? `The ${prefill.source.label} is in ${prefill.source.currency}, but invoices are recorded in ${getBaseCurrency()}. Convert the prices before saving.`
+    : '';
+
   const editQuery = useQuery({
     queryKey: ['invoice-draft-edit', editId],
     queryFn: () => invoicesApi.get(editId),
@@ -102,6 +119,8 @@ export default function InvoiceCreate() {
   const showDocumentReferenceField = !!payload.customerId;
   const selectedCustomer = partners.find((p) => p.id === payload.customerId);
   const lastAppliedCustomerTaxProfileRef = useRef('');
+  const setDueDate = useCallback((dueDate) => setPayload((current) => ({ ...current, dueDate })), []);
+  usePaymentTermsDueDate({ partner: selectedCustomer, date: payload.invoiceDate, dueDate: payload.dueDate, enabled: !isEditing, onDueDate: setDueDate });
   const apiPayload = useMemo(
     () => buildTransactionTaxPayload(payload, { partnerKey: 'customerId', dateKey: 'invoiceDate', referenceKey: null, accountField: 'revenueAccountId', taxCodes }),
     [payload, taxCodes]
@@ -202,6 +221,7 @@ export default function InvoiceCreate() {
   return (
     <div className="space-y-6 pb-8">
       <PageHeader title={isEditing ? "Edit draft invoice" : "New Invoice"} subtitle="International-grade invoice capture with tax determination, withholding overlays, recoverability, and e-invoicing metadata." icon={FilePlus2} />
+      <SourcePrefillBanner prefill={prefill} note={currencyNote} />
       <div className="grid gap-6 xl:grid-cols-[1.2fr,0.8fr]">
         <div className="space-y-6">
           <ContentCard title="Commercial details" actions={<Button variant="outline" leftIcon={ArrowLeft} onClick={() => navigate(-1)}>Back</Button>}>

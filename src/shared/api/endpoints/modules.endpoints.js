@@ -216,6 +216,7 @@ export const modulesEndpoints = {
         void: (id) => `/modules/transactions/petty-cash/${id}/void`,
       },
       advances: {
+        employeeOptions: '/modules/hr/employees/options',
         list: (qs) => `/modules/transactions/advances?${cleanQueryString(qs)}`,
         create: '/modules/transactions/advances',
         detail: (id) => `/modules/transactions/advances/${id}`,

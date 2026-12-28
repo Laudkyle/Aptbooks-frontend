@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ArrowLeft, FilePlus2, Plus, ReceiptText, RefreshCw, Trash2 } from 'lucide-react';
@@ -20,6 +20,11 @@ import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { JsonPanel } from '../../../shared/components/data/JsonPanel.jsx';
 import { applyTaxProfileToDocument, buildTransactionTaxPayload, computeDocumentSummary, normalizeRows } from '../../../shared/tax/frontendTax.js';
 import { hydrateBillDraft } from '../utils/draftHydration.js';
+import { billFromOperational } from '../utils/sourcePrefill.js';
+import { useSourcePrefill } from '../hooks/useSourcePrefill.js';
+import { SourcePrefillBanner } from '../components/SourcePrefillBanner.jsx';
+import { usePaymentTermsDueDate } from '../../../shared/hooks/usePaymentTermsDueDate.js';
+import { getBaseCurrency } from '../../../shared/utils/baseCurrency.js';
 import { cellText } from '../../../shared/utils/formatDate.js';
 
 function generateUUID() {
@@ -72,6 +77,21 @@ export default function BillCreate() {
   });
   const [taxPreview, setTaxPreview] = useState(null);
 
+  const prefill = useSourcePrefill({
+    accepts: ['purchaseOrder', 'goodsReceipt'],
+    enabled: !isEditing,
+    onApply: ({ type, detail, partnerId, today }) => setPayload((current) => ({
+      ...current,
+      ...(detail ? billFromOperational(type, detail, today) : { vendorId: partnerId })
+    }))
+  });
+  const currencyNote = prefill.source?.currency && prefill.source.currency !== getBaseCurrency()
+    ? `The ${prefill.source.label} is in ${prefill.source.currency}, but bills are recorded in ${getBaseCurrency()}. Convert the prices before saving.`
+    : '';
+  const receiptNote = prefill.type === 'purchaseOrder'
+    ? 'If a goods receipt was already posted for this order, open that receipt and create the bill there, so the cost is not recorded twice.'
+    : '';
+
   const editQuery = useQuery({
     queryKey: ['bill-draft-edit', editId],
     queryFn: () => billsApi.get(editId),
@@ -102,6 +122,8 @@ export default function BillCreate() {
   const showDocumentReferenceField = !!payload.vendorId;
   const selectedVendor = vendors.find((p) => p.id === payload.vendorId);
   const lastAppliedVendorTaxProfileRef = useRef('');
+  const setDueDate = useCallback((dueDate) => setPayload((current) => ({ ...current, dueDate })), []);
+  usePaymentTermsDueDate({ partner: selectedVendor, date: payload.billDate, dueDate: payload.dueDate, enabled: !isEditing, onDueDate: setDueDate });
   const apiPayload = useMemo(
     () => buildTransactionTaxPayload(payload, { partnerKey: 'vendorId', dateKey: 'billDate', referenceKey: null, accountField: 'expenseAccountId', taxCodes }),
     [payload, taxCodes]
@@ -202,6 +224,7 @@ export default function BillCreate() {
   return (
     <div className="space-y-6 pb-8">
       <PageHeader title={isEditing ? "Edit draft bill" : "New Bill"} subtitle="Capture AP documents with recoverability, withholding overlays, jurisdiction-aware tax treatment, and filing metadata." icon={FilePlus2} />
+      <SourcePrefillBanner prefill={prefill} note={[currencyNote, receiptNote].filter(Boolean).join(' ')} />
       <div className="grid gap-6 xl:grid-cols-[1.2fr,0.8fr]">
         <div className="space-y-6">
           <ContentCard title="Commercial details" actions={<Button variant="outline" leftIcon={ArrowLeft} onClick={() => navigate(-1)}>Back</Button>}>
@@ -233,7 +256,7 @@ export default function BillCreate() {
                     </div>
                     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                       <Input label="Description" value={line.description} onChange={(e) => updateLine(index, 'description', e.target.value)} />
-                      <AccountSelect label="Expense account" value={line.expenseAccountId} onChange={(e) => updateLine(index, 'expenseAccountId', e.target.value)} filters={{ accountTypeCodes: ['EXPENSE'] }} allowEmpty />
+                      <AccountSelect label="Expense account" value={line.expenseAccountId} onChange={(e) => updateLine(index, 'expenseAccountId', e.target.value)} filters={prefill.type ? undefined : { accountTypeCodes: ['EXPENSE'] }} allowEmpty />
                       <Select label="Tax code" value={line.taxCodeId} onChange={(e) => updateLine(index, 'taxCodeId', e.target.value)} options={[{ value: '', label: 'No tax code' }, ...primaryTaxCodes.map((c) => ({ value: c.id, label: `${c.code} — ${c.name}` }))]} />
                       <Input label="Quantity" type="number" value={line.quantity} onChange={(e) => updateLine(index, 'quantity', Number(e.target.value))} />
                       <Input label="Unit price" type="number" value={line.unitPrice} onChange={(e) => updateLine(index, 'unitPrice', Number(e.target.value))} />

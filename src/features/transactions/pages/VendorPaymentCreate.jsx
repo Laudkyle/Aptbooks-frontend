@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useRef, useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Plus, Trash2, DollarSign, Building2, Save, Search, AlertCircle, X, Eye, Link2 } from 'lucide-react';
@@ -19,9 +19,10 @@ import { AccountSelect } from '../../../shared/components/forms/AccountSelect.js
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { formatDocumentOptionLabel, formatDocumentAmount, getDocumentOutstanding, getDocumentSettlementBasis, getDocumentWithholding } from '../utils/documentDisplay.js';
 import { moneyNumberFromUnits, moneyString, moneyUnits } from '../../../shared/finance/money.js'; import { formatMoney } from '../../../shared/utils/formatMoney.js';
-import { hydrateVendorPaymentDraft } from '../utils/draftHydration.js';
+import { hydrateVendorPaymentDraft } from '../utils/draftHydration.js'; import { prefillHref } from '../../../shared/navigation/prefill.js';
+import { SourcePrefillBanner } from '../components/SourcePrefillBanner.jsx'; import { useSourcePrefill } from '../hooks/useSourcePrefill.js';
+import { allocationsAfterTotalChange, suggestAllocation, totalFromAllocations } from '../utils/paymentAmounts.js'; import { settlementNote, vendorPaymentFromBill } from '../utils/sourcePrefill.js';
 
-// Generate UUID v4
 function generateUUID() {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
     const r = Math.random() * 16 | 0;
@@ -44,9 +45,6 @@ export default function VendorPaymentCreate() {
   const ghanaTaxApi = useMemo(() => makeGhanaComplianceApi(http), [http]);
   const toast = useToast();
 
-  // Auto-generate idempotency key on mount
-  const [idempotencyKey] = useState(() => generateUUID());
-  
   const [formData, setFormData] = useState({
     vendorId: '',
     paymentDate: new Date().toISOString().split('T')[0],
@@ -58,7 +56,17 @@ export default function VendorPaymentCreate() {
   });
 
   const [allocations, setAllocations] = useState([]);
-  const [selectedVendor, setSelectedVendor] = useState(null);
+  const totalIsManual = useRef(false); // Until the user types a total, it follows the amounts applied to bills.
+  const prefill = useSourcePrefill({
+    accepts: ['bill'],
+    enabled: !isEditing,
+    onApply: ({ detail, partnerId }) => {
+      const next = detail ? vendorPaymentFromBill(detail) : { formData: { vendorId: partnerId }, allocations: [] };
+      totalIsManual.current = false;
+      setFormData((current) => ({ ...current, ...next.formData }));
+      setAllocations(next.allocations);
+    }
+  });
 
   const editQuery = useQuery({
     queryKey: ['vendor-payment-draft-edit', editId],
@@ -76,25 +84,23 @@ export default function VendorPaymentCreate() {
       return;
     }
     const hydrated = hydrateVendorPaymentDraft(detail);
+    totalIsManual.current = true;
     setFormData(hydrated.formData);
     setAllocations(hydrated.allocations);
   }, [isEditing, editId, editQuery.data]);
 
-  // Fetch vendors
   const { data: vendorsData, isLoading: vendorsLoading } = useQuery({
     queryKey: ['partners', { type: 'vendor' }],
     queryFn: () => partnersApi.list({ type: 'vendor', limit: 500 }),
     staleTime: 60_000
   });
 
-  // Fetch accounts (cash/bank accounts)
   const { data: accountsData, isLoading: accountsLoading } = useQuery({
     queryKey: ['coa.accounts.list'],
     queryFn: () => coaApi.list({ limit: 500 }),
     staleTime: 60_000
   });
 
-  // Fetch payment methods
   const { data: paymentMethodsData, isLoading: methodsLoading } = useQuery({
     queryKey: ['paymentMethods'],
     queryFn: () => paymentConfigApi.listPaymentMethods(),
@@ -203,37 +209,35 @@ export default function VendorPaymentCreate() {
     setAllocations([...allocations, { billId: '', amountApplied: '' }]);
   };
 
-  const removeAllocation = (index) => {
-    setAllocations(allocations.filter((_, i) => i !== index));
+  const applyAllocations = (next) => {
+    setAllocations(next);
+    if (!totalIsManual.current) setFormData((current) => ({ ...current, amountTotal: totalFromAllocations(next) }));
+  };
+  const removeAllocation = (index) => applyAllocations(allocations.filter((_, i) => i !== index));
+
+  const openBalanceOf = (billId) => {
+    const bill = bills.find((row) => row.id === billId);
+    return bill ? getDocumentOutstanding(bill, 'bill') ?? getDocumentSettlementBasis(bill, 'bill') ?? 0 : null;
+  };
+  const changeTotal = (amountTotal) => {
+    totalIsManual.current = amountTotal !== '';
+    setAllocations(allocationsAfterTotalChange({ allocations, previousTotal: formData.amountTotal, nextTotal: amountTotal, openBalance: openBalanceOf(allocations[0]?.billId) }));
+    setFormData({ ...formData, amountTotal });
   };
 
   const updateAllocation = (index, field, value) => {
     const updated = [...allocations];
     updated[index] = { ...updated[index], [field]: value };
-    
-    // Auto-fill amount if bill is selected
-    if (field === 'billId' && value) {
-      const selectedBill = bills.find(b => b.id === value);
-      if (selectedBill && !updated[index].amountApplied) {
-        const suggestedAmount = getDocumentOutstanding(selectedBill, 'bill') ?? getDocumentSettlementBasis(selectedBill, 'bill') ?? 0;
-        updated[index].amountApplied = String(suggestedAmount);
-      }
-    }
-    
-    setAllocations(updated);
+    const openBalance = field === 'billId' ? openBalanceOf(value) : null;
+    if (openBalance !== null) updated[index].amountApplied = suggestAllocation({ openBalance, total: formData.amountTotal, totalIsManual: totalIsManual.current, otherAllocations: allocations.filter((_, i) => i !== index) });
+    applyAllocations(updated);
   };
 
-  // Update vendor details when vendor changes
-  useEffect(() => {
-    if (formData.vendorId) {
-      const vendor = vendors.find(v => v.id === formData.vendorId);
-      setSelectedVendor(vendor);
-      // Clear allocations when vendor changes
-      setAllocations([]);
-    } else {
-      setSelectedVendor(null);
-    }
-  }, [formData.vendorId, vendors]);
+  const selectedVendor = vendors.find((v) => v.id === formData.vendorId) ?? null;
+  const changeVendor = (vendorId) => {
+    applyAllocations([]); // Bills belong to one vendor, so allocations cannot carry over.
+    setFormData((current) => ({ ...current, vendorId }));
+  };
 
   const partnerTaxProfileQuery = useQuery({
     queryKey: qk.partnerTaxProfiles(formData.vendorId ? { partnerId: formData.vendorId } : {}),
@@ -364,6 +368,7 @@ export default function VendorPaymentCreate() {
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-6 py-6">
+        <SourcePrefillBanner prefill={prefill} note={settlementNote('bill', prefill.detail)} />
         {isLoading ? (
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
             <div className="text-sm text-gray-600">Loading payment form...</div>
@@ -389,7 +394,7 @@ export default function VendorPaymentCreate() {
                       </label>
                       <Select
                         value={formData.vendorId}
-                        onChange={(e) => setFormData({ ...formData, vendorId: e.target.value })}
+                        onChange={(e) => changeVendor(e.target.value)}
                         options={vendorOptions}
                       />
                     </div>
@@ -445,23 +450,23 @@ export default function VendorPaymentCreate() {
                         step="0.01"
                         placeholder="0.00"
                         value={formData.amountTotal}
-                        onChange={(e) => setFormData({ ...formData, amountTotal: e.target.value })}
+                        onChange={(e) => changeTotal(e.target.value)}
                         required
                       />
                       {paymentAmountUnits > 0n && (
                         <div className="mt-2 p-3 bg-blue-50 rounded-md">
                           <div className="flex items-center justify-between text-xs">
                             <span className="text-blue-700">Total Payment:</span>
-                            <span className="font-semibold text-blue-900">${paymentAmount.toFixed(2)}</span>
+                            <span className="font-semibold text-blue-900">{formatMoney(paymentAmount)}</span>
                           </div>
                           <div className="flex items-center justify-between text-xs mt-1">
                             <span className="text-blue-700">Allocated:</span>
-                            <span className="font-semibold text-blue-900">${totalAllocated.toFixed(2)}</span>
+                            <span className="font-semibold text-blue-900">{formatMoney(totalAllocated)}</span>
                           </div>
                           <div className="flex items-center justify-between text-xs mt-1 pt-1 border-t border-blue-200">
                             <span className="text-blue-700">Unallocated:</span>
                             <span className={`font-semibold ${unallocatedUnits < 0n ? 'text-red-600' : 'text-blue-900'}`}>
-                              ${unallocated.toFixed(2)}
+                              {formatMoney(unallocated)}
                             </span>
                           </div>
                         </div>
@@ -501,7 +506,7 @@ export default function VendorPaymentCreate() {
                     </div>
                     <div className="flex items-center gap-2">
                       <Button
-                        onClick={() => navigate(ROUTES.debitNoteNew)}
+                        onClick={() => navigate(prefillHref(ROUTES.debitNoteNew, { type: 'bill', id: allocations[0]?.billId, partnerId: formData.vendorId }))}
                         variant="outline" leftIcon={Plus}
                       >
                         New Debit Note
@@ -528,7 +533,7 @@ export default function VendorPaymentCreate() {
                             <div key={note.id} className="flex items-center justify-between rounded-lg border border-gray-200 p-4">
                               <div>
                                 <div className="text-sm font-semibold text-gray-900">{noteNo}</div>
-                                <div className="text-xs text-gray-500 mt-1">Remaining: ${remaining.toFixed(2)}</div>
+                                <div className="text-xs text-gray-500 mt-1">Remaining: {formatMoney(remaining)}</div>
                               </div>
                               <Button
                                 onClick={() => navigate(ROUTES.debitNoteDetail(note.id))}
@@ -615,9 +620,9 @@ export default function VendorPaymentCreate() {
                                   return (
                                     <div className="mt-2 rounded-lg bg-gray-50 border border-gray-200 p-3 text-xs text-gray-700 space-y-1">
                                       <div className="flex justify-between"><span>Gross bill</span><span>{formatDocumentAmount(selectedBill)}</span></div>
-                                      <div className="flex justify-between"><span>Withholding</span><span>${withholding.toFixed(2)}</span></div>
-                                      <div className="flex justify-between"><span>Settlement basis</span><span>${settlementBasis.toFixed(2)}</span></div>
-                                      <div className="flex justify-between font-semibold border-t border-gray-200 pt-1"><span>Open balance</span><span>${open.toFixed(2)}</span></div>
+                                      <div className="flex justify-between"><span>Withholding</span><span>{formatMoney(withholding)}</span></div>
+                                      <div className="flex justify-between"><span>Settlement basis</span><span>{formatMoney(settlementBasis)}</span></div>
+                                      <div className="flex justify-between font-semibold border-t border-gray-200 pt-1"><span>Open balance</span><span>{formatMoney(open)}</span></div>
                                     </div>
                                   );
                                 })()}
@@ -645,7 +650,7 @@ export default function VendorPaymentCreate() {
                       <div className="pt-3 border-t border-gray-200">
                         <div className="flex items-center justify-between text-sm">
                           <span className="font-medium text-gray-700">Total Allocated:</span>
-                          <span className="font-semibold text-gray-900">${totalAllocated.toFixed(2)}</span>
+                          <span className="font-semibold text-gray-900">{formatMoney(totalAllocated)}</span>
                         </div>
                         {unallocatedUnits !== 0n && (
                           <div className={`flex items-center justify-between text-sm mt-2 p-2 rounded ${
@@ -655,7 +660,7 @@ export default function VendorPaymentCreate() {
                               {unallocatedUnits < 0n ? 'Over-allocated:' : 'Unallocated:'}
                             </span>
                             <span className={`font-semibold ${unallocatedUnits < 0n ? 'text-red-900' : 'text-yellow-900'}`}>
-                              ${Math.abs(unallocated).toFixed(2)}
+                              {formatMoney(Math.abs(unallocated))}
                             </span>
                           </div>
                         )}
@@ -677,7 +682,7 @@ export default function VendorPaymentCreate() {
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Payment Amount</span>
                     <span className="font-semibold text-gray-900">
-                      ${paymentAmount.toFixed(2)}
+                      {formatMoney(paymentAmount)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
@@ -689,13 +694,13 @@ export default function VendorPaymentCreate() {
                   <div className="flex items-center justify-between text-sm pt-3 border-t border-gray-200">
                     <span className="text-gray-600">Total Allocated</span>
                     <span className="font-semibold text-gray-900">
-                      ${totalAllocated.toFixed(2)}
+                      {formatMoney(totalAllocated)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-sm pb-3 border-b border-gray-200">
                     <span className="text-gray-600">Unallocated</span>
                     <span className={`font-semibold ${unallocatedUnits < 0n ? 'text-red-600' : unallocatedUnits > 0n ? 'text-yellow-600' : 'text-green-600'}`}>
-                      ${unallocated.toFixed(2)}
+                      {formatMoney(unallocated)}
                     </span>
                   </div>
 

@@ -2,7 +2,7 @@ import { clientLogger } from "../../../shared/utils/clientLogger.js";
 import React, { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Plus, Trash2, DollarSign, Calendar, User, FileText, FilePlus2, Save } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { qk } from '../../../shared/query/keys.js';
@@ -16,12 +16,15 @@ import { Button } from '../../../shared/components/ui/Button.jsx';
 import { makeOpsDocsApi } from '../api/opsDocs.api.js';
 import { makePartnersApi } from '../../business/api/partners.api.js';
 import { makePeriodsApi } from '../../accounting/periods/api/periods.api.js';
-import { makeUsersApi } from '../../foundation/users/api/users.api.js';
 import { endpoints } from '../../../shared/api/endpoints.js';
 import { getPhase1ModuleConfig } from './moduleConfigs.js';
-import { makeEmptyForm, sanitizePayload, toCurrency } from './helpers.js';
+import { hasBlankLines, makeEmptyForm, partnerRoleOf, sanitizePayload, toCurrency, withPartner } from './helpers.js';
 import { hydrateOperationalDraft } from '../utils/draftHydration.js';
 import { formatDate } from '../../../shared/utils/formatDate.js';
+import { getBaseCurrency } from '../../../shared/utils/baseCurrency.js';
+import { SourcePrefillBanner } from '../components/SourcePrefillBanner.jsx';
+import { useSourcePrefill } from '../hooks/useSourcePrefill.js';
+import { OPERATIONAL_SOURCES, operationalFromSource } from '../utils/sourcePrefill.js';
 
 // Generate UUID v4
 function generateUUID() {
@@ -42,9 +45,19 @@ export default function OperationalDocCreate({ moduleKey }) {
   const api = useMemo(() => makeOpsDocsApi(http, config.endpoints), [http, config]);
   const partnersApi = useMemo(() => makePartnersApi(http), [http]);
   const periodsApi = useMemo(() => makePeriodsApi(http), [http]);
-  const usersApi = useMemo(() => makeUsersApi(http), [http]);
   
   const [form, setForm] = useState(() => makeEmptyForm(config));
+  const [, setSearchParams] = useSearchParams();
+  const partnerRole = partnerRoleOf(config, form);
+
+  const prefill = useSourcePrefill({
+    accepts: OPERATIONAL_SOURCES[moduleKey],
+    enabled: !isEditing,
+    onApply: ({ type, detail, partnerId, today }) => setForm((prev) => ({
+      ...prev,
+      ...(detail ? operationalFromSource(moduleKey, type, detail, today) : { partnerId })
+    }))
+  });
 
   const editQuery = useQuery({
     queryKey: ['phase1-draft-edit', moduleKey, editId],
@@ -72,13 +85,13 @@ export default function OperationalDocCreate({ moduleKey }) {
   });
 
   const partnersQuery = useQuery({
-    queryKey: ['partners', config.partnerRole],
-    queryFn: () => config.partnerRole ? partnersApi.list({ type: config.partnerRole }) : Promise.resolve([])
+    queryKey: ['partners', partnerRole],
+    queryFn: () => partnerRole ? partnersApi.list({ type: partnerRole }) : Promise.resolve([])
   });
   
-  const usersQuery = useQuery({
-    queryKey: ['users', 'phase1'],
-    queryFn: () => usersApi.list(),
+  const employeesQuery = useQuery({
+    queryKey: ['hr.employees.options'],
+    queryFn: async () => (await http.get(endpoints.modules.transactions.advances.employeeOptions)).data,
     enabled: config.key === 'advances'
   });
 
@@ -107,15 +120,34 @@ export default function OperationalDocCreate({ moduleKey }) {
 
   const partners = Array.isArray(partnersQuery.data) ? partnersQuery.data : partnersQuery.data?.data ?? [];
   const periods = Array.isArray(periodsQuery.data) ? periodsQuery.data : periodsQuery.data?.data ?? [];
-  const users = Array.isArray(usersQuery.data) ? usersQuery.data : usersQuery.data?.data ?? [];
+  const employees = Array.isArray(employeesQuery.data) ? employeesQuery.data : employeesQuery.data?.data ?? [];
   const sourceDocs = Array.isArray(sourceDocsQuery.data) ? sourceDocsQuery.data : sourceDocsQuery.data?.data ?? [];
   
-  // Filter partners by role if specified
-  const filteredPartners = config.partnerRole 
-    ? partners.filter(p => p.type === config.partnerRole)
-    : partners;
+  const filteredPartners = partnerRole ? partners.filter(p => p.type === partnerRole) : partners;
   
   const updateField = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+
+  // Changing the kind of return, refund or advance changes who it can be with.
+  const updateExtraField = (key, value) => {
+    const next = { ...form, [key]: value };
+    if (partnerRoleOf(config, next) === partnerRole) return setForm(next);
+    setSearchParams({}, { replace: true });
+    return setForm(withPartner(next, ''));
+  };
+  const changePartner = (partnerId) => {
+    // A refund belongs to the partner of the receipt, payment or note it returns.
+    if (!form.refundSourceId) return updateField('partnerId', partnerId);
+    setSearchParams({}, { replace: true });
+    return setForm(withPartner(form, partnerId));
+  };
+
+  const changeSourceDocument = (sourceDocumentId) => {
+    updateField('sourceDocumentId', sourceDocumentId);
+    // Fill in from the order, unless the user has already entered their own lines.
+    if (!sourceDocumentId || isEditing || !hasBlankLines(form)) return;
+    const type = OPERATIONAL_SOURCES[moduleKey]?.find((source) => (source === 'purchaseOrder') === (partnerRole === 'vendor'));
+    if (type) setSearchParams({ from: `${type}:${sourceDocumentId}` }, { replace: true });
+  };
   
   const addLine = () => setForm((prev) => ({ 
     ...prev, 
@@ -174,16 +206,16 @@ export default function OperationalDocCreate({ moduleKey }) {
   }));
   
   const periodOptions = periods.map((p) => ({ value: p.id, label: p.name || p.code || p.id }));
-  const userOptions = users.map((u) => ({ value: u.id, label: [u.firstName, u.lastName].filter(Boolean).join(' ') || u.name || u.email || u.id }));
-  const sourceDocumentOptions = sourceDocs.map((d) => ({ value: d.id, label: [d.code || d.reference, d.memo || d.description].filter(Boolean).join(' — ') || d.id }));
+  const employeeOptions = employees.map((e) => ({ value: e.id, label: [e.first_name, e.last_name].filter(Boolean).join(' ') || e.employee_no }));
+  const sourceDocumentOptions = sourceDocs.map((d) => ({ value: d.id, label: [d.document_no || d.code || d.reference, d.partner_name, d.memo || d.description].filter(Boolean).join(' — ') || d.id }));
 
   const selectedPartner = filteredPartners.find(p => p.id === form.partnerId);
   const selectedPeriod = periods.find(p => p.id === form.periodId);
 
   const handleSubmit = () => {
     // Validate required fields
-    if (config.partnerRole && !form.partnerId) {
-      toast.error(`Please select a ${config.partnerRole}`);
+    if (partnerRole && !form.partnerId) {
+      toast.error(`Please select a ${partnerRole}`);
       return;
     }
     
@@ -197,7 +229,7 @@ export default function OperationalDocCreate({ moduleKey }) {
       toast.error('Please select a date');
       return;
     }
-    
+    if (config.requireCashAccount && !form.cashAccountId) return toast.error('Please select a cash or bank account');
     if (config.requireDueDate && !form.dueDate) {
       toast.error('Please select a due date');
       return;
@@ -254,6 +286,7 @@ export default function OperationalDocCreate({ moduleKey }) {
             </div>
           </div>
         </div>
+        <SourcePrefillBanner prefill={prefill} />
 
         <div className="grid gap-6 lg:grid-cols-3">
           {/* Left Sidebar - Summary */}
@@ -287,11 +320,11 @@ export default function OperationalDocCreate({ moduleKey }) {
                   </div>
                 )}
 
-                {config.partnerRole && (
+                {partnerRole && (
                   <div className="flex items-start gap-3">
                     <User className="h-4 w-4 text-gray-400 mt-0.5" />
                     <div className="flex-1">
-                      <div className="text-xs text-gray-500 capitalize">{config.partnerRole}</div>
+                      <div className="text-xs text-gray-500 capitalize">{partnerRole}</div>
                       <div className="text-sm font-medium text-gray-900 mt-0.5">
                         {selectedPartner ? (
                           <div>
@@ -349,7 +382,7 @@ export default function OperationalDocCreate({ moduleKey }) {
                       <span className="text-sm font-semibold text-gray-700">Total</span>
                     </div>
                     <span className="text-lg font-bold text-gray-900">
-                      {toCurrency(linesTotal || form.amountTotal || 0, form.currencyCode || 'GHS')}
+                      {toCurrency(linesTotal || form.amountTotal || 0, form.currencyCode || getBaseCurrency())}
                     </span>
                   </div>
                 </div>
@@ -388,19 +421,19 @@ export default function OperationalDocCreate({ moduleKey }) {
                   </div>
                 )}
 
-                {config.partnerRole && (
+                {partnerRole && (
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2 capitalize">
-                      {config.partnerRole} <span className="text-red-500">*</span>
+                      {partnerRole} <span className="text-red-500">*</span>
                     </label>
                     {partnersQuery.isLoading ? (
-                      <div className="text-sm text-gray-500">Loading {config.partnerRole}s...</div>
+                      <div className="text-sm text-gray-500">Loading {partnerRole}s...</div>
                     ) : (
                       <Select
                         value={form.partnerId}
-                        onChange={(e) => updateField('partnerId', e.target.value)}
+                        onChange={(e) => changePartner(e.target.value)}
                         options={[
-                          { value: '', label: `Select a ${config.partnerRole}...` },
+                          { value: '', label: `Select a ${partnerRole}...` },
                           ...partnerOptions
                         ]}
                       />
@@ -444,15 +477,15 @@ export default function OperationalDocCreate({ moduleKey }) {
                   </div>
                 )}
 
-                {config.key === 'advances' && (
+                {config.key === 'advances' && form.advanceType === 'staff' && (
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Employee ID <span className="text-red-500">*</span>
+                      Employee <span className="text-red-500">*</span>
                     </label>
                     <Select
                       value={form.employeeId}
                       onChange={(e) => updateField('employeeId', e.target.value)}
-                      options={[{ value: '', label: 'Select employee...' }, ...userOptions]}
+                      options={[{ value: '', label: 'Select employee...' }, ...employeeOptions]}
                     />
                   </div>
                 )}
@@ -488,11 +521,11 @@ export default function OperationalDocCreate({ moduleKey }) {
                 {config.requireSourceDocument && (
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Source Document ID
+                      Source Document
                     </label>
                     <Select
                       value={form.sourceDocumentId}
-                      onChange={(e) => updateField('sourceDocumentId', e.target.value)}
+                      onChange={(e) => changeSourceDocument(e.target.value)}
                       options={[{ value: '', label: 'Select source document...' }, ...sourceDocumentOptions]}
                     />
                   </div>
@@ -515,7 +548,7 @@ export default function OperationalDocCreate({ moduleKey }) {
                       </label>
                       <Select
                         value={form[field.key]}
-                        onChange={(e) => updateField(field.key, e.target.value)}
+                        onChange={(e) => updateExtraField(field.key, e.target.value)}
                         options={field.options || []}
                       />
                     </div>
@@ -611,7 +644,7 @@ export default function OperationalDocCreate({ moduleKey }) {
                           </label>
                           <div className="relative">
                             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
-                              {form.currencyCode || '$'}
+                              {form.currencyCode || getBaseCurrency()}
                             </span>
                             <Input
                               type="number"
@@ -619,7 +652,7 @@ export default function OperationalDocCreate({ moduleKey }) {
                               step="0.01"
                               value={line.unitPrice}
                               onChange={(e) => updateLine(index, 'unitPrice', parseFloat(e.target.value) || 0)}
-                              className="pl-7"
+                              className="pl-12"
                             />
                           </div>
                         </div>
@@ -640,7 +673,7 @@ export default function OperationalDocCreate({ moduleKey }) {
                       <div className="mt-3 pt-3 border-t border-gray-300 flex justify-between items-center">
                         <span className="text-xs text-gray-600">Line Total</span>
                         <span className="text-sm font-bold text-gray-900">
-                          {toCurrency(line.quantity * line.unitPrice, form.currencyCode || 'GHS')}
+                          {toCurrency(line.quantity * line.unitPrice, form.currencyCode || getBaseCurrency())}
                         </span>
                       </div>
                     </div>
@@ -651,7 +684,7 @@ export default function OperationalDocCreate({ moduleKey }) {
                   <div className="flex justify-between items-center">
                     <span className="text-sm font-semibold text-gray-900">Total</span>
                     <span className="text-lg font-bold text-gray-900">
-                      {toCurrency(linesTotal, form.currencyCode || 'GHS')}
+                      {toCurrency(linesTotal, form.currencyCode || getBaseCurrency())}
                     </span>
                   </div>
                 </div>

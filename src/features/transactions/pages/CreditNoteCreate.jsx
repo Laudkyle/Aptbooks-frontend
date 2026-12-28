@@ -17,7 +17,11 @@ import { Select } from '../../../shared/components/ui/Select.jsx';
 import { AccountSelect } from '../../../shared/components/forms/AccountSelect.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { applyTaxProfileToDocument, buildTransactionTaxPayload, computeDocumentSummary, normalizeRows } from '../../../shared/tax/frontendTax.js';
-import { hydrateCreditNoteDraft } from '../utils/draftHydration.js';
+import { hydrateCreditNoteDraft } from '../utils/draftHydration.js'; import { formatMoney } from '../../../shared/utils/formatMoney.js';
+import { creditNoteFromInvoice } from '../utils/sourcePrefill.js'; import { getBaseCurrency } from '../../../shared/utils/baseCurrency.js';
+import { SourcePrefillBanner } from '../components/SourcePrefillBanner.jsx'; import { useSourcePrefill } from '../hooks/useSourcePrefill.js';
+
+const EMPTY_LINE = { description: '', quantity: 1, unitPrice: 0, revenueAccountId: '', taxCodeId: '', taxAmount: 0, withholdingApplicable: false, withholdingTaxCodeId: '', withholdingRate: '', recoverablePercent: 100, exemptionReasonCode: '' };
 
 // Generate UUID v4
 function generateUUID() {
@@ -43,21 +47,17 @@ export default function CreditNoteCreate() {
     customerId: '',
     creditNoteDate: new Date().toISOString().split('T')[0],
     memo: '',
-    lines: [
-      {
-        description: '',
-        quantity: 1,
-        unitPrice: 0,
-        revenueAccountId: '',
-        taxCodeId: '',
-        taxAmount: 0,
-        withholdingApplicable: false,
-        withholdingTaxCodeId: '',
-        withholdingRate: '',
-        recoverablePercent: 100,
-        exemptionReasonCode: ''
-      }
-    ]
+    lines: [EMPTY_LINE]
+  });
+
+  const prefill = useSourcePrefill({
+    accepts: ['invoice'],
+    enabled: !isEditing,
+    onApply: ({ detail, partnerId }) => {
+      // Lines copied from the invoice keep its tax, so the customer's tax defaults must not be added to them.
+      if (detail) lastAppliedCustomerTaxProfileRef.current = creditNoteFromInvoice(detail).customerId;
+      setPayload((current) => ({ ...current, ...(detail ? creditNoteFromInvoice(detail) : { customerId: partnerId }) }));
+    }
   });
 
   const editQuery = useQuery({
@@ -160,17 +160,7 @@ export default function CreditNoteCreate() {
   const addLine = useCallback(() => {
     setPayload(prev => ({
       ...prev,
-      lines: [
-        ...prev.lines,
-        {
-          description: '',
-          quantity: 1,
-          unitPrice: 0,
-          revenueAccountId: '',
-          taxCodeId: '',
-          taxAmount: 0
-        }
-      ]
+      lines: [...prev.lines, EMPTY_LINE]
     }));
   }, []);
 
@@ -328,6 +318,8 @@ export default function CreditNoteCreate() {
           </div>
         </div>
 
+        <SourcePrefillBanner prefill={prefill} />
+
         <div className="grid gap-6 lg:grid-cols-3">
           {/* Left Sidebar - Summary */}
           <div className="lg:col-span-1 space-y-6">
@@ -379,25 +371,25 @@ export default function CreditNoteCreate() {
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Subtotal</span>
                     <span className="font-medium text-gray-900">
-                      ${subtotal.toFixed(2)}
+                      {formatMoney(subtotal)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Tax</span>
                     <span className="font-medium text-gray-900">
-                      ${totalTax.toFixed(2)}
+                      {formatMoney(totalTax)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Withholding</span>
                     <span className="font-medium text-gray-900">
-                      ${totalWithholding.toFixed(2)}
+                      {formatMoney(totalWithholding)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Net amount</span>
                     <span className="font-medium text-gray-900">
-                      ${netTotal.toFixed(2)}
+                      {formatMoney(netTotal)}
                     </span>
                   </div>
                   <div className="pt-2 border-t border-gray-200">
@@ -407,7 +399,7 @@ export default function CreditNoteCreate() {
                         <span className="text-sm font-semibold text-gray-700">Total Credit</span>
                       </div>
                       <span className="text-lg font-bold text-gray-900">
-                        ${total.toFixed(2)}
+                        {formatMoney(total)}
                       </span>
                     </div>
                   </div>
@@ -653,14 +645,14 @@ export default function CreditNoteCreate() {
                             Unit Price <span className="text-red-500">*</span>
                           </label>
                           <div className="relative">
-                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs">{getBaseCurrency()}</span>
                             <Input
                               type="number"
                               min="0"
                               step="0.01"
                               value={line.unitPrice}
                               onChange={(e) => updateLine(index, 'unitPrice', parseFloat(e.target.value) || 0)}
-                              className="pl-7"
+                              className="pl-12"
                               required
                             />
                           </div>
@@ -671,14 +663,14 @@ export default function CreditNoteCreate() {
                             Tax Amount
                           </label>
                           <div className="relative">
-                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs">{getBaseCurrency()}</span>
                             <Input
                               type="number"
                               min="0"
                               step="0.01"
                               value={line.taxAmount}
                               onChange={(e) => updateLine(index, 'taxAmount', parseFloat(e.target.value) || 0)}
-                              className="pl-7"
+                              className="pl-12"
                               disabled={line.taxCodeId} // Auto-calculated when tax code is selected
                             />
                           </div>
@@ -696,12 +688,12 @@ export default function CreditNoteCreate() {
                         <span className="text-xs text-gray-600">Line Total</span>
                         {line.taxCodeId && (
                           <span className="text-xs text-gray-500 mt-0.5">
-                            Includes tax: ${(parseFloat(line.taxAmount) || 0).toFixed(2)}
+                            Includes tax: {formatMoney(line.taxAmount || 0)}
                           </span>
                         )}
                       </div>
                       <span className="text-sm font-bold text-gray-900">
-                        ${((line.quantity * line.unitPrice) + (parseFloat(line.taxAmount) || 0)).toFixed(2)}
+                        {formatMoney(((line.quantity * line.unitPrice) + (parseFloat(line.taxAmount) || 0)).toFixed(2))}
                       </span>
                     </div>
                   </div>
@@ -714,15 +706,15 @@ export default function CreditNoteCreate() {
                   <div className="w-full md:w-80 space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Subtotal</span>
-                      <span className="font-medium text-gray-900">${subtotal.toFixed(2)}</span>
+                      <span className="font-medium text-gray-900">{formatMoney(subtotal)}</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Total Tax</span>
-                      <span className="font-medium text-gray-900">${totalTax.toFixed(2)}</span>
+                      <span className="font-medium text-gray-900">{formatMoney(totalTax)}</span>
                     </div>
                     <div className="flex justify-between text-base font-semibold pt-2 border-t border-gray-200">
                       <span className="text-gray-900">Total Credit</span>
-                      <span className="text-gray-900">${total.toFixed(2)}</span>
+                      <span className="text-gray-900">{formatMoney(total)}</span>
                     </div>
                   </div>
                 </div>

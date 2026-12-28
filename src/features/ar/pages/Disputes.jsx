@@ -6,6 +6,7 @@ import { useApi } from '../../../shared/hooks/useApi.js';
 import { qk } from '../../../shared/query/keys.js';
 import { makeDisputesApi } from '../api/disputes.api.js';
 import { useArEntityOptions } from '../hooks/useArEntityOptions.js';
+import { useSourceInvoice } from '../hooks/useSourceInvoice.js';
 import { ArEntitySelectFields } from '../components/ArEntitySelectFields.jsx';
 
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
@@ -31,6 +32,8 @@ const DISPUTE_STATUS_OPTIONS = [
   { value: 'void', label: 'Voided' }
 ];
 
+const EMPTY_DISPUTE = { customerId: '', entityValue: '', reasonCode: '', notes: '' };
+
 export default function Disputes() {
   const { http } = useApi();
   const api = useMemo(() => makeDisputesApi(http), [http]);
@@ -39,12 +42,22 @@ export default function Disputes() {
 
   const [status, setStatus] = useState('');
   const [modal, setModal] = useState(null);
-  const [disputeForm, setDisputeForm] = useState({ customerId: '', entityValue: '', reasonCode: '', notes: '' });
+  const [disputeForm, setDisputeForm] = useState(EMPTY_DISPUTE);
   const [reasonForm, setReasonForm] = useState({ code: '', description: '', is_active: true });
 
   const qs = useMemo(() => (status ? { status } : {}), [status]);
-  const { customerOptions, entityOptions, getEntityByValue } = useArEntityOptions({ action: 'dispute', customerId: disputeForm.customerId });
+  const { customerOptions, entityOptions, getEntityByValue, isLoading: optionsLoading } = useArEntityOptions({ action: 'dispute', customerId: disputeForm.customerId });
   const selectedEntity = useMemo(() => getEntityByValue(disputeForm.entityValue), [getEntityByValue, disputeForm.entityValue]);
+
+  useSourceInvoice({
+    isLoading: optionsLoading,
+    getEntityByValue,
+    onRecord: (record) => {
+      setDisputeForm({ ...EMPTY_DISPUTE, customerId: record.partnerId, entityValue: record.value });
+      setModal('newDispute');
+    },
+    onMissing: () => toast.error('That invoice could not be loaded. Choose it from the list instead.')
+  });
 
   const { data: disputesData } = useQuery({ queryKey: qk.disputes(qs), queryFn: () => api.list(qs) });
   const disputes = Array.isArray(disputesData) ? disputesData : disputesData?.data ?? [];
@@ -59,7 +72,7 @@ export default function Disputes() {
       toast.success('Dispute created');
       qc.invalidateQueries({ queryKey: qk.disputes(qs) });
       setModal(null);
-      setDisputeForm({ customerId: '', entityValue: '', reasonCode: '', notes: '' });
+      setDisputeForm(EMPTY_DISPUTE);
     },
     onError: (e) => toast.error(e?.message ?? 'Failed')
   });
@@ -111,7 +124,7 @@ export default function Disputes() {
               <ContentCard>
                 <FilterBar
                   left={<Select label="Status" value={status} onChange={(e) => setStatus(e.target.value)} options={DISPUTE_STATUS_OPTIONS} />}
-                  right={<Button leftIcon={Plus} onClick={() => { setDisputeForm({ customerId: '', entityValue: '', reasonCode: '', notes: '' }); setModal('newDispute'); }}>New dispute</Button>}
+                  right={<Button leftIcon={Plus} onClick={() => { setDisputeForm(EMPTY_DISPUTE); setModal('newDispute'); }}>New dispute</Button>}
                 />
                 <div className="mt-3">
                   <DataTable columns={columns} rows={disputes} empty={{ title: 'No disputes', description: 'Create a dispute to pause collections while it is investigated.' }} />

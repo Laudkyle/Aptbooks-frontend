@@ -5,7 +5,8 @@ import { Landmark, Plus, XCircle, X, BadgeCheck } from 'lucide-react';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { qk } from '../../../shared/query/keys.js';
 import { makePaymentPlansApi } from '../api/paymentPlans.api.js';
-import { useArEntityOptions } from '../hooks/useArEntityOptions.js';
+import { openAmountOf, useArEntityOptions } from '../hooks/useArEntityOptions.js';
+import { useSourceInvoice } from '../hooks/useSourceInvoice.js';
 import { ArEntitySelectFields } from '../components/ArEntitySelectFields.jsx';
 
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
@@ -37,6 +38,8 @@ const FREQUENCY_OPTIONS = [
   { value: 'quarterly', label: 'Quarterly' }
 ];
 
+const newDraft = () => ({ customerId: '', entityValue: '', totalAmount: '', startDate: new Date().toISOString().slice(0, 10), frequency: 'monthly', installmentCount: '6' });
+
 export default function PaymentPlans() {
   const { http } = useApi();
   const api = useMemo(() => makePaymentPlansApi(http), [http]);
@@ -46,12 +49,22 @@ export default function PaymentPlans() {
   const [status, setStatus] = useState('');
   const [modal, setModal] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
-  const [draft, setDraft] = useState({ customerId: '', entityValue: '', totalAmount: '', startDate: '', frequency: 'monthly', installmentCount: '6' });
+  const [draft, setDraft] = useState(newDraft);
   const [markPaidForm, setMarkPaidForm] = useState({ installmentId: '', settlementRef: '' });
 
   const qs = useMemo(() => (status ? { status } : {}), [status]);
-  const { customerOptions, entityOptions, getEntityByValue } = useArEntityOptions({ action: 'payment_plan', customerId: draft.customerId });
+  const { customerOptions, entityOptions, getEntityByValue, isLoading: optionsLoading } = useArEntityOptions({ action: 'payment_plan', customerId: draft.customerId });
   const selectedEntity = useMemo(() => getEntityByValue(draft.entityValue), [getEntityByValue, draft.entityValue]);
+
+  useSourceInvoice({
+    isLoading: optionsLoading,
+    getEntityByValue,
+    onRecord: (record) => {
+      setDraft({ ...newDraft(), customerId: record.partnerId, entityValue: record.value, totalAmount: openAmountOf(record) });
+      setModal('new');
+    },
+    onMissing: () => toast.error('That invoice could not be loaded. Choose it from the list instead.')
+  });
 
   const { data: listData, isLoading } = useQuery({ queryKey: qk.paymentPlans(qs), queryFn: () => api.list(qs) });
   const rows = listData?.data ?? [];
@@ -63,7 +76,7 @@ export default function PaymentPlans() {
       toast.success('Payment plan created');
       qc.invalidateQueries({ queryKey: qk.paymentPlans(qs) });
       setModal(null);
-      setDraft({ customerId: '', entityValue: '', totalAmount: '', startDate: '', frequency: 'monthly', installmentCount: '6' });
+      setDraft(newDraft());
     },
     onError: (e) => toast.error(e?.message ?? 'Failed')
   });
@@ -146,7 +159,7 @@ export default function PaymentPlans() {
       <ContentCard>
         <FilterBar
           left={<Select label="Status" value={status} onChange={(e) => setStatus(e.target.value)} options={PLAN_STATUS_OPTIONS} />}
-          right={<Button leftIcon={Plus} onClick={() => { setDraft({ customerId: '', entityValue: '', totalAmount: '', startDate: '', frequency: 'monthly', installmentCount: '6' }); setModal('new'); }}>New plan</Button>}
+          right={<Button leftIcon={Plus} onClick={() => { setDraft(newDraft()); setModal('new'); }}>New plan</Button>}
         />
 
         <div className="mt-3">
@@ -169,7 +182,7 @@ export default function PaymentPlans() {
             onCustomerChange={(customerId) => setDraft((state) => ({ ...state, customerId, entityValue: '' }))}
             onEntityChange={(entityValue) => {
               const record = getEntityByValue(entityValue);
-              setDraft((state) => ({ ...state, entityValue, customerId: record?.partnerId || state.customerId }));
+              setDraft((state) => ({ ...state, entityValue, customerId: record?.partnerId || state.customerId, totalAmount: openAmountOf(record) || state.totalAmount }));
             }}
           />
           <Input label="Total amount" type="number" min="0" step="0.01" value={draft.totalAmount} onChange={(e) => setDraft((s) => ({ ...s, totalAmount: e.target.value }))} />

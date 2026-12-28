@@ -48,7 +48,7 @@ import {
 } from "../utils/documentDisplay.js";
 import { getLineGrossAmount } from "../utils/taxDetail.js";
 import { formatMoneyOrDash as formatCurrency } from '../../../shared/utils/formatMoney.js';
-import { getBaseCurrency } from '../../../shared/utils/baseCurrency.js';
+import { getBaseCurrency } from '../../../shared/utils/baseCurrency.js'; import { findMentionedDocument, suggestNoteAmount } from '../utils/sourcePrefill.js'; import { RefundPanel } from '../components/RefundPanel.jsx';
 
 function generateUUID() {
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
@@ -191,7 +191,10 @@ export default function CreditNoteDetail() {
   // Action handlers
   const handleOpenAction = useCallback((actionType) => {
     setAction(actionType);
-  }, []);
+    if (actionType !== "apply") return;
+    const match = findMentionedDocument(invoiceRows, "invoice", note?.memo);
+    if (match) setApplyBody({ invoiceId: match.id, amountApplied: suggestNoteAmount(match, "invoice", remainingAmount) });
+  }, [invoiceRows, note?.memo, remainingAmount]);
 
   const handleCloseAction = useCallback(() => {
     setAction(null);
@@ -201,8 +204,9 @@ export default function CreditNoteDetail() {
   }, []);
 
   const handleApplyBodyChange = useCallback((field, value) => {
-    setApplyBody((prev) => ({ ...prev, [field]: value }));
-  }, []);
+    const suggested = field === "invoiceId" ? { amountApplied: suggestNoteAmount(invoiceRows.find((row) => row.id === value), "invoice", remainingAmount) } : {};
+    setApplyBody((prev) => ({ ...prev, ...suggested, [field]: value }));
+  }, [invoiceRows, remainingAmount]);
 
   const handleVoidReasonChange = useCallback((e) => {
     setVoidBody({ reason: e.target.value });
@@ -253,7 +257,7 @@ export default function CreditNoteDetail() {
               current?.balance?.total ?? current?.total ?? current?.amount ?? 0,
             ) || 0;
           const nextApplied = currentApplied + appliedAmount;
-          const nextRemaining = Math.max(0, total - nextApplied);
+          const nextRemaining = Math.max(0, remainingAmount - appliedAmount);
 
           const responseApp = response?.data ?? response ?? {};
           const nextApplication = {
@@ -764,7 +768,7 @@ export default function CreditNoteDetail() {
                 <div className="text-xs text-slate-500 mt-1">
                   {remainingAmount > 0
                     ? "Available for application"
-                    : "Fully applied"}
+                    : "Fully used"}
                 </div>
               </div>
             </div>
@@ -940,6 +944,7 @@ export default function CreditNoteDetail() {
               </div>
             </div>
           </ContentCard>
+          <RefundPanel type="creditNote" id={id} status={note?.status} refund={note?.refund} currency={currencyCode} />
         </div>
       </div>
 

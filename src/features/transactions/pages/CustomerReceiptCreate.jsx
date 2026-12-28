@@ -1,5 +1,5 @@
 import { formatDate } from '../../../shared/utils/formatDate.js';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ArrowLeft, HandCoins, Plus, Trash2, DollarSign, Calendar, User, FileText, Save, Eye, Link2 } from 'lucide-react';
@@ -21,6 +21,13 @@ import { formatDocumentOptionLabel, getDocumentOutstanding, getDocumentSettlemen
 import { moneyNumberFromUnits, moneyString, moneyUnits } from '../../../shared/finance/money.js';
 import { hydrateReceiptDraft } from '../utils/draftHydration.js';
 import { Select } from '../../../shared/components/ui/Select.jsx';
+import { formatMoney } from '../../../shared/utils/formatMoney.js';
+import { getBaseCurrency } from '../../../shared/utils/baseCurrency.js';
+import { prefillHref } from '../../../shared/navigation/prefill.js';
+import { SourcePrefillBanner } from '../components/SourcePrefillBanner.jsx';
+import { useSourcePrefill } from '../hooks/useSourcePrefill.js';
+import { allocationsAfterTotalChange, suggestAllocation, totalFromAllocations } from '../utils/paymentAmounts.js';
+import { receiptFromInvoice, settlementNote } from '../utils/sourcePrefill.js';
 
 
 function generateUUID() {
@@ -53,6 +60,17 @@ export default function CustomerReceiptCreate() {
     memo: '',
     allocations: []
   });
+  // Until the user types a total, it follows the amounts applied to invoices.
+  const totalIsManual = useRef(false);
+
+  const prefill = useSourcePrefill({
+    accepts: ['invoice'],
+    enabled: !isEditing,
+    onApply: ({ detail, partnerId }) => {
+      totalIsManual.current = false;
+      setPayload((current) => ({ ...current, ...(detail ? receiptFromInvoice(detail) : { customerId: partnerId }) }));
+    }
+  });
 
   const editQuery = useQuery({
     queryKey: ['customer-receipt-draft-edit', editId],
@@ -69,6 +87,7 @@ export default function CustomerReceiptCreate() {
       navigate(ROUTES.customerReceiptDetail(editId), { replace: true });
       return;
     }
+    totalIsManual.current = true;
     setPayload(hydrateReceiptDraft(detail));
   }, [isEditing, editId, editQuery.data]);
 
@@ -160,6 +179,17 @@ export default function CustomerReceiptCreate() {
     onError: (e) => toast.error(e?.message ?? 'Failed to create receipt')
   });
 
+  const withAllocations = (allocations) => ({
+    ...payload,
+    allocations,
+    amountTotal: totalIsManual.current ? payload.amountTotal : totalFromAllocations(allocations)
+  });
+
+  const openBalanceOf = (invoiceId) => {
+    const invoice = customerInvoices.find((row) => row.id === invoiceId);
+    return invoice ? getDocumentOutstanding(invoice, 'invoice') ?? getDocumentSettlementBasis(invoice, 'invoice') ?? 0 : null;
+  };
+
   const addAllocation = () => {
     setPayload({
       ...payload,
@@ -174,27 +204,47 @@ export default function CustomerReceiptCreate() {
   };
 
   const removeAllocation = (index) => {
-    setPayload({
-      ...payload,
-      allocations: payload.allocations.filter((_, i) => i !== index)
-    });
+    setPayload(withAllocations(payload.allocations.filter((_, i) => i !== index)));
   };
 
   const updateAllocation = (index, field, value) => {
     const newAllocations = [...payload.allocations];
     newAllocations[index] = { ...newAllocations[index], [field]: value };
     if (field === 'invoiceId' && value) {
-      const selectedInvoice = customerInvoices.find((invoice) => invoice.id === value);
-      const suggestedAmount = getDocumentOutstanding(selectedInvoice, 'invoice') ?? getDocumentSettlementBasis(selectedInvoice, 'invoice') ?? 0;
-      if (selectedInvoice && !newAllocations[index].amountApplied) {
-        newAllocations[index].amountApplied = suggestedAmount;
+      const openBalance = openBalanceOf(value);
+      if (openBalance !== null) {
+        newAllocations[index].amountApplied = suggestAllocation({
+          openBalance,
+          total: payload.amountTotal,
+          totalIsManual: totalIsManual.current,
+          otherAllocations: payload.allocations.filter((_, i) => i !== index)
+        });
       }
     }
-    setPayload({ ...payload, allocations: newAllocations });
+    setPayload(withAllocations(newAllocations));
   };
 
   const updateField = (field, value) => {
     setPayload({ ...payload, [field]: value });
+  };
+
+  const changeCustomer = (customerId) => {
+    // Invoices belong to one customer, so allocations cannot carry over.
+    setPayload({ ...withAllocations([]), customerId });
+  };
+
+  const changeTotal = (amountTotal) => {
+    totalIsManual.current = amountTotal !== '';
+    setPayload({
+      ...payload,
+      amountTotal,
+      allocations: allocationsAfterTotalChange({
+        allocations: payload.allocations,
+        previousTotal: payload.amountTotal,
+        nextTotal: amountTotal,
+        openBalance: openBalanceOf(payload.allocations[0]?.invoiceId)
+      })
+    });
   };
 
   const handlePaymentMethodChange = (paymentMethodId) => {
@@ -254,6 +304,8 @@ export default function CustomerReceiptCreate() {
           </div>
         </div>
 
+        <SourcePrefillBanner prefill={prefill} note={settlementNote('invoice', prefill.detail)} />
+
         <div className="grid gap-6 lg:grid-cols-3">
           {/* Left Sidebar - Summary */}
           <div className="lg:col-span-1 space-y-6">
@@ -305,13 +357,13 @@ export default function CustomerReceiptCreate() {
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-gray-600">Total Amount</span>
                     <span className="text-sm font-bold text-gray-900">
-                      ${amountTotalDisplay.toFixed(2)}
+                      {formatMoney(amountTotalDisplay)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-gray-600">Allocated</span>
                     <span className="text-sm font-semibold text-blue-700">
-                      ${allocatedTotal.toFixed(2)}
+                      {formatMoney(allocatedTotal)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between pt-2 border-t border-gray-200">
@@ -320,7 +372,7 @@ export default function CustomerReceiptCreate() {
                       <span className="text-xs font-semibold text-gray-700">Unallocated</span>
                     </div>
                     <span className={`text-sm font-bold ${unallocatedUnits < 0n ? 'text-red-600' : 'text-green-600'}`}>
-                      ${unallocated.toFixed(2)}
+                      {formatMoney(unallocated)}
                     </span>
                   </div>
                 </div>
@@ -352,7 +404,7 @@ export default function CustomerReceiptCreate() {
                   ) : (
                     <Select
                       value={payload.customerId}
-                      onChange={(e) => updateField('customerId', e.target.value)}
+                      onChange={(e) => changeCustomer(e.target.value)}
                      
                     >
                       <option value="">Select a customer</option>
@@ -421,14 +473,14 @@ export default function CustomerReceiptCreate() {
                     Total Amount <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs">{getBaseCurrency()}</span>
                     <Input
                       type="number"
                       min="0"
                       step="0.01"
                       value={payload.amountTotal}
-                      onChange={(e) => updateField('amountTotal', e.target.value)}
-                      className="pl-7"
+                      onChange={(e) => changeTotal(e.target.value)}
+                      className="pl-12"
                     />
                   </div>
                 </div>
@@ -459,7 +511,7 @@ export default function CustomerReceiptCreate() {
                     <Button leftIcon={Plus}
                       variant="outline"
                       size="sm"
-                      onClick={() => navigate(ROUTES.creditNoteNew)}
+                      onClick={() => navigate(prefillHref(ROUTES.creditNoteNew, { type: 'invoice', id: payload.allocations[0]?.invoiceId, partnerId: payload.customerId }))}
                       className="border-gray-300"
                     >
                       New Credit Note
@@ -488,7 +540,7 @@ export default function CustomerReceiptCreate() {
                         <div key={note.id} className="flex items-center justify-between rounded-lg border border-gray-200 p-4">
                           <div>
                             <div className="text-sm font-semibold text-gray-900">{noteNo}</div>
-                            <div className="text-xs text-gray-500 mt-1">Remaining: ${remaining.toFixed(2)}</div>
+                            <div className="text-xs text-gray-500 mt-1">Remaining: {formatMoney(remaining)}</div>
                           </div>
                           <Button leftIcon={Link2}
                             variant="outline"
@@ -580,10 +632,10 @@ export default function CustomerReceiptCreate() {
                             const open = getDocumentOutstanding(selectedInvoice, 'invoice') ?? settlementBasis;
                             return (
                               <div className="mt-2 rounded-lg bg-gray-50 border border-gray-200 p-3 text-xs text-gray-700 space-y-1">
-                                <div className="flex justify-between"><span>Gross invoice</span><span>${gross.toFixed(2)}</span></div>
-                                <div className="flex justify-between"><span>Withholding</span><span>${withholding.toFixed(2)}</span></div>
-                                <div className="flex justify-between"><span>Settlement basis</span><span>${settlementBasis.toFixed(2)}</span></div>
-                                <div className="flex justify-between font-semibold border-t border-gray-200 pt-1"><span>Open balance</span><span>${open.toFixed(2)}</span></div>
+                                <div className="flex justify-between"><span>Gross invoice</span><span>{formatMoney(gross)}</span></div>
+                                <div className="flex justify-between"><span>Withholding</span><span>{formatMoney(withholding)}</span></div>
+                                <div className="flex justify-between"><span>Settlement basis</span><span>{formatMoney(settlementBasis)}</span></div>
+                                <div className="flex justify-between font-semibold border-t border-gray-200 pt-1"><span>Open balance</span><span>{formatMoney(open)}</span></div>
                               </div>
                             );
                           })()}
@@ -594,14 +646,14 @@ export default function CustomerReceiptCreate() {
                             Cash Received / Applied <span className="text-red-500">*</span>
                           </label>
                           <div className="relative">
-                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs">{getBaseCurrency()}</span>
                             <Input
                               type="number"
                               min="0"
                               step="0.01"
                               value={allocation.amountApplied}
                               onChange={(e) => updateAllocation(index, 'amountApplied', e.target.value)}
-                              className="pl-7"
+                              className="pl-12"
                             />
                           </div>
                         </div>

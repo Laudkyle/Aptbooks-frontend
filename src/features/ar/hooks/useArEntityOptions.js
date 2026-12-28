@@ -5,6 +5,7 @@ import { useApi } from '../../../shared/hooks/useApi.js';
 import { makePartnersApi } from '../../business/api/partners.api.js';
 import { makeInvoicesApi } from '../../transactions/api/invoices.api.js';
 import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
+import { moneyString, moneyUnits } from '../../../shared/finance/money.js';
 
 function rowsOf(d) {
   return Array.isArray(d?.items) ? d.items : Array.isArray(d?.data) ? d.data : Array.isArray(d) ? d : [];
@@ -18,7 +19,7 @@ function moneyLike(v) {
 }
 
 function docNumber(row) {
-  return row.document_no ?? row.documentNo ?? row.number ?? row.code ?? row.reference_no ?? row.referenceNo ?? row.id;
+  return row.invoice_no ?? row.invoiceNo ?? row.document_no ?? row.documentNo ?? row.number ?? row.code ?? row.reference_no ?? row.referenceNo ?? row.id;
 }
 
 function amountLike(row) {
@@ -26,7 +27,13 @@ function amountLike(row) {
 }
 
 function openBalanceLike(row) {
-  return row.open_amount ?? row.openAmount ?? row.balance_due ?? row.balanceDue ?? row.amount_due ?? row.amountDue ?? row.remaining_amount ?? row.remainingAmount ?? null;
+  return row.outstanding ?? row.open_amount ?? row.openAmount ?? row.balance_due ?? row.balanceDue ?? row.amount_due ?? row.amountDue ?? row.remaining_amount ?? row.remainingAmount ?? null;
+}
+
+/** What is still owed on a chosen invoice, ready for an amount field. */
+export function openAmountOf(record) {
+  const open = record ? openBalanceLike(record.row) : null;
+  return open !== null && open !== '' && moneyUnits(open) > 0n ? moneyString(open) : '';
 }
 
 function statusLike(row) {

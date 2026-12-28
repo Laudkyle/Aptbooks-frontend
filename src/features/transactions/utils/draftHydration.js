@@ -20,7 +20,7 @@ function isWithholding(component) {
   return String(component?.tax_type ?? componentMeta(component)?.tax_type ?? '').toUpperCase() === 'WITHHOLDING';
 }
 
-function lineTaxFields(line) {
+export function lineTaxFields(line) {
   const components = taxComponents(line);
   const withholding = components.find(isWithholding);
   const primary = components.find((component) => !isWithholding(component));
@@ -194,6 +194,8 @@ export function hydrateOperationalDraft(detail = {}, emptyForm = {}) {
       description: line.description ?? '',
       quantity: line.quantity ?? 1,
       unitPrice: line.unit_price ?? line.unitPrice ?? 0,
+      lineTotal: line.line_total ?? line.lineTotal ?? '',
+      itemId: line.item_id ?? line.itemId ?? '',
       accountId: line.account_id ?? line.accountId ?? '',
       taxCodeId: line.tax_code_id ?? line.taxCodeId ?? ''
     }))

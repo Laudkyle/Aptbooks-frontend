@@ -26,6 +26,7 @@ import { buildTaxDetailModel } from "../utils/taxDetail.js";
 import { Button } from "../../../shared/components/ui/Button.jsx";
 import { Modal } from "../../../shared/components/ui/Modal.jsx";
 import { TransactionWorkflowActionBar } from "../components/TransactionWorkflowActionBar.jsx";
+import { RefundPanel } from "../components/RefundPanel.jsx";
 import { normalizeTransactionWorkflow } from "../workflow/normalizeTransactionWorkflow.js";
 import { resolveTransactionActions } from "../workflow/resolveTransactionActions.js";
 import { Textarea } from "../../../shared/components/ui/Textarea.jsx";
@@ -128,7 +129,8 @@ export default function VendorPaymentDetail() {
 
   const allocatedTotal = calculateAllocatedTotal();
   const paymentTotal = parseFloat(payment?.amount_total ?? 0);
-  const unallocated = paymentTotal - allocatedTotal;
+  const refund = paymentData?.refund;
+  const unallocated = paymentTotal - allocatedTotal - Number(refund?.refunded ?? 0);
 
   // Currency formatting
   const currencyCode = payment?.currency_code || "GHS";
@@ -526,6 +528,8 @@ export default function VendorPaymentDetail() {
                 </div>
               </div>
             </div>
+
+            <RefundPanel type="vendorPayment" id={id} status={status} refund={refund} currency={payment?.currency_code} />
 
             {/* Timeline / Audit Info */}
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">

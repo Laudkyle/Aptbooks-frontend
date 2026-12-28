@@ -48,14 +48,14 @@ export default function AssetRevalue() {
     label: (p) => p.name ?? `${p.startDate ?? ''} → ${p.endDate ?? ''}`.trim()
   })], [periodsRaw]);
 
-  const [form, setForm] = useState({"periodId": "", "entryDate": "", "newValue": 0, "revaluationReserveAccountId": "", "memo": ""});
+  const [form, setForm] = useState({"periodId": "", "entryDate": "", "newValue": 0, "revaluationReserveAccountId": "", "revaluationProfitLossAccountId": "", "memo": ""});
   const [saving, setSaving] = useState(false);
 
   async function onSubmit(e) {
     e.preventDefault();
     setSaving(true);
     try {
-      const payload = { periodId: form.periodId, entryDate: form.entryDate, newValue: String(form.newValue || '0').trim(), revaluationReserveAccountId: form.revaluationReserveAccountId, memo: form.memo || undefined };
+      const payload = { periodId: form.periodId, entryDate: form.entryDate, newValue: String(form.newValue || '0').trim(), revaluationReserveAccountId: form.revaluationReserveAccountId, revaluationProfitLossAccountId: form.revaluationProfitLossAccountId || undefined, memo: form.memo || undefined };
       await assetsApi.revalueFixedAsset(id, payload);
       await qc.invalidateQueries({ queryKey: ['assets.fixedAsset', id] });
       await qc.invalidateQueries({ queryKey: ['assets.fixedAssets'] });
@@ -88,6 +88,7 @@ export default function AssetRevalue() {
 <Input label="Entry date" type="date" value={form.entryDate} onChange={(e)=>setForm(s=>({...s, entryDate:e.target.value}))} required />
 <Input label="New value" type="number" min="0" step="0.01" value={form.newValue} onChange={(e)=>setForm(s=>({...s, newValue:e.target.value}))} required />
 <AccountSelect label="Revaluation reserve account" value={form.revaluationReserveAccountId} onChange={(e)=>setForm(s=>({...s, revaluationReserveAccountId:e.target.value}))} required />
+<AccountSelect label="Profit or loss account (for a loss, or a gain that reverses one)" value={form.revaluationProfitLossAccountId} onChange={(e)=>setForm(s=>({...s, revaluationProfitLossAccountId:e.target.value}))} />
 <Textarea className="md:col-span-2" label="Memo (optional)" value={form.memo} onChange={(e)=>setForm(s=>({...s, memo:e.target.value}))} />
           <div className="md:col-span-2 flex justify-end gap-2 pt-2">
             <Button leftIcon={X} type="button" variant="ghost" onClick={() => nav(-1)}>

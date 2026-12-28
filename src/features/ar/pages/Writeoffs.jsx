@@ -6,7 +6,8 @@ import { useApi } from '../../../shared/hooks/useApi.js';
 import { qk } from '../../../shared/query/keys.js';
 import { makeWriteoffsApi } from '../api/writeoffs.api.js';
 import { makeCoaApi } from '../../accounting/chartOfAccounts/api/coa.api.js';
-import { useArEntityOptions } from '../hooks/useArEntityOptions.js';
+import { openAmountOf, useArEntityOptions } from '../hooks/useArEntityOptions.js';
+import { useSourceInvoice } from '../hooks/useSourceInvoice.js';
 import { ArEntitySelectFields } from '../components/ArEntitySelectFields.jsx';
 import { WriteoffActions, WriteoffStatus } from '../components/WriteoffActions.jsx';
 
@@ -38,6 +39,8 @@ const WRITEOFF_STATUS_OPTIONS = [
   { value: 'void', label: 'Voided' }
 ];
 
+const EMPTY_WRITEOFF = { customerId: '', entityValue: '', amount: '', reasonCode: '', notes: '' };
+
 export default function Writeoffs() {
   const { http } = useApi();
   const api = useMemo(() => makeWriteoffsApi(http), [http]);
@@ -45,8 +48,18 @@ export default function Writeoffs() {
   const qc = useQueryClient();
   const toast = useToast();
   const [modal, setModal] = useState(null);
-  const [writeoffForm, setWriteoffForm] = useState({ customerId: '', entityValue: '', amount: '', reasonCode: '', notes: '' });
-  const { customerOptions, entityOptions, getEntityByValue } = useArEntityOptions({ action: 'writeoff', customerId: writeoffForm.customerId });
+  const [writeoffForm, setWriteoffForm] = useState(EMPTY_WRITEOFF);
+  const { customerOptions, entityOptions, getEntityByValue, isLoading: optionsLoading } = useArEntityOptions({ action: 'writeoff', customerId: writeoffForm.customerId });
+
+  useSourceInvoice({
+    isLoading: optionsLoading,
+    getEntityByValue,
+    onRecord: (record) => {
+      setWriteoffForm({ ...EMPTY_WRITEOFF, customerId: record.partnerId, entityValue: record.value, amount: openAmountOf(record) });
+      setModal('newWriteoff');
+    },
+    onMissing: () => toast.error('That invoice could not be loaded. Choose it from the list instead.')
+  });
 
   const [status, setStatus] = useState('');
   const qs = useMemo(() => (status ? { status } : {}), [status]);
@@ -86,7 +99,7 @@ export default function Writeoffs() {
       toast.success('Write-off created');
       qc.invalidateQueries({ queryKey: qk.writeoffs(qs) });
       setModal(null);
-      setWriteoffForm({ customerId: '', entityValue: '', amount: '', reasonCode: '', notes: '' });
+      setWriteoffForm(EMPTY_WRITEOFF);
     },
     onError: (e) => toast.error(e?.message ?? 'Failed')
   });
@@ -140,7 +153,7 @@ export default function Writeoffs() {
               <ContentCard>
                 <FilterBar
                   left={<Select label="Status" value={status} onChange={(e) => setStatus(e.target.value)} options={WRITEOFF_STATUS_OPTIONS} />}
-                  right={<Button leftIcon={Plus} onClick={() => { setWriteoffForm({ customerId: '', entityValue: '', amount: '', reasonCode: '', notes: '' }); setModal('newWriteoff'); }}>New write-off</Button>}
+                  right={<Button leftIcon={Plus} onClick={() => { setWriteoffForm(EMPTY_WRITEOFF); setModal('newWriteoff'); }}>New write-off</Button>}
                 />
                 <div className="mt-3">
                   <DataTable columns={columns} rows={writeoffs} empty={{ title: 'No write-offs', description: 'Create a write-off to adjust AR balances.' }} />
@@ -234,7 +247,7 @@ export default function Writeoffs() {
             customerOptions={customerOptions}
             entityOptions={entityOptions}
             onCustomerChange={(customerId) => setWriteoffForm((state) => ({ ...state, customerId, entityValue: '' }))}
-            onEntityChange={(entityValue) => { const record = getEntityByValue(entityValue); setWriteoffForm((state) => ({ ...state, entityValue, customerId: record?.partnerId || state.customerId })); }}
+            onEntityChange={(entityValue) => { const record = getEntityByValue(entityValue); setWriteoffForm((state) => ({ ...state, entityValue, customerId: record?.partnerId || state.customerId, amount: openAmountOf(record) || state.amount })); }}
           />
           <Input label="Amount" type="number" min="0" step="0.01" value={writeoffForm.amount} onChange={(e) => setWriteoffForm((s) => ({ ...s, amount: e.target.value }))} />
           <Select label="Reason code" value={writeoffForm.reasonCode} onChange={(e) => setWriteoffForm((s) => ({ ...s, reasonCode: e.target.value }))} options={reasonOptions} />
