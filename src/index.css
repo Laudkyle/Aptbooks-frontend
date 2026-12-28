@@ -7,6 +7,14 @@
   --color-brand-deep: rgb(0 45 68);
   --color-brand-primary: rgb(0 136 195);
   --color-brand-light: rgb(0 163 224);
+  --color-brand-50: rgb(240 249 253);
+  --color-brand-100: rgb(217 239 249);
+  --color-brand-200: rgb(179 223 243);
+  --color-brand-500: rgb(0 136 195);
+  --color-brand-600: rgb(0 111 160);
+  --color-brand-700: rgb(0 88 127);
+  --color-brand-800: rgb(0 66 97);
+  --color-brand-900: rgb(0 45 68);
   
   /* Background colors */
   --color-bg-main: rgb(248 250 252);
@@ -135,7 +143,10 @@ body {
   scrollbar-color: rgba(0, 45, 68, 0.28) transparent;
 }
 
-a { color: inherit;text-decoration: none;}
+/* In the base layer so a link's own colour classes still win. */
+@layer base {
+  a { color: inherit; text-decoration: none; }
+}
 
 /* Utility focus ring */
 :focus-visible {

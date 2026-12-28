@@ -4,11 +4,13 @@ import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeUtilitiesApi } from '../api/utilities.api.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
+import { DetailList } from '../../../shared/components/data/DetailList.jsx';
 import { Table, THead, TBody, TH, TD } from '../../../shared/components/ui/Table.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { RefreshCw, Eye, X } from 'lucide-react';
+import { cellText } from '../../../shared/utils/formatDate.js';
 
 export default function ErrorLogs() {
   const { http } = useApi();
@@ -46,15 +48,15 @@ export default function ErrorLogs() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Error Logs" subtitle="/utilities/errors" />
+      <PageHeader title="Error Logs" subtitle="Requests that failed, newest first." />
 
-      <ContentCard title="Stats (summary)" actions={<Button leftIcon={RefreshCw} variant="secondary" onClick={() => statsQ.refetch()}>Refresh</Button>}>
+      <ContentCard title="Summary" actions={<Button leftIcon={RefreshCw} variant="secondary" onClick={() => statsQ.refetch()}>Refresh</Button>}>
         {statsQ.isLoading ? (
           <div className="text-sm text-slate-700">Loading...</div>
         ) : statsQ.isError ? (
           <div className="text-sm text-red-700">{statsQ.error?.message ?? 'Failed to load stats.'}</div>
         ) : (
-          <pre className="max-h-64 overflow-auto rounded bg-slate-50 p-3 text-xs">{JSON.stringify(statsQ.data, null, 2)}</pre>
+          <div className="max-h-64 overflow-auto"><DetailList data={statsQ.data?.data ?? statsQ.data} empty="No errors in this period." /></div>
         )}
       </ContentCard>
 
@@ -64,7 +66,7 @@ export default function ErrorLogs() {
           <Input label="Status" value={status} onChange={(e) => setStatus(e.target.value)} placeholder="e.g. 500" className="w-28" />
           <Input label="Method" value={method} onChange={(e) => setMethod(e.target.value)} placeholder="GET" className="w-28" />
           <Input label="Path" value={path} onChange={(e) => setPath(e.target.value)} placeholder="/core/..." className="w-72" />
-          <Input label="Correlation" value={correlationId} onChange={(e) => setCorrelationId(e.target.value)} className="w-72" />
+          <Input label="Reference" value={correlationId} onChange={(e) => setCorrelationId(e.target.value)} className="w-72" />
         </div>
       </ContentCard>
 
@@ -76,16 +78,16 @@ export default function ErrorLogs() {
         ) : (
           <Table>
             <THead>
-              <tr><TH>Time</TH><TH>Status</TH><TH>Method</TH><TH>Path</TH><TH>Correlation</TH><TH>Message</TH><TH></TH></tr>
+              <tr><TH>Time</TH><TH>Status</TH><TH>Method</TH><TH>Path</TH><TH>Reference</TH><TH>Message</TH><TH></TH></tr>
             </THead>
             <TBody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <TD>{r.created_at}</TD>
+                  <TD>{cellText(r.created_at)}</TD>
                   <TD>{r.status}</TD>
                   <TD>{r.method}</TD>
                   <TD className="max-w-[18rem] truncate">{r.path}</TD>
-                  <TD className="font-mono text-xs max-w-[12rem] truncate">{r.correlation_id}</TD>
+                  <TD className="font-mono text-xs" title={r.correlation_id}>{String(r.correlation_id ?? '').slice(0, 8)}</TD>
                   <TD className="max-w-[18rem] truncate">{r.message}</TD>
                   <TD>
                     <Button iconOnly leftIcon={Eye} size="sm" variant="secondary" onClick={() => { setCid(r.correlation_id);setOpen(true);}}>View</Button>
@@ -98,13 +100,13 @@ export default function ErrorLogs() {
         )}
       </ContentCard>
 
-      <Modal open={open} title={`Correlation: ${cid}`} onClose={() => setOpen(false)} footer={<Button leftIcon={X} variant="secondary" onClick={() => setOpen(false)}>Close</Button>}>
+      <Modal open={open} title="Error details" onClose={() => setOpen(false)} footer={<Button leftIcon={X} variant="secondary" onClick={() => setOpen(false)}>Close</Button>}>
         {corrQ.isLoading ? (
           <div className="text-sm text-slate-700">Loading...</div>
         ) : corrQ.isError ? (
           <div className="text-sm text-red-700">{corrQ.error?.message ?? 'Failed to load correlation.'}</div>
         ) : (
-          <pre className="max-h-[28rem] overflow-auto rounded bg-slate-50 p-3 text-xs">{JSON.stringify(corrQ.data, null, 2)}</pre>
+          <div className="max-h-[28rem] overflow-auto"><DetailList data={{ entries: corrQ.data?.data ?? corrQ.data }} /></div>
         )}
       </Modal>
     </div>

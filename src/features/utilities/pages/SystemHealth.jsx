@@ -22,6 +22,7 @@ import { DataTable } from '../../../shared/components/data/DataTable.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Tabs } from '../../../shared/components/ui/Tabs.jsx';
 import { FitText } from '../../../shared/components/ui/FitText.jsx';
+import { formatDateTimeOrDash as formatDateTime } from '../../../shared/utils/formatDate.js';
 
 function StatusBadge({ ok, trueLabel = 'Healthy', falseLabel = 'Issue detected' }) {
   return <Badge tone={ok ? 'success' : 'danger'}>{ok ? trueLabel : falseLabel}</Badge>;
@@ -49,13 +50,6 @@ function StatCard({ icon: Icon, label, value, tone = 'default', helper }) {
       </div>
     </div>
   );
-}
-
-function formatDateTime(value) {
-  if (!value) return '—';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return String(value);
-  return d.toLocaleString();
 }
 
 function getModuleSummaryPayload(data) {

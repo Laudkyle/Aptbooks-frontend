@@ -12,7 +12,7 @@ import { Select } from '../../../shared/components/ui/Select.jsx';
 import { formatDate } from '../../../shared/utils/formatDate.js';
 import { makeOpsDocsApi } from '../api/opsDocs.api.js';
 import { getPhase1ModuleConfig } from './moduleConfigs.js';
-import { getStatusBadgeClass, toCurrency } from './helpers.js';
+import { getStatusBadgeClass, normalizeStatus, statusLabel, toCurrency } from './helpers.js';
 
 export default function OperationalDocList({ moduleKey }) {
   const config = getPhase1ModuleConfig(moduleKey);
@@ -31,7 +31,7 @@ export default function OperationalDocList({ moduleKey }) {
   const filteredRows = useMemo(() => rows.filter((row) => {
     const hay = [row.document_no, row.partner_name, row.memo, row.reference].join(' ').toLowerCase();
     const matchSearch = !searchTerm || hay.includes(searchTerm.toLowerCase());
-    const normalizedStatus = String(row.status ?? 'draft').toLowerCase();
+    const normalizedStatus = normalizeStatus(row.status);
     const matchStatus = statusFilter === 'all' || normalizedStatus === statusFilter;
     return matchSearch && matchStatus;
   }), [rows, searchTerm, statusFilter]);
@@ -44,8 +44,8 @@ export default function OperationalDocList({ moduleKey }) {
     { header: 'Date', render: (r) => formatDate(r.document_date) ?? '—' },
     { header: 'Partner', render: (r) => r.partner_name ?? '—' },
     { header: 'Reference', render: (r) => r.reference ?? '—' },
-    { header: 'Amount', render: (r) => <span className="font-semibold">{toCurrency(r.amount_total, r.currency_code || 'USD')}</span> },
-    { header: 'Status', render: (r) => <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusBadgeClass(r.status)}`}>{r.status ?? 'draft'}</span> },
+    { header: 'Amount', render: (r) => <span className="font-semibold">{toCurrency(r.amount_total, r.currency_code)}</span> },
+    { header: 'Status', render: (r) => <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusBadgeClass(r.status)}`}>{statusLabel(r.status)}</span> },
   ], [config]);
 
   const statusOptions = [

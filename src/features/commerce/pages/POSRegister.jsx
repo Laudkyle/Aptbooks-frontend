@@ -5,7 +5,9 @@ import { useApi } from '../../../shared/hooks/useApi.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { makeCommerceApi } from '../api/commerce.api.js';
-import { Badge, Empty, Field, Panel, SimpleTable, firstValue, money, rowsOf } from './_commerceUi';
+import { Badge, Empty, Field, Panel, SimpleTable, firstValue, money, rowsOf, dateish } from './_commerceUi';
+import { Select } from '../../../shared/components/ui/Select.jsx';
+import { Button } from '../../../shared/components/ui/Button.jsx';
 
 const inputClass = 'w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15';
 const btnClass = 'inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-50';
@@ -113,22 +115,22 @@ export default function POSRegister() {
 
   return (
     <div className="space-y-6">
-      <PageHeader icon={ShoppingCart} title="POS register" subtitle="Fast retail checkout connected to inventory, tax, payments and accounting." />
+      <PageHeader icon={ShoppingCart} title="POS Register" subtitle="Fast retail checkout connected to inventory, tax, payments and accounting." />
 
       <div className="grid gap-4 xl:grid-cols-[1.3fr_0.9fr]">
         <div className="space-y-4">
           <Panel title="Register context" subtitle="Select store, register and open shift before selling.">
             <div className="grid gap-3 md:grid-cols-3">
-              <Field label="Store"><select className={inputClass} value={storeId} onChange={(e) => { setStoreId(e.target.value); setRegisterId(''); setShiftId(''); }}><option value="">Select store</option>{stores.map((s) => <option key={s.id} value={s.id}>{s.name || s.code || s.id}</option>)}</select></Field>
-              <Field label="Register"><select className={inputClass} value={registerId} onChange={(e) => { setRegisterId(e.target.value); setShiftId(''); }}><option value="">Select register</option>{registers.map((r) => <option key={r.id} value={r.id}>{r.name || r.code || r.id}</option>)}</select></Field>
-              <Field label="Open shift"><select className={inputClass} value={shiftId} onChange={(e) => setShiftId(e.target.value)}><option value="">Select shift</option>{shifts.map((s) => <option key={s.id} value={s.id}>{s.shiftNo || s.code || s.id}</option>)}</select></Field>
+              <Select label="Store" value={storeId} onChange={(e) => { setStoreId(e.target.value); setRegisterId(''); setShiftId(''); }}><option value="">Select store</option>{stores.map((s) => <option key={s.id} value={s.id}>{s.name || s.code || s.id}</option>)}</Select>
+              <Select label="Register" value={registerId} onChange={(e) => { setRegisterId(e.target.value); setShiftId(''); }}><option value="">Select register</option>{registers.map((r) => <option key={r.id} value={r.id}>{r.name || r.code || r.id}</option>)}</Select>
+              <Select label="Open shift" value={shiftId} onChange={(e) => setShiftId(e.target.value)}><option value="">Select shift</option>{shifts.map((s) => <option key={s.id} value={s.id}>{[s.registerName || s.registerCode, dateish(s.openedAt || s.createdAt)].filter(Boolean).join(' · ')}</option>)}</Select>
             </div>
           </Panel>
 
           <Panel title="Product search" subtitle="Search by item name, SKU or barcode.">
             <div className="mb-3 flex gap-2">
               <div className="relative flex-1"><Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" /><input className={`${inputClass} pl-9`} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search item, SKU or barcode" /></div>
-              <button className={softBtn} type="button"><Barcode className="h-4 w-4" /> Scan</button>
+              <Button variant="outline" leftIcon={Barcode} type="button">Scan</Button>
             </div>
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {products.map((product) => (
@@ -143,7 +145,7 @@ export default function POSRegister() {
           </Panel>
         </div>
 
-        <Panel title="Cart" subtitle="Review quantities, payment and receipt." actions={cart.length ? <button className={softBtn} onClick={() => setCart([])}><X className="h-4 w-4" /> Clear</button> : null}>
+        <Panel title="Cart" subtitle="Review quantities, payment and receipt." actions={cart.length ? <Button variant="outline" leftIcon={X} onClick={() => setCart([])}>Clear</Button> : null}>
           <div className="space-y-3">
             {cart.length ? cart.map((line) => (
               <div key={line.itemId} className="rounded-xl border border-slate-200 p-3">
@@ -161,17 +163,17 @@ export default function POSRegister() {
             </div>
 
             <div className="grid gap-3 md:grid-cols-2">
-              <Field label="Payment method"><select className={inputClass} value={paymentMethodId} onChange={(e) => setPaymentMethodId(e.target.value)}><option value="">Select payment method</option>{paymentMethods.map((m) => <option key={m.id} value={m.id}>{m.name || m.code || m.id}</option>)}</select></Field>
+              <Select label="Payment method" value={paymentMethodId} onChange={(e) => setPaymentMethodId(e.target.value)}><option value="">Select payment method</option>{paymentMethods.map((m) => <option key={m.id} value={m.id}>{m.name || m.code || m.id}</option>)}</Select>
               <Field label="Amount tendered"><input className={inputClass} value={amountTendered} onChange={(e) => setAmountTendered(e.target.value)} placeholder="0.00" /></Field>
             </div>
             <div className="flex justify-between rounded-xl border border-slate-200 p-3 text-sm"><span>Change due</span><span className="font-semibold">{money(Math.max(0, changeDue))}</span></div>
-            <button className={btnClass} type="button" disabled={createSale.isPending || !cart.length} onClick={() => createSale.mutate()}><CreditCard className="h-4 w-4" /> Complete sale</button>
+            <Button leftIcon={CreditCard} type="button" disabled={createSale.isPending || !cart.length} onClick={() => createSale.mutate()}>Complete sale</Button>
           </div>
 
           {lastSale ? (
             <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
               <div className="flex items-center justify-between"><div><div className="font-semibold text-emerald-900">Last sale completed</div><div className="text-xs text-emerald-700">{lastSale.receiptNo || lastSale.saleNo || lastSale.id}</div></div><Badge>{lastSale.status || 'completed'}</Badge></div>
-              <div className="mt-3 flex flex-wrap gap-2"><button className={softBtn} onClick={() => window.print()}><Printer className="h-4 w-4" /> Print</button>{lastSale.id ? <button className={softBtn} onClick={() => postSale.mutate(lastSale.id)}><DollarSign className="h-4 w-4" /> Post</button> : null}</div>
+              <div className="mt-3 flex flex-wrap gap-2"><Button variant="outline" leftIcon={Printer} onClick={() => window.print()}>Print</Button>{lastSale.id ? <Button variant="outline" leftIcon={DollarSign} onClick={() => postSale.mutate(lastSale.id)}>Post</Button> : null}</div>
               {receiptQ.data ? <pre className="mt-3 max-h-40 overflow-auto rounded-xl bg-white p-3 text-xs text-slate-600">{JSON.stringify(receiptQ.data, null, 2)}</pre> : null}
             </div>
           ) : null}

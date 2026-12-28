@@ -2,11 +2,14 @@ import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useApi } from '../../../../shared/hooks/useApi.js';
 import { makeStatementsApi } from '../api/statements.api.js';
+import { useStatementPeriod } from '../hooks/useStatementPeriod.js';
 import { makePeriodsApi } from '../../periods/api/periods.api.js';
 import { Select } from '../../../../shared/components/ui/Select.jsx';
 import { Printer, Download, ChevronDown, ChevronRight, ArrowUpCircle, ArrowDownCircle, MinusCircle } from 'lucide-react';
 import { formatMoney } from '../../../../shared/utils/formatMoney.js';
 import { moneyUnits } from '../../../../shared/finance/money.js';
+import { formatDateOrDash as formatDate } from '../../../../shared/utils/formatDate.js';
+import { Button } from '../../../../shared/components/ui/Button.jsx';
 
 function formatCurrency(amount, currency) {
   return formatMoney(amount ?? '0', currency);
@@ -20,15 +23,6 @@ function isNonZeroMoney(value) {
   return moneyUnits(value ?? '0') !== 0n;
 }
 
-
-function formatDate(dateString) {
-  if (!dateString) return 'N/A';
-  return new Date(dateString).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  });
-}
 
 function getActivityIcon(activity) {
   switch (activity) {
@@ -146,7 +140,7 @@ function ActivitySummary({ activity, total, lines = [], currencyCode, isExpanded
         className="flex items-center py-3 px-2 md:px-4 bg-gray-100/80 rounded-t-lg cursor-pointer hover:bg-gray-200/80 transition-colors"
         onClick={onToggle}
       >
-        <button className="mr-2 text-gray-700">
+        <button className="mr-2 text-gray-700" aria-label={`${isExpanded ? 'Hide' : 'Show'} ${getActivityLabel(activity).toLowerCase()}`}>
           {isExpanded ? (
             <ChevronDown className="w-5 h-5" />
           ) : (
@@ -180,6 +174,7 @@ function ActivitySummary({ activity, total, lines = [], currencyCode, isExpanded
 }
 
 function CashFlowStatementCard({ title, data, currencyCode, isCompare = false }) {
+  const [expandedActivities, setExpandedActivities] = useState(new Set(['operating', 'investing', 'financing']));
   if (!data) return null;
   
   const {
@@ -198,7 +193,6 @@ function CashFlowStatementCard({ title, data, currencyCode, isCompare = false })
     activity: line.activity || line.category?.section || 'operating'
   }));
 
-  const [expandedActivities, setExpandedActivities] = useState(new Set(['operating', 'investing', 'financing']));
   
   const toggleActivity = (activity) => {
     setExpandedActivities(prev => {
@@ -329,18 +323,13 @@ export default function Cashflow() {
   const api = useMemo(() => makeStatementsApi(http), [http]);
   const periodsApi = useMemo(() => makePeriodsApi(http), [http]);
 
-  const [selectedDate, setSelectedDate] = useState(() => {
-    const today = new Date();
-    return today.toISOString().split('T')[0];
-  });
-
   const periodsQ = useQuery({ 
     queryKey: ['periods'], 
     queryFn: periodsApi.list, 
     staleTime: 10_000 
   });
   
-  const [periodId, setPeriodId] = useState('');
+  const { periodId, choosePeriod, selectedDate, chooseDate, periodEnd } = useStatementPeriod(periodsQ.data);
   const [comparePeriodId, setComparePeriodId] = useState('');
 
   const q = useQuery({
@@ -357,9 +346,8 @@ export default function Cashflow() {
     window.print();
   };
 
-  const handleExport = () => {
-    // Implement export functionality (CSV, PDF, etc.)
-  };
+  // The print dialog also saves as PDF.
+  const handleExport = handlePrint;
 
   const statementData = q.data?.data;
   const currencyCode = statementData?.base_currency_code || 'GHS';
@@ -372,9 +360,9 @@ export default function Cashflow() {
           {/* Header */}
           <div className="flex flex-col md:flex-row md:justify-between md:items-center mb-6 md:mb-8 space-y-4 md:space-y-0">
             <div>
-              <h2 className="text-2xl md:text-3xl font-bold text-gray-900">Cash Flow Statement</h2>
+              <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Cash Flow Statement</h1>
               <p className="text-sm md:text-md text-gray-600 mt-1">
-                For the period ended {selectedDate}
+                {periodEnd ? `For the period ended ${formatDate(periodEnd)}` : 'Choose a period'}
               </p>
             </div>
             
@@ -383,25 +371,24 @@ export default function Cashflow() {
                 type="date" 
                 className="border border-gray-300 rounded-md px-3 py-2 text-sm text-gray-700"
                 value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
+                onChange={(e) => chooseDate(e.target.value)}
+                aria-label="Show the period that contains this date"
               />
               
               <div className="flex gap-2 md:gap-4">
-                <button
+                <Button
                   onClick={handlePrint}
-                  className="flex-1 md:flex-none inline-flex items-center justify-center px-3 md:px-5 py-2 md:py-3 bg-gray-100 text-xs md:text-sm font-medium text-gray-700 border border-gray-300 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                  variant="outline" leftIcon={Printer} className="flex-1 md:flex-none"
                 >
-                  <Printer className="w-4 h-4 md:w-5 md:h-5 mr-1 md:mr-2" />
                   <span className="hidden md:inline">Print</span>
-                </button>
+                </Button>
                 
-                <button
+                <Button
                   onClick={handleExport}
-                  className="flex-1 md:flex-none inline-flex items-center justify-center px-3 md:px-5 py-2 md:py-3 bg-gray-100 text-xs md:text-sm font-medium text-gray-700 border border-gray-300 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                  variant="outline" leftIcon={Download} className="flex-1 md:flex-none"
                 >
-                  <Download className="w-4 h-4 md:w-5 md:h-5 mr-1 md:mr-2" />
                   <span className="hidden md:inline">Export</span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -410,7 +397,7 @@ export default function Cashflow() {
           <div className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
             <Select 
               value={periodId} 
-              onChange={(e) => setPeriodId(e.target.value)} 
+              onChange={(e) => choosePeriod(e.target.value)} 
               options={periodOptions} 
               placeholder="Select period"
             />

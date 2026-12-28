@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 
 import { ROUTES } from '../../../../app/constants/routes.js';
+import { formatDate } from '../../../../shared/utils/formatDate.js';
 import { useApi } from '../../../../shared/hooks/useApi.js';
 import { ContentCard } from '../../../../shared/components/layout/ContentCard.jsx';
 import { Badge } from '../../../../shared/components/ui/Badge.jsx';
@@ -20,15 +21,9 @@ import { Button } from '../../../../shared/components/ui/Button.jsx';
 import { makeTaxApi } from '../api/tax.api.js';
 import { DashboardPlacementSlot } from '../../../../shared/dashboard/DashboardPlacementSlot.jsx';
 import { FitText } from '../../../../shared/components/ui/FitText.jsx';
+import { formatMoney } from '../../../../shared/utils/formatMoney.js';
 
-function money(value) {
-  const n = Number(value || 0);
-  return new Intl.NumberFormat('en-GH', {
-    style: 'currency',
-    currency: 'GHS',
-    maximumFractionDigits: 2,
-  }).format(Number.isFinite(n) ? n : 0);
-}
+const money = (value) => formatMoney(value || 0);
 
 function titleCase(value) {
   return String(value || 'not available').replaceAll('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase());
@@ -120,7 +115,7 @@ export default function TaxHub() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="text-sm font-semibold text-brand-deep">Control centre</div>
-          <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">Tax position at a glance</h2>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">Tax position at a glance</h1>
           <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-500">
             Current statutory readiness and operational exceptions. Use the workspace navigation for the underlying workflows; this page only surfaces what needs attention.
           </p>
@@ -206,11 +201,11 @@ export default function TaxHub() {
             <div className="space-y-4 text-sm">
               <div>
                 <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">Withholding return</div>
-                <div className="mt-1 font-semibold text-slate-900">{withholding.nextReturnDueDate ? String(withholding.nextReturnDueDate).slice(0, 10) : 'No open due date'}</div>
+                <div className="mt-1 font-semibold text-slate-900">{withholding.nextReturnDueDate ? formatDate(String(withholding.nextReturnDueDate).slice(0, 10)) : 'No open due date'}</div>
               </div>
               <div>
                 <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">Corporate tax filing</div>
-                <div className="mt-1 font-semibold text-slate-900">{corporateTax.latestDueDate ? String(corporateTax.latestDueDate).slice(0, 10) : 'No prepared filing due date'}</div>
+                <div className="mt-1 font-semibold text-slate-900">{corporateTax.latestDueDate ? formatDate(String(corporateTax.latestDueDate).slice(0, 10)) : 'No prepared filing due date'}</div>
               </div>
               <div>
                 <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">E-VAT exceptions</div>

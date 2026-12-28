@@ -12,6 +12,8 @@ import { Modal } from '../../../../shared/components/ui/Modal.jsx';
 import { Input } from '../../../../shared/components/ui/Input.jsx';
 import { ROUTES } from '../../../../app/constants/routes.js';
 import { useToast } from '../../../../shared/components/ui/Toast.jsx';
+import { formatDateOrDash as formatDate } from '../../../../shared/utils/formatDate.js';
+import { Select } from '../../../../shared/components/ui/Select.jsx';
 
 
 export default function RoleList() {
@@ -73,23 +75,6 @@ const toast = useToast();
   ], []);
 
   const selectedTemplateInfo = templates.find(t => t.value === selectedTemplate);
-
-  // Format date
-  const formatDate = useCallback((dateString) => {
-    if (!dateString) return '—';
-    try {
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) return dateString;
-      
-      return new Intl.DateTimeFormat('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric'
-      }).format(date);
-    } catch {
-      return dateString;
-    }
-  }, []);
 
   // Form validation
   const validateRoleName = useCallback(() => {
@@ -258,8 +243,8 @@ const toast = useToast();
                 <label className="block text-sm font-medium text-slate-700 mb-2">
                   Select Template
                 </label>
-                <select
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none text-sm"
+                <Select
+                 
                   value={selectedTemplate}
                   onChange={handleTemplateChange}
                 >
@@ -269,7 +254,7 @@ const toast = useToast();
                       {template.icon} {template.label} - {template.description}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
               <Button
                 leftIcon={Zap}

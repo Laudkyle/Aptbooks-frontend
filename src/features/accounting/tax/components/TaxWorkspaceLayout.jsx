@@ -103,7 +103,7 @@ export function TaxWorkspaceLayout() {
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-bold tracking-tight text-slate-950">Taxes</h1>
+                <p className="text-xl font-bold tracking-tight text-slate-950">Taxes</p>
                 <Badge tone="muted">Ghana · GRA</Badge>
               </div>
               <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-500">

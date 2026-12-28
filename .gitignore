@@ -24,3 +24,5 @@ node_modules
 *.sw?
 .env
 .env.example
+# Private keys and certificates
+*.pem

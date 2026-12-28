@@ -6,7 +6,7 @@ import { ArrowLeft, Save, X, Plus } from 'lucide-react';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeAssetsApi } from '../api/assets.api.js';
 import { makeCoaApi } from '../../accounting/chartOfAccounts/api/coa.api.js';
-import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
+import { toOptions } from '../../../shared/utils/options.js';
 
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
@@ -43,7 +43,7 @@ export default function AssetCategoryCreate() {
       valueKey: 'id',
       label: (a) => `${a.code ?? ''} ${a.name ?? ''}`.trim() || a.id
     });
-    return [NONE_OPTION, ...opts];
+    return opts;
   }, [accountsRaw]);
 
   async function onSubmit(e) {

@@ -1,3 +1,4 @@
+import { formatDateOrDash } from '../../../../../shared/utils/formatDate.js';
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, CalendarDays, RefreshCw, ShieldCheck, TrendingUp } from 'lucide-react';
@@ -106,7 +107,7 @@ export default function GhanaVatOverview() {
               </div>
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="rounded-xl bg-slate-50 p-3"><div className="text-xs text-slate-500">Remaining</div><div className="mt-1 font-semibold">{formatMoney(monitor.remaining || '0.00', 'GHS')}</div></div>
-                <div className="rounded-xl bg-slate-50 p-3"><div className="text-xs text-slate-500">Window</div><div className="mt-1 text-sm font-semibold">{monitor.windowStart || '—'} → {monitor.windowEnd || '—'}</div></div>
+                <div className="rounded-xl bg-slate-50 p-3"><div className="text-xs text-slate-500">Window</div><div className="mt-1 text-sm font-semibold">{formatDateOrDash(monitor.windowStart)} to {formatDateOrDash(monitor.windowEnd)}</div></div>
                 <div className="rounded-xl bg-slate-50 p-3"><div className="text-xs text-slate-500">Unclassified sales</div><div className="mt-1 font-semibold">{monitor.unclassifiedSalesCount}</div></div>
               </div>
               {monitor.manualReviewRequired ? (

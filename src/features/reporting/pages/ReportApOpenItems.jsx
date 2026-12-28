@@ -12,6 +12,8 @@ import { makePartnersApi } from '../../business/api/partners.api.js';
 import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
 import { Search } from 'lucide-react';
 import { FitText } from '../../../shared/components/ui/FitText.jsx';
+import { formatDateOrDash as formatDate } from '../../../shared/utils/formatDate.js';
+import { formatMoneyOrDash as formatCurrency } from '../../../shared/utils/formatMoney.js';
 
 function rowsFrom(data) {
   if (!data) return [];
@@ -19,32 +21,6 @@ function rowsFrom(data) {
   if (Array.isArray(data.data)) return data.data;
   if (Array.isArray(data.rows)) return data.rows;
   return [];
-}
-
-function formatCurrency(value) {
-  if (value == null || value === '') return '—';
-  const num = typeof value === 'number' ? value : parseFloat(value);
-  if (isNaN(num)) return value;
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }).format(num);
-}
-
-function formatDate(dateString) {
-  if (!dateString) return '—';
-  try {
-    const date = new Date(dateString);
-    return new Intl.DateTimeFormat('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    }).format(date);
-  } catch (e) {
-    return dateString;
-  }
 }
 
 function calculateSummary(rows) {
@@ -224,7 +200,7 @@ export default function ReportApOpenItems() {
   return (
     <div className="max-w-[1400px] mx-auto space-y-6 pb-8">
       <PageHeader
-        title="Open Payables Detail"
+        title="AP Open Items"
         subtitle="View detailed list of outstanding payable items for specific vendors"
       />
 

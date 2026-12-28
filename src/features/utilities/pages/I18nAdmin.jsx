@@ -14,11 +14,12 @@ export default function I18nAdmin() {
   const [locale, setLocale] = useState('');
   const messagesQ = useQuery({ queryKey: ['i18nMessages', locale], queryFn: () => api.i18nMessages(locale), enabled: !!locale });
 
-  const locales = localesQ.data?.data ?? localesQ.data ?? [];
+  const localeData = localesQ.data?.data ?? localesQ.data;
+  const locales = Array.isArray(localeData) ? localeData : localeData?.locales ?? [];
 
   return (
     <div className="space-y-4">
-      <PageHeader title="i18n Admin" subtitle="Locales and messages" />
+      <PageHeader title="Internationalization" subtitle="Locales and messages" />
       <ContentCard title="Locales">
         {localesQ.isLoading ? (
           <div className="text-sm text-slate-700">Loading...</div>

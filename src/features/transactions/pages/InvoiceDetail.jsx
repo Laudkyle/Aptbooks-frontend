@@ -1,3 +1,4 @@
+import { codeLabel } from '../../../shared/utils/labels.js';
 import React, { useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -28,6 +29,8 @@ import { JsonPanel } from "../../../shared/components/data/JsonPanel.jsx";
 import { ROUTES } from "../../../app/constants/routes.js";
 import { getDocumentSettlementBasis, getDocumentWithholding } from "../utils/documentDisplay.js";
 import { getLineGrossAmount } from "../utils/taxDetail.js";
+import { formatMoney } from "../../../shared/utils/formatMoney.js";
+import { trimNumber } from '../../../shared/utils/labels.js';
 
 function generateUUID() {
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
@@ -153,15 +156,7 @@ export default function InvoiceDetail() {
   };
 
   const currency = invoice?.currency_code || "GHS";
-  const formatCurrency = (amount) => {
-    const numAmount = typeof amount === "string" ? parseFloat(amount) : amount;
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(numAmount || 0);
-  };
+  const formatCurrency = (amount) => formatMoney(amount || 0, currency);
 
   const canonicalTotals = invoiceData?.detail_meta?.totals ?? {};
   const subtotal = parseFloat(canonicalTotals.subtotal ?? invoice?.subtotal ?? 0);
@@ -246,7 +241,7 @@ export default function InvoiceDetail() {
           onAction={setAction}
           documentType="invoice"
           documentId={id}
-          editHref={String(status).toLowerCase() === 'draft' ? ROUTES.invoiceEdit(id) : null}
+          editHref={['draft', 'rejected'].includes(String(status).toLowerCase()) ? ROUTES.invoiceEdit(id) : null}
         />
 
         <div className="grid gap-6 lg:grid-cols-3">
@@ -700,7 +695,7 @@ export default function InvoiceDetail() {
                       >
                         <span className="text-gray-500">
                           {comp.tax_code_meta?.code || comp.tax_type} (
-                          {comp.tax_rate}%)
+                          {trimNumber(comp.tax_rate)}%)
                         </span>
                         <span className="text-gray-600">
                           {formatCurrency(comp.tax_amount)}
@@ -740,7 +735,7 @@ export default function InvoiceDetail() {
                   <div className="flex justify-between">
                     <span>Status:</span>
                     <span className="font-medium text-gray-900">
-                      {filingStatusQ.data?.filing_status ?? "Not available"}
+                      {codeLabel(filingStatusQ.data?.filing_status, "Not available")}
                     </span>
                   </div>
                   <div className="flex justify-between">

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Briefcase, Button, ContentCard, ErrorBlock, FormGrid, HrShell, Input, Select, SimpleTable, StatusBadge, cleanPayload, rowsOf, selectOptions, toFormValues, useCrudRemove, useCrudSave, useHr, useLookupData } from './_hrShared.jsx';
 import { X, Save, Plus, Pencil, Trash2 } from 'lucide-react';
+import { confirmAction } from '../../../shared/components/ui/confirmAction.jsx';
 
 const blank = { code: '', name: '', department_id: '', grade_id: '', status: 'active' };
 
@@ -27,7 +28,7 @@ export default function Positions() {
           <div className="flex items-end"><Button leftIcon={editingId ? Save : Plus} type="submit" loading={save.isPending}>{editingId ? 'Update position' : 'Create position'}</Button></div>
         </FormGrid>
       </ContentCard>
-      <ContentCard title="Positions"><ErrorBlock query={query} label="positions" />{!query.isLoading && !query.isError ? <SimpleTable rows={rowsOf(query.data)} columns={[{ key: 'code', label: 'Code' }, { key: 'name', label: 'Name' }, { key: 'department_name', label: 'Department' }, { key: 'grade_name', label: 'Grade' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startEdit(r)}>Edit</Button><Button iconOnly leftIcon={Trash2} size="sm" variant="danger" loading={remove.isPending} onClick={() => { if (confirm('Delete this position?')) remove.mutate(r.id); }}>Delete</Button></>)} /> : null}</ContentCard>
+      <ContentCard title="Positions"><ErrorBlock query={query} label="positions" />{!query.isLoading && !query.isError ? <SimpleTable rows={rowsOf(query.data)} columns={[{ key: 'code', label: 'Code' }, { key: 'name', label: 'Name' }, { key: 'department_name', label: 'Department' }, { key: 'grade_name', label: 'Grade' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startEdit(r)}>Edit</Button><Button iconOnly leftIcon={Trash2} size="sm" variant="danger" loading={remove.isPending} onClick={async () => { if (await confirmAction('Delete this position?')) remove.mutate(r.id); }}>Delete</Button></>)} /> : null}</ContentCard>
     </HrShell>
   );
 }

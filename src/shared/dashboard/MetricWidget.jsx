@@ -18,7 +18,7 @@ function pointsOf(data) {
   return [];
 }
 function formatValue(value,type,currencyCode) {
-  if (type==='money') return formatMoney(value,currencyCode||'GHS');
+  if (type==='money') return formatMoney(value,currencyCode);
   if (type==='money_multi_currency') return currencyCode?formatMoney(value,currencyCode):new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(asNumber(value));
   if (type==='percent') return `${asNumber(value).toLocaleString(undefined,{maximumFractionDigits:1})}%`;
   return asNumber(value).toLocaleString();

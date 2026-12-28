@@ -13,10 +13,11 @@ const linkActive =
   "before:absolute before:left-1 before:top-1/2 before:h-5 before:w-1 before:-translate-y-1/2 before:rounded-full before:bg-brand-primary";
 const linkIdle = "text-slate-700 hover:bg-slate-900/5";
 
-function Item({ to, icon: Icon, label, collapsed }) {
+function Item({ to, end, icon: Icon, label, collapsed }) {
   return (
     <NavLink
       to={to}
+      end={end}
       className={({ isActive }) => clsx(linkBase, isActive ? linkActive : linkIdle)}
       title={collapsed ? label : undefined}
     >
@@ -27,7 +28,7 @@ function Item({ to, icon: Icon, label, collapsed }) {
 }
 
 function Group({ group, collapsed, hasAny, can, first, showSection }) {
-  const items = group.items.filter((item) => canSeeNavItem(item, hasAny, can, group.anyGroups));
+  const items = group.items.filter((item) => canSeeNavItem(item, hasAny, can));
   if (!items.length) return null;
   return (
     <React.Fragment>
@@ -64,7 +65,7 @@ export function SideNav() {
   const sidebarOpen = uiStore((s) => s.sidebarOpen);
   const { hasAny, can } = usePermissions();
   const visibleGroups = SIDE_NAV_GROUPS.filter((group) =>
-    group.items.some((item) => canSeeNavItem(item, hasAny, can, group.anyGroups)),
+    group.items.some((item) => canSeeNavItem(item, hasAny, can)),
   );
 
   return (

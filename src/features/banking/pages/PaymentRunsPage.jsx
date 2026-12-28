@@ -14,9 +14,10 @@ import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { ROUTES } from '../../../app/constants/routes.js';
 import { Plus, Send, CircleCheck, Play, X } from 'lucide-react';
+import { formatMoney } from '../../../shared/utils/formatMoney.js';
+import { formatDateOrDash } from '../../../shared/utils/formatDate.js';
 
 function rowsOf(d){ return Array.isArray(d?.items) ? d.items : Array.isArray(d) ? d : []; }
-function money(v){ return Number(v||0).toLocaleString(); }
 
 export default function PaymentRunsPage() {
   const { http } = useApi();
@@ -26,13 +27,13 @@ export default function PaymentRunsPage() {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ bankAccountId:'', executionDate:'', currencyCode:'', memo:'' });
   const q = useQuery({ queryKey:['treasury.paymentRuns'], queryFn: ()=> api.listPaymentRuns() });
-  const create = useMutation({ mutationFn:(payload)=>api.createPaymentRun(payload), onSuccess:()=>{ toast.success('Payment run created'); setOpen(false); setForm({ bankAccountId:'', executionDate:'', currencyCode:'', memo:'' }); qc.invalidateQueries({queryKey:['treasury.paymentRuns']}); }, onError:(e)=> toast.error(e?.response?.data?.error || e.message) });
-  const action = useMutation({ mutationFn: async ({ fn, id }) => api[fn](id), onSuccess:()=>{ qc.invalidateQueries({queryKey:['treasury.paymentRuns']}); toast.success('Action completed'); }, onError:(e)=> toast.error(e?.response?.data?.error || e.message) });
+  const create = useMutation({ mutationFn:(payload)=>api.createPaymentRun(payload), onSuccess:()=>{ toast.success('Payment run created'); setOpen(false); setForm({ bankAccountId:'', executionDate:'', currencyCode:'', memo:'' }); qc.invalidateQueries({queryKey:['treasury.paymentRuns']}); }, onError:(e)=> toast.error(e?.message) });
+  const action = useMutation({ mutationFn: async ({ fn, id }) => api[fn](id), onSuccess:()=>{ qc.invalidateQueries({queryKey:['treasury.paymentRuns']}); toast.success('Action completed'); }, onError:(e)=> toast.error(e?.message) });
   const runs = rowsOf(q.data);
   return (<>
     <PageHeader title="Payment Runs" subtitle="Bundle and control outgoing payments." actions={<Button leftIcon={Plus} onClick={()=>setOpen(true)}>New payment run</Button>} />
     <ContentCard>
-      <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left text-gray-500"><th className="py-2">Code</th><th>Bank</th><th>Execution date</th><th>Status</th><th className="text-right">Total</th><th className="text-right">Lines</th><th></th></tr></thead><tbody>{runs.map((r)=><tr key={r.id} className="border-t"><td className="py-2"><Link className="text-blue-600 hover:underline" to={ROUTES.paymentRunDetail(r.id)}>{r.code}</Link></td><td>{r.bank_account_code} · {r.bank_account_name}</td><td>{String(r.execution_date || '').slice(0,10)}</td><td>{r.status}</td><td className="text-right">{money(r.total_amount)}</td><td className="text-right">{r.line_count ?? 0}</td><td className="text-right space-x-2">{r.status==='draft' && <Button iconOnly leftIcon={Send} size="sm" onClick={()=>action.mutate({fn:'submitPaymentRun', id:r.id})}>Submit</Button>}{r.status==='submitted' && <Button iconOnly leftIcon={CircleCheck} size="sm" variant="secondary" onClick={()=>action.mutate({fn:'approvePaymentRun', id:r.id})}>Approve</Button>}{r.status==='approved' && <Button iconOnly leftIcon={Play} size="sm" onClick={()=>action.mutate({fn:'executePaymentRun', id:r.id})}>Execute</Button>}</td></tr>)}{!runs.length && <tr><td className="py-3 text-gray-500" colSpan={7}>No payment runs yet.</td></tr>}</tbody></table></div>
+      <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left text-gray-500"><th className="py-2">Code</th><th>Bank</th><th>Execution date</th><th>Status</th><th className="text-right">Total</th><th className="text-right">Lines</th><th></th></tr></thead><tbody>{runs.map((r)=><tr key={r.id} className="border-t"><td className="py-2"><Link className="text-blue-600 hover:underline" to={ROUTES.paymentRunDetail(r.id)}>{r.code}</Link></td><td>{r.bank_account_code} · {r.bank_account_name}</td><td>{formatDateOrDash(r.execution_date)}</td><td>{r.status}</td><td className="text-right">{formatMoney(r.total_amount || 0, r.currency_code)}</td><td className="text-right">{r.line_count ?? 0}</td><td className="text-right space-x-2">{r.status==='draft' && <Button iconOnly leftIcon={Send} size="sm" onClick={()=>action.mutate({fn:'submitPaymentRun', id:r.id})}>Submit</Button>}{r.status==='submitted' && <Button iconOnly leftIcon={CircleCheck} size="sm" variant="secondary" onClick={()=>action.mutate({fn:'approvePaymentRun', id:r.id})}>Approve</Button>}{r.status==='approved' && <Button iconOnly leftIcon={Play} size="sm" onClick={()=>action.mutate({fn:'executePaymentRun', id:r.id})}>Execute</Button>}</td></tr>)}{!runs.length && <tr><td className="py-3 text-gray-500" colSpan={7}>No payment runs yet.</td></tr>}</tbody></table></div>
     </ContentCard>
     <Modal open={open} title="Create payment run" onClose={()=>setOpen(false)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="ghost" onClick={()=>setOpen(false)}>Cancel</Button><Button leftIcon={Plus} disabled={create.isLoading} onClick={()=>create.mutate(form)}>{create.isLoading?'Creating...':'Create'}</Button></div>}>
       <div className="grid md:grid-cols-2 gap-4">

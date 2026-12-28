@@ -96,7 +96,8 @@ export default function JournalList() {
     { value: 'approved', label: 'Approved' },
     { value: 'rejected', label: 'Rejected' },
     { value: 'posted', label: 'Posted' },
-    { value: 'voided', label: 'Voided' }
+    { value: 'voided', label: 'Voided' },
+    { value: 'canceled', label: 'Cancelled' }
   ];
 
   const handleRowClick = (journal) => {

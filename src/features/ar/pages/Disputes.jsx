@@ -20,13 +20,15 @@ import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
-import { NONE_OPTION } from '../../../shared/utils/options.js';
+import { ALL_OPTION, NONE_OPTION } from '../../../shared/utils/options.js';
+import { codeLabel } from '../../../shared/utils/labels.js';
+import { formatDateOrDash } from '../../../shared/utils/formatDate.js';
 
 const DISPUTE_STATUS_OPTIONS = [
-  NONE_OPTION,
+  ALL_OPTION,
   { value: 'open', label: 'Open' },
   { value: 'resolved', label: 'Resolved' },
-  { value: 'voided', label: 'Voided' }
+  { value: 'void', label: 'Voided' }
 ];
 
 export default function Disputes() {
@@ -75,11 +77,12 @@ export default function Disputes() {
 
   const columns = useMemo(
     () => [
-      { header: 'ID', render: (r) => <span className="text-sm font-semibold text-slate-900">#{r.id}</span> },
-      { header: 'Entity', render: (r) => <span className="text-sm text-slate-700">{r.entity_type}:{String(r.entity_id)}</span> },
+      { header: 'Document', render: (r) => <span className="text-sm font-semibold text-slate-900">{r.document_no ?? '—'}</span> },
+      { header: 'Type', render: (r) => <span className="text-sm text-slate-700">{codeLabel(r.entity_type)}</span> },
+      { header: 'Opened', render: (r) => <span className="text-sm text-slate-700">{formatDateOrDash(r.opened_at)}</span> },
       { header: 'Partner', render: (r) => <span className="text-sm text-slate-700">{r.partner_name ?? '—'}</span> },
       { header: 'Reason', render: (r) => <span className="text-sm text-slate-700">{r.reason_code ?? '—'}</span> },
-      { header: 'Status', render: (r) => <Badge tone={(r.status ?? 'open') === 'open' ? 'brand' : 'muted'}>{r.status ?? 'open'}</Badge> }
+      { header: 'Status', render: (r) => <Badge tone={(r.status ?? 'open') === 'open' ? 'brand' : 'muted'}>{r.status === 'void' ? 'voided' : (r.status ?? 'open')}</Badge> }
     ],
     []
   );
@@ -170,7 +173,7 @@ export default function Disputes() {
             }}
           />
           <Select label="Reason code" value={disputeForm.reasonCode} onChange={(e) => setDisputeForm((s) => ({ ...s, reasonCode: e.target.value }))} options={reasonOptions} />
-          <Input label="Entity type" value={selectedEntity?.type ?? '—'} disabled />
+          <Input label="Document type" value={selectedEntity ? codeLabel(selectedEntity.type) : '—'} disabled />
           <div className="md:col-span-2"><Textarea label="Notes" value={disputeForm.notes} onChange={(e) => setDisputeForm((s) => ({ ...s, notes: e.target.value }))} placeholder="Describe the issue, customer claim, or billing disagreement." /></div>
         </div>
       </Modal>

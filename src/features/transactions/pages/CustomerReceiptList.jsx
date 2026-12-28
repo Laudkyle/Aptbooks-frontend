@@ -9,6 +9,7 @@ import { ROUTES } from '../../../app/constants/routes.js';
 import { DataTable } from '../../../shared/components/data/DataTable.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { FitText } from '../../../shared/components/ui/FitText.jsx';
+import { formatMoney } from '../../../shared/utils/formatMoney.js';
 import {formatDate} from '../../../shared/utils/formatDate.js'
 
 export default function CustomerReceiptList() {
@@ -85,7 +86,7 @@ export default function CustomerReceiptList() {
         render: (r) => (
           <span className="text-sm font-semibold text-gray-900">
             {(r.amount_total ?? r.amount) 
-              ? `$${Number(r.amount_total ?? r.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` 
+              ? formatMoney(r.amount_total ?? r.amount, r.currency_code)
               : '—'}
           </span>
         )

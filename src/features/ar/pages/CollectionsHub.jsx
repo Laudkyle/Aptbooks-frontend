@@ -1,11 +1,13 @@
+import { codeLabel } from '../../../shared/utils/labels.js';
 import React, { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { AlarmClock, MailWarning, PlayCircle, Plus, Receipt, Search, Shield, Users, X, Save, Play, ListOrdered, FolderOpen, Mail } from 'lucide-react';
+import { AlarmClock, MailWarning, Plus, Search, Shield, Users, X, Save, Play, ListOrdered, FolderOpen, Mail } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { qk } from '../../../shared/query/keys.js';
 import { makeCollectionsApi } from '../api/collections.api.js';
+import { DunningRunsCard } from '../components/DunningRunsCard.jsx';
 import { makePartnersApi } from '../../business/api/partners.api.js';
 import { makeUsersApi } from '../../foundation/users/api/users.api.js';
 import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
@@ -23,6 +25,8 @@ import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { FitText } from '../../../shared/components/ui/FitText.jsx';
+import { formatDateOrDash } from '../../../shared/utils/formatDate.js';
+import { formatAmount as formatMoneyLike } from '../../../shared/utils/formatMoney.js';
 
 const YES_NO_OPTIONS = [
   { value: 'false', label: 'No' },
@@ -55,12 +59,6 @@ function rowsOf(d) {
   return Array.isArray(d?.items) ? d.items : Array.isArray(d?.data) ? d.data : Array.isArray(d) ? d : [];
 }
 
-function formatMoneyLike(v) {
-  if (v === null || v === undefined || v === '') return '—';
-  const n = Number(v);
-  return Number.isFinite(n) ? n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : String(v);
-}
-
 export default function CollectionsHub() {
   const location = useLocation();
   const { http } = useApi();
@@ -70,6 +68,7 @@ export default function CollectionsHub() {
   const qc = useQueryClient();
   const toast = useToast();
 
+  const onDunning = location.pathname.startsWith('/ar/dunning');
   const [modal, setModal] = useState(null);
   const [asOfDate, setAsOfDate] = useState('');
   const [minDaysPastDue, setMinDaysPastDue] = useState('1');
@@ -78,9 +77,9 @@ export default function CollectionsHub() {
 
   const queueQs = useMemo(
     () => ({
-      asOfDate: asOfDate || undefined,
-      minDaysPastDue: minDaysPastDue || undefined,
-      includeDisputed: includeDisputed || undefined
+      ...(asOfDate ? { asOfDate } : {}),
+      ...(minDaysPastDue ? { minDaysPastDue } : {}),
+      includeDisputed
     }),
     [asOfDate, minDaysPastDue, includeDisputed]
   );
@@ -155,7 +154,7 @@ export default function CollectionsHub() {
   const runDunning = useMutation({
     mutationFn: (body) => api.runDunning(body),
     onSuccess: () => {
-      toast.success('Dunning run started');
+      toast.success('Reminders prepared. Open the run to send them.');
       qc.invalidateQueries({ queryKey: qk.dunningRuns });
       setModal(null);
     },
@@ -175,28 +174,28 @@ export default function CollectionsHub() {
 
   const queueColumns = useMemo(
     () => [
-      { header: 'Partner', render: (r) => <span className="font-medium text-slate-900">{r.partner_name ?? r.partnerName ?? '—'}</span> },
-      { header: 'Open amount', render: (r) => <span>{formatMoneyLike(r.open_amount ?? r.openAmount)}</span> },
-      { header: 'Days past due', render: (r) => <span>{r.days_past_due ?? r.daysPastDue ?? '—'}</span> },
-      { header: 'Open invoices', render: (r) => <span>{r.open_invoice_count ?? r.openInvoiceCount ?? '—'}</span> },
-      { header: 'Disputed', render: (r) => <Badge tone={(r.has_dispute ?? r.hasDispute) ? 'warning' : 'muted'}>{(r.has_dispute ?? r.hasDispute) ? 'Yes' : 'No'}</Badge> }
+      { header: 'Partner', render: (r) => <span className="font-medium text-slate-900">{r.partnerName ?? '—'}</span> },
+      { header: 'Amount due', render: (r) => <span>{formatMoneyLike(r.amountDue)}</span> },
+      { header: 'Open invoices', render: (r) => <span>{r.openInvoices ?? '—'}</span> },
+      { header: 'Earliest due date', render: (r) => <span>{formatDateOrDash(r.earliestDueDate)}</span> },
+      { header: 'Days past due', render: (r) => <span>{r.maxDaysPastDue ?? '—'}</span> }
     ],
     []
   );
 
   const caseColumns = useMemo(
     () => [
-      { header: 'Case', render: (r) => <span className="font-medium text-slate-900">#{r.id}</span> },
-      { header: 'Partner', render: (r) => <span>{r.partner_name ?? r.partnerName ?? '—'}</span> },
-      { header: 'Status', render: (r) => <Badge tone={(r.status ?? 'open') === 'open' ? 'brand' : 'muted'}>{r.status ?? 'open'}</Badge> },
-      { header: 'Assigned to', render: (r) => <span>{r.assigned_to_user_name ?? r.assignedToUserName ?? 'Unassigned'}</span> },
-      { header: 'Updated', render: (r) => <span>{String(r.updated_at ?? r.updatedAt ?? '').slice(0, 10) || '—'}</span> }
+      { header: 'Opened', render: (r) => <span className="font-medium text-slate-900">{formatDateOrDash(r.opened_at ?? r.created_at)}</span> },
+      { header: 'Partner', render: (r) => <span>{r.partner_name ?? '—'}</span> },
+      { header: 'Status', render: (r) => <Badge tone={(r.status ?? 'open') === 'open' ? 'brand' : 'muted'}>{CASE_STATUS_OPTIONS.find((o) => o.value === r.status)?.label ?? 'Open'}</Badge> },
+      { header: 'Assigned to', render: (r) => <span>{r.assigned_to_user_name ?? 'Unassigned'}</span> },
+      { header: 'Updated', render: (r) => <span>{formatDateOrDash(r.updated_at)}</span> }
     ],
     []
   );
 
   const summary = {
-    openAmount: queueRows.reduce((sum, r) => sum + Number(r.open_amount ?? r.openAmount ?? 0), 0),
+    openAmount: queueRows.reduce((sum, r) => sum + Number(r.amountDue ?? 0), 0),
     partnerCount: queueRows.length,
     openCases: caseRows.filter((r) => ['open', 'in_progress'].includes(r.status ?? 'open')).length,
     activeRules: rules.filter((r) => r.is_active || r.isActive).length
@@ -204,7 +203,7 @@ export default function CollectionsHub() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="AR Collections" subtitle="Manage collections risk, dunning strategy, and recovery activity." icon={Users} />
+      <PageHeader title={onDunning ? 'Dunning' : 'Collections'} subtitle={onDunning ? 'Set reminder templates and rules, and send payment reminders.' : 'Follow up overdue customers and collections cases.'} icon={onDunning ? MailWarning : Users} />
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <ContentCard title="Outstanding queue"><FitText className="text-2xl font-semibold text-brand-deep" size="2xl">{formatMoneyLike(summary.openAmount)}</FitText><p className="mt-1 text-sm text-slate-600">Open partner exposure in the current queue.</p></ContentCard>
@@ -214,7 +213,7 @@ export default function CollectionsHub() {
       </div>
 
       <Tabs
-        defaultValue={location?.pathname?.includes('/ar/dunning') ? 'dunning' : 'queue'}
+        defaultValue={onDunning ? 'dunning' : 'queue'}
         tabs={[
           {
             key: 'queue',
@@ -255,7 +254,7 @@ export default function CollectionsHub() {
                         <div className="flex items-start justify-between gap-3">
                           <div>
                             <div className="font-medium text-slate-900">{t.name}</div>
-                            <div className="mt-1 text-xs text-slate-500">{t.channel ?? 'email'}{t.subject ? ` · ${t.subject}` : ''}</div>
+                            <div className="mt-1 text-xs text-slate-500">{DUNNING_CHANNEL_OPTIONS.find((o) => o.value === t.channel)?.label ?? 'Email'}{t.subject ? ` · ${t.subject.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, name) => `[${codeLabel(name)}]`)}` : ''}</div>
                           </div>
                           <Badge tone={t.is_active ? 'success' : 'muted'}>{t.is_active ? 'active' : 'inactive'}</Badge>
                         </div>
@@ -271,7 +270,7 @@ export default function CollectionsHub() {
                           <div>
                             <div className="font-medium text-slate-900">{r.name}</div>
                             <div className="mt-1 text-xs text-slate-500">Starts at {r.start_days_past_due ?? 1} days, every {r.cadence_days ?? 7} days, max {r.max_reminders ?? 6}</div>
-                            <div className="mt-1 text-xs text-slate-500">Severity: {r.severity ?? 'soft'}</div>
+                            <div className="mt-1 text-xs text-slate-500">Severity: {DUNNING_SEVERITY_OPTIONS.find((o) => o.value === r.severity)?.label ?? 'Soft'}</div>
                           </div>
                           <Badge tone={r.is_active ? 'success' : 'muted'}>{r.is_active ? 'active' : 'inactive'}</Badge>
                         </div>
@@ -279,21 +278,7 @@ export default function CollectionsHub() {
                     )) : <div className="rounded-2xl border border-dashed border-border-subtle p-8 text-center text-sm text-slate-500">{rulesQ.isLoading ? 'Loading rules…' : 'No rules configured yet.'}</div>}
                   </div>
                 </ContentCard>
-                <ContentCard title="Runs" actions={<Button size="sm" leftIcon={PlayCircle} onClick={() => { resetRunForm(); setModal('run'); }} disabled={!rules.length}>Run</Button>}>
-                  <div className="space-y-3">
-                    {runs.length ? runs.map((r) => (
-                      <div key={r.id ?? `${r.created_at}-${r.status}`} className="rounded-2xl border border-border-subtle p-4">
-                        <div className="flex items-center justify-between gap-3">
-                          <div>
-                            <div className="font-medium text-slate-900">Run #{r.id ?? '—'}</div>
-                            <div className="mt-1 text-xs text-slate-500">{String(r.created_at ?? '').slice(0, 19).replace('T', ' ') || '—'}</div>
-                          </div>
-                          <Badge tone={r.status === 'completed' || r.status === 'success' ? 'success' : r.status === 'failed' ? 'danger' : 'warning'}>{r.status ?? 'pending'}</Badge>
-                        </div>
-                      </div>
-                    )) : <div className="rounded-2xl border border-dashed border-border-subtle p-8 text-center text-sm text-slate-500">{runsQ.isLoading ? 'Loading runs…' : 'No dunning runs yet.'}</div>}
-                  </div>
-                </ContentCard>
+                <DunningRunsCard api={api} runs={runs} rules={rules} loading={runsQ.isLoading} onRun={() => { resetRunForm(); setModal('run'); }} />
               </div>
             ), icon: Mail
           }
@@ -310,7 +295,7 @@ export default function CollectionsHub() {
         </div>
       </Modal>
 
-      <Modal open={modal === 'rule'} onClose={() => setModal(null)} title="New dunning rule" footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button leftIcon={Save} loading={createRule.isPending} onClick={() => createRule.mutate({ name: ruleForm.name.trim(), is_active: ruleForm.isActive === 'true', start_days_past_due: Number(ruleForm.startDaysPastDue || 1), cadence_days: Number(ruleForm.cadenceDays || 7), max_reminders: Number(ruleForm.maxReminders || 6), severity: ruleForm.severity, template_id: ruleForm.templateId ? Number(ruleForm.templateId) : null })}>Save rule</Button></div>}>
+      <Modal open={modal === 'rule'} onClose={() => setModal(null)} title="New dunning rule" footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button leftIcon={Save} loading={createRule.isPending} onClick={() => createRule.mutate({ name: ruleForm.name.trim(), is_active: ruleForm.isActive === 'true', start_days_past_due: Number(ruleForm.startDaysPastDue || 1), cadence_days: Number(ruleForm.cadenceDays || 7), max_reminders: Number(ruleForm.maxReminders || 6), severity: ruleForm.severity, template_id: ruleForm.templateId || null })}>Save rule</Button></div>}>
         <div className="grid gap-4 md:grid-cols-2">
           <Input label="Rule name" value={ruleForm.name} onChange={(e) => setRuleForm((s) => ({ ...s, name: e.target.value }))} required />
           <Select label="Severity" value={ruleForm.severity} onChange={(e) => setRuleForm((s) => ({ ...s, severity: e.target.value }))} options={DUNNING_SEVERITY_OPTIONS} />
@@ -322,7 +307,7 @@ export default function CollectionsHub() {
         </div>
       </Modal>
 
-      <Modal open={modal === 'run'} onClose={() => setModal(null)} title="Run dunning" footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button leftIcon={Play} loading={runDunning.isPending} onClick={() => runDunning.mutate({ ruleId: runForm.ruleId ? Number(runForm.ruleId) : null, asOfDate: runForm.asOfDate || null })} disabled={!runForm.ruleId}>Run now</Button></div>}>
+      <Modal open={modal === 'run'} onClose={() => setModal(null)} title="Run dunning" footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button leftIcon={Play} loading={runDunning.isPending} onClick={() => runDunning.mutate({ ruleId: runForm.ruleId || null, asOfDate: runForm.asOfDate || null })} disabled={!runForm.ruleId}>Run now</Button></div>}>
         <div className="space-y-4">
           <Select label="Rule" value={runForm.ruleId} onChange={(e) => setRunForm((s) => ({ ...s, ruleId: e.target.value }))} options={ruleOptions} />
           <Input type="date" label="As of date" value={runForm.asOfDate} onChange={(e) => setRunForm((s) => ({ ...s, asOfDate: e.target.value }))} />

@@ -1,3 +1,5 @@
+import { getBaseCurrency } from './baseCurrency.js';
+import { APP_LOCALE } from './formatDate.js';
 import { formatScaledInteger, toScaledInteger } from '../finance/fixedPoint.js';
 
 function currencyScale(currency, locale) {
@@ -25,10 +27,10 @@ function currencyPartsFormatter(currency, locale, scale) {
  * function keeps the amount as a scaled BigInt all the way to the presentation
  * boundary and only uses Intl for grouping/currency placement.
  */
-export function formatMoney(amount, currency = 'GHS', locale = undefined) {
+export function formatMoney(amount, currency = undefined, locale = APP_LOCALE) {
   if (amount === null || amount === undefined || amount === '') return '';
 
-  const code = String(currency || 'GHS').toUpperCase();
+  const code = String(currency || getBaseCurrency()).toUpperCase();
   const scale = currencyScale(code, locale);
 
   let units;
@@ -64,4 +66,23 @@ export function formatMoney(amount, currency = 'GHS', locale = undefined) {
     const decimal = formatScaledInteger(units, scale);
     return `${code} ${decimal}`;
   }
+}
+
+/** Same as formatMoney, with a dash for a missing amount (table cells and summaries). */
+export function formatMoneyOrDash(amount, currency, locale) {
+  return formatMoney(amount, currency, locale) || '—';
+}
+
+/** Grouped amount without a currency sign, for places that show the currency separately. */
+export function formatAmount(amount) {
+  if (amount === null || amount === undefined || amount === '') return '—';
+  let units;
+  try {
+    units = toScaledInteger(amount, 2);
+  } catch (_) {
+    return String(amount);
+  }
+  const absolute = units < 0n ? -units : units;
+  const whole = (absolute / 100n).toLocaleString(APP_LOCALE);
+  return `${units < 0n ? '-' : ''}${whole}.${String(absolute % 100n).padStart(2, '0')}`;
 }

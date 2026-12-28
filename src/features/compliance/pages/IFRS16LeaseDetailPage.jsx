@@ -29,7 +29,7 @@ import {
   RotateCcw, X, WandSparkles, BookCheck,
 } from 'lucide-react';
 
-import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
+import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx'; import { codeLabel } from '../../../shared/utils/labels.js';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
@@ -314,11 +314,11 @@ export default function IFRS16LeaseDetailPage() {
     return editingModificationId ? api.updateModification(leaseId, editingModificationId, body) : api.createModification(leaseId, body);
   }, onSuccess: async () => { toast.success(editingModificationId ? 'Lease modification updated' : 'Lease modification created'); setModOpen(false); setEditingModificationId(null); setModForm(emptyModForm); await invalidateAll(); }, onError: (e) => toast.error(e?.response?.data?.message ?? e?.response?.data?.error ?? 'Failed to save modification') });
   const deleteModificationMutation = useMutation({ mutationFn: (modificationId) => api.deleteModification(leaseId, modificationId), onSuccess: async () => { toast.success('Lease modification deleted'); await invalidateAll(); }, onError: (e) => toast.error(e?.response?.data?.message ?? e?.response?.data?.error ?? 'Failed to delete modification') });
-  const modificationAction = (fn, successMessage) => useMutation({ mutationFn: fn, onSuccess: async () => { toast.success(successMessage); await invalidateAll(); }, onError: (e) => toast.error(e?.response?.data?.message ?? e?.response?.data?.error ?? 'Modification action failed') });
-  const modSubmitMutation = modificationAction(({ modificationId }) => api.submitModification(leaseId, modificationId), 'Modification submitted');
-  const modApproveMutation = modificationAction(({ modificationId }) => api.approveModification(leaseId, modificationId, { comment: workflowComment || undefined }), 'Modification approved');
-  const modRejectMutation = modificationAction(({ modificationId }) => api.rejectModification(leaseId, modificationId, { comment: workflowComment || undefined }), 'Modification rejected');
-  const modApplyMutation = modificationAction(({ modificationId }) => api.applyModification(leaseId, modificationId), 'Modification applied');
+  const useModificationAction = (fn, successMessage) => useMutation({ mutationFn: fn, onSuccess: async () => { toast.success(successMessage); await invalidateAll(); }, onError: (e) => toast.error(e?.response?.data?.message ?? e?.response?.data?.error ?? 'Modification action failed') });
+  const modSubmitMutation = useModificationAction(({ modificationId }) => api.submitModification(leaseId, modificationId), 'Modification submitted');
+  const modApproveMutation = useModificationAction(({ modificationId }) => api.approveModification(leaseId, modificationId, { comment: workflowComment || undefined }), 'Modification approved');
+  const modRejectMutation = useModificationAction(({ modificationId }) => api.rejectModification(leaseId, modificationId, { comment: workflowComment || undefined }), 'Modification rejected');
+  const modApplyMutation = useModificationAction(({ modificationId }) => api.applyModification(leaseId, modificationId), 'Modification applied');
 
   const metrics = useMemo(() => {
     const paymentsTotal = scheduleLines.reduce((sum, row) => sum + numberOf(row.payment_amount), 0);
@@ -345,7 +345,7 @@ export default function IFRS16LeaseDetailPage() {
           <DetailRow label="Lease code" value={lease.code} />
           <DetailRow label="Lease name" value={lease.name} />
           <DetailRow label="Status" value={<Badge tone={toneForStatus(lease.status)}>{lease.status || 'unknown'}</Badge>} />
-          <DetailRow label="Recognition model" value={lease.recognition_model || 'on_balance_sheet'} />
+          <DetailRow label="Recognition model" value={codeLabel(lease.recognition_model || 'on_balance_sheet')} />
           <DetailRow label="Commencement date" value={formatDate(lease.commencement_date)} />
           <DetailRow label="Term" value={lease.term_months ? `${lease.term_months} months` : '—'} />
           <DetailRow label="Payment amount" value={formatMoney(numberOf(lease.payment_amount), currency)} />

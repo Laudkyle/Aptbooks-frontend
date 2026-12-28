@@ -44,7 +44,7 @@ export default function StockCountDetail() {
   });
 
   const itemOptions = useMemo(() => [NONE_OPTION, ...toOptions(itemsRaw, { valueKey: 'id', label: (i) => `${i.sku ?? ''} ${i.name ?? ''}`.trim() || i.id })], [itemsRaw]);
-  const periodOptions = useMemo(() => [NONE_OPTION, ...toOptions(periodsRaw, { valueKey: 'id', label: (p) => p.name ?? p.id })], [periodsRaw]);
+  const periodOptions = useMemo(() => [NONE_OPTION, ...toOptions(periodsRaw, { valueKey: 'id', label: (p) => p.code ?? p.name })], [periodsRaw]);
 
   const [mode, setMode] = useState('view');// view | lines | post
   const [saving, setSaving] = useState(false);

@@ -4,7 +4,7 @@ import { DashboardPlacementSlot } from '../../../shared/dashboard/DashboardPlace
 
 export default function HrOverview() {
   return (
-    <HrShell title="Human Resources" subtitle="HR master data, employees, payroll, leave, benefits, statutory rules and reports." icon={Users}>
+    <HrShell title="HR Overview" subtitle="HR master data, employees, payroll, leave, benefits, statutory rules and reports." icon={Users}>
       <ModuleCards />
       <DashboardPlacementSlot locationKey="hr" />
     </HrShell>

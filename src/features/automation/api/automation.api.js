@@ -1,8 +1,9 @@
 import { ensureIdempotencyKey } from '../../../shared/api/idempotency.js';
+import { cleanQueryString } from '../../../shared/api/query-string.js';
+import { endpoints } from '../../../shared/api/endpoints.js';
 
 function qs(params) {
-  const sp = new URLSearchParams(params ?? {});
-  const s = sp.toString();
+  const s = cleanQueryString(params ?? {});
   return s ? `?${s}` : '';
 }
 
@@ -17,18 +18,11 @@ export function makeAutomationApi(http) {
     runRecurringTransaction(id, payload) {
       return http.post(`/modules/automation/recurring-transactions/${id}/run`, payload ?? {}, { headers: ensureIdempotencyKey() }).then((r) => r.data);
     },
+    listPostedJournals() {
+      return http.get(endpoints.accounting.journals.list({ status: 'posted' })).then((r) => r.data);
+    },
     toggleRecurringTransaction(id, payload) {
       return http.post(`/modules/automation/recurring-transactions/${id}/toggle`, payload ?? {}, { headers: ensureIdempotencyKey() }).then((r) => r.data);
-    },
-
-    listAccountingJobs(params) {
-      return http.get(`/modules/automation/accounting-jobs${qs(params)}`).then((r) => r.data);
-    },
-    runAccountingJob(code, payload) {
-      return http.post(`/modules/automation/accounting-jobs/${encodeURIComponent(code)}/run`, payload ?? {}, { headers: ensureIdempotencyKey() }).then((r) => r.data);
-    },
-    listAccountingJobRuns(params) {
-      return http.get(`/modules/automation/accounting-jobs/runs${qs(params)}`).then((r) => r.data);
     },
 
     listAutoReconciliationProfiles(params) {

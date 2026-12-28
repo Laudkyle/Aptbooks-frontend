@@ -90,7 +90,7 @@ export default function GhanaVatReturn() {
               ]} />
             </ContentCard>
             <ContentCard title="Return boxes">
-              <Table rows={data.boxes} columns={[
+              <Table rows={data.boxes} keyField="row_key" columns={[
                 { header: 'Box', render: (row) => <div><div className="font-semibold">{row.box_code}</div><div className="text-xs text-slate-500">{row.label}</div></div> },
                 { header: 'Direction', render: (row) => row.direction ? <Badge tone="info">{row.direction}</Badge> : '—' },
                 { header: 'Taxable', className: 'text-right', render: (row) => formatMoney(row.taxable_amount, 'GHS') },
@@ -101,7 +101,7 @@ export default function GhanaVatReturn() {
           </div>
 
           <ContentCard title={`Underlying tax transactions (${data.transactions.length})`}>
-            <Table rows={data.transactions} columns={[
+            <Table rows={data.transactions} keyField="row_key" columns={[
               { header: 'Date', render: (row) => row.document_date },
               { header: 'Document', render: (row) => <div><div className="font-semibold">{row.document_no || '—'}</div><div className="text-xs text-slate-500">{row.entity_type}</div></div> },
               { header: 'Partner', render: (row) => row.partner_name || '—' },

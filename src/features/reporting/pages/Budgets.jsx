@@ -33,7 +33,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "../../../shared/components/ui/DropdownMenu.jsx";
+} from "../../../shared/components/ui/DropDownMenu.jsx";
 import { generateUUID } from "../../../shared/utils/generateUUID.js";
 
 /**

@@ -1,3 +1,4 @@
+import { formatDate } from '../../../shared/utils/formatDate.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -19,6 +20,7 @@ import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { formatDocumentOptionLabel, getDocumentOutstanding, getDocumentSettlementBasis, getDocumentWithholding } from '../utils/documentDisplay.js';
 import { moneyNumberFromUnits, moneyString, moneyUnits } from '../../../shared/finance/money.js';
 import { hydrateReceiptDraft } from '../utils/draftHydration.js';
+import { Select } from '../../../shared/components/ui/Select.jsx';
 
 
 function generateUUID() {
@@ -62,8 +64,8 @@ export default function CustomerReceiptCreate() {
     if (!isEditing || !editQuery.data) return;
     const detail = editQuery.data?.data ?? editQuery.data;
     const header = detail?.customerReceipt ?? {};
-    if (String(header.status ?? '').toLowerCase() !== 'draft') {
-      toast.error('Only draft receipts can be edited');
+    if (!['draft', 'rejected'].includes(String(header.status ?? '').toLowerCase())) {
+      toast.error('Only draft or rejected receipts can be edited');
       navigate(ROUTES.customerReceiptDetail(editId), { replace: true });
       return;
     }
@@ -227,7 +229,7 @@ export default function CustomerReceiptCreate() {
             <div>
               <div className="flex items-center gap-3 mb-2">
                 <HandCoins className="h-7 w-7 text-gray-700" />
-                <h1 className="text-2xl font-bold text-gray-900">{isEditing ? "Edit Draft Customer Receipt" : "Create New Customer Receipt"}</h1>
+                <h1 className="text-2xl font-bold text-gray-900">{isEditing ? "Edit Draft Customer Receipt" : "New Customer Receipt"}</h1>
               </div>
               <p className="text-sm text-gray-600">
                 Record a payment received from a customer
@@ -284,7 +286,7 @@ export default function CustomerReceiptCreate() {
                   <div className="flex-1">
                     <div className="text-xs text-gray-500">Receipt Date</div>
                     <div className="text-sm font-medium text-gray-900 mt-0.5">
-                      {payload.receiptDate || <span className="text-gray-400">Not set</span>}
+                      {formatDate(payload.receiptDate) || <span className="text-gray-400">Not set</span>}
                     </div>
                   </div>
                 </div>
@@ -348,10 +350,10 @@ export default function CustomerReceiptCreate() {
                   {partnersQuery.isLoading ? (
                     <div className="text-sm text-gray-500">Loading customers...</div>
                   ) : (
-                    <select
+                    <Select
                       value={payload.customerId}
                       onChange={(e) => updateField('customerId', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none text-sm"
+                     
                     >
                       <option value="">Select a customer</option>
                       {customers.map((customer) => (
@@ -359,7 +361,7 @@ export default function CustomerReceiptCreate() {
                           {customer.name || customer.businessName || customer.id}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   )}
                 </div>
 
@@ -381,10 +383,10 @@ export default function CustomerReceiptCreate() {
                   {paymentMethodsQuery.isLoading ? (
                     <div className="text-sm text-gray-500">Loading payment methods...</div>
                   ) : (
-                    <select
+                    <Select
                       value={payload.paymentMethodId}
                       onChange={(e) => handlePaymentMethodChange(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none text-sm"
+                     
                     >
                       <option value="">Select method (optional)</option>
                       {paymentMethods.map((method) => (
@@ -392,7 +394,7 @@ export default function CustomerReceiptCreate() {
                           {method.name || method.type || method.id}{method.default_account_name ? ` — ${method.default_account_code ? `${method.default_account_code} ` : ''}${method.default_account_name}` : ''}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   )}
                 </div>
 
@@ -556,10 +558,10 @@ export default function CustomerReceiptCreate() {
                           {invoicesQuery.isLoading ? (
                             <div className="text-xs text-gray-500 py-2">Loading invoices...</div>
                           ) : (
-                            <select
+                            <Select
                               value={allocation.invoiceId}
                               onChange={(e) => updateAllocation(index, 'invoiceId', e.target.value)}
-                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none text-sm"
+                             
                             >
                               <option value="">Select invoice</option>
                               {customerInvoices.map((invoice) => (
@@ -567,7 +569,7 @@ export default function CustomerReceiptCreate() {
                                   {formatDocumentOptionLabel(invoice, 'invoice')}
                                 </option>
                               ))}
-                            </select>
+                            </Select>
                           )}
                           {allocation.invoiceId && (() => {
                             const selectedInvoice = customerInvoices.find((invoice) => invoice.id === allocation.invoiceId);

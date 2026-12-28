@@ -40,7 +40,7 @@ export default function JournalDetail() {
   const [action, setAction] = useState(null);
   const [editOpen, setEditOpen] = useState(false);
 
-  const mutate = (mutationFn, successMsg) =>
+  const useJournalAction = (mutationFn, successMsg) =>
     useMutation({
       mutationFn,
       onSuccess: () => {
@@ -51,12 +51,12 @@ export default function JournalDetail() {
       onError: (e) => toast.error(e.response?.data?.message ?? e.message ?? 'Action failed')
     });
 
-  const submit = mutate(() => api.submit(id), 'Submitted.');
-  const approve = mutate(() => api.approve(id), 'Approved.');
-  const cancel = mutate(() => api.cancel(id), 'Cancelled.');
-  const post = mutate(() => api.post(id), 'Posted.');
-  const reject = mutate(() => api.reject(id, { reason }), 'Rejected.');
-  const voidM = mutate(() => api.void(id, { reason }), 'Voided.');
+  const submit = useJournalAction(() => api.submit(id), 'Submitted.');
+  const approve = useJournalAction(() => api.approve(id), 'Approved.');
+  const cancel = useJournalAction(() => api.cancel(id), 'Cancelled.');
+  const post = useJournalAction(() => api.post(id), 'Posted.');
+  const reject = useJournalAction(() => api.reject(id, { reason }), 'Rejected.');
+  const voidM = useJournalAction(() => api.void(id, { reason }), 'Voided.');
 
   function openReason(kind) {
     setAction(kind);

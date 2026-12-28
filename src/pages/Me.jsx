@@ -10,6 +10,7 @@ import { useAuth } from '../shared/hooks/useAuth.js';
 import { useOrg } from '../shared/hooks/useOrg.js';
 import { useToast } from '../shared/components/ui/Toast.jsx';
 import { normalizeError } from '../shared/api/errors.js';
+import { cellText } from '../shared/utils/formatDate.js';
 
 export default function Me() {
   const { http } = React.useContext(ApiContext);
@@ -76,13 +77,12 @@ export default function Me() {
 
   return (
     <div className="space-y-4">
-      <div className="text-2xl font-semibold text-brand-deep">My profile</div>
+      <h1 className="text-2xl font-semibold text-brand-deep">My profile</h1>
 
       <ContentCard title="Account">
         <div className="grid gap-2 text-sm">
           <div><span className="text-slate-500">Email:</span> {auth.user?.email}</div>
-          <div><span className="text-slate-500">User ID:</span> {auth.user?.id}</div>
-          <div><span className="text-slate-500">Active organization:</span> {currentOrg?.name || auth.user?.organization_id}</div>
+          <div><span className="text-slate-500">Active organization:</span> {currentOrg?.name || '—'}</div>
           {currentOrg?.base_currency_code ? <div><span className="text-slate-500">Base currency:</span> {currentOrg.base_currency_code}</div> : null}
         </div>
       </ContentCard>
@@ -125,7 +125,7 @@ export default function Me() {
         <div className="overflow-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-slate-500"><tr><th className="py-2">When</th><th className="py-2">Success</th><th className="py-2">IP</th><th className="py-2">Agent</th><th className="py-2">Reason</th></tr></thead>
-            <tbody>{(loginHistoryQuery.data?.data ?? []).map((r) => <tr key={r.id} className="border-t border-slate-100"><td className="py-2">{r.created_at}</td><td className="py-2">{r.success ? 'Yes' : 'No'}</td><td className="py-2">{r.ip ?? ''}</td><td className="py-2 max-w-[24rem] truncate">{r.user_agent ?? ''}</td><td className="py-2">{r.failure_reason ?? ''}</td></tr>)}</tbody>
+            <tbody>{(loginHistoryQuery.data?.data ?? []).map((r) => <tr key={r.id} className="border-t border-slate-100"><td className="py-2">{cellText(r.created_at)}</td><td className="py-2">{r.success ? 'Yes' : 'No'}</td><td className="py-2">{r.ip ?? ''}</td><td className="py-2 max-w-[24rem] truncate">{r.user_agent ?? ''}</td><td className="py-2">{r.failure_reason ?? ''}</td></tr>)}</tbody>
           </table>
         </div>
       </ContentCard>

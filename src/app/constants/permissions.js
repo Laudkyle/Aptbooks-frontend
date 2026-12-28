@@ -14,6 +14,11 @@ export const PERMISSIONS = {
   // Settings
   settingsRead: 'settings.read',
   settingsManage: 'settings.manage',
+  webhooksManage: 'webhooks.manage',
+  integrationConnectionsRead: 'integrations.connections.read',
+  integrationConnectionsManage: 'integrations.connections.manage',
+  taxFormsRead: 'taxforms.read',
+  taxFormsManage: 'taxforms.manage',
 
   // Dimension security
   dimensionSecurityRead: 'core.dimension_security.read',
@@ -68,9 +73,7 @@ export const PERMISSIONS = {
   fiscalizationOperate: 'fiscalization.operate',
   fiscalizationManage: 'fiscalization.manage',
   fiscalizationRetry: 'fiscalization.retry',
-  periodForceClose: 'accounting.period.force_close'
-,
-
+  periodForceClose: 'accounting.period.force_close',
 // Phase 5 — Partners & Transactions & AR Ops & Reporting
 partnersRead: 'partners.read',
 partnersManage: 'partners.manage',
@@ -161,8 +164,6 @@ refundManage: 'transactions.refund.manage',
 refundPost: 'transactions.refund.post',
 refundVoid: 'transactions.refund.void',
 
-approvalsAct: 'approvals.act',
-
 collectionsRead: 'collections.read',
 collectionsManage: 'collections.manage',
 collectionsDunningRun: 'collections.dunning.run',
@@ -172,6 +173,7 @@ disputesManage: 'disputes.manage',
 
 writeoffsRead: 'writeoffs.read',
 writeoffsManage: 'writeoffs.manage',
+writeoffsApprove: 'writeoffs.approve',
 
 paymentPlansRead: 'payment_plans.read',
 paymentPlansManage: 'payment_plans.manage',
@@ -235,8 +237,10 @@ reportingProjectsRead: 'reporting.projects.read',
 reportingProjectsManage: 'reporting.projects.manage',
 reportingBudgetsRead: 'reporting.budgets.read',
 reportingBudgetsManage: 'reporting.budgets.manage',
+reportingBudgetsApprove: 'reporting.budgets.approve',
 reportingForecastsRead: 'reporting.forecasts.read',
 reportingForecastsManage: 'reporting.forecasts.manage',
+reportingForecastsApprove: 'reporting.forecasts.approve',
 reportingAllocationsRead: 'reporting.allocations.read',
 reportingAllocationsManage: 'reporting.allocations.manage',
 reportingKpisRead: 'reporting.kpis.read',
@@ -246,13 +250,13 @@ reportingDashboardsManage: 'reporting.dashboards.manage',
 reportingReportsRead: 'reporting.reports.read',
 reportingReportsManage: 'reporting.reports.manage',
 reportingManagementRead: 'reporting.management.read',
+reportingConfigManage: 'reporting.config.manage',
 
 // Phase 8 — Banking
 bankingAccountsRead: 'banking.accounts.read',
 bankingAccountsManage: 'banking.accounts.manage',
 bankingStatementsRead: 'banking.statements.read',
 bankingStatementsManage: 'banking.statements.manage',
-bankingMatchingAct: 'banking.matching.act',
 bankingMatchingRulesManage: 'banking.matching.rules.manage',
 bankingMatchingSuggest: 'banking.matching.suggest',
 bankingCashbookRead: 'banking.cashbook.read',
@@ -265,16 +269,26 @@ bankingTreasuryApprove: 'banking.treasury.approve',
 bankingTreasuryExecute: 'banking.treasury.execute',
 
 // Phase 9 — Automation
-automationRead: 'automation.read',
-automationManage: 'automation.manage',
-automationRun: 'automation.run',
+automationRecurringRead: 'automation.recurring.read',
+automationRecurringManage: 'automation.recurring.manage',
+automationRecurringRun: 'automation.recurring.run',
+automationReconciliationRead: 'automation.reconciliation.read',
+automationReconciliationManage: 'automation.reconciliation.manage',
+automationReconciliationRun: 'automation.reconciliation.run',
+automationDocumentMatchingRead: 'automation.document-matching.read',
+automationDocumentMatchingManage: 'automation.document-matching.manage',
+automationDocumentMatchingRun: 'automation.document-matching.run',
+automationClassificationRead: 'automation.classification.read',
+automationClassificationManage: 'automation.classification.manage',
+automationClassificationRun: 'automation.classification.run',
+automationNotificationsRead: 'automation.notifications.read',
 automationNotificationsManage: 'automation.notifications.manage',
+automationNotificationsRun: 'automation.notifications.run',
 
 
 // Phase 10 — Printing
 printingTemplatesRead: 'printing.templates.read',
 printingTemplatesManage: 'printing.templates.manage',
-printingAssignmentsManage: 'printing.assignments.manage',
 printingRender: 'printing.render',
 
 // Phase 8 — Compliance
@@ -299,17 +313,8 @@ documentsCreate: 'documents.create',
 approvalsInboxRead: 'approvals.inbox.read',
 approvalsAct: 'approvals.act',
 
-// Phase 8 — Utilities
-settingsRead: 'settings.read',
-settingsManage: 'settings.manage',
-utilitiesClientLogsWrite: 'utilities.client_logs.write',
-utilitiesClientLogsRead: 'utilities.client_logs.read',
-utilitiesI18nRead: 'utilities.i18n.read',
-utilitiesA11yRead: 'utilities.a11y.read',
-utilitiesReleaseRead: 'utilities.release.read',
-utilitiesTestsRun: 'utilities.tests.run'
 
-,
+
 // Phase 11 — HR
 hrDepartmentsRead: 'hr.departments.read',
 hrDepartmentsManage: 'hr.departments.manage',
@@ -327,11 +332,13 @@ hrEmployeesImportCsv: 'hr.employees.import_csv',
 hrPayrollRead: 'hr.payroll.read',
 hrPayrollManage: 'hr.payroll.manage',
 hrPayrollPost: 'hr.payroll.post',
+hrPayrollApprove: 'hr.payroll.approve',
 hrPayrollGhanaRead: 'hr.payroll.ghana.read',
 hrPayrollGhanaManage: 'hr.payroll.ghana.manage',
 hrPayrollGhanaFile: 'hr.payroll.ghana.file',
 hrLeaveRead: 'hr.leave.read',
 hrLeaveManage: 'hr.leave.manage',
+hrLeaveApprove: 'hr.leave.approve',
 hrBenefitsRead: 'hr.benefits.read',
 hrBenefitsManage: 'hr.benefits.manage',
 hrStatutoryRead: 'hr.statutory.read',

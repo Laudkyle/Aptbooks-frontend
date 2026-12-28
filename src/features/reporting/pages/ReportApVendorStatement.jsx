@@ -11,33 +11,10 @@ import { Button } from '../../../shared/components/ui/Button.jsx';
 import { makePartnersApi } from '../../business/api/partners.api.js';
 import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
 import { RotateCcw } from 'lucide-react';
+import { formatDateOrDash as formatDate, formatDateTime, yearToDate } from '../../../shared/utils/formatDate.js';
+import { formatMoneyOrDash as formatCurrency } from '../../../shared/utils/formatMoney.js';
 
 /* ─── helpers ─── */
-
-function formatCurrency(value) {
-  if (value == null || value === '') return '—';
-  const num = typeof value === 'number' ? value : parseFloat(value);
-  if (isNaN(num)) return value;
-  return new Intl.NumberFormat('en-GH', {
-    style: 'currency',
-    currency: 'GHS',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(num);
-}
-
-function formatDate(dateString) {
-  if (!dateString) return '—';
-  try {
-    return new Intl.DateTimeFormat('en-GB', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    }).format(new Date(dateString));
-  } catch {
-    return dateString;
-  }
-}
 
 function parseStatementData(data) {
   if (!data) return null;
@@ -103,8 +80,8 @@ export default function ReportApVendorStatement() {
   const partnersApi = useMemo(() => makePartnersApi(http), [http]);
 
   const [vendorId, setVendorId] = useState('');
-  const [from, setFrom]         = useState('');
-  const [to, setTo]             = useState('');
+  const [from, setFrom]         = useState(() => yearToDate().from);
+  const [to, setTo]             = useState(() => yearToDate().to);
   const [errors, setErrors]     = useState({});
   const [hasSearched, setHasSearched] = useState(false);
 
@@ -140,6 +117,8 @@ export default function ReportApVendorStatement() {
     if (!vendorId.trim())                                              newErrors.vendorId = 'Vendor is required';
     if (from && !/^\d{4}-\d{2}-\d{2}$/.test(from))                    newErrors.from     = 'Date must be in YYYY-MM-DD format';
     if (to   && !/^\d{4}-\d{2}-\d{2}$/.test(to))                      newErrors.to       = 'Date must be in YYYY-MM-DD format';
+    if (!from) newErrors.from = 'Start date is required';
+    if (!to) newErrors.to = 'End date is required';
     if (from && to && new Date(from) > new Date(to))                   newErrors.to       = 'End date must be after start date';
     if (Object.keys(newErrors).length > 0) { setErrors(newErrors); return; }
     setErrors({});
@@ -154,7 +133,7 @@ export default function ReportApVendorStatement() {
     let text = `VENDOR STATEMENT\n================\n\n`;
     if (statement.vendor.name)           text += `Vendor: ${statement.vendor.name}\n`;
     text += `\nStatement Period: ${formatDate(statement.period.from)} to ${formatDate(statement.period.to)}\n`;
-    text += `Generated: ${new Date().toLocaleString()}\n\n`;
+    text += `Generated: ${formatDateTime(new Date())}\n\n`;
     text += `SUMMARY\n-------\n`;
     text += `Beginning Balance: ${formatCurrency(statement.summary.beginningBalance)}\n`;
     text += `Total Charges:     ${formatCurrency(statement.summary.totalCharges)}\n`;
@@ -186,7 +165,7 @@ export default function ReportApVendorStatement() {
   return (
     <div className="max-w-[1000px] mx-auto space-y-6 pb-8">
       <PageHeader
-        title="Vendor Account Statement"
+        title="Vendor Statements"
         subtitle="Generate detailed statements showing all transactions with a vendor for a specific period"
       />
 
@@ -222,7 +201,7 @@ export default function ReportApVendorStatement() {
                 error={errors.from}
                 placeholder="YYYY-MM-DD"
               />
-              <p className="mt-1.5 text-xs text-slate-500">Period start (optional)</p>
+              <p className="mt-1.5 text-xs text-slate-500">Period start</p>
             </div>
             <div>
               <Input
@@ -236,7 +215,7 @@ export default function ReportApVendorStatement() {
                 error={errors.to}
                 placeholder="YYYY-MM-DD"
               />
-              <p className="mt-1.5 text-xs text-slate-500">Period end (optional)</p>
+              <p className="mt-1.5 text-xs text-slate-500">Period end</p>
             </div>
           </div>
 
@@ -262,7 +241,7 @@ export default function ReportApVendorStatement() {
             </div>
             <h3 className="text-base font-semibold text-slate-900 mb-1.5">Generate a vendor statement</h3>
             <p className="text-sm text-slate-500 max-w-sm mx-auto">
-              Select a vendor above and optionally set a date range, then click <span className="font-medium text-slate-700">Generate statement</span>.
+              Select a vendor and a date range above, then click <span className="font-medium text-slate-700">Generate statement</span>.
             </p>
           </div>
         </ContentCard>
@@ -382,7 +361,7 @@ export default function ReportApVendorStatement() {
                       {statement.period.from ? formatDate(statement.period.from) : 'Beginning'}&nbsp;–&nbsp;
                       {statement.period.to   ? formatDate(statement.period.to)   : 'Current'}
                     </p>
-                    <p className="text-xs text-slate-500 mt-1">Generated: {new Date().toLocaleString()}</p>
+                    <p className="text-xs text-slate-500 mt-1">Generated: {formatDateTime(new Date())}</p>
                   </div>
                 </div>
               </div>

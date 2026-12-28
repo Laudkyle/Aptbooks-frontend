@@ -48,13 +48,13 @@ test('create forms hydrate and update existing drafts', () => {
   assert.match(ops, /api\.update\(editId/);
 });
 
-test('draft detail pages provide an Edit draft action only while draft', () => {
+test('draft detail pages provide an Edit action only while draft or rejected', () => {
   const bar = read('src/features/transactions/components/TransactionWorkflowActionBar.jsx');
   assert.match(bar, /editHref/);
-  assert.match(bar, /Edit draft/);
+  assert.match(bar, />\s*Edit\s*</);
   for (const file of ['InvoiceDetail.jsx','BillDetail.jsx','CustomerReceiptDetail.jsx','VendorPaymentDetail.jsx','CreditNoteDetail.jsx','DebitNoteDetail.jsx']) {
     const src = read(`src/features/transactions/pages/${file}`);
-    assert.match(src, /editHref=\{String\(status\)\.toLowerCase\(\) === 'draft'/);
+    assert.match(src, /editHref=\{\['draft', 'rejected'\]\.includes\(String\(status\)\.toLowerCase\(\)\)/);
   }
   const ops = read('src/features/transactions/phase1/OperationalDocDetail.jsx');
   assert.match(ops, /config\.routeEdit\(id\)/);

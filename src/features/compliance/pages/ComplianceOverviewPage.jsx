@@ -12,7 +12,7 @@ export default function ComplianceOverviewPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Compliance"
+        title="Compliance Overview"
         subtitle="IFRS/IAS workbench (leases, revenue, ECL, taxes)."
         actions={
           <div className="flex flex-wrap gap-2">

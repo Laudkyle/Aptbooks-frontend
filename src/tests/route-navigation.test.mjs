@@ -31,7 +31,7 @@ test('banking treasury detail keeps useful parents', () => {
 
 test('new vendor payment points current crumb to current page', () => {
   const crumbs = buildRouteNavigation('/transactions/vendor-payments/new');
-  assert.deepEqual(crumbs.map((item) => item.label), ['Operations', 'Payments', 'New Payment']);
+  assert.deepEqual(crumbs.map((item) => item.label), ['Operations', 'Payments', 'New Vendor Payment']);
   assert.equal(crumbs.at(-1).current, true);
 });
 

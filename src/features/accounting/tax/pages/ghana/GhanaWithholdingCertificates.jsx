@@ -19,6 +19,7 @@ import { makePartnersApi } from '../../../../business/api/partners.api.js';
 import { makeGhanaComplianceApi } from '../../api/ghanaCompliance.api.js';
 import { GhanaComplianceShell } from '../../components/GhanaComplianceShell.jsx';
 import { GhanaWithholdingNav } from '../../components/GhanaWithholdingNav.jsx';
+import { cellText } from '../../../../../shared/utils/formatDate.js';
 
 const today=()=>new Date().toISOString().slice(0,10);
 const EMPTY={regime:'income_wht',partnerId:'',certificateNo:'',certificateDate:today(),eventDate:today(),taxableBasis:'',withheldAmount:'',taxRate:'',taxCodeId:'',categoryCode:'',sourceDocumentNo:'',graReference:''};
@@ -36,13 +37,13 @@ export default function GhanaWithholdingCertificates(){
   <GhanaWithholdingNav/>
   <ContentCard title="Filters"><div className="grid gap-4 sm:grid-cols-2"><Select label="Regime" value={filters.regime} onChange={e=>setFilters(s=>({...s,regime:e.target.value}))} options={[{value:'',label:'All regimes'},{value:'income_wht',label:'Income WHT'},{value:'vat_withholding',label:'VAT Withholding (WHVAT)'}]}/><Select label="Partner" value={filters.partnerId} onChange={e=>setFilters(s=>({...s,partnerId:e.target.value}))} options={[{value:'',label:'All partners'},...partners.map(p=>({value:p.id,label:`${p.code?`${p.code} — `:''}${p.name}`}))]}/></div></ContentCard>
   <ContentCard title={`Certificates (${(listQ.data??[]).length})`}><Table rows={listQ.data??[]} columns={[
-    {header:'Certificate',render:r=><div><div className="font-semibold">{r.certificate_no}</div><div className="text-xs text-slate-500">{r.certificate_date}</div></div>},
+    {header:'Certificate',render:r=><div><div className="font-semibold">{r.certificate_no}</div><div className="text-xs text-slate-500">{cellText(r.certificate_date)}</div></div>},
     {header:'Partner',render:r=>r.partner_name||'—'},
     {header:'Role',render:r=><Badge tone={r.certificate_role==='received'?'info':'success'}>{r.certificate_role}</Badge>},
     {header:'Regime',render:r=>r.regime==='vat_withholding'?'WHVAT':'Income WHT'},
     {header:'Taxable basis',className:'text-right',render:r=>formatMoney(r.taxable_basis,'GHS')},
     {header:'Withheld',className:'text-right',render:r=><span className="font-semibold">{formatMoney(r.withheld_amount,'GHS')}</span>},
-    {header:'Source',render:r=><div><div>{r.source_document_no||'—'}</div><div className="text-xs text-slate-500">{r.event_date||''}</div></div>},
+    {header:'Source',render:r=><div><div>{r.source_document_no||'—'}</div><div className="text-xs text-slate-500">{cellText(r.event_date)||''}</div></div>},
     {header:'Status',render:r=><Badge tone={r.status==='issued'?'success':'neutral'}>{r.status}</Badge>},
   ]}/></ContentCard>
   <Modal open={open} title="Record received withholding certificate" onClose={()=>setOpen(false)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={()=>setOpen(false)}>Cancel</Button><Button leftIcon={Save} loading={create.isPending} disabled={!form.partnerId||!form.certificateNo.trim()||!form.certificateDate||!form.taxableBasis||!form.withheldAmount||!form.taxRate} onClick={()=>create.mutate()}>Save certificate</Button></div>}>

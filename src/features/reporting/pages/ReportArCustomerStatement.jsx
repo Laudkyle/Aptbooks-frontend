@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { qk } from '../../../shared/query/keys.js';
 import { makeReportingApi } from '../api/reporting.api.js';
@@ -8,36 +8,15 @@ import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
+import { confirmAction } from '../../../shared/components/ui/confirmAction.jsx';
+import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { makePartnersApi } from '../../business/api/partners.api.js';
 import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
 import { RotateCcw } from 'lucide-react';
+import { formatDateOrDash as formatDate, formatDateTime, yearToDate } from '../../../shared/utils/formatDate.js';
+import { formatMoneyOrDash as formatCurrency } from '../../../shared/utils/formatMoney.js';
 
 /* ─── helpers ─── */
-
-function formatCurrency(value) {
-  if (value == null || value === '') return '—';
-  const num = typeof value === 'number' ? value : parseFloat(value);
-  if (isNaN(num)) return value;
-  return new Intl.NumberFormat('en-GH', {
-    style: 'currency',
-    currency: 'GHS',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(num);
-}
-
-function formatDate(dateString) {
-  if (!dateString) return '—';
-  try {
-    return new Intl.DateTimeFormat('en-GB', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    }).format(new Date(dateString));
-  } catch {
-    return dateString;
-  }
-}
 
 function parseStatementData(data) {
   if (!data) return null;
@@ -101,12 +80,13 @@ function initials(name = '') {
 
 export default function ReportArCustomerStatement() {
   const { http } = useApi();
+  const toast = useToast();
   const api         = useMemo(() => makeReportingApi(http), [http]);
   const partnersApi = useMemo(() => makePartnersApi(http), [http]);
 
   const [customerId, setCustomerId] = useState('');
-  const [from, setFrom]             = useState('');
-  const [to, setTo]                 = useState('');
+  const [from, setFrom]             = useState(() => yearToDate().from);
+  const [to, setTo]                 = useState(() => yearToDate().to);
   const [errors, setErrors]         = useState({});
   const [hasSearched, setHasSearched] = useState(false);
 
@@ -142,6 +122,8 @@ export default function ReportArCustomerStatement() {
     if (!customerId.trim())                                            newErrors.customerId = 'Customer is required';
     if (from && !/^\d{4}-\d{2}-\d{2}$/.test(from))                   newErrors.from       = 'Date must be in YYYY-MM-DD format';
     if (to   && !/^\d{4}-\d{2}-\d{2}$/.test(to))                     newErrors.to         = 'Date must be in YYYY-MM-DD format';
+    if (!from) newErrors.from = 'Start date is required';
+    if (!to) newErrors.to = 'End date is required';
     if (from && to && new Date(from) > new Date(to))                  newErrors.to         = 'End date must be after start date';
     if (Object.keys(newErrors).length > 0) { setErrors(newErrors); return; }
     setErrors({});
@@ -151,8 +133,18 @@ export default function ReportArCustomerStatement() {
 
   const handlePrint = () => window.print();
 
-  const handleEmail = () => {
-    alert('Email functionality would be implemented here to send the statement to the customer.');
+  const sendEmail = useMutation({
+    mutationFn: (body) => api.ar.emailCustomerStatement(body),
+    onSuccess: (res) => toast.success(`Statement sent to ${res?.data?.sentTo ?? 'the customer'}`),
+    onError: (e) => toast.error(e?.response?.data?.message ?? e?.message ?? 'The statement could not be sent'),
+  });
+
+  const handleEmail = async () => {
+    const { period, customer } = statement;
+    const question = `Email the statement from ${formatDate(period.from)} to ${formatDate(period.to)} to ${customer.name}?`;
+    if (await confirmAction(question, { title: 'Email statement', confirmText: 'Send' })) {
+      sendEmail.mutate({ customerId: customer.id, from: period.from, to: period.to });
+    }
   };
 
   const handleExport = () => {
@@ -160,7 +152,7 @@ export default function ReportArCustomerStatement() {
     let text = `CUSTOMER STATEMENT\n==================\n\n`;
     if (statement.customer.name)               text += `Customer: ${statement.customer.name}\n`;
     text += `\nStatement Period: ${formatDate(statement.period.from)} to ${formatDate(statement.period.to)}\n`;
-    text += `Generated: ${new Date().toLocaleString()}\n\n`;
+    text += `Generated: ${formatDateTime(new Date())}\n\n`;
     text += `SUMMARY\n-------\n`;
     text += `Beginning Balance: ${formatCurrency(statement.summary.beginningBalance)}\n`;
     text += `Total Charges:     ${formatCurrency(statement.summary.totalCharges)}\n`;
@@ -192,7 +184,7 @@ export default function ReportArCustomerStatement() {
   return (
     <div className="max-w-[1000px] mx-auto space-y-6 pb-8">
       <PageHeader
-        title="Customer Account Statement"
+        title="Customer Statements"
         subtitle="Generate detailed statements showing all transactions with a customer for a specific period"
       />
 
@@ -228,7 +220,7 @@ export default function ReportArCustomerStatement() {
                 error={errors.from}
                 placeholder="YYYY-MM-DD"
               />
-              <p className="mt-1.5 text-xs text-slate-500">Period start (optional)</p>
+              <p className="mt-1.5 text-xs text-slate-500">Period start</p>
             </div>
             <div>
               <Input
@@ -242,7 +234,7 @@ export default function ReportArCustomerStatement() {
                 error={errors.to}
                 placeholder="YYYY-MM-DD"
               />
-              <p className="mt-1.5 text-xs text-slate-500">Period end (optional)</p>
+              <p className="mt-1.5 text-xs text-slate-500">Period end</p>
             </div>
           </div>
 
@@ -268,7 +260,7 @@ export default function ReportArCustomerStatement() {
             </div>
             <h3 className="text-base font-semibold text-slate-900 mb-1.5">Generate a customer statement</h3>
             <p className="text-sm text-slate-500 max-w-sm mx-auto">
-              Select a customer above and optionally set a date range, then click <span className="font-medium text-slate-700">Generate statement</span>.
+              Select a customer and a date range above, then click <span className="font-medium text-slate-700">Generate statement</span>.
             </p>
           </div>
         </ContentCard>
@@ -379,7 +371,7 @@ export default function ReportArCustomerStatement() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button variant="secondary" onClick={handleEmail}>
+                  <Button variant="secondary" loading={sendEmail.isPending} onClick={handleEmail}>
                     <svg className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
@@ -415,7 +407,7 @@ export default function ReportArCustomerStatement() {
                       {statement.period.from ? formatDate(statement.period.from) : 'Beginning'}&nbsp;–&nbsp;
                       {statement.period.to   ? formatDate(statement.period.to)   : 'Current'}
                     </p>
-                    <p className="text-xs text-slate-500 mt-1">Generated: {new Date().toLocaleString()}</p>
+                    <p className="text-xs text-slate-500 mt-1">Generated: {formatDateTime(new Date())}</p>
                   </div>
                 </div>
               </div>

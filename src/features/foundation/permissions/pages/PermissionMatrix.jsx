@@ -22,6 +22,7 @@ import { ContentCard } from '../../../../shared/components/layout/ContentCard.js
 import { Input } from '../../../../shared/components/ui/Input.jsx';
 import { Badge } from '../../../../shared/components/ui/Badge.jsx';
 import { FitText } from '../../../../shared/components/ui/FitText.jsx';
+import { Button } from '../../../../shared/components/ui/Button.jsx';
 
 /**
  * Parse permission code into domain, entity, and action
@@ -277,7 +278,7 @@ export default function PermissionMatrix() {
     return (
       <div className="space-y-6">
         <PageHeader
-          title="Permission Matrix"
+          title="Permissions"
           subtitle="Role and permission mapping overview"
           icon={Grid3x3}
         />
@@ -295,7 +296,7 @@ export default function PermissionMatrix() {
     return (
       <div className="space-y-6">
         <PageHeader
-          title="Permission Matrix"
+          title="Permissions"
           subtitle="Role and permission mapping overview"
           icon={Grid3x3}
         />
@@ -304,12 +305,12 @@ export default function PermissionMatrix() {
             <AlertCircle className="h-12 w-12 text-red-500" />
             <div className="text-sm font-medium text-slate-900">Failed to load permission matrix</div>
             <div className="text-sm text-slate-500">{error?.message ?? 'An error occurred'}</div>
-            <button
+            <Button
               onClick={() => window.location.reload()}
-              className="inline-flex items-center justify-center gap-1.5 mt-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
+              leftIcon={RotateCcw} className="mt-2"
             >
-              <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" /> Retry
-            </button>
+              Retry
+            </Button>
           </div>
         </ContentCard>
       </div>
@@ -319,7 +320,7 @@ export default function PermissionMatrix() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Permission Matrix"
+        title="Permissions"
         subtitle="Read-only overview of role and permission assignments"
         icon={Grid3x3}
       />
@@ -442,12 +443,12 @@ export default function PermissionMatrix() {
                 <div className="text-sm text-slate-500 mb-4">
                   Try adjusting your search terms
                 </div>
-                <button
+                <Button
                   onClick={handleClearFilter}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors"
+                  variant="outline" leftIcon={FilterX}
                 >
-                  <FilterX className="h-4 w-4 shrink-0" aria-hidden="true" /> Clear Filter
-                </button>
+                  Clear Filter
+                </Button>
               </>
             ) : (
               <>

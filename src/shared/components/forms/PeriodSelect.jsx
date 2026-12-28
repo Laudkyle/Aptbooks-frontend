@@ -14,16 +14,17 @@ function normalizeRows(data) {
   if (Array.isArray(data)) return data;
   return [];
 }
+import { formatDate } from '../../utils/formatDate.js';
 
 function dateOnly(value) {
-  return value ? String(value).slice(0, 10) : '';
+  return value ? formatDate(String(value).slice(0, 10)) : '';
 }
 
 function labelOf(period) {
   const code = period?.code ?? period?.period_code ?? '';
   const start = dateOnly(period?.start_date ?? period?.startDate);
   const end = dateOnly(period?.end_date ?? period?.endDate);
-  const dates = start && end ? ` (${start} → ${end})` : '';
+  const dates = start && end ? ` (${start} to ${end})` : '';
   return `${code || String(period?.id ?? '')}${dates}`;
 }
 

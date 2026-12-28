@@ -12,6 +12,7 @@ import { formatDate } from '../../../shared/utils/formatDate.js';
 import { DataTable } from '../../../shared/components/data/DataTable.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { FitText } from '../../../shared/components/ui/FitText.jsx';
+import { formatMoney } from '../../../shared/utils/formatMoney.js';
 
 export default function BillList() {
   const navigate = useNavigate();
@@ -96,16 +97,7 @@ export default function BillList() {
         render: (r) => {
           if (!r.total) return <span className="text-sm text-gray-700">—</span>;
           
-          const currency = r.currency_code || 'USD';
-          const amount = Number(r.total);
-          
-          // Format the amount with currency
-          const formattedAmount = new Intl.NumberFormat('en-US', {
-            style: 'currency',
-            currency: currency,
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-          }).format(amount);
+          const formattedAmount = formatMoney(r.total, r.currency_code);
           
           return (
             <span className="text-sm font-semibold text-gray-900">

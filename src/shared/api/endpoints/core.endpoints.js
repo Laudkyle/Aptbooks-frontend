@@ -44,7 +44,7 @@ export const coreEndpoints = {
     },
     settings: {
       list: (qs) =>
-        `/core/settings?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/settings?${cleanQueryString(qs)}`,
       get: (key) => `/core/settings/${encodeURIComponent(key)}`,
       put: (key) => `/core/settings/${encodeURIComponent(key)}`,
       bulk: "/core/settings/bulk",
@@ -56,7 +56,7 @@ export const coreEndpoints = {
       workflowStatics: {
         list: "/core/settings/workflow-statics",
         resolve: (qs) =>
-          `/core/settings/workflow-statics/resolve?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/core/settings/workflow-statics/resolve?${cleanQueryString(qs)}`,
         get: (id) => `/core/settings/workflow-statics/${id}`,
         create: "/core/settings/workflow-statics",
         update: (id) => `/core/settings/workflow-statics/${id}`,

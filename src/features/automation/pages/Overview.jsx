@@ -44,7 +44,7 @@ export default function AutomationOverview() {
 
   return (
     <div className="space-y-4 pb-8">
-      <PageHeader title="Automation & smart accounting" subtitle="Operational automation now includes tax automation, near-real-time filing adapters, and country-pack readiness alongside the existing scheduler modules." />
+      <PageHeader title="Automation Overview" subtitle="Operational automation now includes tax automation, near-real-time filing adapters, and country-pack readiness alongside the existing scheduler modules." />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {cards.map((card) => {
           const Icon = card.icon;

@@ -1,1 +1,3 @@
-export const searchEndpoint = (qs) => `/search?${new URLSearchParams(qs ?? {}).toString()}`;
+import { cleanQueryString } from "../query-string.js";
+
+export const searchEndpoint = (qs) => `/search?${cleanQueryString(qs)}`;

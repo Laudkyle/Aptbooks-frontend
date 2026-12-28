@@ -34,6 +34,7 @@ import {
   formatDocumentSummary,
   formatDocumentAmount,
 } from "../utils/documentDisplay.js";
+import { formatMoney } from "../../../shared/utils/formatMoney.js";
 
 
 function getLinkedDocumentMetrics(doc = {}, kind = "document") {
@@ -144,15 +145,7 @@ export default function VendorPaymentDetail() {
     [payment, paymentData, data],
   );
 
-  const formatCurrency = (amount) => {
-    const numAmount = parseFloat(amount) || 0;
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: currencyCode,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(numAmount);
-  };
+  const formatCurrency = (amount) => formatMoney(amount || 0, currencyCode);
 
   // Format vendor address
   const formatVendorAddress = () => {
@@ -209,7 +202,7 @@ export default function VendorPaymentDetail() {
           onAction={setAction}
           documentType="payment_out"
           documentId={id}
-          editHref={String(status).toLowerCase() === 'draft' ? ROUTES.vendorPaymentEdit(id) : null}
+          editHref={['draft', 'rejected'].includes(String(status).toLowerCase()) ? ROUTES.vendorPaymentEdit(id) : null}
         />
 
         <div className="grid gap-6 lg:grid-cols-3">

@@ -28,6 +28,7 @@ import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { Tooltip } from '../../../shared/components/ui/Tooltip.jsx';
+import { formatDateOrDash as formatDate } from '../../../shared/utils/formatDate.js';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -37,19 +38,6 @@ function generateUUID() {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
     const r = (Math.random() * 16) | 0;
     return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
-  });
-}
-
-/** Render a date-only string from any ISO date/datetime */
-function formatDate(value) {
-  if (!value) return '—';
-  const iso = String(value).slice(0, 10);
-  const [y, m, d] = iso.split('-');
-  if (!y || !m || !d) return value;
-  return new Date(Number(y), Number(m) - 1, Number(d)).toLocaleDateString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
   });
 }
 

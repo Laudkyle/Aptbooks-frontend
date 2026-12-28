@@ -4,6 +4,8 @@ import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeUtilitiesApi } from '../api/utilities.api.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
+import { formatDateTime } from '../../../shared/utils/formatDate.js';
+import { codeLabel } from '../../../shared/utils/labels.js';
 import { Table, THead, TBody, TH, TD } from '../../../shared/components/ui/Table.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
 
@@ -25,7 +27,7 @@ export default function A11yChecks() {
         ) : (
           <div className="space-y-3">
             <div className="text-sm text-slate-700">Standard: <span className="font-medium text-slate-900">{data?.standard ?? '—'}</span></div>
-            <div className="text-sm text-slate-700">Last run: <span className="font-mono text-xs">{String(data?.last_run_at ?? 'null')}</span></div>
+            <div className="text-sm text-slate-700">Last run: {data?.last_run_at ? formatDateTime(data.last_run_at) : 'Never'}</div>
             <Table>
               <THead>
                 <tr><TH>Key</TH><TH>Description</TH><TH>Status</TH></tr>
@@ -33,7 +35,7 @@ export default function A11yChecks() {
               <TBody>
                 {checks.map((c) => (
                   <tr key={c.key}>
-                    <TD className="font-mono text-xs">{c.key}</TD>
+                    <TD>{codeLabel(c.key)}</TD>
                     <TD>{c.description ?? '—'}</TD>
                     <TD><Badge variant={c.status === 'pass' ? 'success' : 'warning'}>{c.status}</Badge></TD>
                   </tr>

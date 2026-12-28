@@ -8,6 +8,7 @@ import { makeInventoryApi } from '../api/inventory.api.js';
 import { ROUTES } from '../../../app/constants/routes.js';
 
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
+import { codeLabel } from '../../../shared/utils/labels.js';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Table } from '../../../shared/components/ui/Table.jsx';
@@ -36,8 +37,9 @@ export default function Transactions() {
         }
       />
       <ContentCard>
-        <Table columns={[{ header:'Date', accessorKey:'txnDate' },          { header:'Type', accessorKey:'txnType' },
-          { header:'Status', accessorKey:'status' },
+        <Table columns={[{ header:'Date', accessorKey:'txnDate' },          { header:'Type', render: (r) => codeLabel(r.txn_type ?? r.txnType) },
+          { header:'Reference', accessorKey:'reference' },
+          { header:'Status', render: (r) => codeLabel(r.status) },
           { header:'', accessorKey:'id', cell: ({row}) => (<Button iconOnly rightIcon={ArrowRight} variant='ghost' onClick={() => nav(ROUTES.inventoryTransactionDetail(row.original.id))}>Open</Button>) }]} rows={rows} />
       </ContentCard>
     </>

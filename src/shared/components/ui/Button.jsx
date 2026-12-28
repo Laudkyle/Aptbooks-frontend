@@ -65,6 +65,7 @@ export function Button({
   iconOnly = false,
   tooltip,
   className,
+  asChild = false,
   children,
   ...props
 }) {
@@ -102,6 +103,16 @@ export function Button({
       </button>
     );
     return <Tooltip content={label}>{button}</Tooltip>;
+  }
+
+  // asChild renders the given element (usually a Link) with the button's look, so the whole surface is clickable.
+  if (asChild && React.isValidElement(children)) {
+    return React.cloneElement(
+      children,
+      { ...props, className: clsx(baseClass, variants[normalizedVariant] ?? variants.primary, sizes[size] ?? sizes.md, className, children.props.className) },
+      LeftIcon ? <LeftIcon className="h-4 w-4 shrink-0" aria-hidden="true" /> : null,
+      <span className="truncate">{children.props.children}</span>
+    );
   }
 
   const button = (

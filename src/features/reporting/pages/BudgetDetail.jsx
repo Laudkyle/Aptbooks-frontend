@@ -70,6 +70,12 @@ import { Tabs } from '../../../shared/components/ui/Tabs.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { ROUTES } from '../../../app/constants/routes.js';
 import { generateUUID } from "../../../shared/utils/generateUUID.js";
+import { formatDateOrDash as formatDate, formatDateTimeOrDash as formatDateTime } from '../../../shared/utils/formatDate.js';
+import { formatMoneyOrDash } from '../../../shared/utils/formatMoney.js';
+import { getBaseCurrency } from '../../../shared/utils/baseCurrency.js';
+import { confirmAction } from '../../../shared/components/ui/confirmAction.jsx';
+import { usePermissions } from '../../../shared/hooks/usePermissions.js';
+import { PERMISSIONS } from '../../../app/constants/permissions.js';
 
 
 /**
@@ -88,7 +94,7 @@ export default function BudgetDetail() {
   const coaApi = useMemo(() => makeCoaApi(http), [http]);
   const periodsApi = useMemo(() => makePeriodsApi(http), [http]);
   const qc = useQueryClient();
-  const toast = useToast();
+  const toast = useToast(); const mayApprove = usePermissions().can(PERMISSIONS.reportingBudgetsApprove);
 
   // UI State
   const [selectedVersionId, setSelectedVersionId] = useState(null);
@@ -380,10 +386,11 @@ export default function BudgetDetail() {
     mutationFn: async () => {
       const idempotencyKey = generateUUID();
       const payload = {
-        accountId: distributeForm.accountId,
-        annualAmount: Number(distributeForm.annualAmount),
-        method: distributeForm.method,
-        periodIds: distributeForm.periodIds.filter(Boolean)
+        items: [{
+          accountId: distributeForm.accountId,
+          annualAmount: Number(distributeForm.annualAmount),
+          method: 'even', periodIds: distributeForm.periodIds.filter(Boolean)
+        }]
       };
 
       return api.budgets.versions.distribute(
@@ -491,53 +498,14 @@ export default function BudgetDetail() {
   // Utility Functions
   // ============================
 
-  const formatCurrency = (amount, currency = budget?.currency_code || 'USD') => {
-    if (amount == null || amount === '') return '—';
-    const num = typeof amount === 'string' ? parseFloat(amount) : amount;
-    if (isNaN(num)) return '—';
-    
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    }).format(num);
-  };
-
-  const formatDate = (dateString) => {
-    if (!dateString) return '—';
-    try {
-      return new Date(dateString).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric'
-      });
-    } catch {
-      return dateString;
-    }
-  };
-
-  const formatDateTime = (dateString) => {
-    if (!dateString) return '—';
-    try {
-      return new Date(dateString).toLocaleString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    } catch {
-      return dateString;
-    }
-  };
+  const formatCurrency = (amount, currency = budget?.currency_code) => formatMoneyOrDash(amount, currency);
 
   const getStatusBadge = (status, workflowStatus = null) => {
     // First check workflow status if available
     if (workflowStatus) {
       const workflowConfig = {
         draft: { tone: 'muted', label: 'Draft' },
-        submitted: { tone: 'info', label: 'Submitted' },
+        submitted: { tone: 'info', label: 'Submitted' }, in_review: { tone: 'info', label: 'In review' },
         approved: { tone: 'success', label: 'Approved' },
         rejected: { tone: 'danger', label: 'Rejected' },
         finalized: { tone: 'success', label: 'Finalized' }
@@ -646,20 +614,20 @@ export default function BudgetDetail() {
     openModal('editVersion');
   };
 
-  const handleFinalizeVersion = (versionId) => {
-    if (window.confirm('Are you sure you want to finalize this version? This action cannot be undone.')) {
+  const handleFinalizeVersion = async (versionId) => {
+    if (await confirmAction('Are you sure you want to finalize this version? This action cannot be undone.')) {
       finalizeVersionMutation.mutate(versionId);
     }
   };
 
-  const handleSubmitVersion = (versionId) => {
-    if (window.confirm('Submit this version for approval?')) {
+  const handleSubmitVersion = async (versionId) => {
+    if (await confirmAction('Submit this version for approval?')) {
       submitVersionMutation.mutate(versionId);
     }
   };
 
-  const handleApproveVersion = (versionId) => {
-    if (window.confirm('Approve this version?')) {
+  const handleApproveVersion = async (versionId) => {
+    if (await confirmAction('Approve this version?')) {
       approveVersionMutation.mutate(versionId);
     }
   };
@@ -698,8 +666,8 @@ export default function BudgetDetail() {
     const actions = {
       canEdit: status === 'draft' || workflowStatus === 'draft' || workflowStatus === 'rejected',
       canSubmit: workflowStatus === 'draft' || workflowStatus === 'rejected',
-      canApprove: workflowStatus === 'submitted',
-      canReject: workflowStatus === 'submitted',
+      canApprove: mayApprove && ['submitted', 'in_review'].includes(workflowStatus),
+      canReject: mayApprove && ['submitted', 'in_review'].includes(workflowStatus),
       canFinalize: workflowStatus === 'approved' && status !== 'final',
       canAddLines: workflowStatus === 'draft' || workflowStatus === 'rejected',
       canDistribute: workflowStatus === 'draft' || workflowStatus === 'rejected',
@@ -1013,7 +981,7 @@ export default function BudgetDetail() {
               </div>
               <div>
                 <div className="text-xs text-slate-500">Currency</div>
-                <div className="text-sm font-medium">{budget.currency_code || 'USD'}</div>
+                <div className="text-sm font-medium">{budget.currency_code || getBaseCurrency()}</div>
               </div>
               <div>
                 <div className="text-xs text-slate-500">Status</div>
@@ -1941,7 +1909,7 @@ export default function BudgetDetail() {
               <div>
                 <p className="text-sm font-medium text-blue-900">Set or update annual amounts</p>
                 <p className="text-xs text-blue-700 mt-1">
-                  Annual amounts will be distributed across periods in this version
+                  Annual amounts are split evenly across the periods of the budget year
                 </p>
                 {upsertAnnualForm.versionId && (
                   <p className="text-xs text-blue-600 mt-2">
@@ -2000,20 +1968,6 @@ export default function BudgetDetail() {
                       required
                     />
 
-                    <Select
-                      label="Distribution Method"
-                      value={item.method}
-                      onChange={(e) => {
-                        const newItems = [...upsertAnnualForm.items];
-                        newItems[index] = { ...newItems[index], method: e.target.value };
-                        setUpsertAnnualForm(f => ({ ...f, items: newItems }));
-                      }}
-                      options={[
-                        { label: 'Even - Equal per period', value: 'even' },
-                        { label: 'Weighted - Based on period weights', value: 'weighted' },
-                        { label: 'Custom - Manual allocation', value: 'custom' }
-                      ]}
-                    />
                   </div>
                 </div>
               ))}
@@ -2083,7 +2037,7 @@ export default function BudgetDetail() {
               <div>
                 <p className="text-sm font-medium text-blue-900">Distribute amount across periods</p>
                 <p className="text-xs text-blue-700 mt-1">
-                  Spread an annual amount across multiple periods in this version
+                  Split an annual amount evenly across the periods you choose
                 </p>
                 {distributeForm.versionId && (
                   <p className="text-xs text-blue-600 mt-2">
@@ -2115,17 +2069,6 @@ export default function BudgetDetail() {
                 required
               />
 
-              <Select
-                label="Distribution Method"
-                value={distributeForm.method}
-                onChange={(e) => setDistributeForm(f => ({ ...f, method: e.target.value }))}
-                options={[
-                  { label: 'Even - Equal per period', value: 'even' },
-                  { label: 'Weighted - Based on period weights', value: 'weighted' },
-                  { label: 'Custom - Manual allocation', value: 'custom' }
-                ]}
-              />
-
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-2">
                   Periods <span className="text-red-500">*</span>
@@ -2134,14 +2077,14 @@ export default function BudgetDetail() {
                   <Calendar className="h-3.5 w-3.5" />
                   {periods.length} periods available for FY {budget.fiscal_year}
                 </div>
-                <select
+                <Select
                   multiple
                   value={distributeForm.periodIds}
                   onChange={(e) => {
                     const selected = Array.from(e.target.selectedOptions).map(opt => opt.value);
                     setDistributeForm(f => ({ ...f, periodIds: selected }));
                   }}
-                  className="w-full h-32 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                 
                   disabled={periods.length === 0}
                 >
                   {periods.map(period => (
@@ -2149,7 +2092,7 @@ export default function BudgetDetail() {
                       {formatPeriodDisplay(period)}
                     </option>
                   ))}
-                </select>
+                </Select>
                 <p className="text-xs text-slate-500 mt-1">
                   Hold Ctrl/Cmd to select multiple periods
                 </p>

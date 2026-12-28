@@ -21,6 +21,7 @@ import { JurisdictionSelect } from '../../../shared/components/forms/Jurisdictio
 import { Tabs } from '../../../shared/components/ui/Tabs.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { PARTNER_TAX_TREATMENT_OPTIONS, buildPartnerTaxProfilePayload, getPartnerTaxFormVisibility, normalizePartnerTaxFormForSubmit, normalizePartnerTaxFormState } from '../../../shared/tax/frontendTax.js';
+import { getBaseCurrency } from '../../../shared/utils/baseCurrency.js';
 
 export default function PartnerCreate() {
   const { http } = useApi();
@@ -71,7 +72,7 @@ export default function PartnerCreate() {
     vendorTaxIdentifierType: '',
     inputTaxRecoveryMode: initialType === 'vendor' ? 'fully_recoverable' : 'default',
     buyerReference: '',
-    filingCurrency: 'USD'
+    filingCurrency: getBaseCurrency()
   }));
 
   const set = (key, value) => {

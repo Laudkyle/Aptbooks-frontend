@@ -29,11 +29,11 @@ export function TopNav() {
           </Link>
         </div>
 
-        <div className="hidden flex-1 px-4 md:block">
+        <div className="hidden min-w-0 flex-1 px-4 md:block">
           <TopSearch />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <OrgSwitcher />
           <Button
             variant="subtle"
@@ -47,13 +47,13 @@ export function TopNav() {
           <Button variant="subtle" size="sm" onClick={() => navigate(ROUTES.search)} title="Search" className="md:hidden">
             <Search className="h-4 w-4" />
           </Button>
-          <Link to={ROUTES.me} className="group flex items-center gap-2 rounded-xl border border-border-subtle bg-white/60 px-3 py-1.5 text-sm text-slate-700 shadow-sm transition hover:bg-white">
+          <Link to={ROUTES.me} title={user?.email} aria-label="My profile" className="group flex items-center gap-2 rounded-xl border border-border-subtle bg-white/60 px-3 py-1.5 text-sm text-slate-700 shadow-sm transition hover:bg-white">
             <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-brand-primary/15 text-xs font-semibold text-brand-deep">
               {(user?.email ?? 'A').slice(0, 1).toUpperCase()}
             </span>
-            <span className="hidden max-w-[220px] truncate sm:inline">{user?.email ?? 'Account'}</span>
+            <span className="hidden max-w-[220px] truncate 2xl:inline">{user?.email ?? 'Account'}</span>
           </Link>
-          <Button variant="subtle" size="sm" onClick={logout} title="Logout">
+          <Button variant="subtle" size="sm" onClick={logout} title="Logout" aria-label="Log out">
             <LogOut className="h-4 w-4" />
           </Button>
         </div>

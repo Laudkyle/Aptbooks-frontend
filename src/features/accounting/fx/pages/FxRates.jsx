@@ -107,7 +107,7 @@ export default function FxRates() {
           <div className="flex items-center gap-3">
             <DollarSign className="w-8 h-8" />
             <div>
-              <h1 className="text-3xl font-bold">Foreign Exchange Rates</h1>
+              <h1 className="text-3xl font-bold">FX Rates</h1>
               <p className="text-brand-light mt-1">Manage FX rate types and effective rates</p>
             </div>
           </div>

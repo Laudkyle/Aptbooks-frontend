@@ -33,15 +33,7 @@ export function TransactionWorkflowActionBar({ actions, onAction, documentType, 
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const fromApprovals = searchParams.get('from') === 'approvals';
-  // Create a default submit action if no actions are provided
-  const defaultSubmitAction = {
-    key: 'submit',
-    label: 'Submit',
-    className: ''
-  };
-
-  // Use provided actions or fall back to default submit action
-  const forwardAction = actions?.forwardAction ;
+  const forwardAction = actions?.forwardAction;
   const rejectAction = actions?.rejectAction;
   const voidAction = actions?.voidAction;
 
@@ -59,7 +51,7 @@ export function TransactionWorkflowActionBar({ actions, onAction, documentType, 
         <span className="text-sm font-medium text-gray-700">Actions:</span>
         {editHref ? (
           <Button leftIcon={Pencil} size="sm" variant="outline" onClick={() => navigate(editHref)}>
-            Edit draft
+            Edit
           </Button>
         ) : null}
         <ActionButton action={forwardAction} onClick={onAction} size="sm" />

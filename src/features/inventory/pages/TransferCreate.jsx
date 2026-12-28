@@ -38,8 +38,8 @@ export default function TransferCreate(){
  <ContentCard><div className='mb-3 flex items-center justify-between'><div className='font-semibold text-sm'>Lines</div><Button leftIcon={Plus} variant='secondary' onClick={addLine}>Add line</Button></div>
  <Table rows={form.lines.map((l,idx)=>({...l,_idx:idx}))} columns={[
   { header:'Item', accessorKey:'itemId', cell:({row})=><div className='min-w-64'><InventoryItemSelect value={row.original.itemId} onChange={(e)=>updateLine(row.original._idx,{ itemId:e.target.value })} /></div> },
-  { header:'Quantity', accessorKey:'quantity', cell:({row})=><input className='w-32 rounded-xl border px-3 py-2 text-sm' type='number' min='0' step='0.000001' value={row.original.quantity} onChange={(e)=>updateLine(row.original._idx,{ quantity:e.target.value })} /> },
-  { header:'Notes', accessorKey:'notes', cell:({row})=><input className='w-full rounded-xl border px-3 py-2 text-sm' value={row.original.notes} onChange={(e)=>updateLine(row.original._idx,{ notes:e.target.value })} /> },
+  { header:'Quantity', accessorKey:'quantity', cell:({row})=><input aria-label='Quantity' className='w-32 rounded-xl border px-3 py-2 text-sm' type='number' min='0' step='0.000001' value={row.original.quantity} onChange={(e)=>updateLine(row.original._idx,{ quantity:e.target.value })} /> },
+  { header:'Notes', accessorKey:'notes', cell:({row})=><input aria-label='Line notes' className='w-full rounded-xl border px-3 py-2 text-sm' value={row.original.notes} onChange={(e)=>updateLine(row.original._idx,{ notes:e.target.value })} /> },
   { header:'', accessorKey:'_idx', cell:({row})=><Button iconOnly tooltip="Delete" variant='ghost' onClick={()=>removeLine(row.original._idx)} disabled={form.lines.length===1}><Trash2 className='h-4 w-4' /></Button> },
  ]} />
  </ContentCard></div></>;

@@ -4,8 +4,11 @@ import { BarChart3 } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeInventoryApi } from '../api/inventory.api.js';
-import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
+import { toOptions, ALL_OPTION } from '../../../shared/utils/options.js';
 
+import { formatDateOrDash } from '../../../shared/utils/formatDate.js';
+import { formatMoney } from '../../../shared/utils/formatMoney.js';
+import { codeLabel, trimNumber } from '../../../shared/utils/labels.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { FilterBar } from '../../../shared/components/data/FilterBar.jsx';
@@ -29,8 +32,8 @@ export default function InventoryReports() {
     staleTime: 60_000
   });
 
-  const warehouseOptions = useMemo(() => [NONE_OPTION, ...toOptions(warehousesRaw, { valueKey: 'id', label: (w) => `${w.code ?? ''} ${w.name ?? ''}`.trim() || w.id })], [warehousesRaw]);
-  const itemOptions = useMemo(() => [NONE_OPTION, ...toOptions(itemsRaw, { valueKey: 'id', label: (i) => `${i.sku ?? ''} ${i.name ?? ''}`.trim() || i.id })], [itemsRaw]);
+  const warehouseOptions = useMemo(() => [ALL_OPTION, ...toOptions(warehousesRaw, { valueKey: 'id', label: (w) => `${w.code ?? ''} ${w.name ?? ''}`.trim() || w.id })], [warehousesRaw]);
+  const itemOptions = useMemo(() => [ALL_OPTION, ...toOptions(itemsRaw, { valueKey: 'id', label: (i) => `${i.sku ?? ''} ${i.name ?? ''}`.trim() || i.id })], [itemsRaw]);
 
   const [report, setReport] = useState('valuation');
   const [warehouseId, setWarehouseId] = useState('');
@@ -55,12 +58,21 @@ export default function InventoryReports() {
   const rows = Array.isArray(data) ? data : data?.data ?? [];
 
   const columns = useMemo(
-    () => [
-      { header: 'Row', render: (r) => <span className="text-sm text-slate-700">{r.item_name ?? r.itemId ?? r.warehouse_name ?? r.warehouseId ?? r.id ?? '—'}</span> },
-      { header: 'Details', render: (r) => <span className="text-xs text-slate-500">{r.memo ?? r.reference ?? r.txn_type ?? r.txnType ?? ''}</span> },
-      { header: 'Amount/Qty', render: (r) => <span className="text-sm text-slate-700">{r.amount ?? r.quantity ?? r.value ?? r.on_hand ?? '—'}</span> }
-    ],
-    []
+    () => report === 'valuation'
+      ? [
+          { header: 'Item', render: (r) => [r.sku, r.name].filter(Boolean).join(' ') },
+          { header: 'Warehouse', render: (r) => r.warehouse_code },
+          { header: 'Quantity', render: (r) => trimNumber(r.qty_on_hand) },
+          { header: 'Average cost', render: (r) => formatMoney(r.avg_unit_cost) },
+          { header: 'Value', render: (r) => formatMoney(r.extended_value) }
+        ]
+      : [
+          { header: 'Date', render: (r) => formatDateOrDash(r.txn_date) },
+          { header: 'Type', render: (r) => codeLabel(r.txn_type) },
+          { header: 'Reference', render: (r) => r.reference ?? '—' },
+          { header: 'Memo', render: (r) => r.memo ?? '—' }
+        ],
+    [report]
   );
 
   return (
@@ -85,10 +97,12 @@ export default function InventoryReports() {
                 ]}
               />
               <Select label="Warehouse" value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)} options={warehouseOptions} />
-              <Input label="From" value={from} onChange={(e) => setFrom(e.target.value)} placeholder="YYYY-MM-DD (optional)" />
-              <Input label="To" value={to} onChange={(e) => setTo(e.target.value)} placeholder="YYYY-MM-DD (optional)" />
               {report === 'movements' ? (
-                <Select label="Item" value={itemId} onChange={(e) => setItemId(e.target.value)} options={itemOptions} />
+                <>
+                  <Input label="From" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+                  <Input label="To" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+                  <Select label="Item" value={itemId} onChange={(e) => setItemId(e.target.value)} options={itemOptions} />
+                </>
               ) : null}
             </div>
           }

@@ -21,6 +21,7 @@ import { Textarea } from "../../../shared/components/ui/Textarea.jsx";
 import { Modal } from "../../../shared/components/ui/Modal.jsx";
 import { useToast } from "../../../shared/components/ui/Toast.jsx";
 import { Badge } from "../../../shared/components/ui/Badge.jsx";
+import { formatDate } from '../../../shared/utils/formatDate.js';
 
 // Generate UUID v4 for idempotency
 function generateUUID() {
@@ -396,7 +397,7 @@ export default function DocumentTypesPage() {
                           )}
                           <div className="mt-2 flex items-center gap-4 text-xs text-gray-500 flex-wrap">
                             <span>{type.approval_levels?.length ? `Override levels: ${type.approval_levels.length}` : `Uses global: ${globalApprovalLevels.length}`}</span>
-                            <span>Created: {type.created_at ? new Date(type.created_at).toLocaleDateString() : '—'}</span>
+                            <span>Created: {type.created_at ? formatDate(type.created_at) : '—'}</span>
                           </div>
                         </div>
                         <Button

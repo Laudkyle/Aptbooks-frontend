@@ -1,3 +1,4 @@
+import { formatDate } from '../../../shared/utils/formatDate.js';
 import { clientLogger } from "../../../shared/utils/clientLogger.js";
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -68,8 +69,8 @@ export default function DebitNoteCreate() {
   useEffect(() => {
     if (!isEditing || !editQuery.data) return;
     const detail = editQuery.data?.data ?? editQuery.data;
-    if (String(detail?.status ?? '').toLowerCase() !== 'draft') {
-      toast.error('Only draft debit notes can be edited');
+    if (!['draft', 'rejected'].includes(String(detail?.status ?? '').toLowerCase())) {
+      toast.error('Only draft or rejected debit notes can be edited');
       navigate(ROUTES.debitNoteDetail(editId), { replace: true });
       return;
     }
@@ -299,7 +300,7 @@ export default function DebitNoteCreate() {
             <div>
               <div className="flex items-center gap-3 mb-2">
                 <FileMinus2 className="h-7 w-7 text-gray-700" />
-                <h1 className="text-2xl font-bold text-gray-900">{isEditing ? "Edit Draft Debit Note" : "Create New Debit Note"}</h1>
+                <h1 className="text-2xl font-bold text-gray-900">{isEditing ? "Edit Draft Debit Note" : "New Debit Note"}</h1>
               </div>
               <p className="text-sm text-gray-600">
                 Create a vendor credit for AP adjustments and bill applications
@@ -357,7 +358,7 @@ export default function DebitNoteCreate() {
                   <div className="flex-1">
                     <div className="text-xs text-gray-500">Debit Note Date</div>
                     <div className="text-sm font-medium text-gray-900 mt-0.5">
-                      {payload.debitNoteDate || <span className="text-gray-400">Not set</span>}
+                      {formatDate(payload.debitNoteDate) || <span className="text-gray-400">Not set</span>}
                     </div>
                   </div>
                 </div>
@@ -461,10 +462,10 @@ export default function DebitNoteCreate() {
                   {partnersQuery.isLoading ? (
                     <div className="text-sm text-gray-500">Loading vendors...</div>
                   ) : (
-                    <select
+                    <Select
                       value={payload.vendorId}
                       onChange={(e) => updateField('vendorId', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-sm"
+                     
                       required
                     >
                       <option value="">Select a vendor</option>
@@ -474,7 +475,7 @@ export default function DebitNoteCreate() {
                           {vendor.code ? ` (${vendor.code})` : ''}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   )}
                 </div>
 
@@ -571,10 +572,10 @@ export default function DebitNoteCreate() {
                             <div className="text-xs text-gray-500 py-2">Loading tax codes...</div>
                           ) : (
                             <div className="relative">
-                              <select
+                              <Select
                                 value={line.taxCodeId}
                                 onChange={(e) => updateLine(index, 'taxCodeId', e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-sm pr-10"
+                               
                               >
                                 <option value="">No tax</option>
                                 {activeTaxCodes.map((tax) => {
@@ -586,7 +587,7 @@ export default function DebitNoteCreate() {
                                     </option>
                                   );
                                 })}
-                              </select>
+                              </Select>
                             </div>
                           )}
                         </div>

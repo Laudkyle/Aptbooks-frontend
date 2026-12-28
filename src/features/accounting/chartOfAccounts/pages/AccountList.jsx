@@ -183,14 +183,14 @@ export default function AccountList() {
       render: (r) => {
         if (editingId === r.id) {
           return (
-            <select
+            <Select
               value={editForm.status}
               onChange={(e) => updateEditForm('status', e.target.value)}
               className="px-2 py-1 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none"
             >
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
-            </select>
+            </Select>
           );
         }
         const statusColors = {
@@ -346,15 +346,15 @@ export default function AccountList() {
               />
             </div>
             <div className="w-48">
-              <select
+              <Select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none text-sm"
+               
               >
                 <option value="active">Active only</option>
                 <option value="inactive">Inactive only</option>
                 <option value="all">All statuses</option>
-              </select>
+              </Select>
             </div>
           </div>
           

@@ -39,7 +39,7 @@ export default function TransactionCreate() {
     staleTime: 60_000
   });
 
-  const periodOptions = useMemo(() => [NONE_OPTION, ...toOptions(periodsRaw, { valueKey: 'id', label: (p) => p.name ?? p.id })], [periodsRaw]);
+  const periodOptions = useMemo(() => [NONE_OPTION, ...toOptions(periodsRaw, { valueKey: 'id', label: (p) => p.code ?? p.name })], [periodsRaw]);
   const warehouseOptions = useMemo(() => [NONE_OPTION, ...toOptions(warehousesRaw, { valueKey: 'id', label: (w) => `${w.code ?? ''} ${w.name ?? ''}`.trim() || w.id })], [warehousesRaw]);
   const itemOptions = useMemo(() => [NONE_OPTION, ...toOptions(itemsRaw, { valueKey: 'id', label: (i) => `${i.sku ?? ''} ${i.name ?? ''}`.trim() || i.id })], [itemsRaw]);
 
@@ -212,8 +212,8 @@ export default function TransactionCreate() {
                     />
                   ) : (
                     <div className="flex items-end justify-end">
-                      <Button type="button" variant="ghost" onClick={() => removeLine(idx)} disabled={form.lines.length === 1}>
-                        <Trash2 className="h-4 w-4" />
+                      <Button iconOnly leftIcon={Trash2} type="button" variant="ghost" onClick={() => removeLine(idx)} disabled={form.lines.length === 1}>
+                        Remove line
                       </Button>
                     </div>
                   )}

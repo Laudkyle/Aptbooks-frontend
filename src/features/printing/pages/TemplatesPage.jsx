@@ -91,12 +91,8 @@ export default function TemplatesPage() {
     mutationFn: async () => api.createTemplate({
       name: form.name.trim(),
       code: form.code.trim() || null,
-      design_key: form.designKey,
       baseTemplateKey: form.designKey,
-      designKey: form.designKey,
-      paper_size: form.paperSize,
       paperSize: form.paperSize,
-      is_active: form.isActive === 'true',
       isActive: form.isActive === 'true',
     }),
     onSuccess: () => {
@@ -135,7 +131,7 @@ export default function TemplatesPage() {
     },
     {
       header: 'Design',
-      render: (row) => <span className="text-sm text-slate-700">{row.design_key ?? row.designKey ?? 'classic'}</span>,
+      render: (row) => <span className="text-sm text-slate-700">{row.base_template_key ?? row.baseTemplateKey ?? 'classic'}</span>,
     },
     {
       header: 'Paper',
@@ -260,7 +256,7 @@ export default function TemplatesPage() {
       <Modal open={open} onClose={() => setOpen(false)} title="New document template">
         <form className="grid grid-cols-1 gap-4 md:grid-cols-2" onSubmit={(e) => { e.preventDefault(); createTemplate.mutate(); }}>
           <Input label="Template name" value={form.name} onChange={(e) => setForm((s) => ({ ...s, name: e.target.value }))} required />
-          <Input label="Code" value={form.code} onChange={(e) => setForm((s) => ({ ...s, code: e.target.value }))} />
+          <Input label="Code (made from the name if left empty)" value={form.code} onChange={(e) => setForm((s) => ({ ...s, code: e.target.value }))} />
           <Select label="Base design" value={form.designKey} onChange={(e) => setForm((s) => ({ ...s, designKey: e.target.value }))} options={DESIGN_OPTIONS} />
           <Select label="Paper size" value={form.paperSize} onChange={(e) => setForm((s) => ({ ...s, paperSize: e.target.value }))} options={PAPER_OPTIONS} />
           <Select label="Active" value={form.isActive} onChange={(e) => setForm((s) => ({ ...s, isActive: e.target.value }))} options={[{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }]} />

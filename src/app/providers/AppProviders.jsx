@@ -6,6 +6,7 @@ import { createHttpClient } from '../../shared/api/http.js';
 import { AuthProvider } from './AuthProvider.jsx';
 import { OrgProvider } from './OrgProvider.jsx';
 import { AbilityProvider } from './AbilityProvider.jsx';
+import { ConfirmHost } from '../../shared/components/ui/confirmAction.jsx';
 import { ToastProvider } from '../../shared/components/ui/Toast.jsx';
 import { uiStore } from '../store/ui.store.js';
 import { ValidationEffects } from '../../shared/forms/ValidationEffects.jsx';
@@ -66,6 +67,7 @@ export function AppProviders({ children }) {
                   <AbilityProvider>{children}</AbilityProvider>
                 </OrgProvider>
               </AuthProvider>
+              <ConfirmHost />
             </ToastProvider>
           </ThemeSync>
         </QueryClientProvider>

@@ -6,6 +6,8 @@ import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { makeCommerceApi } from '../api/commerce.api.js';
 import { Field, Panel, SimpleTable, dateish, money, rowsOf } from './_commerceUi';
 import { FitText } from '../../../shared/components/ui/FitText.jsx';
+import { Select } from '../../../shared/components/ui/Select.jsx';
+import { Button } from '../../../shared/components/ui/Button.jsx';
 
 const inputClass = 'w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15';
 const btnClass = 'inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-deep disabled:opacity-50';
@@ -60,12 +62,12 @@ export default function CommerceReports() {
 
   return (
     <div className="space-y-6">
-      <PageHeader icon={BarChart3} title="Commerce reports" subtitle="Retail, POS and e-commerce reporting for sales, tax, margins, payments and returns." />
-      <Panel title="Filters" subtitle="Apply the same period and store filter across reports." actions={<button className={softBtn} onClick={() => window.print()}><ReceiptText className="h-4 w-4" /> Print</button>}>
-        <div className="grid gap-3 md:grid-cols-3"><Field label="From"><input type="date" className={inputClass} value={filters.from} onChange={(e) => setFilters((f) => ({ ...f, from: e.target.value }))} /></Field><Field label="To"><input type="date" className={inputClass} value={filters.to} onChange={(e) => setFilters((f) => ({ ...f, to: e.target.value }))} /></Field><Field label="Store"><select className={inputClass} value={filters.storeId} onChange={(e) => setFilters((f) => ({ ...f, storeId: e.target.value }))}><option value="">All stores</option>{stores.map((store) => <option key={store.id} value={store.id}>{store.code} — {store.name}</option>)}</select></Field></div>
+      <PageHeader icon={BarChart3} title="Commerce Reports" subtitle="Retail, POS and e-commerce reporting for sales, tax, margins, payments and returns." />
+      <Panel title="Filters" subtitle="Apply the same period and store filter across reports." actions={<Button variant="outline" leftIcon={ReceiptText} onClick={() => window.print()}>Print</Button>}>
+        <div className="grid gap-3 md:grid-cols-3"><Field label="From"><input type="date" className={inputClass} value={filters.from} onChange={(e) => setFilters((f) => ({ ...f, from: e.target.value }))} /></Field><Field label="To"><input type="date" className={inputClass} value={filters.to} onChange={(e) => setFilters((f) => ({ ...f, to: e.target.value }))} /></Field><Select label="Store" value={filters.storeId} onChange={(e) => setFilters((f) => ({ ...f, storeId: e.target.value }))}><option value="">All stores</option>{stores.map((store) => <option key={store.id} value={store.id}>{store.code} — {store.name}</option>)}</Select></div>
       </Panel>
       <div className="grid gap-4 md:grid-cols-4"><Kpi title="Sales" value={money(kpiValue(dailyQ.data, ['netSales', 'totalSales']))} icon={TrendingUp} /><Kpi title="Payments" value={money(kpiValue(paymentsQ.data, ['confirmedAmount', 'amount']))} icon={CreditCard} /><Kpi title="Tax" value={money(kpiValue(taxQ.data, ['taxAmount']))} icon={Percent} /><Kpi title="Returns" value={money(kpiValue(returnsQ.data, ['amount']))} icon={RefreshCw} /></div>
-      <div className="flex flex-wrap gap-2">{[{ id: 'daily', label: 'Daily sales', icon: CalendarDays }, { id: 'products', label: 'Products', icon: Package }, { id: 'margin', label: 'Gross margin', icon: TrendingUp }, { id: 'tax', label: 'Tax', icon: Percent }, { id: 'payments', label: 'Payments', icon: CreditCard }, { id: 'returns', label: 'Returns/refunds', icon: Undo2 }, { id: 'discounts', label: 'Discounts', icon: Tag }, { id: 'orders', label: 'E-commerce', icon: ShoppingCart }].map((tab) => <button key={tab.id} className={active === tab.id ? btnClass : softBtn} onClick={() => setActive(tab.id)}><tab.icon className="h-4 w-4" /> {tab.label}</button>)}</div>
+      <div className="flex flex-wrap gap-2">{[{ id: 'daily', label: 'Daily sales', icon: CalendarDays }, { id: 'products', label: 'Products', icon: Package }, { id: 'margin', label: 'Gross margin', icon: TrendingUp }, { id: 'tax', label: 'Tax', icon: Percent }, { id: 'payments', label: 'Payments', icon: CreditCard }, { id: 'returns', label: 'Returns/refunds', icon: Undo2 }, { id: 'discounts', label: 'Discounts', icon: Tag }, { id: 'orders', label: 'E-commerce', icon: ShoppingCart }].map((tab) => <Button key={tab.id} variant={active === tab.id ? 'primary' : 'outline'} onClick={() => setActive(tab.id)}><tab.icon className="h-4 w-4" /> {tab.label}</Button>)}</div>
       <Panel title="Report detail" subtitle="Drill-down rows returned by the backend reporting endpoint."><SimpleTable rows={activeRows} columns={columns[active] || columns.daily} /></Panel>
     </div>
   );

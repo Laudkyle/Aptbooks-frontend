@@ -11,6 +11,8 @@ import { Table, THead, TBody, TH, TD } from '../../../shared/components/ui/Table
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
 import { Pagination } from '../../../shared/components/ui/Pagination.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { formatDateTimeOrDash } from '../../../shared/utils/formatDate.js';
+import { codeLabel, plainText } from '../../../shared/utils/labels.js';
 import { ROUTES } from '../../../app/constants/routes.js';
 
 function toRows(payload) {
@@ -80,7 +82,7 @@ export default function NotificationCenter() {
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
             <Bell className="h-7 w-7 text-gray-700" />
-            <h1 className="text-2xl font-bold text-gray-900">Notifications</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Inbox</h1>
             {unreadCount > 0 && (
               <Badge variant="destructive" className="text-xs">
                 {unreadCount} new
@@ -169,6 +171,7 @@ export default function NotificationCenter() {
                           type="checkbox"
                           checked={selected.size === rows.length && rows.length > 0}
                           onChange={toggleAll}
+                          aria-label="Select all notifications"
                           className="rounded border-gray-300 text-green-600 focus:ring-green-500"
                         />
                       </th>
@@ -182,7 +185,7 @@ export default function NotificationCenter() {
                         Message
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                        ID
+                        Received
                       </th>
                       <th className="px-6 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider">
                         Actions
@@ -205,6 +208,7 @@ export default function NotificationCenter() {
                             <input
                               type="checkbox"
                               checked={isSelected}
+                              aria-label={`Select ${n.title ?? 'notification'}`}
                               onChange={(e) => {
                                 setSelected((prev) => {
                                   const next = new Set(prev);
@@ -231,7 +235,7 @@ export default function NotificationCenter() {
                           <td className="px-6 py-4">
                             {n.type ? (
                               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
-                                {n.type}
+                                {codeLabel(n.type)}
                               </span>
                             ) : (
                               <span className="text-gray-400 text-sm">—</span>
@@ -239,16 +243,14 @@ export default function NotificationCenter() {
                           </td>
                           <td className="px-6 py-4">
                             <div className={`text-sm ${isUnread ? 'font-semibold text-gray-900' : 'text-gray-700'}`}>
-                              {n.title ?? n.message ?? n.subject ?? 'No message'}
+                              {plainText(n.title ?? n.message ?? n.subject ?? 'No message')}
                             </div>
                             {n.body && (
-                              <div className="mt-1 text-xs text-gray-500">{n.body}</div>
+                              <div className="mt-1 text-xs text-gray-500">{plainText(n.body)}</div>
                             )}
                           </td>
                           <td className="px-6 py-4">
-                            <span className="font-mono text-xs text-gray-500">
-                              {id.length > 12 ? `${id.substring(0, 12)}...` : id}
-                            </span>
+                            <span className="text-xs text-gray-500">{formatDateTimeOrDash(n.created_at)}</span>
                           </td>
                           <td className="px-6 py-4 text-right">
                             <div className="inline-flex items-center gap-2">
@@ -291,21 +293,6 @@ export default function NotificationCenter() {
                   }}
                 />
               </div>
-
-              {/* Raw Payload Debug */}
-              <details className="border-t border-gray-200">
-                <summary className="px-6 py-4 cursor-pointer text-sm font-medium text-gray-700 hover:bg-slate-50 flex items-center justify-between">
-                  <span className="flex items-center gap-2">
-                    <ChevronDown className="h-4 w-4" />
-                    Developer: View Raw Payload
-                  </span>
-                </summary>
-                <div className="px-6 py-4 bg-gray-900 border-t border-gray-200">
-                  <pre className="text-xs text-green-400 overflow-auto max-h-96 font-mono">
-                    {JSON.stringify(listQuery.data, null, 2)}
-                  </pre>
-                </div>
-              </details>
             </>
           )}
         </div>

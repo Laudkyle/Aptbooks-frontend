@@ -59,7 +59,9 @@ export default function PreviewPage() {
         win?.focus();
         win?.print();
         setDidAutoPrint(true);
-      } catch {}
+      } catch {
+        // The preview frame can be gone by the time the timer fires; printing is optional.
+      }
     }, 700);
     return () => clearTimeout(t);
   }, [autoPrint, didAutoPrint, html]);

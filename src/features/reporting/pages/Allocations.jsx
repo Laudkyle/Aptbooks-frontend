@@ -64,9 +64,11 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '../../../shared/components/ui/DropdownMenu.jsx';
+} from '../../../shared/components/ui/DropDownMenu.jsx';
 import { ROUTES } from '../../../app/constants/routes.js';
 import { generateUUID } from "../../../shared/utils/generateUUID.js";
+import { formatDateOrDash as formatDate } from '../../../shared/utils/formatDate.js';
+import { formatMoneyOrDash as formatCurrency } from '../../../shared/utils/formatMoney.js';
 
 /**
  * Helper function to safely extract rows from various API response formats
@@ -91,20 +93,6 @@ function extractRows(data) {
   
   return [];
 }
-
-// Format currency helper
-const formatCurrency = (amount, currency = 'USD') => {
-  if (amount == null || amount === '') return '—';
-  const num = typeof amount === 'string' ? parseFloat(amount) : amount;
-  if (isNaN(num)) return '—';
-  
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }).format(num);
-};
 
 // Status configuration (matches backend: active, inactive, archived)
 const getStatusConfig = (status) => {
@@ -816,19 +804,6 @@ export default function Allocations() {
   // ============================
   // Utility Functions
   // ============================
-
-  const formatDate = (dateString) => {
-    if (!dateString) return '—';
-    try {
-      return new Date(dateString).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric'
-      });
-    } catch {
-      return dateString;
-    }
-  };
 
   // Form Validation
   const validateRuleForm = useCallback(() => {

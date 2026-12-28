@@ -14,7 +14,10 @@ import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
 import { makePartnersApi } from '../../business/api/partners.api.js';
-import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
+import { toOptions, ALL_OPTION } from '../../../shared/utils/options.js';
+import { formatDateOrDash as formatDate } from '../../../shared/utils/formatDate.js';
+import { formatMoneyOrDash as formatCurrency } from '../../../shared/utils/formatMoney.js';
+import { getBaseCurrency } from '../../../shared/utils/baseCurrency.js';
 
 /**
  * VendorPaymentList Component
@@ -41,7 +44,7 @@ export default function VendorPaymentList() {
   
   const vendorsQ = useQuery({ queryKey: ['partners', 'vendors'], queryFn: () => partnersApi.list({ type: 'vendor' }), staleTime: 60_000 });
   const vendorRows = Array.isArray(vendorsQ.data) ? vendorsQ.data : vendorsQ.data?.data ?? [];
-  const vendorOptions = [NONE_OPTION, ...toOptions(vendorRows, { valueKey: 'id', label: (v) => `${v.code ?? ''} ${v.name ?? v.business_name ?? ''}`.trim() || 'Unnamed vendor' })];
+  const vendorOptions = [ALL_OPTION, ...toOptions(vendorRows, { valueKey: 'id', label: (v) => `${v.code ?? ''} ${v.name ?? v.business_name ?? ''}`.trim() || 'Unnamed vendor' })];
 
   // Fetch vendor payments
   const { 
@@ -85,36 +88,7 @@ export default function VendorPaymentList() {
     setVendorId('');
   }, []);
   
-  // Format currency
-  const formatCurrency = useCallback((amount, currencyCode = 'USD') => {
-    if (amount == null || amount === '') return '—';
-    const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
-    if (isNaN(numAmount)) return '—';
-    
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: currencyCode,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    }).format(numAmount);
-  }, []);
   
-  // Format date
-  const formatDate = useCallback((dateString) => {
-    if (!dateString) return '—';
-    try {
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) return dateString;
-      
-      return new Intl.DateTimeFormat('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric'
-      }).format(date);
-    } catch {
-      return dateString;
-    }
-  }, []);
   
   // Get status badge configuration
   const getStatusBadge = useCallback((status) => {
@@ -188,7 +162,7 @@ export default function VendorPaymentList() {
             <span className="text-sm text-slate-900 font-semibold tabular-nums">
               {formatCurrency(row.amount_total, row.currency_code)}
             </span>
-            {row.currency_code && row.currency_code !== 'USD' && (
+            {row.currency_code && row.currency_code !== getBaseCurrency() && (
               <span className="text-xs text-slate-500">
                 {row.currency_code}
               </span>
@@ -218,7 +192,7 @@ export default function VendorPaymentList() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Vendor Payments"
+        title="Payments"
         subtitle="Capture payments, allocate to bills, and post to the ledger."
         icon={Banknote}
         actions={
@@ -291,7 +265,7 @@ export default function VendorPaymentList() {
             <span className="ml-4">
               Total: {formatCurrency(
                 rows.reduce((sum, row) => sum + (parseFloat(row.amount_total) || 0), 0),
-                rows[0]?.currency_code || 'USD'
+                rows[0]?.currency_code || getBaseCurrency()
               )}
             </span>
           )}

@@ -17,6 +17,7 @@ import { Badge } from '../../../shared/components/ui/Badge.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { Plus, RefreshCw, ArrowUpRight, X } from 'lucide-react';
+import { cellText } from '../../../shared/utils/formatDate.js';
 
 function normalizeRows(data) {
   return Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : data?.rows ?? [];
@@ -99,7 +100,7 @@ export default function BankStatementsPage() {
                 {
                   header: 'Statement date',
                   key: 'statement_date',
-                  render: (r) => <span className="font-mono text-xs">{r.statement_date ?? '—'}</span>
+                  render: (r) => <span className="font-mono text-xs">{cellText(r.statement_date) ?? '—'}</span>
                 },
                 {
                   header: 'Bank account',

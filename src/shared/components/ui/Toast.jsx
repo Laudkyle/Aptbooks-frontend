@@ -29,7 +29,7 @@ export function ToastProvider({ children }) {
     const type = toast.type || toast.tone || 'info';
     const title = toast.title || '';
     const message = resolveToastMessage(toast.message, 'Something went wrong. Please try again.');
-    const t = { id, type, title, message, ...toast, type: type === 'danger' ? 'error' : type };
+    const t = { id, ...toast, title, message, type: type === 'danger' ? 'error' : type };
     setToasts((prev) => [t, ...prev].slice(0, 5));
     const ttl = toast.ttl ?? 5000;
     if (ttl) setTimeout(() => remove(id), ttl);

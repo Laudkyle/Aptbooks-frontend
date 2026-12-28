@@ -27,6 +27,8 @@ import { useToast } from "../../../shared/components/ui/Toast.jsx";
 import { ROUTES } from "../../../app/constants/routes.js";
 import { getDocumentSettlementBasis, getDocumentWithholding } from "../utils/documentDisplay.js";
 import { getLineGrossAmount } from "../utils/taxDetail.js";
+import { formatMoney } from "../../../shared/utils/formatMoney.js";
+import { trimNumber } from '../../../shared/utils/labels.js';
 
 function generateUUID() {
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
@@ -147,15 +149,7 @@ export default function BillDetail() {
   };
 
   const currency = bill?.currency_code || "GHS";
-  const formatCurrency = (amount) => {
-    const numAmount = typeof amount === "string" ? parseFloat(amount) : amount;
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(numAmount || 0);
-  };
+  const formatCurrency = (amount) => formatMoney(amount || 0, currency);
 
   const canonicalTotals = billData?.detail_meta?.totals ?? {};
   const subtotal = parseFloat(canonicalTotals.subtotal ?? bill?.subtotal ?? 0);
@@ -240,7 +234,7 @@ export default function BillDetail() {
           onAction={setAction}
           documentType="bill"
           documentId={id}
-          editHref={String(status).toLowerCase() === 'draft' ? ROUTES.billEdit(id) : null}
+          editHref={['draft', 'rejected'].includes(String(status).toLowerCase()) ? ROUTES.billEdit(id) : null}
         />
 
         <div className="grid gap-6 lg:grid-cols-3">
@@ -700,7 +694,7 @@ export default function BillDetail() {
                       >
                         <span className="text-gray-500">
                           {comp.tax_code_meta?.code || comp.tax_type} (
-                          {comp.tax_rate}%)
+                          {trimNumber(comp.tax_rate)}%)
                         </span>
                         <span className="text-gray-600">
                           {formatCurrency(comp.tax_amount)}

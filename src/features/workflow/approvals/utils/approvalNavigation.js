@@ -29,6 +29,23 @@ const DOCUMENT_DETAIL_ROUTES = {
   contract: ROUTES.complianceIFRS15ContractDetail,
   tax_invoice: ROUTES.invoiceDetail,
   tax_credit: ROUTES.creditNoteDetail,
+  withholding_remittance: ROUTES.accountingTaxWithholdingRemittanceDetail,
+  withholding_certificate: ROUTES.accountingTaxWithholdingCertificateDetail,
+};
+
+// Records shown inside a parent record's screen; the inbox sends the parent id.
+const PARENT_DETAIL_ROUTES = {
+  budget: ROUTES.planningBudgetDetail,
+  forecast: ROUTES.planningForecastDetail,
+  lease_modification: ROUTES.complianceIFRS16LeaseDetail,
+};
+
+// Records approved from a list screen that has no page of their own.
+const DOCUMENT_LIST_ROUTES = {
+  writeoff: ROUTES.arWriteoffs,
+  leave_request: ROUTES.hrLeave,
+  payroll_run: ROUTES.hrPayroll,
+  ifrs9_model_change: ROUTES.complianceIFRS9,
 };
 
 function withApprovalContext(path) {
@@ -52,7 +69,10 @@ export function getApprovalDetailRoute(row) {
 
   if (source === 'documents') {
     const routeBuilder = DOCUMENT_DETAIL_ROUTES[entityType];
-    return routeBuilder && entityId ? withApprovalContext(routeBuilder(entityId)) : null;
+    if (routeBuilder && entityId) return withApprovalContext(routeBuilder(entityId));
+    const parentRoute = PARENT_DETAIL_ROUTES[entityType];
+    if (parentRoute && row.meta?.parent_id) return withApprovalContext(parentRoute(row.meta.parent_id));
+    return DOCUMENT_LIST_ROUTES[entityType] ?? null;
   }
 
   if (source === 'journals' && entityId) {

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { BadgeDollarSign, Button, ContentCard, CurrencyField, ErrorBlock, FormGrid, HrShell, Input, Select, SimpleTable, StatusBadge, asNumber, cleanPayload, rowsOf, toFormValues, useCrudRemove, useCrudSave, useHr } from './_hrShared.jsx';
 import { X, Save, Plus, Pencil, Trash2 } from 'lucide-react';
+import { confirmAction } from '../../../shared/components/ui/confirmAction.jsx';
 
 const blank = { code: '', name: '', currency: 'GHS', min_amount: '', max_amount: '', status: 'active' };
 const payload = (p) => cleanPayload({ ...p, min_amount: asNumber(p.min_amount), max_amount: asNumber(p.max_amount) });
@@ -28,7 +29,7 @@ export default function Grades() {
           <div className="flex items-end"><Button leftIcon={editingId ? Save : Plus} type="submit" loading={save.isPending}>{editingId ? 'Update grade' : 'Create grade'}</Button></div>
         </FormGrid>
       </ContentCard>
-      <ContentCard title="Grades"><ErrorBlock query={query} label="grades" />{!query.isLoading && !query.isError ? <SimpleTable rows={rowsOf(query.data)} columns={[{ key: 'code', label: 'Code' }, { key: 'name', label: 'Name' }, { key: 'currency', label: 'Currency' }, { key: 'min_amount', label: 'Min' }, { key: 'max_amount', label: 'Max' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startEdit(r)}>Edit</Button><Button iconOnly leftIcon={Trash2} size="sm" variant="danger" loading={remove.isPending} onClick={() => { if (confirm('Delete this grade?')) remove.mutate(r.id); }}>Delete</Button></>)} /> : null}</ContentCard>
+      <ContentCard title="Grades"><ErrorBlock query={query} label="grades" />{!query.isLoading && !query.isError ? <SimpleTable rows={rowsOf(query.data)} columns={[{ key: 'code', label: 'Code' }, { key: 'name', label: 'Name' }, { key: 'currency', label: 'Currency' }, { key: 'min_amount', label: 'Min' }, { key: 'max_amount', label: 'Max' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startEdit(r)}>Edit</Button><Button iconOnly leftIcon={Trash2} size="sm" variant="danger" loading={remove.isPending} onClick={async () => { if (await confirmAction('Delete this grade?')) remove.mutate(r.id); }}>Delete</Button></>)} /> : null}</ContentCard>
     </HrShell>
   );
 }

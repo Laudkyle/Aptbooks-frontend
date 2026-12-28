@@ -48,6 +48,7 @@ import { ConfirmDialog } from '../../../../shared/components/ui/ConfirmDialog.js
 import { Table, THead, TBody, TH, TD } from '../../../../shared/components/ui/Table.jsx';
 import { useToast } from '../../../../shared/components/ui/Toast.jsx';
 import { ROUTES } from '../../../../app/constants/routes.js';
+import { formatDateOrDash as formatDate } from '../../../../shared/utils/formatDate.js';
 
 /**
  * Parse permission code into domain, entity, and action
@@ -324,23 +325,6 @@ export default function RoleDetail() {
       setHasChanges(false);
     }
   }, [role?.name]);
-
-  // Format date
-  const formatDate = useCallback((dateString) => {
-    if (!dateString) return '—';
-    try {
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) return dateString;
-      
-      return new Intl.DateTimeFormat('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      }).format(date);
-    } catch {
-      return dateString;
-    }
-  }, []);
 
   // Handlers
   const handleRoleNameChange = useCallback((e) => {

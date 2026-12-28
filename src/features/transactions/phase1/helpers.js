@@ -1,16 +1,10 @@
-import { PHASE1_MODULES } from './moduleConfigs.js';
+import { isEditableStatus, normalizeStatus } from '../workflow/normalizeTransactionWorkflow.js';
+import { formatMoney } from '../../../shared/utils/formatMoney.js';
 
-export function toCurrency(value, currency = 'USD') {
-  const amount = Number(value ?? 0);
-  try {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount);
-  } catch {
-    return amount.toFixed(2);
-  }
-}
+export const toCurrency = (value, currency) => formatMoney(value ?? 0, currency);
 
 export function getStatusBadgeClass(status) {
-  const s = String(status ?? 'draft').toLowerCase();
+  const s = normalizeStatus(status);
   const map = {
     draft: 'bg-amber-100 text-amber-800 border-amber-200',
     submitted: 'bg-blue-100 text-blue-800 border-blue-200',
@@ -23,6 +17,13 @@ export function getStatusBadgeClass(status) {
   return map[s] || map.draft;
 }
 
+export function statusLabel(status) {
+  const s = normalizeStatus(status).replace(/_/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+export { isEditableStatus, normalizeStatus };
+
 export function getPhase1Actions(config, state) {
   if (!config || !state || state.businessTerminal) {
     return { forwardAction: null, rejectAction: null, voidAction: null };
@@ -30,7 +31,8 @@ export function getPhase1Actions(config, state) {
   const rejectAction = state.workflowStatus === 'submitted' && state.canReject
     ? { key: 'reject', label: 'Reject', className: 'border-blue-500 text-white-700 bg-blue-500 hover:bg-blue-700' }
     : null;
-  const voidAction = ['voided', 'cancelled'].includes(state.businessStatus)
+  // The server only voids documents that were issued or posted.
+  const voidAction = !['issued', 'posted'].includes(state.businessStatus)
     ? null
     : { key: 'void', label: 'Void', className: 'border-red-600 bg-red-500 text-white hover:bg-red-700' };
 
@@ -41,14 +43,14 @@ export function getPhase1Actions(config, state) {
   };
 
   let forwardAction = null;
-  if (state.workflowStatus === 'submitted') {
+  if (state.workflowStatus === 'rejected' || state.businessStatus === 'rejected') {
+    forwardAction = { key: 'submit', label: 'Resubmit for Approval', className: 'bg-blue-600 hover:bg-blue-700 text-white' };
+  } else if (state.workflowStatus === 'submitted') {
     forwardAction = state.canApprove ? { key: 'approve', label: 'Approve', className: 'bg-green-600 hover:bg-green-700 text-white' } : null;
   } else if (state.workflowStatus === 'approved') {
     forwardAction = approvedAction;
   } else if ((state.workflowStatus === 'draft' || state.workflowStatus === 'none' || !state.approvalRequired) && state.businessStatus === 'draft') {
     forwardAction = state.approvalRequired ? { key: 'submit', label: 'Submit for Approval', className: 'bg-blue-600 hover:bg-blue-700 text-white' } : approvedAction;
-  } else if (state.workflowStatus === 'rejected' && state.businessStatus === 'draft') {
-    forwardAction = { key: 'submit', label: 'Resubmit for Approval', className: 'bg-blue-600 hover:bg-blue-700 text-white' };
   }
 
   if (state.businessStatus === config.statusFinal) forwardAction = null;

@@ -4,8 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makePartnersApi } from '../../business/api/partners.api.js';
 import { makeInvoicesApi } from '../../transactions/api/invoices.api.js';
-import { makeCreditNotesApi } from '../../transactions/api/creditNotes.api.js';
-import { makeDebitNotesApi } from '../../transactions/api/debitNotes.api.js';
 import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
 
 function rowsOf(d) {
@@ -51,41 +49,16 @@ function isCollectibleStatus(row) {
   return !['paid', 'closed', 'settled', 'cancelled', 'canceled', 'voided', 'void'].includes(s);
 }
 
-function actionAllowedTypes(action) {
-  switch (action) {
-    case 'payment_plan':
-    case 'writeoff':
-      return new Set(['invoice', 'debit_note']);
-    case 'dispute':
-      return new Set(['invoice', 'debit_note', 'credit_note']);
-    default:
-      return new Set(['invoice', 'debit_note', 'credit_note']);
-  }
-}
-
-function actionTitle(type) {
-  if (type === 'invoice') return 'Invoice';
-  if (type === 'debit_note') return 'Debit note';
-  if (type === 'credit_note') return 'Credit note';
-  return type;
-}
-
 export function useArEntityOptions({ action, customerId = '', includeInactive = false } = {}) {
   const { http } = useApi();
   const partnersApi = useMemo(() => makePartnersApi(http), [http]);
   const invoicesApi = useMemo(() => makeInvoicesApi(http), [http]);
-  const creditNotesApi = useMemo(() => makeCreditNotesApi(http), [http]);
-  const debitNotesApi = useMemo(() => makeDebitNotesApi(http), [http]);
 
   const partnersQ = useQuery({ queryKey: ['ar-form-partners'], queryFn: () => partnersApi.list({ type: 'customer' }), staleTime: 60_000 });
   const invoicesQ = useQuery({ queryKey: ['ar-form-invoices'], queryFn: () => invoicesApi.list(), staleTime: 30_000 });
-  const creditNotesQ = useQuery({ queryKey: ['ar-form-credit-notes'], queryFn: () => creditNotesApi.list(), staleTime: 30_000 });
-  const debitNotesQ = useQuery({ queryKey: ['ar-form-debit-notes'], queryFn: () => debitNotesApi.list(), staleTime: 30_000 });
 
   const partners = rowsOf(partnersQ.data);
   const invoices = rowsOf(invoicesQ.data);
-  const creditNotes = rowsOf(creditNotesQ.data);
-  const debitNotes = rowsOf(debitNotesQ.data);
 
   const partnerMap = useMemo(() => new Map(partners.map((p) => [String(p.id), p])), [partners]);
 
@@ -104,7 +77,6 @@ export function useArEntityOptions({ action, customerId = '', includeInactive = 
         const amount = moneyLike(amountLike(row));
         const openBalance = moneyLike(openBalanceLike(row));
         const status = statusLike(row);
-        const title = actionTitle(type);
         return {
           type,
           id,
@@ -113,22 +85,17 @@ export function useArEntityOptions({ action, customerId = '', includeInactive = 
           status: normalizedStatus(status),
           documentNumber: docNumber(row),
           value: `${type}:${id}`,
-          label: `${title} · ${docNumber(row)}${partnerLabel ? ` · ${partnerLabel}` : ''}${openBalance ? ` · Open ${openBalance}` : amount ? ` · ${amount}` : ''}${status ? ` · ${status}` : ''}`
+          label: `Invoice · ${docNumber(row)}${partnerLabel ? ` · ${partnerLabel}` : ''}${openBalance ? ` · Open ${openBalance}` : amount ? ` · ${amount}` : ''}${status ? ` · ${status}` : ''}`
         };
       }).filter((x) => x.id);
 
-    return [
-      ...build('invoice', invoices),
-      ...build('debit_note', debitNotes),
-      ...build('credit_note', creditNotes)
-    ];
-  }, [invoices, creditNotes, debitNotes, partnerMap]);
-
-  const allowedTypes = useMemo(() => actionAllowedTypes(action), [action]);
+    // Disputes, write-offs and payment plans are recorded against invoices on
+    // the receivables side; the database refuses credit and debit notes.
+    return build('invoice', invoices);
+  }, [invoices, partnerMap]);
 
   const filteredRecords = useMemo(() => {
     return allRecords.filter((record) => {
-      if (!allowedTypes.has(record.type)) return false;
       if (customerId && String(record.partnerId) !== String(customerId)) return false;
       if (!includeInactive) {
         if ((action === 'payment_plan' || action === 'writeoff') && !isPositiveOpenItem(record.row)) return false;
@@ -137,11 +104,11 @@ export function useArEntityOptions({ action, customerId = '', includeInactive = 
       }
       return true;
     });
-  }, [allRecords, allowedTypes, action, customerId, includeInactive]);
+  }, [allRecords, action, customerId, includeInactive]);
 
   const entityMap = useMemo(() => new Map(allRecords.map((record) => [record.value, record])), [allRecords]);
 
-  const isLoading = partnersQ.isLoading || invoicesQ.isLoading || creditNotesQ.isLoading || debitNotesQ.isLoading;
+  const isLoading = partnersQ.isLoading || invoicesQ.isLoading;
 
   return {
     isLoading,

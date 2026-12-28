@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { yearToDate } from '../../../shared/utils/formatDate.js';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { qk } from '../../../shared/query/keys.js';
 import { makeReportingApi } from '../api/reporting.api.js';
@@ -13,6 +14,7 @@ import { formatMoney } from '../../../shared/utils/formatMoney.js';
 import { divideRoundHalfUp } from '../../../shared/finance/fixedPoint.js';
 import { moneyStringFromUnits, moneyUnits } from '../../../shared/finance/money.js';
 import { FitText } from '../../../shared/components/ui/FitText.jsx';
+import { formatDateOrDash as fmtDate } from '../../../shared/utils/formatDate.js';
 /* ─── data helpers ─── */
 function rowsFrom(data) {
   if (!data) return [];
@@ -31,9 +33,9 @@ function totalsFrom(data) {
 function asOfFrom(data) {
   return data?.data?.as_of_date ?? data?.as_of_date ?? null;
 }
-function formatCurrency(value, currencyCode = 'GHS') {
+function formatCurrency(value, currencyCode) {
   if (value == null || value === '') return '—';
-  return formatMoney(value, currencyCode, 'en-GH');
+  return formatMoney(value, currencyCode);
 }
 const positiveMoney = (value) => moneyUnits(value ?? '0') > 0n;
 const addMoneyValues = (...values) =>
@@ -62,15 +64,6 @@ function percentNumberForBar(numerator, denominator) {
   const numeratorUnits = moneyUnits(numerator ?? '0');
   const basisPoints = divideRoundHalfUp(numeratorUnits * 10000n, denominatorUnits < 0n ? -denominatorUnits : denominatorUnits);
   return Number(basisPoints) / 100;
-}
-
-function fmtDate(iso) {
-  if (!iso) return '—';
-  return new Date(iso).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
 }
 
 function initials(name = '') {
@@ -300,7 +293,7 @@ export default function ReportApAging() {
   const { http } = useApi();
   const api = useMemo(() => makeReportingApi(http), [http]);
 
-  const [asOfDate, setAsOfDate]       = useState('');
+  const [asOfDate, setAsOfDate]       = useState(() => yearToDate().to);
   const [bucketSetId, setBucketSetId] = useState('');
   const [errors, setErrors]           = useState({});
 
@@ -325,6 +318,7 @@ export default function ReportApAging() {
   const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey: qk.reportApAging(qs),
     queryFn:  () => api.ap.agedPayables(qs),
+    enabled: Boolean(asOfDate),
     staleTime: 60_000,
   });
 
@@ -426,7 +420,7 @@ export default function ReportApAging() {
   return (
     <div className="max-w-[1400px] mx-auto space-y-6 pb-8">
       <PageHeader
-        title="Accounts Payable Aging"
+        title="AP Aging"
         subtitle="View outstanding payables grouped by aging period to manage cash flow and vendor relationships"
       />
 
@@ -436,7 +430,7 @@ export default function ReportApAging() {
           <span className="w-2 h-2 rounded-full bg-amber-400 flex-shrink-0" />
           Report as of&nbsp;
           <span className="font-semibold text-slate-700">
-            {new Date(asOf).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+            {fmtDate(asOf)}
           </span>
           &nbsp;·&nbsp;{summary?.totalVendors ?? 0} vendor{summary?.totalVendors !== 1 ? 's' : ''}
           &nbsp;·&nbsp;{summary?.billCount ?? 0} bill{summary?.billCount !== 1 ? 's' : ''}
@@ -593,7 +587,7 @@ export default function ReportApAging() {
                 <p className="text-sm text-blue-800">
                   Viewing payables as of&nbsp;
                   <span className="font-semibold">
-                    {new Date(asOfDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                    {fmtDate(asOfDate)}
                   </span>
                 </p>
               </div>

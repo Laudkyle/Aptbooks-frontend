@@ -8,7 +8,6 @@ export const ROUTES = {
   app: '/',
   dashboard: '/',
   me: '/me',
-  switchOrg: '/switch-org',
   search: '/search',
   notifications: '/inbox',
   approvalsInbox: '/approvals/inbox',
@@ -26,16 +25,16 @@ export const ROUTES = {
   adminSettings: '/admin/settings',
   adminDimensionSecurity: '/admin/dimension-security',
   adminApiKeys: '/admin/api-keys',
+  adminWebhooks: '/admin/webhooks',
+  adminConnections: '/admin/connections',
 
   utilitiesHealth: '/utilities/health',
-  utilitiesScheduler: '/utilities/scheduled-tasks',
   utilitiesErrors: '/utilities/errors',
   utilitiesClientLogs: '/utilities/client-logs',
   utilitiesI18n: '/utilities/i18n',
   utilitiesA11y: '/utilities/a11y',
   utilitiesRelease: '/utilities/release',
-  utilitiesTests: '/utilities/tests'
-,
+
   // Phase 4 — Accounting
   accountingCoa: '/accounting/coa',
   accountingCoaNew: '/accounting/coa/new',
@@ -134,9 +133,8 @@ export const ROUTES = {
   accountingTaxGhanaIndustryProfile: '/accounting/tax/corporate-tax/industry-profile',
   accountingAccruals: '/accounting/accruals',
   accountingAccrualNew: '/accounting/accruals/new',
-  accountingReconciliation: '/accounting/reconciliation'
+  accountingReconciliation: '/accounting/reconciliation',
 
-,
   // Phase 5 — Business (Partners) & Payment Config
   businessCustomers: '/business/customers',
   businessVendors: '/business/vendors',
@@ -240,6 +238,9 @@ export const ROUTES = {
   reportApOpenItems: '/reports/ap/open-items',
   reportApVendorStatement: '/reports/ap/vendor-statement',
   reportTax: '/reports/tax',
+  reportVendorTaxForms: '/reports/vendor-tax-forms',
+  reportAgingRanges: '/reports/setup/ageing-ranges',
+  reportCashFlowSetup: '/reports/setup/cash-flow',
 
   // Phase 6 — Assets
   assetsHome: '/assets',
@@ -334,7 +335,6 @@ export const ROUTES = {
   // Phase 9 — Automation
   automation: '/automation',
   automationRecurringTransactions: '/automation/recurring-transactions',
-  automationAccountingJobs: '/automation/accounting-jobs',
   automationAutoReconciliation: '/automation/auto-reconciliation',
   automationDocumentMatching: '/automation/document-matching',
   automationAiClassification: '/automation/ai-classification',
@@ -362,16 +362,7 @@ export const ROUTES = {
   documentDetail: (id = ':id') => `/workflow/documents/${id}`,
 
   // Phase 8 — Utilities
-  utilities: '/utilities',
-  utilitiesScheduledTasks: '/utilities/scheduled-tasks',
-  utilitiesErrors: '/utilities/errors',
-  utilitiesClientLogs: '/utilities/client-logs',
-  utilitiesI18n: '/utilities/i18n',
-  utilitiesA11y: '/utilities/a11y',
-  utilitiesRelease: '/utilities/release',
-  utilitiesTests: '/utilities/tests'
 
-,
   // Phase 11 — HR
   hr: '/hr',
   hrEmployees: '/hr/employees',

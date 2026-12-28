@@ -24,7 +24,7 @@ export const bankingRoutes=[
       {path:ROUTES.bankingCashbook,element:guarded(<BankCashbookPage/>,[PERMISSIONS.bankingCashbookRead])},
       {path:ROUTES.bankingReconciliations,element:guarded(<BankReconciliationsPage/>,[PERMISSIONS.bankingReconciliationsRead])},
       {path:ROUTES.bankingReconciliationDetail(),element:guarded(<BankReconciliationDetailPage/>,[PERMISSIONS.bankingReconciliationsRead])},
-      {path:ROUTES.bankingStatementStatusReport,element:guarded(<BankStatementStatusPage/>,[PERMISSIONS.bankingStatementsRead])},
+      {path:ROUTES.bankingStatementStatusReport,element:guarded(<BankStatementStatusPage/>,[PERMISSIONS.reportingBankingRead])},
     ]
   },
   {
@@ -44,10 +44,10 @@ export const bankingRoutes=[
       {path:ROUTES.treasuryControls,element:guarded(<TreasuryControlsPage/>,[PERMISSIONS.bankingTreasuryManage])},
     ]
   },
-  {path:ROUTES.automation,element:guarded(<AutomationOverview/>,[PERMISSIONS.automationRead,PERMISSIONS.automationManage])},
-  {path:ROUTES.automationRecurringTransactions,element:guarded(<RecurringTransactionsPage/>,[PERMISSIONS.automationRead,PERMISSIONS.automationManage])},
-  {path:ROUTES.automationAutoReconciliation,element:guarded(<AutoReconciliationPage/>,[PERMISSIONS.automationRead,PERMISSIONS.automationManage,PERMISSIONS.automationRun])},
-  {path:ROUTES.automationDocumentMatching,element:guarded(<DocumentMatchingPage/>,[PERMISSIONS.automationRead,PERMISSIONS.automationManage,PERMISSIONS.automationRun])},
-  {path:ROUTES.automationAiClassification,element:guarded(<AIClassificationPage/>,[PERMISSIONS.automationRead,PERMISSIONS.automationManage])},
-  {path:ROUTES.automationSmartNotifications,element:guarded(<SmartNotificationsPage/>,[PERMISSIONS.automationRead,PERMISSIONS.automationNotificationsManage,PERMISSIONS.automationManage])},
+  {path:ROUTES.automation,element:guarded(<AutomationOverview/>,[PERMISSIONS.automationRecurringRead,PERMISSIONS.automationReconciliationRead,PERMISSIONS.automationDocumentMatchingRead,PERMISSIONS.automationClassificationRead,PERMISSIONS.automationNotificationsRead])},
+  {path:ROUTES.automationRecurringTransactions,element:guarded(<RecurringTransactionsPage/>,[PERMISSIONS.automationRecurringRead])},
+  {path:ROUTES.automationAutoReconciliation,element:guarded(<AutoReconciliationPage/>,[PERMISSIONS.automationReconciliationRead])},
+  {path:ROUTES.automationDocumentMatching,element:guarded(<DocumentMatchingPage/>,[PERMISSIONS.automationDocumentMatchingRead])},
+  {path:ROUTES.automationAiClassification,element:guarded(<AIClassificationPage/>,[PERMISSIONS.automationClassificationRead])},
+  {path:ROUTES.automationSmartNotifications,element:guarded(<SmartNotificationsPage/>,[PERMISSIONS.automationNotificationsRead])},
 ];

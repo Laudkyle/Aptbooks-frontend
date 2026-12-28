@@ -14,7 +14,7 @@ import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { AccountSelect } from '../../../shared/components/forms/AccountSelect.jsx';
 import { Tabs } from '../../../shared/components/ui/Tabs.jsx';
-import { Tooltip } from '../../../shared/components/ui/Tooltip.jsx';
+import { Tooltip } from '../../../shared/components/ui/Tooltip.jsx'; import { confirmAction } from '../../../shared/components/ui/confirmAction.jsx';
 
 export default function PaymentConfig() {
   const { http } = useApi();
@@ -297,22 +297,20 @@ export default function PaymentConfig() {
               </p>
             </div>
             {activeTab === 'terms' && (
-              <button
+              <Button
                 onClick={() => setTermOpen(true)}
-                className="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 transition-colors inline-flex items-center gap-2"
+                leftIcon={Plus}
               >
-                <Plus className="h-4 w-4" />
                 New Payment Term
-              </button>
+              </Button>
             )}
             {activeTab === 'methods' && (
-              <button
+              <Button
                 onClick={() => setMethodOpen(true)}
-                className="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 transition-colors inline-flex items-center gap-2"
+                leftIcon={Plus}
               >
-                <Plus className="h-4 w-4" />
                 New Payment Method
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -367,12 +365,12 @@ export default function PaymentConfig() {
                       <p className="text-sm text-gray-600 mb-4">
                         Get started by creating your first payment term
                       </p>
-                      <button
+                      <Button
                         onClick={() => setTermOpen(true)}
-                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 transition-colors"
+                        leftIcon={Plus}
                       >
-                        <Plus className="h-4 w-4 shrink-0" aria-hidden="true" /> Create Payment Term
-                      </button>
+                        Create Payment Term
+                      </Button>
                     </div>
                   ) : (
                     <div className="overflow-x-auto">
@@ -422,7 +420,7 @@ export default function PaymentConfig() {
                               </td>
                               <td className="px-6 py-4 text-center">
                                 <span className="text-sm text-gray-900">
-                                  {t.discount_rate != null ? `${Math.round(Number(t.discount_rate) * 100)}%` : '—'}
+                                  {t.discount_rate != null ? `${Number((Number(t.discount_rate) * 100).toFixed(2))}%` : '—'}
                                 </span>
                               </td>
                               <td className="px-6 py-4 text-center">
@@ -455,9 +453,9 @@ export default function PaymentConfig() {
                                     <Edit className="h-4 w-4" />
                                   </button></Tooltip>
                                   <Tooltip content="Delete"><button type="button" aria-label="Delete payment term"
-                                    onClick={() => {
+                                    onClick={async () => {
                                       if (!t.id) return;
-                                      const ok = window.confirm(`Delete payment term "${t.name}"?`);
+                                      const ok = await confirmAction(`Delete payment term "${t.name}"?`);
                                       if (ok) deleteTerm.mutate(t.id);
                                     }}
                                     disabled={!t.id || deleteTerm.isPending}
@@ -532,7 +530,7 @@ export default function PaymentConfig() {
                           </div>
 
                           <div className="flex items-center gap-2 pt-3 border-t border-gray-200">
-                            <button
+                            <Button
                               onClick={() => {
                                 setEditingMethodId(m.id);
                                 setMethodEdit({
@@ -545,15 +543,14 @@ export default function PaymentConfig() {
                                 setMethodEditOpen(true);
                               }}
                               disabled={!m.id}
-                              className="flex-1 px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 disabled:opacity-50 transition-colors inline-flex items-center justify-center gap-2"
+                              variant="outline" leftIcon={Edit} className="flex-1"
                             >
-                              <Edit className="h-4 w-4" />
                               Edit
-                            </button>
+                            </Button>
                             <button
-                              onClick={() => {
+                              onClick={async () => {
                                 if (!m.id) return;
-                                const ok = window.confirm(`Delete payment method "${m.name}"?`);
+                                const ok = await confirmAction(`Delete payment method "${m.name}"?`);
                                 if (ok) deleteMethod.mutate(m.id);
                               }}
                               disabled={!m.id || deleteMethod.isPending}
@@ -580,14 +577,13 @@ export default function PaymentConfig() {
                       Configure default accounts for payment transactions
                     </p>
                   </div>
-                  <button
+                  <Button
                     onClick={() => saveSettings.mutate(settingsPayload(settingsDraft))}
                     disabled={saveSettings.isPending}
-                    className="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 disabled:opacity-50 transition-colors inline-flex items-center gap-2"
+                    leftIcon={Save}
                   >
-                    <Save className="h-4 w-4" />
                     {saveSettings.isPending ? 'Saving...' : 'Save Settings'}
-                  </button>
+                  </Button>
                 </div>
 
                 <div className="p-6">
@@ -940,19 +936,19 @@ export default function PaymentConfig() {
         </div>
 
         <div className="mt-6 flex justify-end gap-2">
-          <button
+          <Button
             onClick={() => setTermOpen(false)}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 transition-colors"
+            variant="outline" leftIcon={X}
           >
-            <X className="h-4 w-4 shrink-0" aria-hidden="true" /> Cancel
-          </button>
-          <button
+            Cancel
+          </Button>
+          <Button
             onClick={() => createTerm.mutate(term)}
             disabled={createTerm.isPending || !term.name.trim()}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 disabled:opacity-50 transition-colors"
+            leftIcon={Plus}
           >
-            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" /> {createTerm.isPending ? 'Creating...' : 'Create Term'}
-          </button>
+            {createTerm.isPending ? 'Creating...' : 'Create Term'}
+          </Button>
         </div>
       </Modal>
 
@@ -1019,16 +1015,16 @@ export default function PaymentConfig() {
         </div>
 
         <div className="mt-6 flex justify-end gap-2">
-          <button
+          <Button
             onClick={() => {
               setTermEditOpen(false);
               setEditingTermId(null);
             }}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 transition-colors"
+            variant="outline" leftIcon={X}
           >
-            <X className="h-4 w-4 shrink-0" aria-hidden="true" /> Cancel
-          </button>
-          <button
+            Cancel
+          </Button>
+          <Button
             onClick={() =>
               updateTerm.mutate({
                 id: editingTermId,
@@ -1043,10 +1039,10 @@ export default function PaymentConfig() {
               })
             }
             disabled={updateTerm.isPending || !editingTermId || !termEdit.name.trim()}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 disabled:opacity-50 transition-colors"
+            leftIcon={Save}
           >
-            <Save className="h-4 w-4 shrink-0" aria-hidden="true" /> {updateTerm.isPending ? 'Saving...' : 'Save Changes'}
-          </button>
+            {updateTerm.isPending ? 'Saving...' : 'Save Changes'}
+          </Button>
         </div>
       </Modal>
 
@@ -1091,8 +1087,8 @@ export default function PaymentConfig() {
           </div>
         </div>
         <div className="mt-6 flex justify-end gap-2">
-          <button onClick={() => setMethodOpen(false)} className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50"><X className="h-4 w-4 shrink-0" aria-hidden="true" /> Cancel</button>
-          <button
+          <Button onClick={() => setMethodOpen(false)} variant="outline" leftIcon={X}>Cancel</Button>
+          <Button
             onClick={() => createMethod.mutate({
               name: method.name.trim(),
               code: method.code.trim(),
@@ -1101,10 +1097,10 @@ export default function PaymentConfig() {
               status: method.status
             })}
             disabled={createMethod.isPending || !method.name.trim() || !method.code.trim()}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 disabled:opacity-50"
+            leftIcon={Plus}
           >
-            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" /> {createMethod.isPending ? 'Creating...' : 'Create Method'}
-          </button>
+            {createMethod.isPending ? 'Creating...' : 'Create Method'}
+          </Button>
         </div>
       </Modal>
 
@@ -1166,16 +1162,16 @@ export default function PaymentConfig() {
         </div>
 
         <div className="mt-6 flex justify-end gap-2">
-          <button
+          <Button
             onClick={() => {
               setMethodEditOpen(false);
               setEditingMethodId(null);
             }}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 transition-colors"
+            variant="outline" leftIcon={X}
           >
-            <X className="h-4 w-4 shrink-0" aria-hidden="true" /> Cancel
-          </button>
-          <button
+            Cancel
+          </Button>
+          <Button
             onClick={() =>
               updateMethod.mutate({
                 id: editingMethodId,
@@ -1189,10 +1185,10 @@ export default function PaymentConfig() {
               })
             }
             disabled={updateMethod.isPending || !editingMethodId || !methodEdit.name.trim() || !methodEdit.code.trim()}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 disabled:opacity-50 transition-colors"
+            leftIcon={Save}
           >
-            <Save className="h-4 w-4 shrink-0" aria-hidden="true" /> {updateMethod.isPending ? 'Saving...' : 'Save Changes'}
-          </button>
+            {updateMethod.isPending ? 'Saving...' : 'Save Changes'}
+          </Button>
         </div>
       </Modal>
     </div>

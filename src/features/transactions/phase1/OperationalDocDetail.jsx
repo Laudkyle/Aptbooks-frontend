@@ -14,7 +14,7 @@ import { TransactionWorkflowActionBar } from '../components/TransactionWorkflowA
 import { normalizeTransactionWorkflow } from '../workflow/normalizeTransactionWorkflow.js';
 import { makeOpsDocsApi } from '../api/opsDocs.api.js';
 import { getPhase1ModuleConfig } from './moduleConfigs.js';
-import { getPhase1Actions, getStatusBadgeClass, toCurrency } from './helpers.js';
+import { getPhase1Actions, getStatusBadgeClass, isEditableStatus, statusLabel, toCurrency } from './helpers.js';
 import { formatDate } from '../../../shared/utils/formatDate.js';
 import { buildTaxDetailModel, formatTaxAmount } from '../utils/taxDetail.js';
 import { FitText } from '../../../shared/components/ui/FitText.jsx';
@@ -169,7 +169,7 @@ export default function OperationalDocDetail({ moduleKey }) {
             </p>
           </div>
           <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${getStatusBadgeClass(workflowStatus)}`}>
-            {workflowStatus?.charAt(0).toUpperCase() + workflowStatus?.slice(1) || 'Draft'}
+            {statusLabel(workflowStatus)}
           </span>
         </div>
 
@@ -178,7 +178,7 @@ export default function OperationalDocDetail({ moduleKey }) {
           onAction={setAction} 
           documentType={config.type} 
           documentId={id} 
-          editHref={String(workflowStatus).toLowerCase() === 'draft' ? config.routeEdit(id) : null}
+          editHref={isEditableStatus(workflowStatus) ? config.routeEdit(id) : null}
         />
 
         <div className="grid gap-6 lg:grid-cols-3">

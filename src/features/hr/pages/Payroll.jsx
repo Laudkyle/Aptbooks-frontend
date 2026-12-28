@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Calculator, CheckCircle2, FilePlus2, Send, Trash2, UploadCloud, XCircle, X, Save, Plus, UserPlus, Pencil } from 'lucide-react';
-import { AccountField, Button, ContentCard, CurrencyField, ErrorBlock, FormGrid, HrShell, Input, Landmark, PeriodField, Select, SimpleTable, StatusBadge, asNumber, cleanPayload, rowsOf, selectOptions, toFormValues, useCrudRemove, useCrudSave, useHr, useLookupData } from './_hrShared.jsx';
+import { AccountField, Button, ContentCard, CurrencyField, ErrorBlock, FormGrid, HrShell, Input, Landmark, PeriodField, Select, SimpleTable, StatusBadge, asNumber, cleanPayload, rowsOf, employeeName, selectOptions, toFormValues, useCrudRemove, useCrudSave, useHr, useLookupData } from './_hrShared.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { confirmAction } from '../../../shared/components/ui/confirmAction.jsx';
+import { usePermissions } from '../../../shared/hooks/usePermissions.js';
+import { PERMISSIONS } from '../../../app/constants/permissions.js';
 
 const componentBlank = { code: '', name: '', kind: 'earning', calculation_method: 'fixed', expense_account_id: '', liability_account_id: '', is_taxable: false, is_statutory: false, ghana_category: 'regular', pensionable: false, status: 'active' };
 const assignmentBlank = { employee_id: '', component_id: '', calculation_method: 'fixed', amount: '', percent: '', status: 'active' };
@@ -12,6 +15,7 @@ export default function Payroll() {
   const api = useHr();
   const qc = useQueryClient();
   const toast = useToast();
+  const canApprove = usePermissions().can(PERMISSIONS.hrPayrollApprove);
   const lookups = useLookupData(api);
   const [component, setComponent] = useState(componentBlank);
   const [componentEditingId, setComponentEditingId] = useState(null);
@@ -44,8 +48,8 @@ export default function Payroll() {
   const isRemoveRunLoading = (row) => removeRun.isPending && removeRun.variables === row.id;
   const hasJournal = (row) => Boolean(row.journal_entry_id || row.journal_id || row.journal_entry_no || row.journal_reference);
   const knowsJournalState = (row) => ['journal_entry_id', 'journal_id', 'journal_entry_no', 'journal_reference'].some((key) => Object.prototype.hasOwnProperty.call(row, key));
-  const deletePayrollRun = (row) => {
-    if (confirm('Delete this payroll run? This is only allowed before submission/approval/posting.')) removeRun.mutate(row.id);
+  const deletePayrollRun = async (row) => {
+    if (await confirmAction('Delete this payroll run? This is only allowed before submission/approval/posting.')) removeRun.mutate(row.id);
   };
   const renderPayrollRunActions = (row) => {
     const status = String(row.status ?? 'draft').toLowerCase();
@@ -56,6 +60,7 @@ export default function Payroll() {
       return <><Button iconOnly size="sm" leftIcon={Send} loading={isActionLoading(row, 'submit')} onClick={() => action.mutate({ id: row.id, op: 'submit' })}>Submit</Button><Button iconOnly size="sm" variant="danger" leftIcon={Trash2} loading={isRemoveRunLoading(row)} onClick={() => deletePayrollRun(row)}>Delete</Button></>;
     }
     if (status === 'submitted' || status === 'pending_approval') {
+      if (!canApprove) return <span className="text-xs text-slate-500">Waiting for approval</span>;
       return <><Button iconOnly size="sm" leftIcon={CheckCircle2} loading={isActionLoading(row, 'approve')} onClick={() => action.mutate({ id: row.id, op: 'approve' })}>Approve</Button><Button iconOnly size="sm" variant="danger" leftIcon={XCircle} loading={isActionLoading(row, 'reject')} onClick={() => action.mutate({ id: row.id, op: 'reject' })}>Reject</Button></>;
     }
     if (status === 'approved') {
@@ -138,8 +143,8 @@ export default function Payroll() {
       </ContentCard>
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <ContentCard title="Components"><ErrorBlock query={components} label="components" />{!components.isLoading && !components.isError ? <SimpleTable rows={rowsOf(components.data)} columns={[{ key: 'code', label: 'Code' }, { key: 'name', label: 'Name' }, { key: 'kind', label: 'Kind' }, { key: 'calculation_method', label: 'Method' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startComponentEdit(r)}>Edit</Button><Button iconOnly leftIcon={Trash2} size="sm" variant="danger" loading={removeComponent.isPending} onClick={() => { if (confirm('Delete this payroll component?')) removeComponent.mutate(r.id); }}>Delete</Button></>)} /> : null}</ContentCard>
-        <ContentCard title="Employee assignments"><ErrorBlock query={assignments} label="assignments" />{!assignments.isLoading && !assignments.isError ? <SimpleTable rows={rowsOf(assignments.data)} columns={[{ key: 'employee_id', label: 'Employee' }, { key: 'component_name', label: 'Component' }, { key: 'component_kind', label: 'Kind' }, { key: 'amount', label: 'Amount' }, { key: 'percent', label: 'Percent' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startAssignmentEdit(r)}>Edit</Button><Button iconOnly leftIcon={Trash2} size="sm" variant="danger" loading={removeAssignment.isPending} onClick={() => { if (confirm('Delete this employee component assignment?')) removeAssignment.mutate(r.id); }}>Delete</Button></>)} /> : null}</ContentCard>
+        <ContentCard title="Components"><ErrorBlock query={components} label="components" />{!components.isLoading && !components.isError ? <SimpleTable rows={rowsOf(components.data)} columns={[{ key: 'code', label: 'Code' }, { key: 'name', label: 'Name' }, { key: 'kind', label: 'Kind' }, { key: 'calculation_method', label: 'Method' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startComponentEdit(r)}>Edit</Button><Button iconOnly leftIcon={Trash2} size="sm" variant="danger" loading={removeComponent.isPending} onClick={async () => { if (await confirmAction('Delete this payroll component?')) removeComponent.mutate(r.id); }}>Delete</Button></>)} /> : null}</ContentCard>
+        <ContentCard title="Employee assignments"><ErrorBlock query={assignments} label="assignments" />{!assignments.isLoading && !assignments.isError ? <SimpleTable rows={rowsOf(assignments.data)} columns={[{ key: 'employee_id', label: 'Employee', render: (r) => employeeName(rowsOf(lookups.employees), r.employee_id) }, { key: 'component_name', label: 'Component' }, { key: 'component_kind', label: 'Kind' }, { key: 'amount', label: 'Amount' }, { key: 'percent', label: 'Percent' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startAssignmentEdit(r)}>Edit</Button><Button iconOnly leftIcon={Trash2} size="sm" variant="danger" loading={removeAssignment.isPending} onClick={async () => { if (await confirmAction('Delete this employee component assignment?')) removeAssignment.mutate(r.id); }}>Delete</Button></>)} /> : null}</ContentCard>
       </div>
       <ContentCard title="Payroll runs"><ErrorBlock query={runs} label="payroll runs" />{!runs.isLoading && !runs.isError ? <SimpleTable rows={rowsOf(runs.data)} columns={[{ key: 'period_code', label: 'Period' }, { key: 'pay_date', label: 'Pay date' }, { key: 'currency', label: 'Currency' }, { key: 'gross_amount', label: 'Gross' }, { key: 'net_amount', label: 'Net' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={renderPayrollRunActions} /> : null}</ContentCard>
     </HrShell>

@@ -579,15 +579,15 @@ function DimensionMultiSelect({ label, values = [], onChange, options = [] }) {
   return (
     <div>
       <label className="block text-sm font-medium text-slate-700 mb-2">{label}</label>
-      <select
+      <Select
         multiple
         size={Math.min(Math.max(options.length, 3), 7)}
-        className="w-full rounded-xl border border-border-subtle bg-white px-3 py-2 text-sm focus:border-brand-light focus:ring-2 focus:ring-brand-light/40"
+       
         value={values}
         onChange={(event) => onChange(Array.from(event.target.selectedOptions, (option) => option.value))}
       >
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-      </select>
+      </Select>
       <p className="mt-1 text-xs text-slate-500">Hold Ctrl/Cmd to select multiple. Leave all unselected to apply to every {label.toLowerCase()}.</p>
     </div>
   );

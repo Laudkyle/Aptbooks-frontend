@@ -1,5 +1,6 @@
 const ACTION_CONFIG = {
   submit: { key: 'submit', label: 'Submit for Approval', className: 'bg-blue-600 hover:bg-blue-700 text-white' },
+  resubmit: { key: 'submit', label: 'Resubmit for Approval', className: 'bg-blue-600 hover:bg-blue-700 text-white' },
   approve: { key: 'approve', label: 'Approve', className: 'bg-green-600 hover:bg-green-700 text-white' },
   issueInvoice: { key: 'issue', label: 'Issue Invoice', className: 'bg-green-600 hover:bg-green-700 text-white' },
   issueBill: { key: 'issue', label: 'Issue Bill', className: 'bg-green-600 hover:bg-green-700 text-white' },
@@ -15,11 +16,12 @@ const ACTION_CONFIG = {
 
 function workflowForward(state, approvedAction) {
   const { approvalRequired, workflowStatus, canApprove, businessStatus } = state;
+  // A rejected document goes back through approval, whatever the settings say now.
+  if (businessStatus === 'rejected' || workflowStatus === 'rejected') return ACTION_CONFIG.resubmit;
   if (!approvalRequired) return approvedAction;
-  if (workflowStatus == 'submitted') return canApprove ? ACTION_CONFIG.approve : null;
-  if (workflowStatus == 'approved') return approvedAction;
-  if (workflowStatus == 'rejected' && businessStatus === 'draft') return ACTION_CONFIG.submit;
-  if ((workflowStatus == 'draft' || workflowStatus === 'none') && businessStatus === 'draft') return ACTION_CONFIG.submit;
+  if (workflowStatus === 'submitted') return canApprove ? ACTION_CONFIG.approve : null;
+  if (workflowStatus === 'approved') return approvedAction;
+  if ((workflowStatus === 'draft' || workflowStatus === 'none') && businessStatus === 'draft') return ACTION_CONFIG.submit;
   return null;
 }
 
@@ -33,7 +35,8 @@ export function resolveTransactionActions({ type, state, remainingAmount = 0 } =
   if (!state) return result;
 
   const { businessStatus, workflowStatus, canReject, businessTerminal } = state;
-  const canVoid = !['voided', 'cancelled'].includes(businessStatus);
+  // The server only voids documents that have reached the ledger.
+  const canVoid = ['issued', 'posted'].includes(businessStatus);
 
   if (workflowStatus === 'submitted' && canReject) {
     result.rejectAction = ACTION_CONFIG.reject;
@@ -59,7 +62,7 @@ export function resolveTransactionActions({ type, state, remainingAmount = 0 } =
       return result;
     }
     case 'creditNote': {
-      const preIssueStatuses = ['draft', 'approved'];
+      const preIssueStatuses = ['draft', 'submitted', 'approved', 'rejected'];
       if (preIssueStatuses.includes(businessStatus) || (workflowStatus === 'approved' && businessStatus !== 'issued')) {
         result.forwardAction = workflowForward(state, ACTION_CONFIG.issueCreditNote);
       } else if (['issued', 'partial'].includes(businessStatus) && Number(remainingAmount) > 0) {
@@ -68,7 +71,7 @@ export function resolveTransactionActions({ type, state, remainingAmount = 0 } =
       return result;
     }
     case 'debitNote': {
-      const preIssueStatuses = ['draft', 'approved'];
+      const preIssueStatuses = ['draft', 'submitted', 'approved', 'rejected'];
       if (preIssueStatuses.includes(businessStatus) || (workflowStatus === 'approved' && businessStatus !== 'issued')) {
         result.forwardAction = workflowForward(state, ACTION_CONFIG.issueDebitNote);
       } else if (['issued', 'partial'].includes(businessStatus) && Number(remainingAmount) > 0) {

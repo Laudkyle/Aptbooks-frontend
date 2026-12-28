@@ -5,7 +5,8 @@ export function makeReportingApi(http) {
     ar: {
       agedReceivables: async (qs) => (await http.get(endpoints.reporting.ar.agedReceivables(qs))).data,
       openItems: async (qs) => (await http.get(endpoints.reporting.ar.openItems(qs))).data,
-      customerStatement: async (qs) => (await http.get(endpoints.reporting.ar.customerStatement(qs))).data
+      customerStatement: async (qs) => (await http.get(endpoints.reporting.ar.customerStatement(qs))).data,
+      emailCustomerStatement: async (body) => (await http.post(endpoints.reporting.ar.customerStatementEmail, body)).data
     },
     ap: {
       agedPayables: async (qs) => (await http.get(endpoints.reporting.ap.agedPayables(qs))).data,

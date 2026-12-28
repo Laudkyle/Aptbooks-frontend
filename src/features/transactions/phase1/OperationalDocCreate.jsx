@@ -21,6 +21,7 @@ import { endpoints } from '../../../shared/api/endpoints.js';
 import { getPhase1ModuleConfig } from './moduleConfigs.js';
 import { makeEmptyForm, sanitizePayload, toCurrency } from './helpers.js';
 import { hydrateOperationalDraft } from '../utils/draftHydration.js';
+import { formatDate } from '../../../shared/utils/formatDate.js';
 
 // Generate UUID v4
 function generateUUID() {
@@ -55,8 +56,8 @@ export default function OperationalDocCreate({ moduleKey }) {
     if (!isEditing || !editQuery.data) return;
     const detail = editQuery.data?.data ?? editQuery.data;
     const header = detail?.header ?? {};
-    if (String(header.status ?? '').toLowerCase() !== 'draft') {
-      toast.error(`Only draft ${config.title.toLowerCase()} can be edited`);
+    if (!['draft', 'rejected'].includes(String(header.status ?? '').toLowerCase())) {
+      toast.error(`Only draft or rejected ${config.title.toLowerCase()} can be edited`);
       navigate(config.routeDetail(editId), { replace: true });
       return;
     }
@@ -229,7 +230,7 @@ export default function OperationalDocCreate({ moduleKey }) {
             <div>
               <div className="flex items-center gap-3 mb-2">
                 <Icon className="h-7 w-7 text-gray-700" />
-                <h1 className="text-2xl font-bold text-gray-900">{isEditing ? `Edit Draft ${config.singular}` : `Create New ${config.singular}`}</h1>
+                <h1 className="text-2xl font-bold text-gray-900">{isEditing ? `Edit Draft ${config.singular}` : `New ${config.singular}`}</h1>
               </div>
               <p className="text-sm text-gray-600">
                 Fill in the details below to create a new {config.singular.toLowerCase()}
@@ -274,7 +275,7 @@ export default function OperationalDocCreate({ moduleKey }) {
                             <div>{selectedPeriod.name || selectedPeriod.code}</div>
                             {selectedPeriod.startDate && selectedPeriod.endDate && (
                               <div className="text-xs text-gray-500 mt-0.5">
-                                {new Date(selectedPeriod.startDate).toLocaleDateString()} - {new Date(selectedPeriod.endDate).toLocaleDateString()}
+                                {formatDate(selectedPeriod.startDate)} - {formatDate(selectedPeriod.endDate)}
                               </div>
                             )}
                           </div>
@@ -312,7 +313,7 @@ export default function OperationalDocCreate({ moduleKey }) {
                   <div className="flex-1">
                     <div className="text-xs text-gray-500">Date</div>
                     <div className="text-sm font-medium text-gray-900 mt-0.5">
-                      {form.date || <span className="text-gray-400">Not set</span>}
+                      {formatDate(form.date) || <span className="text-gray-400">Not set</span>}
                     </div>
                   </div>
                 </div>
@@ -323,7 +324,7 @@ export default function OperationalDocCreate({ moduleKey }) {
                     <div className="flex-1">
                       <div className="text-xs text-gray-500">Due Date</div>
                       <div className="text-sm font-medium text-gray-900 mt-0.5">
-                        {form.dueDate || <span className="text-gray-400">Not set</span>}
+                        {formatDate(form.dueDate) || <span className="text-gray-400">Not set</span>}
                       </div>
                     </div>
                   </div>

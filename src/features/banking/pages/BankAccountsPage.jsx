@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Building2, CreditCard, ShieldCheck, Plus, Pencil, X, Save } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
+import { codeLabel } from '../../../shared/utils/labels.js';
 import { makeBankingApi } from '../api/banking.api.js';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
@@ -74,7 +75,7 @@ export default function BankAccountsPage() {
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-xl font-bold text-slate-950">Bank accounts</h2>
+          <h1 className="text-xl font-bold text-slate-950">Bank Accounts</h1>
           <p className="mt-1 text-sm text-slate-500">GL-linked bank masters with native currency, operating limits and reconciliation policy.</p>
         </div>
         <Button leftIcon={Plus} onClick={openCreate}>New bank account</Button>
@@ -93,7 +94,7 @@ export default function BankAccountsPage() {
             <thead><tr className="text-left text-slate-500"><th className="py-2">Account</th><th>Institution</th><th>Currency</th><th className="text-right">Minimum</th><th className="text-right">Tolerance</th><th>Status</th><th></th></tr></thead>
             <tbody>{rows.map((row) => (
               <tr key={row.id} className="border-t">
-                <td className="py-3"><div className="font-semibold text-slate-900">{row.code} · {row.name}</div><div className="text-xs text-slate-400">{row.account_type || 'current'} · {row.account_number_masked || 'number not stored'}</div></td>
+                <td className="py-3"><div className="font-semibold text-slate-900">{row.code} · {row.name}</div><div className="text-xs text-slate-400">{codeLabel(row.account_type || 'current')} · {row.account_number_masked || 'number not stored'}</div></td>
                 <td>{row.bank_name || '—'}{row.branch_name ? <div className="text-xs text-slate-400">{row.branch_name}</div> : null}</td>
                 <td>{row.currency_code}</td>
                 <td className="text-right">{formatMoney(row.minimum_balance || '0', row.currency_code)}</td>

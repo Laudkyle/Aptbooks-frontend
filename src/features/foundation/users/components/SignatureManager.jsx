@@ -247,7 +247,7 @@ export function SignatureManager({
               <Button variant="ghost" leftIcon={FileImage} onClick={() => clearMutation.mutate()} loading={clearMutation.isPending}>
                 Reset record
               </Button>
-              <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
+              <input ref={fileInputRef} type="file" aria-label="Upload signature image" accept="image/*" className="hidden" onChange={handleUpload} />
             </div>
 
             {dirty ? (

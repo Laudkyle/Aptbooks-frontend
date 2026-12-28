@@ -86,9 +86,15 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "../../../shared/components/ui/DropdownMenu.jsx";
+} from "../../../shared/components/ui/DropDownMenu.jsx";
 import { ROUTES } from "../../../app/constants/routes.js";
 import { generateUUID } from "../../../shared/utils/generateUUID.js";
+import { formatDateOrDash as formatDate, formatDateTimeOrDash as formatDateTime } from "../../../shared/utils/formatDate.js";
+import { formatMoneyOrDash } from "../../../shared/utils/formatMoney.js";
+import { getBaseCurrency } from '../../../shared/utils/baseCurrency.js';
+import { confirmAction } from '../../../shared/components/ui/confirmAction.jsx';
+import { usePermissions } from '../../../shared/hooks/usePermissions.js';
+import { PERMISSIONS } from '../../../app/constants/permissions.js';
 
 /**
  * Helper function to safely extract data from various API response formats
@@ -124,7 +130,7 @@ export default function ForecastDetail() {
   const coaApi = useMemo(() => makeCoaApi(http), [http]);
   const periodsApi = useMemo(() => makePeriodsApi(http), [http]);
   const qc = useQueryClient();
-  const toast = useToast();
+  const toast = useToast(); const mayApprove = usePermissions().can(PERMISSIONS.reportingForecastsApprove);
 
   // UI State
   const [selectedVersionId, setSelectedVersionId] = useState(null);
@@ -649,49 +655,7 @@ export default function ForecastDetail() {
   // Utility Functions
   // ============================
 
-  const formatCurrency = (
-    amount,
-    currency = forecast?.currency_code || "USD",
-  ) => {
-    if (amount == null || amount === "") return "—";
-    const num = typeof amount === "string" ? parseFloat(amount) : amount;
-    if (isNaN(num)) return "—";
-
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(num);
-  };
-
-  const formatDate = (dateString) => {
-    if (!dateString) return "—";
-    try {
-      return new Date(dateString).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      });
-    } catch {
-      return dateString;
-    }
-  };
-
-  const formatDateTime = (dateString) => {
-    if (!dateString) return "—";
-    try {
-      return new Date(dateString).toLocaleString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    } catch {
-      return dateString;
-    }
-  };
+  const formatCurrency = (amount, currency = forecast?.currency_code) => formatMoneyOrDash(amount, currency);
 
   const getStatusBadge = (status, workflowStatus = null) => {
     if (workflowStatus) {
@@ -839,9 +803,9 @@ export default function ForecastDetail() {
     setDeleteScenarioModalOpen(true);
   };
 
-  const handleFinalizeVersion = (versionId) => {
+  const handleFinalizeVersion = async (versionId) => {
     if (
-      window.confirm(
+      await confirmAction(
         "Are you sure you want to finalize this version? This action cannot be undone.",
       )
     ) {
@@ -849,22 +813,22 @@ export default function ForecastDetail() {
     }
   };
 
-  const handleArchiveVersion = (versionId) => {
+  const handleArchiveVersion = async (versionId) => {
     if (
-      window.confirm("Archive this version? It will be hidden from most views.")
+      await confirmAction("Archive this version? It will be hidden from most views.")
     ) {
       archiveVersionMutation.mutate(versionId);
     }
   };
 
-  const handleSubmitVersion = (versionId) => {
-    if (window.confirm("Submit this version for approval?")) {
+  const handleSubmitVersion = async (versionId) => {
+    if (await confirmAction("Submit this version for approval?")) {
       submitVersionMutation.mutate(versionId);
     }
   };
 
-  const handleApproveVersion = (versionId) => {
-    if (window.confirm("Approve this version?")) {
+  const handleApproveVersion = async (versionId) => {
+    if (await confirmAction("Approve this version?")) {
       approveVersionMutation.mutate(versionId);
     }
   };
@@ -906,8 +870,8 @@ export default function ForecastDetail() {
         workflowStatus === "draft" ||
         workflowStatus === "rejected",
       canSubmit: workflowStatus === "draft" || workflowStatus === "rejected",
-      canApprove: workflowStatus === "submitted" || workflowStatus === "in_review",
-      canReject: workflowStatus === "submitted" || workflowStatus === "in_review",
+      canApprove: mayApprove && ['submitted', 'in_review'].includes(workflowStatus),
+      canReject: mayApprove && ['submitted', 'in_review'].includes(workflowStatus),
       canFinalize: workflowStatus === "approved" && status !== "finalized",
       canArchive:
         status !== "archived" &&
@@ -933,7 +897,7 @@ export default function ForecastDetail() {
       render: (row) => (
         <div className="flex items-center gap-2">
           <button
-            onClick={() => toggleVersionExpand(row.id)}
+            onClick={() => toggleVersionExpand(row.id)} aria-label={expandedVersions.has(row.id) ? 'Hide version details' : 'Show version details'}
             className="p-1 hover:bg-slate-100 rounded"
           >
             {expandedVersions.has(row.id) ? (
@@ -1015,8 +979,8 @@ export default function ForecastDetail() {
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button iconOnly tooltip="More actions" variant="ghost" size="sm" className="h-8 w-8 p-0">
-                  <MoreVertical className="h-4 w-4" />
+                <Button iconOnly leftIcon={MoreVertical} variant="ghost" size="sm" className="h-8 w-8 p-0">
+                  More actions
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -1394,7 +1358,7 @@ export default function ForecastDetail() {
                 <div>
                   <div className="text-xs text-slate-500">Currency</div>
                   <div className="text-sm font-medium">
-                    {forecast.currency_code || "USD"}
+                    {forecast.currency_code || getBaseCurrency()}
                   </div>
                 </div>
                 <div>
@@ -1643,7 +1607,7 @@ export default function ForecastDetail() {
                                 e.stopPropagation();
                                 toggleVersionExpand(version.id);
                               }}
-                              className="p-1 hover:bg-slate-200 rounded"
+                              className="p-1 hover:bg-slate-200 rounded" aria-label={isExpanded ? 'Hide version details' : 'Show version details'}
                             >
                               {isExpanded ? (
                                 <ChevronDown className="h-4 w-4 text-slate-500" />

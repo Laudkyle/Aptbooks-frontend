@@ -78,7 +78,7 @@ export function AccountSelect({
     : availableOptions;
   const selectOptions = [
     ...(allowEmpty ? [{ value: '', label: emptyLabel }] : []),
-    ...optionsWithCreated,
+    ...(allowEmpty ? optionsWithCreated.filter((option) => String(option.value ?? '') !== '') : optionsWithCreated),
     ...(canCreate ? [{ value: CREATE_ACCOUNT_VALUE, label: '＋ Create new account…' }] : [])
   ];
 

@@ -5,14 +5,23 @@ const STATUS_ALIASES = {
   in_review: "submitted",
   approved_for_issue: "approved",
   declined: "rejected",
+  // The server stores "void" on operational documents, write-offs and stock
+  // movements, and "voided" on invoices, bills, notes and payments.
+  void: "voided",
+  canceled: "cancelled",
 };
 
-function normalizeStatus(value, fallback = "draft") {
+export function normalizeStatus(value, fallback = "draft") {
   const raw = String(value ?? "")
     .trim()
     .toLowerCase();
   if (!raw) return fallback;
   return STATUS_ALIASES[raw] || raw;
+}
+
+/** Draft and rejected documents can be edited and (re)submitted. */
+export function isEditableStatus(status) {
+  return ["draft", "rejected"].includes(normalizeStatus(status));
 }
 
 function pickFirst(...values) {

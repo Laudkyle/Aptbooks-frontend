@@ -33,8 +33,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '../../../shared/components/ui/DropdownMenu.jsx';
+} from '../../../shared/components/ui/DropDownMenu.jsx';
 import { generateUUID } from '../../../shared/utils/generateUUID.js';
+import { formatDateOrDash as formatDate } from '../../../shared/utils/formatDate.js';
 
 /**
  * Helper function to safely extract rows from various API response formats
@@ -139,20 +140,6 @@ export default function Projects() {
     return (
       configs[normalizedStatus] || { tone: 'muted', label: status || 'Active', icon: FileText }
     );
-  }, []);
-
-  // Format date for display
-  const formatDate = useCallback((date) => {
-    if (!date) return '—';
-    try {
-      return new Date(date).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      });
-    } catch {
-      return String(date);
-    }
   }, []);
 
   // Handle project actions

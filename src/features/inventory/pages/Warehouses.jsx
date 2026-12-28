@@ -7,6 +7,7 @@ import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeInventoryApi } from '../api/inventory.api.js';
 import { ROUTES } from '../../../app/constants/routes.js';
 
+import { formatMoney } from '../../../shared/utils/formatMoney.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
@@ -37,7 +38,8 @@ export default function Warehouses() {
       />
       <ContentCard>
         <Table columns={[{ header:'Code', accessorKey:'code' },      { header:'Name', accessorKey:'name' },
-          { header:'Address', accessorKey:'address' }]} rows={rows} />
+          { header:'Items', accessorKey:'sku_count' },
+          { header:'Stock value', render: (r) => formatMoney(r.inventory_value) }]} rows={rows} />
       </ContentCard>
     </>
   );

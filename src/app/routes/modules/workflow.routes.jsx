@@ -24,7 +24,7 @@ export const workflowRoutes = [
   {
     path: ROUTES.documentCreate,
     element: (
-      <RequirePermission any={[PERMISSIONS.documentsManage]}>
+      <RequirePermission any={[PERMISSIONS.documentsCreate]}>
         <Lazy>
           <DocumentCreatePage />
         </Lazy>

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AccountField, Button, ContentCard, ErrorBlock, FormGrid, HrShell, Input, Landmark, Select, SimpleTable, StatusBadge, Textarea, asNumber, cleanPayload, rowsOf, toFormValues, useCrudRemove, useCrudSave, useHr } from './_hrShared.jsx';
 import { X, Save, Plus, Pencil, Trash2 } from 'lucide-react';
+import { confirmAction } from '../../../shared/components/ui/confirmAction.jsx';
 
 const blank = { code: '', name: '', description: '', rule_type: 'income_tax', calculation_method: 'flat', employee_rate: '', employer_rate: '', base_on: 'base', cap_amount: '', allowance_amount: '', expense_account_id: '', liability_account_id: '', status: 'active' };
 const payload = (p) => cleanPayload({ ...p, employee_rate: asNumber(p.employee_rate), employer_rate: asNumber(p.employer_rate), cap_amount: asNumber(p.cap_amount), allowance_amount: asNumber(p.allowance_amount) });
@@ -35,7 +36,7 @@ export default function Statutory() {
           <div className="flex items-end"><Button leftIcon={editingId ? Save : Plus} type="submit" loading={save.isPending}>{editingId ? 'Update rule' : 'Create rule'}</Button></div>
         </FormGrid>
       </ContentCard>
-      <ContentCard title="Rules"><ErrorBlock query={query} label="statutory rules" />{!query.isLoading && !query.isError ? <SimpleTable rows={rowsOf(query.data)} columns={[{ key: 'code', label: 'Code' }, { key: 'name', label: 'Name' }, { key: 'rule_type', label: 'Type' }, { key: 'employee_rate', label: 'Employee %' }, { key: 'employer_rate', label: 'Employer %' }, { key: 'base_on', label: 'Base' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startEdit(r)}>Edit</Button><Button iconOnly leftIcon={Trash2} size="sm" variant="danger" loading={remove.isPending} onClick={() => { if (confirm('Delete this statutory rule?')) remove.mutate(r.id); }}>Delete</Button></>)} /> : null}</ContentCard>
+      <ContentCard title="Rules"><ErrorBlock query={query} label="statutory rules" />{!query.isLoading && !query.isError ? <SimpleTable rows={rowsOf(query.data)} columns={[{ key: 'code', label: 'Code' }, { key: 'name', label: 'Name' }, { key: 'rule_type', label: 'Type' }, { key: 'employee_rate', label: 'Employee %' }, { key: 'employer_rate', label: 'Employer %' }, { key: 'base_on', label: 'Base' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startEdit(r)}>Edit</Button><Button iconOnly leftIcon={Trash2} size="sm" variant="danger" loading={remove.isPending} onClick={async () => { if (await confirmAction('Delete this statutory rule?')) remove.mutate(r.id); }}>Delete</Button></>)} /> : null}</ContentCard>
     </HrShell>
   );
 }

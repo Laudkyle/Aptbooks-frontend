@@ -18,6 +18,8 @@ import { CurrencySelect } from '../../../shared/components/forms/CurrencySelect.
 import { TaxCodeSelect } from '../../../shared/components/forms/TaxCodeSelect.jsx';
 import { BankAccountSelect } from '../../../shared/components/forms/BankAccountSelect.jsx';
 import { PeriodSelect } from '../../../shared/components/forms/PeriodSelect.jsx';
+import { cellText } from '../../../shared/utils/formatDate.js';
+import { codeLabel, trimNumber } from '../../../shared/utils/labels.js';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 
 export function rowsOf(data) {
@@ -63,6 +65,23 @@ export function ErrorBlock({ query, label = 'records' }) {
   return null;
 }
 
+const CODE_COLUMN = /(^|_)(type|kind|method|base_on|frequency|status)$/;
+const RATE_COLUMN = /(^|_)(rate|percent)$/;
+
+function plainCell(key, value) {
+  if (value === null || value === undefined || value === '') return '';
+  if (CODE_COLUMN.test(key)) return codeLabel(value);
+  if (RATE_COLUMN.test(key)) return trimNumber(value);
+  return cellText(String(value));
+}
+
+/** An employee's name for a row that only holds the employee's id. */
+export function employeeName(employees, id) {
+  const employee = employees.find((row) => String(row.id) === String(id));
+  if (!employee) return 'Former employee';
+  return [employee.employee_no, employee.first_name, employee.last_name].filter(Boolean).join(' ');
+}
+
 export function SimpleTable({ rows, columns, empty = 'No records found.', actions }) {
   if (!rows.length) return <div className="p-6 text-sm text-slate-500">{empty}</div>;
   return (
@@ -77,7 +96,7 @@ export function SimpleTable({ rows, columns, empty = 'No records found.', action
         <tbody className="divide-y divide-slate-100 bg-white">
           {rows.map((r) => (
             <tr key={r.id ?? r.code ?? JSON.stringify(r)} className="hover:bg-slate-50">
-              {columns.map((c) => <td key={c.key} className="px-4 py-3 align-top text-slate-700">{c.render ? c.render(r) : String(r[c.key] ?? '')}</td>)}
+              {columns.map((c) => <td key={c.key} className="px-4 py-3 align-top text-slate-700">{c.render ? c.render(r) : plainCell(c.key, r[c.key])}</td>)}
               {actions ? <td className="px-4 py-3 text-right align-top"><div className="flex justify-end gap-2">{actions(r)}</div></td> : null}
             </tr>
           ))}
@@ -88,7 +107,7 @@ export function SimpleTable({ rows, columns, empty = 'No records found.', action
 }
 
 export function StatusBadge({ value }) {
-  return <Badge tone={statusTone(value)}>{value ?? '—'}</Badge>;
+  return <Badge tone={statusTone(value)}>{codeLabel(value)}</Badge>;
 }
 
 export function ModuleCards() {

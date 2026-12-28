@@ -30,6 +30,8 @@ import {
   formatDocumentSummary,
   formatDocumentAmount,
 } from "../utils/documentDisplay.js";
+import { formatMoney } from "../../../shared/utils/formatMoney.js";
+import { getBaseCurrency } from '../../../shared/utils/baseCurrency.js';
 
 
 function getLinkedDocumentMetrics(doc = {}, kind = "document") {
@@ -129,7 +131,7 @@ export default function CustomerReceiptDetail() {
   const unallocated = parseFloat(receipt?.amount_total ?? 0) - allocatedTotal;
 
   // Currency formatting
-  const currency = receipt?.currency_code || "USD";
+  const currency = receipt?.currency_code || getBaseCurrency();
 
   const taxDetail = useMemo(
     () =>
@@ -143,15 +145,7 @@ export default function CustomerReceiptDetail() {
     [receipt, data],
   );
 
-  const formatCurrency = (amount) => {
-    const numAmount = parseFloat(amount) || 0;
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: currency,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(numAmount);
-  };
+  const formatCurrency = (amount) => formatMoney(amount || 0, currency);
 
   return (
     <div className="min-h-screen ">
@@ -193,7 +187,7 @@ export default function CustomerReceiptDetail() {
           onAction={setAction}
           documentType="receipt"
           documentId={id}
-          editHref={String(status).toLowerCase() === 'draft' ? ROUTES.customerReceiptEdit(id) : null}
+          editHref={['draft', 'rejected'].includes(String(status).toLowerCase()) ? ROUTES.customerReceiptEdit(id) : null}
         />
 
         <div className="grid gap-6 lg:grid-cols-3">

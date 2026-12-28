@@ -131,7 +131,7 @@ export default function GlobalSearch() {
     <div className="min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Global Search</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">Search</h1>
           <p className="text-sm text-gray-600">
             Search across transactions, accounting, inventory, banking, compliance, planning, and workflow records.
           </p>
@@ -154,7 +154,7 @@ export default function GlobalSearch() {
               <input
                 type="number"
                 min={1}
-                max={25}
+                max={25} aria-label="Results per group"
                 value={limit}
                 onChange={(e) => setLimit(Number(e.target.value) || 10)}
                 className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none text-sm"

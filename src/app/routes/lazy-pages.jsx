@@ -49,6 +49,15 @@ export const DimensionRules = lazy(() =>
 export const ApiKeyList = lazy(() =>
   import("../../features/foundation/apiKeys/pages/ApiKeyList.jsx")
 );
+export const Webhooks = lazy(() =>
+  import("../../features/foundation/integrations/pages/Webhooks.jsx")
+);
+export const Connections = lazy(() =>
+  import("../../features/foundation/integrations/pages/Connections.jsx")
+);
+export const VendorTaxForms = lazy(() =>
+  import("../../features/foundation/integrations/pages/VendorTaxForms.jsx")
+);
 
 export const SystemHealth = lazy(() =>
   import("../../features/utilities/pages/SystemHealth.jsx")
@@ -454,6 +463,12 @@ export const ReportArAging = lazy(() =>
 );
 export const ReportArOpenItems = lazy(() =>
   import("../../features/reporting/pages/ReportArOpenItems.jsx")
+);
+export const AgingBucketSets = lazy(() =>
+  import("../../features/reporting/pages/AgingBucketSets.jsx")
+);
+export const CashFlowSetup = lazy(() =>
+  import("../../features/reporting/pages/CashFlowSetup.jsx")
 );
 export const ReportArCustomerStatement = lazy(() =>
   import("../../features/reporting/pages/ReportArCustomerStatement.jsx")

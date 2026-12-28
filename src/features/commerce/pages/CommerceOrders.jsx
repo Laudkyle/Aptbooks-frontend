@@ -7,6 +7,7 @@ import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { makeCommerceApi } from '../api/commerce.api.js';
 import { Badge, Field, Panel, SimpleTable, dateish, money, rowsOf } from './_commerceUi';
+import { Select } from '../../../shared/components/ui/Select.jsx';
 
 const inputClass = 'w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15';
 
@@ -35,11 +36,11 @@ export default function CommerceOrders() {
 
   return (
     <div className="space-y-6">
-      <PageHeader icon={ShoppingBag} title="E-commerce orders" subtitle="Track website, WhatsApp, marketplace and manual online orders through payment and fulfilment." />
+      <PageHeader icon={ShoppingBag} title="Online Orders" subtitle="Track website, WhatsApp, marketplace and manual online orders through payment and fulfilment." />
       <Panel title="Order filters" subtitle="Use these controls for the order operations queue.">
         <div className="grid gap-3 md:grid-cols-3">
-          <Field label="Status"><select className={inputClass} value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All</option><option value="pending_payment">Pending payment</option><option value="paid">Paid</option><option value="processing">Processing</option><option value="fulfilled">Fulfilled</option><option value="cancelled">Cancelled</option><option value="refunded">Refunded</option></select></Field>
-          <Field label="Channel"><select className={inputClass} value={channel} onChange={(e) => setChannel(e.target.value)}><option value="">All</option><option value="website">Website</option><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="manual">Manual</option><option value="marketplace">Marketplace</option></select></Field>
+          <Select label="Status" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All</option><option value="pending_payment">Pending payment</option><option value="paid">Paid</option><option value="processing">Processing</option><option value="fulfilled">Fulfilled</option><option value="cancelled">Cancelled</option><option value="refunded">Refunded</option></Select>
+          <Select label="Channel" value={channel} onChange={(e) => setChannel(e.target.value)}><option value="">All</option><option value="website">Website</option><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="manual">Manual</option><option value="marketplace">Marketplace</option></Select>
         </div>
       </Panel>
       <Panel title="Orders" subtitle="Only valid lifecycle actions should be used after backend validation.">

@@ -18,10 +18,13 @@ import { Badge } from '../../../shared/components/ui/Badge.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
-import { NONE_OPTION } from '../../../shared/utils/options.js';
+import { ALL_OPTION } from '../../../shared/utils/options.js';
+import { codeLabel } from '../../../shared/utils/labels.js';
+import { formatDateOrDash } from '../../../shared/utils/formatDate.js';
+import { formatMoney } from '../../../shared/utils/formatMoney.js';
 
 const PLAN_STATUS_OPTIONS = [
-  NONE_OPTION,
+  ALL_OPTION,
   { value: 'active', label: 'Active' },
   { value: 'cancelled', label: 'Cancelled' },
   { value: 'completed', label: 'Completed' }
@@ -90,14 +93,14 @@ export default function PaymentPlans() {
         header: 'Plan',
         render: (r) => (
           <button className="text-left" onClick={() => { setSelectedId(r.id); setModal('detail'); }}>
-            <div className="text-sm font-semibold text-slate-900">#{r.id}</div>
-            <div className="mt-0.5 text-xs text-slate-500">{r.entity_type}:{String(r.entity_id)} • partner {r.partner_name ?? 'Unknown partner'}</div>
+            <div className="text-sm font-semibold text-slate-900">{r.document_no ?? 'Plan'}</div>
+            <div className="mt-0.5 text-xs text-slate-500">{codeLabel(r.entity_type)} · {r.partner_name ?? 'Unknown partner'}</div>
           </button>
         )
       },
-      { header: 'Total', render: (r) => <span className="text-sm text-slate-900">{r.total_amount}</span> },
-      { header: 'Start', render: (r) => <span className="text-sm text-slate-700">{r.start_date}</span> },
-      { header: 'Frequency', render: (r) => <span className="text-sm text-slate-700">{r.frequency}</span> },
+      { header: 'Total', render: (r) => <span className="text-sm text-slate-900">{formatMoney(r.total_amount, r.currency_code)}</span> },
+      { header: 'Start', render: (r) => <span className="text-sm text-slate-700">{formatDateOrDash(r.start_date)}</span> },
+      { header: 'Frequency', render: (r) => <span className="text-sm text-slate-700">{codeLabel(r.frequency)}</span> },
       { header: 'Status', render: (r) => <Badge tone={(r.status ?? 'active') === 'active' ? 'success' : 'muted'}>{r.status ?? 'active'}</Badge> },
       {
         header: '',
@@ -132,7 +135,7 @@ export default function PaymentPlans() {
       .filter((inst) => inst.status === 'due')
       .map((inst) => ({
         value: String(inst.id),
-        label: `Installment due ${inst.due_date} — ${inst.amount}`,
+        label: `Installment due ${formatDateOrDash(inst.due_date)} · ${formatMoney(inst.amount, planDetail?.currency_code)}`,
       })),
   ];
 
@@ -179,24 +182,24 @@ export default function PaymentPlans() {
       <Modal open={modal === 'detail'} onClose={() => setModal(null)} title="Payment plan details">
         <div className="space-y-4">
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-            <ContentCard title="Entity"><div className="text-sm text-slate-700">{planDetail?.entity_type ?? '—'}</div></ContentCard>
+            <ContentCard title="Document"><div className="text-sm text-slate-700">{planDetail?.document_no ?? '—'}</div></ContentCard>
             <ContentCard title="Partner"><div className="text-sm text-slate-700">{planDetail?.partner_name ?? 'Linked partner'}</div></ContentCard>
-            <ContentCard title="Total"><div className="text-sm text-slate-700">{planDetail?.total_amount ?? '—'}</div></ContentCard>
+            <ContentCard title="Total"><div className="text-sm text-slate-700">{planDetail ? formatMoney(planDetail.total_amount, planDetail.currency_code) : '—'}</div></ContentCard>
             <ContentCard title="Status"><Badge tone={(planDetail?.status ?? 'active') === 'active' ? 'success' : 'muted'}>{planDetail?.status ?? 'active'}</Badge></ContentCard>
           </div>
 
           <div className="rounded-2xl border border-border-subtle bg-white/70 p-4">
             <div className="mb-3 text-sm font-semibold text-slate-900">Installments</div>
             <div className="space-y-2">
-              {installments.length ? installments.map((inst) => (
+              {installments.length ? installments.map((inst, index) => (
                 <div key={inst.id ?? `${inst.installment_no}-${inst.due_date}`} className="flex items-center justify-between rounded-xl border border-border-subtle px-3 py-2 text-sm">
                   <div>
-                    <div className="font-medium text-slate-900">Installment {inst.installment_no ?? inst.sequence ?? inst.id}</div>
-                    <div className="text-xs text-slate-500">Due {inst.due_date ?? '—'} · Amount {inst.amount ?? '—'}</div>
+                    <div className="font-medium text-slate-900">Installment {index + 1}</div>
+                    <div className="text-xs text-slate-500">Due {formatDateOrDash(inst.due_date)} · Amount {formatMoney(inst.amount, planDetail?.currency_code)}</div>
                   </div>
                   <Badge tone={(inst.status ?? '').toLowerCase() === 'paid' ? 'success' : 'muted'}>{inst.status ?? 'pending'}</Badge>
                 </div>
-              )) : <div className="text-sm text-slate-500">No installments returned by backend.</div>}
+              )) : <div className="text-sm text-slate-500">No installments.</div>}
             </div>
           </div>
 

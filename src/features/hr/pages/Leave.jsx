@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Send, Trash2, XCircle, X, Save, Plus, Pencil } from 'lucide-react';
-import { Button, CalendarDays, ContentCard, ErrorBlock, FormGrid, HrShell, Input, Select, SimpleTable, StatusBadge, Textarea, asNumber, cleanPayload, rowsOf, selectOptions, toFormValues, useCrudRemove, useCrudSave, useHr, useLookupData } from './_hrShared.jsx';
+import { Button, CalendarDays, ContentCard, ErrorBlock, FormGrid, HrShell, Input, Select, SimpleTable, StatusBadge, Textarea, asNumber, cleanPayload, rowsOf, employeeName, selectOptions, toFormValues, useCrudRemove, useCrudSave, useHr, useLookupData } from './_hrShared.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { confirmAction } from '../../../shared/components/ui/confirmAction.jsx';
+import { usePermissions } from '../../../shared/hooks/usePermissions.js';
+import { PERMISSIONS } from '../../../app/constants/permissions.js';
 
 const typeBlank = { code: '', name: '', unit: 'days', is_paid: true, status: 'active' };
 const balanceBlank = { employee_id: '', leave_type_id: '', balance_days: '', reason: '' };
@@ -12,6 +15,7 @@ export default function Leave() {
   const api = useHr();
   const qc = useQueryClient();
   const toast = useToast();
+  const canApprove = usePermissions().can(PERMISSIONS.hrLeaveApprove);
   const lookups = useLookupData(api);
   const [typeForm, setTypeForm] = useState(typeBlank);
   const [typeEditingId, setTypeEditingId] = useState(null);
@@ -30,8 +34,8 @@ export default function Leave() {
 
   const isLeaveActionLoading = (row, op) => action.isPending && action.variables?.id === row.id && action.variables?.op === op;
   const isRemoveRequestLoading = (row) => removeRequest.isPending && removeRequest.variables === row.id;
-  const deleteLeaveRequest = (row) => {
-    if (confirm('Delete this leave request? This is only allowed before final approval.')) removeRequest.mutate(row.id);
+  const deleteLeaveRequest = async (row) => {
+    if (await confirmAction('Delete this leave request? This is only allowed before final approval.')) removeRequest.mutate(row.id);
   };
   const renderLeaveRequestActions = (row) => {
     const status = String(row.status ?? 'draft').toLowerCase();
@@ -39,6 +43,7 @@ export default function Leave() {
       return <><Button iconOnly size="sm" leftIcon={Send} loading={isLeaveActionLoading(row, 'submit')} onClick={() => action.mutate({ id: row.id, op: 'submit' })}>Submit</Button><Button iconOnly size="sm" variant="danger" leftIcon={Trash2} loading={isRemoveRequestLoading(row)} onClick={() => deleteLeaveRequest(row)}>Delete</Button></>;
     }
     if (status === 'submitted' || status === 'pending_approval') {
+      if (!canApprove) return <span className="text-xs text-slate-500">Waiting for approval</span>;
       return <><Button iconOnly size="sm" leftIcon={CheckCircle2} loading={isLeaveActionLoading(row, 'approve')} onClick={() => action.mutate({ id: row.id, op: 'approve' })}>Approve</Button><Button iconOnly size="sm" variant="danger" leftIcon={XCircle} loading={isLeaveActionLoading(row, 'reject')} onClick={() => action.mutate({ id: row.id, op: 'reject' })}>Reject</Button></>;
     }
     if (status === 'rejected') {
@@ -51,7 +56,7 @@ export default function Leave() {
   const startBalanceEdit = (row) => setBalanceForm(toFormValues(row, balanceBlank));
 
   return (
-    <HrShell title="Leave Management" subtitle="Leave types, leave balances and request approval workflow." icon={CalendarDays}>
+    <HrShell title="Leave" subtitle="Leave types, leave balances and request approval workflow." icon={CalendarDays}>
       <div className="grid gap-6 xl:grid-cols-2">
         <ContentCard title={typeEditingId ? 'Edit leave type' : 'New leave type'} actions={typeEditingId ? <Button leftIcon={X} variant="outline" size="sm" onClick={resetType}>Cancel edit</Button> : null}>
           <FormGrid onSubmit={(e) => { e.preventDefault(); saveType.mutate({ id: typeEditingId, payload: typeForm }); }}>
@@ -84,8 +89,8 @@ export default function Leave() {
         </FormGrid>
       </ContentCard>
       <div className="grid gap-6 xl:grid-cols-2">
-        <ContentCard title="Leave types"><ErrorBlock query={types} label="leave types" />{!types.isLoading && !types.isError ? <SimpleTable rows={rowsOf(types.data)} columns={[{ key: 'code', label: 'Code' }, { key: 'name', label: 'Name' }, { key: 'is_paid', label: 'Paid', render: (r) => r.is_paid ? 'Yes' : 'No' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startTypeEdit(r)}>Edit</Button><Button iconOnly leftIcon={Trash2} size="sm" variant="danger" loading={removeType.isPending} onClick={() => { if (confirm('Delete this leave type?')) removeType.mutate(r.id); }}>Delete</Button></>)} /> : null}</ContentCard>
-        <ContentCard title="Leave balances"><ErrorBlock query={balances} label="leave balances" />{!balances.isLoading && !balances.isError ? <SimpleTable rows={rowsOf(balances.data)} columns={[{ key: 'employee_id', label: 'Employee ID' }, { key: 'leave_type_name', label: 'Leave type' }, { key: 'balance_days', label: 'Balance days' }]} actions={(r) => <Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startBalanceEdit(r)}>Edit balance</Button>} /> : null}</ContentCard>
+        <ContentCard title="Leave types"><ErrorBlock query={types} label="leave types" />{!types.isLoading && !types.isError ? <SimpleTable rows={rowsOf(types.data)} columns={[{ key: 'code', label: 'Code' }, { key: 'name', label: 'Name' }, { key: 'is_paid', label: 'Paid', render: (r) => r.is_paid ? 'Yes' : 'No' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startTypeEdit(r)}>Edit</Button><Button iconOnly leftIcon={Trash2} size="sm" variant="danger" loading={removeType.isPending} onClick={async () => { if (await confirmAction('Delete this leave type?')) removeType.mutate(r.id); }}>Delete</Button></>)} /> : null}</ContentCard>
+        <ContentCard title="Leave balances"><ErrorBlock query={balances} label="leave balances" />{!balances.isLoading && !balances.isError ? <SimpleTable rows={rowsOf(balances.data)} columns={[{ key: 'employee_id', label: 'Employee', render: (r) => employeeName(rowsOf(lookups.employees), r.employee_id) }, { key: 'leave_type_name', label: 'Leave type' }, { key: 'balance_days', label: 'Balance days' }]} actions={(r) => <Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startBalanceEdit(r)}>Edit balance</Button>} /> : null}</ContentCard>
       </div>
       <ContentCard title="Leave requests"><ErrorBlock query={requests} label="leave requests" />{!requests.isLoading && !requests.isError ? <SimpleTable rows={rowsOf(requests.data)} columns={[{ key: 'employee_no', label: 'Employee' }, { key: 'leave_type_name', label: 'Type' }, { key: 'start_date', label: 'Start' }, { key: 'end_date', label: 'End' }, { key: 'days', label: 'Days' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={renderLeaveRequestActions} /> : null}</ContentCard>
     </HrShell>

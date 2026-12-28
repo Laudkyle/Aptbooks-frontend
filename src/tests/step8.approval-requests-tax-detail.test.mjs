@@ -15,7 +15,7 @@ test('approval queue routes operational document approvals through business endp
     assert.match(src, new RegExp(`${type}: endpoints\\.modules\\.transactions`));
   }
   assert.match(src, /transactionEndpoints\[action\]\(entityId\)/);
-  assert.match(src, /row\?\.source === 'documents' \? \{ comment: reason \} : \{ reason \}/);
+  assert.match(src, /row\?\.source === 'documents' \? \{ comment: text \} : \{ reason: text \}/);
 });
 
 test('transaction tax detail model uses canonical gross display amounts and taxable_amount', () => {

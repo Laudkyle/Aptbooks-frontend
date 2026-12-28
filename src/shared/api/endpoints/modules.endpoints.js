@@ -1,8 +1,29 @@
+import { cleanQueryString } from "../query-string.js";
+
 export const modulesEndpoints = {
+    integrationAdmin: {
+      webhooks: {
+        list: "/modules/webhooks/subscriptions",
+        disable: (id) => `/modules/webhooks/subscriptions/${id}/disable`,
+        rotateSecret: (id) => `/modules/webhooks/subscriptions/${id}/rotate-secret`,
+      },
+      connections: {
+        list: "/modules/integrations/connections",
+        detail: (id) => `/modules/integrations/connections/${id}`,
+        test: (id) => `/modules/integrations/connections/${id}/test`,
+      },
+      taxForms: {
+        vendorProfile: (id) => `/modules/integrations/tax-forms/vendors/${id}/profile`,
+        runs: "/modules/integrations/tax-forms/runs",
+        generate: (id) => `/modules/integrations/tax-forms/runs/${id}/generate`,
+        forms: (id) => `/modules/integrations/tax-forms/runs/${id}/forms`,
+        exportCsv: (id) => `/modules/integrations/tax-forms/runs/${id}/export.csv`,
+      },
+    },
     business: {
       partners: {
         list: (qs) =>
-          `/modules/business/partners?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/modules/business/partners?${cleanQueryString(qs)}`,
         create: "/modules/business/partners",
         detail: (id) => `/modules/business/partners/${id}`,
         update: (id) => `/modules/business/partners/${id}`,
@@ -27,7 +48,7 @@ export const modulesEndpoints = {
     transactions: {
       invoices: {
         list: (qs) =>
-          `/modules/transactions/invoices?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/modules/transactions/invoices?${cleanQueryString(qs)}`,
         create: "/modules/transactions/invoices",
         detail: (id) => `/modules/transactions/invoices/${id}`,
         update: (id) => `/modules/transactions/invoices/${id}`,
@@ -43,7 +64,7 @@ export const modulesEndpoints = {
       },
       bills: {
         list: (qs) =>
-          `/modules/transactions/bills?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/modules/transactions/bills?${cleanQueryString(qs)}`,
         create: "/modules/transactions/bills",
         detail: (id) => `/modules/transactions/bills/${id}`,
         update: (id) => `/modules/transactions/bills/${id}`,
@@ -57,7 +78,7 @@ export const modulesEndpoints = {
       },
       customerReceipts: {
         list: (qs) =>
-          `/modules/transactions/customer-receipts?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/modules/transactions/customer-receipts?${cleanQueryString(qs)}`,
         create: "/modules/transactions/customer-receipts",
         detail: (id) => `/modules/transactions/customer-receipts/${id}`,
         update: (id) => `/modules/transactions/customer-receipts/${id}`,
@@ -74,7 +95,7 @@ export const modulesEndpoints = {
       },
       vendorPayments: {
         list: (qs) =>
-          `/modules/transactions/vendor-payments?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/modules/transactions/vendor-payments?${cleanQueryString(qs)}`,
         create: "/modules/transactions/vendor-payments",
         detail: (id) => `/modules/transactions/vendor-payments/${id}`,
         update: (id) => `/modules/transactions/vendor-payments/${id}`,
@@ -91,7 +112,7 @@ export const modulesEndpoints = {
       },
       creditNotes: {
         list: (qs) =>
-          `/modules/transactions/credit-notes?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/modules/transactions/credit-notes?${cleanQueryString(qs)}`,
         create: "/modules/transactions/credit-notes",
         detail: (id) => `/modules/transactions/credit-notes/${id}`,
         update: (id) => `/modules/transactions/credit-notes/${id}`,
@@ -105,7 +126,7 @@ export const modulesEndpoints = {
       },
       debitNotes: {
         list: (qs) =>
-          `/modules/transactions/debit-notes?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/modules/transactions/debit-notes?${cleanQueryString(qs)}`,
         create: "/modules/transactions/debit-notes",
         detail: (id) => `/modules/transactions/debit-notes/${id}`,
         update: (id) => `/modules/transactions/debit-notes/${id}`,
@@ -118,7 +139,7 @@ export const modulesEndpoints = {
         void: (id) => `/modules/transactions/debit-notes/${id}/void`,
       },
       quotations: {
-        list: (qs) => `/modules/transactions/quotations?${new URLSearchParams(qs ?? {}).toString()}`,
+        list: (qs) => `/modules/transactions/quotations?${cleanQueryString(qs)}`,
         create: '/modules/transactions/quotations',
         detail: (id) => `/modules/transactions/quotations/${id}`,
         update: (id) => `/modules/transactions/quotations/${id}`,
@@ -129,7 +150,7 @@ export const modulesEndpoints = {
         void: (id) => `/modules/transactions/quotations/${id}/void`,
       },
       salesOrders: {
-        list: (qs) => `/modules/transactions/sales-orders?${new URLSearchParams(qs ?? {}).toString()}`,
+        list: (qs) => `/modules/transactions/sales-orders?${cleanQueryString(qs)}`,
         create: '/modules/transactions/sales-orders',
         detail: (id) => `/modules/transactions/sales-orders/${id}`,
         update: (id) => `/modules/transactions/sales-orders/${id}`,
@@ -140,7 +161,7 @@ export const modulesEndpoints = {
         void: (id) => `/modules/transactions/sales-orders/${id}/void`,
       },
       purchaseRequisitions: {
-        list: (qs) => `/modules/transactions/purchase-requisitions?${new URLSearchParams(qs ?? {}).toString()}`,
+        list: (qs) => `/modules/transactions/purchase-requisitions?${cleanQueryString(qs)}`,
         create: '/modules/transactions/purchase-requisitions',
         detail: (id) => `/modules/transactions/purchase-requisitions/${id}`,
         update: (id) => `/modules/transactions/purchase-requisitions/${id}`,
@@ -151,7 +172,7 @@ export const modulesEndpoints = {
         void: (id) => `/modules/transactions/purchase-requisitions/${id}/void`,
       },
       purchaseOrders: {
-        list: (qs) => `/modules/transactions/purchase-orders?${new URLSearchParams(qs ?? {}).toString()}`,
+        list: (qs) => `/modules/transactions/purchase-orders?${cleanQueryString(qs)}`,
         create: '/modules/transactions/purchase-orders',
         detail: (id) => `/modules/transactions/purchase-orders/${id}`,
         update: (id) => `/modules/transactions/purchase-orders/${id}`,
@@ -162,7 +183,7 @@ export const modulesEndpoints = {
         void: (id) => `/modules/transactions/purchase-orders/${id}/void`,
       },
       goodsReceipts: {
-        list: (qs) => `/modules/transactions/goods-receipts?${new URLSearchParams(qs ?? {}).toString()}`,
+        list: (qs) => `/modules/transactions/goods-receipts?${cleanQueryString(qs)}`,
         create: '/modules/transactions/goods-receipts',
         detail: (id) => `/modules/transactions/goods-receipts/${id}`,
         update: (id) => `/modules/transactions/goods-receipts/${id}`,
@@ -173,7 +194,7 @@ export const modulesEndpoints = {
         void: (id) => `/modules/transactions/goods-receipts/${id}/void`,
       },
       expenses: {
-        list: (qs) => `/modules/transactions/expenses?${new URLSearchParams(qs ?? {}).toString()}`,
+        list: (qs) => `/modules/transactions/expenses?${cleanQueryString(qs)}`,
         create: '/modules/transactions/expenses',
         detail: (id) => `/modules/transactions/expenses/${id}`,
         update: (id) => `/modules/transactions/expenses/${id}`,
@@ -184,7 +205,7 @@ export const modulesEndpoints = {
         void: (id) => `/modules/transactions/expenses/${id}/void`,
       },
       pettyCash: {
-        list: (qs) => `/modules/transactions/petty-cash?${new URLSearchParams(qs ?? {}).toString()}`,
+        list: (qs) => `/modules/transactions/petty-cash?${cleanQueryString(qs)}`,
         create: '/modules/transactions/petty-cash',
         detail: (id) => `/modules/transactions/petty-cash/${id}`,
         update: (id) => `/modules/transactions/petty-cash/${id}`,
@@ -195,7 +216,7 @@ export const modulesEndpoints = {
         void: (id) => `/modules/transactions/petty-cash/${id}/void`,
       },
       advances: {
-        list: (qs) => `/modules/transactions/advances?${new URLSearchParams(qs ?? {}).toString()}`,
+        list: (qs) => `/modules/transactions/advances?${cleanQueryString(qs)}`,
         create: '/modules/transactions/advances',
         detail: (id) => `/modules/transactions/advances/${id}`,
         update: (id) => `/modules/transactions/advances/${id}`,
@@ -206,7 +227,7 @@ export const modulesEndpoints = {
         void: (id) => `/modules/transactions/advances/${id}/void`,
       },
       returns: {
-        list: (qs) => `/modules/transactions/returns?${new URLSearchParams(qs ?? {}).toString()}`,
+        list: (qs) => `/modules/transactions/returns?${cleanQueryString(qs)}`,
         create: '/modules/transactions/returns',
         detail: (id) => `/modules/transactions/returns/${id}`,
         update: (id) => `/modules/transactions/returns/${id}`,
@@ -217,7 +238,7 @@ export const modulesEndpoints = {
         void: (id) => `/modules/transactions/returns/${id}/void`,
       },
       refunds: {
-        list: (qs) => `/modules/transactions/refunds?${new URLSearchParams(qs ?? {}).toString()}`,
+        list: (qs) => `/modules/transactions/refunds?${cleanQueryString(qs)}`,
         create: '/modules/transactions/refunds',
         detail: (id) => `/modules/transactions/refunds/${id}`,
         update: (id) => `/modules/transactions/refunds/${id}`,
@@ -233,7 +254,7 @@ export const modulesEndpoints = {
     printing: {
       documentTemplates: {
         list: (qs) =>
-          `/modules/printing/templates?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/modules/printing/templates?${cleanQueryString(qs)}`,
         create: "/modules/printing/templates/",
         detail: (id) => `/modules/printing/templates/${id}`,
         update: (id) => `/modules/printing/templates/${id}`,
@@ -243,37 +264,40 @@ export const modulesEndpoints = {
       },
       assignments: {
         list: (qs) =>
-          `/modules/printing/templates/assignments?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/modules/printing/templates/assignments?${cleanQueryString(qs)}`,
         upsert: "/modules/printing/templates/assignments",
       },
       render: {
         document: (documentType, documentId, qs) =>
-          `/modules/printing/render/${documentType}/${documentId}?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/modules/printing/render/${documentType}/${documentId}?${cleanQueryString(qs)}`,
       },
     },
     ar: {
       collections: {
         queue: (qs) =>
-          `/modules/ar/collections/queue?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/modules/ar/collections/queue?${cleanQueryString(qs)}`,
         queuePartner: (partnerId, qs) =>
-          `/modules/ar/collections/queue/${partnerId}?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/modules/ar/collections/queue/${partnerId}?${cleanQueryString(qs)}`,
         dunningTemplates: "/modules/ar/collections/dunning/templates",
         dunningTemplate: (id) =>
           `/modules/ar/collections/dunning/templates/${id}`,
         dunningRules: "/modules/ar/collections/dunning/rules",
         dunningRule: (id) => `/modules/ar/collections/dunning/rules/${id}`,
         cases: (qs) =>
-          `/modules/ar/collections/cases?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/modules/ar/collections/cases?${cleanQueryString(qs)}`,
         case: (id) => `/modules/ar/collections/cases/${id}`,
         caseActions: (id) => `/modules/ar/collections/cases/${id}/actions`,
         dunningRuns: "/modules/ar/collections/dunning/runs",
         dunningRun: (id) => `/modules/ar/collections/dunning/runs/${id}`,
+        dunningRunSend: (id) => `/modules/ar/collections/dunning/runs/${id}/send`,
+        dunningRunItemSent: (id, itemId) =>
+          `/modules/ar/collections/dunning/runs/${id}/items/${itemId}/mark-sent`,
       },
       disputes: {
         reasonCodes: "/modules/ar/disputes/reason-codes",
         reasonCode: (code) => `/modules/ar/disputes/reason-codes/${code}`,
         list: (qs) =>
-          `/modules/ar/disputes?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/modules/ar/disputes?${cleanQueryString(qs)}`,
         detail: (id) => `/modules/ar/disputes/${id}`,
         create: "/modules/ar/disputes",
         actions: (id) => `/modules/ar/disputes/${id}/actions`,
@@ -285,7 +309,7 @@ export const modulesEndpoints = {
         reasonCode: (code) => `/modules/ar/writeoffs/reason-codes/${code}`,
         settings: "/modules/ar/writeoffs/settings",
         list: (qs) =>
-          `/modules/ar/writeoffs?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/modules/ar/writeoffs?${cleanQueryString(qs)}`,
         detail: (id) => `/modules/ar/writeoffs/${id}`,
         create: "/modules/ar/writeoffs",
         submit: (id) => `/modules/ar/writeoffs/${id}/submit`,
@@ -296,7 +320,7 @@ export const modulesEndpoints = {
       },
       paymentPlans: {
         list: (qs) =>
-          `/modules/ar/payment-plans?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/modules/ar/payment-plans?${cleanQueryString(qs)}`,
         detail: (id) => `/modules/ar/payment-plans/${id}`,
         create: "/modules/ar/payment-plans",
         cancel: (id) => `/modules/ar/payment-plans/${id}/cancel`,

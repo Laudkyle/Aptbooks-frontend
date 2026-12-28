@@ -52,9 +52,10 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "../../../shared/components/ui/DropdownMenu.jsx";
+} from "../../../shared/components/ui/DropDownMenu.jsx";
 import { ROUTES } from "../../../app/constants/routes.js";
 import { generateUUID } from "../../../shared/utils/generateUUID.js";
+import { formatDateOrDash as formatDate } from '../../../shared/utils/formatDate.js';
 
 /**
  * Helper function to safely extract rows from various API response formats
@@ -599,19 +600,6 @@ export default function ProjectDetail() {
   // ============================
   // Utility Functions
   // ============================
-
-  const formatDate = (dateString) => {
-    if (!dateString) return "—";
-    try {
-      return new Date(dateString).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      });
-    } catch {
-      return dateString;
-    }
-  };
 
   const getStatusBadge = (status) => {
     const normalized = (status || "draft").toLowerCase();

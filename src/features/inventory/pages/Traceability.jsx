@@ -4,6 +4,7 @@ import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeInventoryApi } from '../api/inventory.api.js';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
+import { formatDate } from '../../../shared/utils/formatDate.js';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
@@ -14,7 +15,7 @@ import { PackageCheck, Boxes, Barcode } from 'lucide-react';
 
 function transactionLabel(txn) {
   const type = String(txn.txn_type || 'transaction').replaceAll('_', ' ');
-  const date = txn.txn_date || 'No date';
+  const date = formatDate(txn.txn_date) || 'No date';
   return txn.reference ? `${txn.reference} — ${type} — ${date}` : `${type} — ${date}`;
 }
 

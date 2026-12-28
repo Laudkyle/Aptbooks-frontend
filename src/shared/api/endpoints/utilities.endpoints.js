@@ -1,21 +1,15 @@
+import { cleanQueryString } from "../query-string.js";
+
 export const utilitiesEndpoints = {
-    scheduledTasks: "/utilities/scheduled-tasks",
-    scheduledTaskToggle: (code, status) =>
-      `/utilities/scheduled-tasks/${code}/${status}/toggle`,
-    scheduledTaskRuns: (code, qs) =>
-      `/utilities/scheduled-tasks/${code}/runs?${new URLSearchParams(qs ?? {}).toString()}`,
-    scheduledTaskRunNow: (code) => `/utilities/scheduled-tasks/${code}/run`,
-    scheduledTaskRunDetail: (code, runId) =>
-      `/utilities/scheduled-tasks/${code}/runs/${runId}`,
 
     errors: (qs) =>
-      `/utilities/errors?${new URLSearchParams(qs ?? {}).toString()}`,
+      `/utilities/errors?${cleanQueryString(qs)}`,
     errorStats: (qs) =>
-      `/utilities/errors/stats/summary/?${new URLSearchParams(qs ?? {}).toString()}`,
+      `/utilities/errors/stats/summary/?${cleanQueryString(qs)}`,
     errorCorrelation: (correlationId) => `/utilities/errors/${correlationId}`,
 
     clientLogs: (qs) =>
-      `/utilities/client-logs?${new URLSearchParams(qs ?? {}).toString()}`,
+      `/utilities/client-logs?${cleanQueryString(qs)}`,
     clientLogsIngest: "/utilities/client-logs",
 
     i18nLocales: "/utilities/i18n/locales",

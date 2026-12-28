@@ -23,7 +23,7 @@ export default function DocumentMatchingPage() {
   const toast = useToast();
   const [params, setParams] = useState({ documentType:'', minScore:'0.80' });
   const matchesQ = useQuery({ queryKey:['automation.documentMatching.matches', params], queryFn:()=>api.listDocumentMatches(params) });
-  const run = useMutation({ mutationFn:(payload)=>api.runDocumentMatching(payload), onSuccess:(res)=>{ const d = res?.data ?? {}; const created = d.createdProfiles?.length ? ` (created ${d.createdProfiles.length} default profile(s))` : ''; toast.success(`Matching ran on ${d.processed ?? 0} profile(s)${created}`); matchesQ.refetch(); }, onError:(e)=>toast.error(e?.response?.data?.error || e.message) });
+  const run = useMutation({ mutationFn:(payload)=>api.runDocumentMatching(payload), onSuccess:(res)=>{ const d = res?.data ?? {}; const created = d.createdProfiles?.length ? ` (created ${d.createdProfiles.length} default profile(s))` : ''; toast.success(`Matching ran on ${d.processed ?? 0} profile(s)${created}`); matchesQ.refetch(); }, onError:(e)=>toast.error(e?.message) });
   const rows = rowsOf(matchesQ.data);
 
   const columns = [
@@ -36,7 +36,7 @@ export default function DocumentMatchingPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Intelligent Document Matching" subtitle="Review document-to-settlement suggestions and trigger matching cycles when fresh data arrives." actions={<Button leftIcon={Play} loading={run.isPending} onClick={()=>run.mutate(params.documentType ? { documentType: params.documentType } : {})}>Run matching</Button>} />
+      <PageHeader title="Document Matching" subtitle="Review document-to-settlement suggestions and trigger matching cycles when fresh data arrives." actions={<Button leftIcon={Play} loading={run.isPending} onClick={()=>run.mutate(params.documentType ? { documentType: params.documentType } : {})}>Run matching</Button>} />
       <ContentCard>
         <FilterBar left={<div className="grid gap-3 md:grid-cols-3"><Select label="Document type" value={params.documentType} onChange={(e)=>setParams((s)=>({...s, documentType:e.target.value}))} options={[{value:'',label:'All document types'},{value:'invoice_receipt',label:'Invoices ↔ Receipts'},{value:'bill_payment',label:'Bills ↔ Vendor Payments'}]} /><Input label="Minimum score" type="number" step="0.01" value={params.minScore} onChange={(e)=>setParams((s)=>({...s, minScore:e.target.value}))} /><div className="flex items-end"><Button variant="outline" leftIcon={RefreshCw} onClick={()=>matchesQ.refetch()}>Refresh results</Button></div></div>} right={<div className="text-xs text-slate-500">{rows.length} suggestions</div>} />
       </ContentCard>

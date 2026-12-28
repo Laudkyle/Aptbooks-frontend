@@ -34,7 +34,7 @@ export default function ExportsHub() {
   const periodOptions = [{ value: '', label: 'Select period…' }].concat((periodsQ.data ?? []).map((p) => ({ value: p.id, label: p.code })));
   const accountOptions = [{ value: '', label: 'Select account…' }].concat((accountsQ.data ?? []).map((a) => ({ value: a.id, label: `${a.code} — ${a.name}` })));
 
-  const exporter = (fn, qs, defaultName) =>
+  const useExporter = (fn, qs, defaultName) =>
     useMutation({
       mutationFn: () => fn(qs),
       onSuccess: ({ blob, headers }) => {
@@ -45,9 +45,9 @@ export default function ExportsHub() {
       onError: (e) => toast.error(e.message ?? 'Export failed')
     });
 
-  const tb = exporter(api.trialBalance, { periodId: periodId || undefined, format }, 'trial-balance.' + format);
-  const gl = exporter(api.generalLedger, { periodId: periodId || undefined, format }, 'general-ledger.' + format);
-  const aa = exporter(api.accountActivity, { accountId, fromDate, toDate, format }, 'account-activity.' + format);
+  const tb = useExporter(api.trialBalance, { periodId: periodId || undefined, format }, 'trial-balance.' + format);
+  const gl = useExporter(api.generalLedger, { periodId: periodId || undefined, format }, 'general-ledger.' + format);
+  const aa = useExporter(api.accountActivity, { accountId, fromDate, toDate, format }, 'account-activity.' + format);
 
   return (
     <div className="space-y-4">
@@ -70,7 +70,7 @@ export default function ExportsHub() {
         <ContentCard title="Trial Balance">
           <div className="text-sm text-slate-600">Exports /core/accounting/exports/trial-balance</div>
           <div className="mt-3">
-            <ExportButton onClick={() => tb.mutate()} disabled={!periodId || tb.isLoading}>
+            <ExportButton onClick={() => tb.mutate()} disabled={!periodId || tb.isPending}>
               Export trial balance
             </ExportButton>
           </div>
@@ -79,7 +79,7 @@ export default function ExportsHub() {
         <ContentCard title="General Ledger">
           <div className="text-sm text-slate-600">Exports /core/accounting/exports/general-ledger</div>
           <div className="mt-3">
-            <ExportButton onClick={() => gl.mutate()} disabled={!periodId || gl.isLoading}>
+            <ExportButton onClick={() => gl.mutate()} disabled={!periodId || gl.isPending}>
               Export general ledger
             </ExportButton>
           </div>
@@ -89,7 +89,7 @@ export default function ExportsHub() {
       <ContentCard title="Account Activity Export">
         <FilterBar
           right={
-            <ExportButton onClick={() => aa.mutate()} disabled={!accountId || !fromDate || !toDate || aa.isLoading}>
+            <ExportButton onClick={() => aa.mutate()} disabled={!accountId || !fromDate || !toDate || aa.isPending}>
               Export account activity
             </ExportButton>
           }

@@ -11,10 +11,9 @@ export function AbilityProvider({ children }) {
 
   const ability = useMemo(() => {
     const set = new Set(permissions ?? []);
-    return {
-      can: (permissionCode) => set.has(permissionCode),
-      hasAny: (codes) => (codes ?? []).some((c) => set.has(c))
-    };
+    // "Manage" includes "read", as on the server.
+    const can = (code) => set.has(code) || (String(code).endsWith('.read') && set.has(String(code).replace(/\.read$/, '.manage')));
+    return { can, hasAny: (codes) => (codes ?? []).some(can) };
   }, [permissions]);
 
   return <AbilityContext.Provider value={ability}>{children}</AbilityContext.Provider>;

@@ -14,8 +14,11 @@ import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
 import { makePartnersApi } from '../../business/api/partners.api.js';
-import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
+import { toOptions, ALL_OPTION } from '../../../shared/utils/options.js';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { formatDateOrDash as formatDate } from '../../../shared/utils/formatDate.js';
+import { formatMoneyOrDash as formatCurrency } from '../../../shared/utils/formatMoney.js';
+import { getBaseCurrency } from '../../../shared/utils/baseCurrency.js';
 
 export default function CreditNoteList() {
   const navigate = useNavigate();
@@ -35,7 +38,7 @@ export default function CreditNoteList() {
   
   const customersQ = useQuery({ queryKey: ['partners', 'customers'], queryFn: () => partnersApi.list({ type: 'customer' }), staleTime: 60_000 });
   const customerRows = Array.isArray(customersQ.data) ? customersQ.data : customersQ.data?.data ?? [];
-  const customerOptions = [NONE_OPTION, ...toOptions(customerRows, { valueKey: 'id', label: (c) => `${c.code ?? ''} ${c.name ?? c.business_name ?? ''}`.trim() || 'Unnamed customer' })];
+  const customerOptions = [ALL_OPTION, ...toOptions(customerRows, { valueKey: 'id', label: (c) => `${c.code ?? ''} ${c.name ?? c.business_name ?? ''}`.trim() || 'Unnamed customer' })];
 
   // Fetch credit notes
   const { 
@@ -79,36 +82,7 @@ export default function CreditNoteList() {
     setCustomerId('');
   }, []);
   
-  // Format currency
-  const formatCurrency = useCallback((amount, currencyCode = 'USD') => {
-    if (amount == null || amount === '') return '—';
-    const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
-    if (isNaN(numAmount)) return '—';
-    
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: currencyCode,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    }).format(numAmount);
-  }, []);
   
-  // Format date
-  const formatDate = useCallback((dateString) => {
-    if (!dateString) return '—';
-    try {
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) return dateString;
-      
-      return new Intl.DateTimeFormat('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric'
-      }).format(date);
-    } catch {
-      return dateString;
-    }
-  }, []);
   
   // Get status badge configuration
   const getStatusBadge = useCallback((status) => {
@@ -274,7 +248,7 @@ export default function CreditNoteList() {
             <span className="ml-4">
               Total: {formatCurrency(
                 rows.reduce((sum, row) => sum + (parseFloat(row.total) || 0), 0),
-                rows[0]?.currency_code || 'USD'
+                rows[0]?.currency_code || getBaseCurrency()
               )}
             </span>
           )}

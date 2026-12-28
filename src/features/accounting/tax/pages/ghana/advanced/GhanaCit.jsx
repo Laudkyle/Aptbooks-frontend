@@ -15,6 +15,7 @@ import { usePermissions } from '../../../../../../shared/hooks/usePermissions.js
 import { GhanaComplianceShell } from '../../../components/GhanaComplianceShell.jsx';
 import { dateText, money, titleCase, useGhanaAdvancedApi } from './_advancedUi.jsx';
 import { Save, ClipboardList, ArrowUpRight, Stamp, FileCheck, Banknote, X } from 'lucide-react';
+import { trimNumber } from '../../../../../../shared/utils/labels.js';
 
 const thisYear = new Date().getFullYear();
 const initialSettings = {
@@ -70,7 +71,7 @@ export default function GhanaCit() {
 
   const rateOptions = useMemo(() => [
     { value: '', label: 'Select CIT rate' },
-    ...(ratesQ.data ?? []).map((r) => ({ value: r.id, label: `${r.code} — ${r.name} (${r.tax_rate}%)` })),
+    ...(ratesQ.data ?? []).map((r) => ({ value: r.id, label: `${r.code} — ${r.name} (${trimNumber(r.tax_rate)}%)` })),
   ], [ratesQ.data]);
 
   const refresh = () => {
@@ -161,7 +162,7 @@ export default function GhanaCit() {
       </div>
 
       <ContentCard title="CIT computations">
-        <div className="overflow-x-auto"><table className="min-w-full text-sm"><thead><tr className="border-b text-left text-xs uppercase text-slate-500"><th className="px-3 py-3">Year</th><th className="px-3 py-3">Version</th><th className="px-3 py-3">Rate</th><th className="px-3 py-3">Accounting profit</th><th className="px-3 py-3">Chargeable income</th><th className="px-3 py-3">Net CIT</th><th className="px-3 py-3">Due</th><th className="px-3 py-3">Status</th><th /></tr></thead><tbody>{(compsQ.data ?? []).map((r) => <tr key={r.id} className="border-b border-slate-100"><td className="px-3 py-3">{r.tax_year}</td><td className="px-3 py-3">v{r.version_no}</td><td className="px-3 py-3">{r.rate_code} · {r.tax_rate}%</td><td className="px-3 py-3">{money(r.accounting_profit)}</td><td className="px-3 py-3">{money(r.chargeable_income)}</td><td className="px-3 py-3">{money(r.net_tax_payable)}</td><td className="px-3 py-3">{dateText(r.annual_return_due_date)}</td><td className="px-3 py-3"><Badge>{titleCase(r.status)}</Badge></td><td className="px-3 py-3 text-right"><Link to={ROUTES.accountingTaxGhanaCitComputation(r.id)}><Button iconOnly leftIcon={ArrowUpRight} size="sm" variant="outline">Open</Button></Link></td></tr>)}</tbody></table></div>
+        <div className="overflow-x-auto"><table className="min-w-full text-sm"><thead><tr className="border-b text-left text-xs uppercase text-slate-500"><th className="px-3 py-3">Year</th><th className="px-3 py-3">Version</th><th className="px-3 py-3">Rate</th><th className="px-3 py-3">Accounting profit</th><th className="px-3 py-3">Chargeable income</th><th className="px-3 py-3">Net CIT</th><th className="px-3 py-3">Due</th><th className="px-3 py-3">Status</th><th /></tr></thead><tbody>{(compsQ.data ?? []).map((r) => <tr key={r.id} className="border-b border-slate-100"><td className="px-3 py-3">{r.tax_year}</td><td className="px-3 py-3">v{r.version_no}</td><td className="px-3 py-3">{r.rate_code} · {trimNumber(r.tax_rate)}%</td><td className="px-3 py-3">{money(r.accounting_profit)}</td><td className="px-3 py-3">{money(r.chargeable_income)}</td><td className="px-3 py-3">{money(r.net_tax_payable)}</td><td className="px-3 py-3">{dateText(r.annual_return_due_date)}</td><td className="px-3 py-3"><Badge>{titleCase(r.status)}</Badge></td><td className="px-3 py-3 text-right"><Link to={ROUTES.accountingTaxGhanaCitComputation(r.id)}><Button iconOnly leftIcon={ArrowUpRight} size="sm" variant="outline">Open</Button></Link></td></tr>)}</tbody></table></div>
       </ContentCard>
 
       <ContentCard title="DT102 / DT102A self-assessment">
@@ -176,7 +177,7 @@ export default function GhanaCit() {
         </form> : null}
 
         <div className="mt-5 space-y-3">{(saQ.data ?? []).map((r) => <div key={r.id} className="rounded-xl border border-border-subtle p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3"><div><strong>{r.form_code} · {r.tax_year} · v{r.version_no}</strong><div className="text-xs text-slate-500">Estimated CIT {money(r.estimated_annual_tax)} · {r.rate_code} {r.tax_rate}%</div></div><div className="flex items-center gap-2"><Badge>{titleCase(r.status)}</Badge>{canFile && r.status === 'draft' ? <Button leftIcon={Stamp} size="sm" onClick={() => finalizeSa.mutate(r.id)} loading={finalizeSa.isPending}>Finalize</Button> : null}{canFile && r.status === 'finalized' ? <Button leftIcon={FileCheck} size="sm" variant="outline" onClick={() => setFiling({ assessmentId: r.id, graReference: '' })}>Mark filed</Button> : null}{canManage && ['finalized','filed'].includes(r.status) ? <Button leftIcon={Banknote} size="sm" variant="outline" onClick={() => setPayment({ assessmentId: r.id, quarter: '1', paidDate: '', amountPaid: r.instalments_json?.[0]?.amountDue ?? '', reference: '' })}>Record instalment</Button> : null}</div></div>
+          <div className="flex flex-wrap items-center justify-between gap-3"><div><strong>{r.form_code} · {r.tax_year} · v{r.version_no}</strong><div className="text-xs text-slate-500">Estimated CIT {money(r.estimated_annual_tax)} · {r.rate_code} {trimNumber(r.tax_rate)}%</div></div><div className="flex items-center gap-2"><Badge>{titleCase(r.status)}</Badge>{canFile && r.status === 'draft' ? <Button leftIcon={Stamp} size="sm" onClick={() => finalizeSa.mutate(r.id)} loading={finalizeSa.isPending}>Finalize</Button> : null}{canFile && r.status === 'finalized' ? <Button leftIcon={FileCheck} size="sm" variant="outline" onClick={() => setFiling({ assessmentId: r.id, graReference: '' })}>Mark filed</Button> : null}{canManage && ['finalized','filed'].includes(r.status) ? <Button leftIcon={Banknote} size="sm" variant="outline" onClick={() => setPayment({ assessmentId: r.id, quarter: '1', paidDate: '', amountPaid: r.instalments_json?.[0]?.amountDue ?? '', reference: '' })}>Record instalment</Button> : null}</div></div>
           <div className="mt-3 grid gap-2 md:grid-cols-4">{(r.instalments_json ?? []).map((x) => <div key={x.quarter} className="rounded-lg bg-slate-50 p-3 text-xs"><strong>Q{x.quarter}</strong><div>Due {dateText(x.dueDate)}</div><div>{money(x.amountDue)} · paid {money(x.amountPaid)}</div></div>)}</div>
         </div>)}</div>
       </ContentCard>

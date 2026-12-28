@@ -1,10 +1,12 @@
+import { cleanQueryString } from "../query-string.js";
+
 export const accountingEndpoints = {
     accounts: {
       list: (qs) =>
-        `/core/accounting/accounts?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/accounts?${cleanQueryString(qs)}`,
       create: "/core/accounting/accounts",
       detail: (id) => `/core/accounting/accounts/${id}`,
-      report: (id, qs) => `/core/accounting/accounts/${id}/report?${new URLSearchParams(qs ?? {}).toString()}`,
+      report: (id, qs) => `/core/accounting/accounts/${id}/report?${cleanQueryString(qs)}`,
       update: (id) => `/core/accounting/accounts/${id}`,
       archive: (id) => `/core/accounting/accounts/${id}/archive`,
     },
@@ -21,7 +23,7 @@ export const accountingEndpoints = {
     },
     journals: {
       list: (qs) =>
-        `/core/accounting/journals?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/journals?${cleanQueryString(qs)}`,
       create: "/core/accounting/journals",
       detail: (id) => `/core/accounting/journals/${id}`,
       update: (id) => `/core/accounting/journals/${id}`,
@@ -41,61 +43,61 @@ export const accountingEndpoints = {
     },
     balances: {
       trialBalance: (qs) =>
-        `/core/accounting/balances/trial-balance?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/balances/trial-balance?${cleanQueryString(qs)}`,
       gl: (qs) =>
-        `/core/accounting/balances/gl?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/balances/gl?${cleanQueryString(qs)}`,
       accountActivity: (qs) =>
-        `/core/accounting/balances/account-activity?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/balances/account-activity?${cleanQueryString(qs)}`,
     },
     statements: {
       trialBalance: (qs) =>
-        `/core/accounting/statements/trial-balance?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/statements/trial-balance?${cleanQueryString(qs)}`,
       incomeStatement: (qs) =>
-        `/core/accounting/statements/income-statement?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/statements/income-statement?${cleanQueryString(qs)}`,
       balanceSheet: (qs) =>
-        `/core/accounting/statements/balance-sheet?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/statements/balance-sheet?${cleanQueryString(qs)}`,
       cashFlow: (qs) =>
-        `/core/accounting/statements/cash-flow?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/statements/cash-flow?${cleanQueryString(qs)}`,
       changesInEquity: (qs) =>
-        `/core/accounting/statements/changes-in-equity?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/statements/changes-in-equity?${cleanQueryString(qs)}`,
     },
     exports: {
       trialBalance: (qs) =>
-        `/core/accounting/exports/trial-balance?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/exports/trial-balance?${cleanQueryString(qs)}`,
       generalLedger: (qs) =>
-        `/core/accounting/exports/general-ledger?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/exports/general-ledger?${cleanQueryString(qs)}`,
       accountActivity: (qs) =>
-        `/core/accounting/exports/account-activity?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/exports/account-activity?${cleanQueryString(qs)}`,
     },
     imports: {
       coa: (qs) =>
-        `/core/accounting/imports/coa?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/imports/coa?${cleanQueryString(qs)}`,
       journals: (qs) =>
-        `/core/accounting/imports/journals?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/imports/journals?${cleanQueryString(qs)}`,
     },
     fx: {
       rateTypes: "/core/accounting/fx/rate-types",
       createRateType: "/core/accounting/fx/rate-types",
       rates: (qs) =>
-        `/core/accounting/fx/rates?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/fx/rates?${cleanQueryString(qs)}`,
       upsertRate: "/core/accounting/fx/rates",
       effectiveRate: (qs) =>
-        `/core/accounting/fx/rates/effective?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/fx/rates/effective?${cleanQueryString(qs)}`,
     },
     reconciliation: {
       period: (qs) =>
-        `/core/accounting/reconciliation/period?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/reconciliation/period?${cleanQueryString(qs)}`,
 
       discrepancyDetails: (qs) =>
-        `/core/accounting/reconciliation/discrepancy-details?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/reconciliation/discrepancy-details?${cleanQueryString(qs)}`,
 
       autoCorrect: "/core/accounting/reconciliation/auto-correct",
       rebuildBalances: "/core/accounting/reconciliation/rebuild-balances",
       history: (qs) =>
-        `/core/accounting/reconciliation/history?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/reconciliation/history?${cleanQueryString(qs)}`,
       policy: "/core/accounting/reconciliation/policy",
       export: (qs) =>
-        `/core/accounting/reconciliation/export?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/reconciliation/export?${cleanQueryString(qs)}`,
     },
     integrity: {
       run: "/core/accounting/integrity/run",
@@ -103,7 +105,7 @@ export const accountingEndpoints = {
       runById: (id) => `/core/accounting/integrity/runs/${id}`,
     },
     policy: {
-      effective: (qs) => `/core/accounting/policy/effective?${new URLSearchParams(qs ?? {}).toString()}`,
+      effective: (qs) => `/core/accounting/policy/effective?${cleanQueryString(qs)}`,
       versions: "/core/accounting/policy/versions",
     },
     tax: {
@@ -112,43 +114,43 @@ export const accountingEndpoints = {
       jurisdictionUpdate: (id) => `/core/accounting/tax/jurisdictions/${id}`,
       jurisdictionDelete: (id) => `/core/accounting/tax/jurisdictions/${id}`,
       codes: (qs) =>
-        `/core/accounting/tax/codes?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/tax/codes?${cleanQueryString(qs)}`,
       codeUpdate: (id) => `/core/accounting/tax/codes/${id}`,
       codeDelete: (id) => `/core/accounting/tax/codes/${id}`,
       settingsGet: "/core/accounting/tax/settings",
       settingsPut: "/core/accounting/tax/settings",
-      adjustments: (qs) => `/core/accounting/tax/adjustments?${new URLSearchParams(qs ?? {}).toString()}`,
+      adjustments: (qs) => `/core/accounting/tax/adjustments?${cleanQueryString(qs)}`,
       createAdjustment: "/core/accounting/tax/adjustments",
       postAdjustment: (id) => `/core/accounting/tax/adjustments/${id}/post`,
       voidAdjustment: (id) => `/core/accounting/tax/adjustments/${id}/void`,
-      registrations: (qs) => `/core/accounting/tax/registrations?${new URLSearchParams(qs ?? {}).toString()}`,
+      registrations: (qs) => `/core/accounting/tax/registrations?${cleanQueryString(qs)}`,
       registrationCreate: `/core/accounting/tax/registrations`,
       registrationUpdate: (id) => `/core/accounting/tax/registrations/${id}`,
-      rules: (qs) => `/core/accounting/tax/rules?${new URLSearchParams(qs ?? {}).toString()}`,
+      rules: (qs) => `/core/accounting/tax/rules?${cleanQueryString(qs)}`,
       ruleCreate: `/core/accounting/tax/rules`,
       ruleUpdate: (id) => `/core/accounting/tax/rules/${id}`,
-      taxProfiles: (qs) => `/core/accounting/tax/partner-profiles?${new URLSearchParams(qs ?? {}).toString()}`,
+      taxProfiles: (qs) => `/core/accounting/tax/partner-profiles?${cleanQueryString(qs)}`,
       einvoicingSettings: `/core/accounting/tax/einvoicing/settings`,
-      returnsConfig: (qs) => `/core/accounting/tax/returns/config?${new URLSearchParams(qs ?? {}).toString()}`,
-      returnTemplates: (qs) => `/core/accounting/tax/returns/templates?${new URLSearchParams(qs ?? {}).toString()}`,
-      countryPacks: (qs) => `/core/accounting/tax/country-packs?${new URLSearchParams(qs ?? {}).toString()}`,
+      returnsConfig: (qs) => `/core/accounting/tax/returns/config?${cleanQueryString(qs)}`,
+      returnTemplates: (qs) => `/core/accounting/tax/returns/templates?${cleanQueryString(qs)}`,
+      countryPacks: (qs) => `/core/accounting/tax/country-packs?${cleanQueryString(qs)}`,
       countryPackInstall: `/core/accounting/tax/country-packs/install`,
       ghanaSetupChecklist: `/core/accounting/tax/ghana/setup-checklist`,
       ghanaDiagnostics: `/core/accounting/tax/ghana/diagnostics`,
       ghanaCalculate: `/core/accounting/tax/ghana/calculate`,
       ghanaInstallWorkflows: `/core/accounting/tax/ghana/install-workflows`,
-      automationRules: (qs) => `/core/accounting/tax/automation-rules?${new URLSearchParams(qs ?? {}).toString()}`,
-      filingAdapters: (qs) => `/core/accounting/tax/filing-adapters?${new URLSearchParams(qs ?? {}).toString()}`,
-      withholdingDashboard: (qs) => `/core/accounting/tax/withholding/dashboard?${new URLSearchParams(qs ?? {}).toString()}`,
-      withholdingOpenItems: (qs) => `/core/accounting/tax/withholding/open-items?${new URLSearchParams(qs ?? {}).toString()}`,
-      withholdingRemittances: (qs) => `/core/accounting/tax/withholding/remittances?${new URLSearchParams(qs ?? {}).toString()}`,
+      automationRules: (qs) => `/core/accounting/tax/automation-rules?${cleanQueryString(qs)}`,
+      filingAdapters: (qs) => `/core/accounting/tax/filing-adapters?${cleanQueryString(qs)}`,
+      withholdingDashboard: (qs) => `/core/accounting/tax/withholding/dashboard?${cleanQueryString(qs)}`,
+      withholdingOpenItems: (qs) => `/core/accounting/tax/withholding/open-items?${cleanQueryString(qs)}`,
+      withholdingRemittances: (qs) => `/core/accounting/tax/withholding/remittances?${cleanQueryString(qs)}`,
       withholdingRemittanceDetail: (id) => `/core/accounting/tax/withholding/remittances/${id}`,
       withholdingRemittanceSubmit: (id) => `/core/accounting/tax/withholding/remittances/${id}/submit`,
       withholdingRemittanceApprove: (id) => `/core/accounting/tax/withholding/remittances/${id}/approve`,
       withholdingRemittanceReject: (id) => `/core/accounting/tax/withholding/remittances/${id}/reject`,
       withholdingRemittancePost: (id) => `/core/accounting/tax/withholding/remittances/${id}/post`,
       withholdingRemittanceVoid: (id) => `/core/accounting/tax/withholding/remittances/${id}/void`,
-      withholdingCertificates: (qs) => `/core/accounting/tax/withholding/certificates?${new URLSearchParams(qs ?? {}).toString()}`,
+      withholdingCertificates: (qs) => `/core/accounting/tax/withholding/certificates?${cleanQueryString(qs)}`,
       withholdingCertificateDetail: (id) => `/core/accounting/tax/withholding/certificates/${id}`,
       withholdingCertificateSubmit: (id) => `/core/accounting/tax/withholding/certificates/${id}/submit`,
       withholdingCertificateApprove: (id) => `/core/accounting/tax/withholding/certificates/${id}/approve`,
@@ -157,33 +159,33 @@ export const accountingEndpoints = {
       withholdingCertificateVoid: (id) => `/core/accounting/tax/withholding/certificates/${id}/void`,
 
       // Ghana compliance centre — exact GRA 1–6 backend contracts
-      catalogProfiles: (qs) => `/core/accounting/tax/catalog-profiles?${new URLSearchParams(qs ?? {}).toString()}`,
+      catalogProfiles: (qs) => `/core/accounting/tax/catalog-profiles?${cleanQueryString(qs)}`,
       catalogProfile: (id) => `/core/accounting/tax/catalog-profiles/${id}`,
-      ledger: (qs) => `/core/accounting/tax/ledger?${new URLSearchParams(qs ?? {}).toString()}`,
-      partnerProfiles: (qs) => `/core/accounting/tax/partner-profiles?${new URLSearchParams(qs ?? {}).toString()}`,
+      ledger: (qs) => `/core/accounting/tax/ledger?${cleanQueryString(qs)}`,
+      partnerProfiles: (qs) => `/core/accounting/tax/partner-profiles?${cleanQueryString(qs)}`,
       partnerProfile: (id) => `/core/accounting/tax/partner-profiles/${id}`,
-      ghanaReadiness: (qs) => `/core/accounting/tax/ghana/readiness?${new URLSearchParams(qs ?? {}).toString()}`,
+      ghanaReadiness: (qs) => `/core/accounting/tax/ghana/readiness?${cleanQueryString(qs)}`,
       ghanaWithholdingRates: `/core/accounting/tax/ghana/withholding/rates`,
-      ghanaWithholdingDashboard: (qs) => `/core/accounting/tax/ghana/withholding/dashboard?${new URLSearchParams(qs ?? {}).toString()}`,
-      ghanaWithholdingReconciliation: (qs) => `/core/accounting/tax/ghana/withholding/reconciliation?${new URLSearchParams(qs ?? {}).toString()}`,
-      ghanaWithholdingThresholdPosition: (qs) => `/core/accounting/tax/ghana/withholding/threshold-position?${new URLSearchParams(qs ?? {}).toString()}`,
+      ghanaWithholdingDashboard: (qs) => `/core/accounting/tax/ghana/withholding/dashboard?${cleanQueryString(qs)}`,
+      ghanaWithholdingReconciliation: (qs) => `/core/accounting/tax/ghana/withholding/reconciliation?${cleanQueryString(qs)}`,
+      ghanaWithholdingThresholdPosition: (qs) => `/core/accounting/tax/ghana/withholding/threshold-position?${cleanQueryString(qs)}`,
       ghanaWithholdingPreview: `/core/accounting/tax/ghana/withholding/preview`,
-      ghanaWithholdingEvents: (qs) => `/core/accounting/tax/ghana/withholding/events?${new URLSearchParams(qs ?? {}).toString()}`,
-      ghanaWithholdingCertificates: (qs) => `/core/accounting/tax/ghana/withholding/certificates?${new URLSearchParams(qs ?? {}).toString()}`,
+      ghanaWithholdingEvents: (qs) => `/core/accounting/tax/ghana/withholding/events?${cleanQueryString(qs)}`,
+      ghanaWithholdingCertificates: (qs) => `/core/accounting/tax/ghana/withholding/certificates?${cleanQueryString(qs)}`,
       ghanaWithholdingCertificateReceived: `/core/accounting/tax/ghana/withholding/certificates/received`,
-      ghanaWithholdingReturns: (qs) => `/core/accounting/tax/ghana/withholding/returns?${new URLSearchParams(qs ?? {}).toString()}`,
+      ghanaWithholdingReturns: (qs) => `/core/accounting/tax/ghana/withholding/returns?${cleanQueryString(qs)}`,
       ghanaWithholdingReturn: (id) => `/core/accounting/tax/ghana/withholding/returns/${id}`,
       ghanaWithholdingReturnFinalize: (id) => `/core/accounting/tax/ghana/withholding/returns/${id}/finalize`,
       ghanaWithholdingReturnFiled: (id) => `/core/accounting/tax/ghana/withholding/returns/${id}/filed`,
-      ghanaWithholdingRemittances: (qs) => `/core/accounting/tax/ghana/withholding/remittances?${new URLSearchParams(qs ?? {}).toString()}`,
+      ghanaWithholdingRemittances: (qs) => `/core/accounting/tax/ghana/withholding/remittances?${cleanQueryString(qs)}`,
       ghanaWithholdingRemittancePost: (id) => `/core/accounting/tax/ghana/withholding/remittances/${id}/post`,
       ghanaWithholdingRemittanceVoid: (id) => `/core/accounting/tax/ghana/withholding/remittances/${id}/void`,
-      ghanaVatRegistrationMonitor: (qs) => `/core/accounting/tax/ghana/vat/registration-monitor?${new URLSearchParams(qs ?? {}).toString()}`,
-      ghanaVatApportionments: (qs) => `/core/accounting/tax/ghana/vat/apportionments?${new URLSearchParams(qs ?? {}).toString()}`,
+      ghanaVatRegistrationMonitor: (qs) => `/core/accounting/tax/ghana/vat/registration-monitor?${cleanQueryString(qs)}`,
+      ghanaVatApportionments: (qs) => `/core/accounting/tax/ghana/vat/apportionments?${cleanQueryString(qs)}`,
       ghanaVatApportionmentCalculate: `/core/accounting/tax/ghana/vat/apportionments/calculate`,
       ghanaVatApportionmentPost: (id) => `/core/accounting/tax/ghana/vat/apportionments/${id}/post`,
       ghanaVatApportionmentVoid: (id) => `/core/accounting/tax/ghana/vat/apportionments/${id}/void`,
-      ghanaImportedServices: (qs) => `/core/accounting/tax/ghana/imported-services?${new URLSearchParams(qs ?? {}).toString()}`,
+      ghanaImportedServices: (qs) => `/core/accounting/tax/ghana/imported-services?${cleanQueryString(qs)}`,
       ghanaImportedService: (id) => `/core/accounting/tax/ghana/imported-services/${id}`,
       ghanaImportedServicePost: (id) => `/core/accounting/tax/ghana/imported-services/${id}/post`,
       ghanaImportedServiceVoid: (id) => `/core/accounting/tax/ghana/imported-services/${id}/void`,
@@ -196,7 +198,7 @@ export const accountingEndpoints = {
       runReversals: "/core/accounting/accruals/run/reversals",
       runPeriodEnd: "/core/accounting/accruals/run/period-end",
       runs: (qs) =>
-        `/core/accounting/accruals/runs?${new URLSearchParams(qs ?? {}).toString()}`,
+        `/core/accounting/accruals/runs?${cleanQueryString(qs)}`,
       runDetail: (runId) => `/core/accounting/accruals/runs/${runId}`,
     },
   };

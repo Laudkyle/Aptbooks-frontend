@@ -45,8 +45,8 @@ function parseManifestItems(source) {
     return {
       route: match[1],
       routeKey: match[2],
-      routeAny: [...((segment.match(/routeAny:\s*\[([^\]]*)\]/s) || [,''])[1]).matchAll(/PERMISSIONS\.([A-Za-z0-9_]+)/g)].map((m) => m[1]),
-      routeAll: [...((segment.match(/routeAll:\s*\[([^\]]*)\]/s) || [,''])[1]).matchAll(/PERMISSIONS\.([A-Za-z0-9_]+)/g)].map((m) => m[1]),
+      routeAny: [...((segment.match(/routeAny:\s*\[([^\]]*)\]/s) || ['', ''])[1]).matchAll(/PERMISSIONS\.([A-Za-z0-9_]+)/g)].map((m) => m[1]),
+      routeAll: [...((segment.match(/routeAll:\s*\[([^\]]*)\]/s) || ['', ''])[1]).matchAll(/PERMISSIONS\.([A-Za-z0-9_]+)/g)].map((m) => m[1]),
     };
   });
 }

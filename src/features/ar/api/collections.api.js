@@ -23,6 +23,8 @@ export function makeCollectionsApi(http) {
 
     listDunningRuns: async () => (await http.get(endpoints.modules.ar.collections.dunningRuns)).data,
     getDunningRun: async (id) => (await http.get(endpoints.modules.ar.collections.dunningRun(id))).data,
-    runDunning: async (body) => (await http.post(endpoints.modules.ar.collections.dunningRuns, body)).data
+    runDunning: async (body) => (await http.post(endpoints.modules.ar.collections.dunningRuns, body)).data,
+    sendDunningRun: async (id) => (await http.post(endpoints.modules.ar.collections.dunningRunSend(id), {})).data,
+    markReminderSent: async (id, itemId) => (await http.post(endpoints.modules.ar.collections.dunningRunItemSent(id, itemId), {})).data
   };
 }

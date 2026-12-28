@@ -18,6 +18,7 @@ import {
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeBankingApi } from '../api/banking.api.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
+import { trimNumber } from '../../../shared/utils/labels.js';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
@@ -137,7 +138,7 @@ const  toast = useToast();
     setFormData({
       name: rule.name ?? '',
       is_active: !!(rule.is_active ?? rule.isActive ?? true),
-      amount_tolerance: String(rule.amount_tolerance ?? 0),
+      amount_tolerance: trimNumber(rule.amount_tolerance ?? 0),
       date_window_days: String(rule.date_window_days ?? 3),
       description_similarity_min: String(rule.description_similarity_min ?? 0.3),
       priority: String(rule.priority ?? 100)
@@ -372,7 +373,7 @@ const  toast = useToast();
                         <div className="flex items-center justify-end gap-1.5">
                           <DollarSign className="h-3.5 w-3.5 text-slate-400" />
                           <span className="font-mono text-sm text-slate-700">
-                            {rule.amount_tolerance ?? 0}
+                            {trimNumber(rule.amount_tolerance ?? 0)}
                           </span>
                         </div>
                       </TD>
@@ -388,7 +389,7 @@ const  toast = useToast();
                         <div className="flex items-center justify-end gap-1.5">
                           <Target className="h-3.5 w-3.5 text-slate-400" />
                           <span className="font-mono text-sm text-slate-700">
-                            {rule.description_similarity_min ?? 0.3}
+                            {trimNumber(rule.description_similarity_min ?? 0.3)}
                           </span>
                         </div>
                       </TD>

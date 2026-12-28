@@ -1,3 +1,4 @@
+import { trimNumber } from '../../../shared/utils/labels.js';
 import React, { useMemo, useState, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -46,6 +47,8 @@ import {
   formatDocumentOutstanding,
 } from "../utils/documentDisplay.js";
 import { getLineGrossAmount } from "../utils/taxDetail.js";
+import { formatMoneyOrDash as formatCurrency } from '../../../shared/utils/formatMoney.js';
+import { getBaseCurrency } from '../../../shared/utils/baseCurrency.js';
 
 function generateUUID() {
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
@@ -153,20 +156,6 @@ export default function CreditNoteDetail() {
     );
     return totalAmount - totalApplied;
   }, [note, totalApplied]);
-
-  // Format currency
-  const formatCurrency = useCallback((amount, currencyCode = "USD") => {
-    if (amount == null || amount === "") return "—";
-    const numAmount = typeof amount === "string" ? parseFloat(amount) : amount;
-    if (isNaN(numAmount)) return "—";
-
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: currencyCode,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(numAmount);
-  }, []);
 
   // Get status badge configuration
   const getStatusConfig = useCallback((status) => {
@@ -421,7 +410,7 @@ export default function CreditNoteDetail() {
   const subtotal = parseFloat(canonicalTotals.subtotal ?? note?.subtotal ?? 0);
   const taxTotal = parseFloat(canonicalTotals.tax_total ?? note?.tax_total ?? 0);
   const memo = note?.memo;
-  const currencyCode = note?.currency_code || "USD";
+  const currencyCode = note?.currency_code || getBaseCurrency();
 
   return (
     <div className="space-y-6">
@@ -444,7 +433,7 @@ export default function CreditNoteDetail() {
       <TransactionWorkflowActionBar
         actions={availableActions}
         onAction={handleOpenAction}
-        editHref={String(status).toLowerCase() === 'draft' ? ROUTES.creditNoteEdit(id) : null}
+        editHref={['draft', 'rejected'].includes(String(status).toLowerCase()) ? ROUTES.creditNoteEdit(id) : null}
       />
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -504,7 +493,7 @@ export default function CreditNoteDetail() {
                 <div className="text-lg font-bold text-slate-900 tabular-nums">
                   {formatCurrency(totalAmount, currencyCode)}
                 </div>
-                {currencyCode && currencyCode !== "USD" && (
+                {currencyCode && currencyCode !== getBaseCurrency() && (
                   <div className="text-xs text-slate-500 mt-1">
                     Currency: {currencyCode}
                   </div>
@@ -604,7 +593,7 @@ export default function CreditNoteDetail() {
                           {line.description || "—"}
                         </td>
                         <td className="px-4 py-3 text-sm text-slate-700">
-                          {parseFloat(line.quantity || 0).toFixed(4)}
+                          {trimNumber(line.quantity || 0)}
                         </td>
                         <td className="px-4 py-3 text-sm font-semibold text-slate-900 text-right">
                           {formatCurrency(line.unit_price, currencyCode)}
@@ -871,7 +860,7 @@ export default function CreditNoteDetail() {
               <div className="flex justify-between">
                 <span className="text-slate-600">FX Rate</span>
                 <span className="font-medium text-slate-900">
-                  {parseFloat(note?.fx_rate || 1).toFixed(6)}
+                  {trimNumber(note?.fx_rate || 1)}
                 </span>
               </div>
               {note?.created_at && (

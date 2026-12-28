@@ -1,3 +1,4 @@
+import { codeLabel, trimNumber } from '../../../../../../shared/utils/labels.js';
 import React, { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '../../../../../../shared/components/ui/Button.jsx';
@@ -36,7 +37,7 @@ export default function GhanaCapitalAllowances(){
         <p className="mt-1 text-sm text-slate-500">Link a book asset when available. Internal asset IDs stay hidden.</p>
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           <label className="text-sm font-medium text-slate-700">Book asset (optional)<Select value={asset.fixedAssetId} onChange={field('fixedAssetId')} className="mt-1" options={[{ value:'', label:'Not linked' }, ...bookAssets.map((a)=>({ value:a.id, label:`${a.code} — ${a.name}` }))]} /></label>
-          <label className="text-sm font-medium text-slate-700">Ghana tax class<Select value={asset.assetClassId} onChange={field('assetClassId')} className="mt-1" options={[{ value:'', label:'Select class' }, ...classes.map((c)=>({ value:c.id, label:`${c.code} — ${c.name} (${c.method}${c.rate ? ` ${c.rate}%` : ''})` }))]} /></label>
+          <label className="text-sm font-medium text-slate-700">Ghana tax class<Select value={asset.assetClassId} onChange={field('assetClassId')} className="mt-1" options={[{ value:'', label:'Select class' }, ...classes.map((c)=>({ value:c.id, label:`${c.code} — ${c.name} (${codeLabel(c.method)}${c.rate ? ` ${trimNumber(c.rate)}%` : ''})` }))]} /></label>
           <label className="text-sm font-medium text-slate-700">Tax asset code<Input value={asset.taxAssetCode} onChange={field('taxAssetCode')} className="mt-1" /></label>
           <label className="text-sm font-medium text-slate-700">First use date<Input type="date" value={asset.firstUseDate} onChange={field('firstUseDate')} className="mt-1" /></label>
           <label className="text-sm font-medium text-slate-700 md:col-span-2">Description<Input value={asset.description} onChange={field('description')} className="mt-1" /></label>

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { LayoutDashboard, Settings2 } from 'lucide-react';
 import { useApi } from '../hooks/useApi.js';
+import { usePermissions } from '../hooks/usePermissions.js';
 import { makeDashboardApi } from './dashboard.api.js';
 import { resolveDashboardFilters } from './dashboardFilters.js';
 import { DashboardDisplayGrid } from './DashboardDisplayGrid.jsx';
@@ -10,9 +11,11 @@ import { DashboardDisplayGrid } from './DashboardDisplayGrid.jsx';
 export function DashboardPlacementSlot({ locationKey, title = 'Custom dashboards', embedded = true }) {
   const { http } = useApi();
   const api = useMemo(() => makeDashboardApi(http), [http]);
+  const { can } = usePermissions();
   const placements = useQuery({
     queryKey: ['dashboard-location', locationKey],
     queryFn: () => api.placements.forLocation(locationKey),
+    enabled: can('reporting.dashboards.read'),
     staleTime: 60_000,
     retry: false,
   });

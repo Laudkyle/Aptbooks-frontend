@@ -15,6 +15,7 @@ import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Table } from '../../../shared/components/ui/Table.jsx';
 import { Pagination } from '../../../shared/components/ui/Pagination.jsx';
 import { RefreshCw } from 'lucide-react';
+import { cellText } from '../../../shared/utils/formatDate.js';
 
 function normalizeRows(data) {
   return Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : data?.rows ?? [];
@@ -26,8 +27,6 @@ export default function CashbookPage() {
 
   const [filters, setFilters] = useState({ bankAccountId: '', dateFrom: '', dateTo: '', includeRunningBalance: 'false' });
   const [paging, setPaging] = useState({ limit: 200, offset: 0 });
-
-  const accountsQuery = useQuery({ queryKey: ['banking.accounts'], queryFn: async () => api.listAccounts() });
 
   const cashbookParams = useMemo(
     () => ({
@@ -43,13 +42,9 @@ export default function CashbookPage() {
   const cashbookQuery = useQuery({
     queryKey: ['banking.cashbook', cashbookParams],
     queryFn: async () => api.listCashbook(cashbookParams),
+    enabled: Boolean(filters.bankAccountId),
     keepPreviousData: true
   });
-
-  const accounts = normalizeRows(accountsQuery.data);
-  const accountOptions = [{ value: '', label: 'All bank accounts' }].concat(
-    accounts.map((a) => ({ value: String(a.id), label: `${a.code ?? ''} — ${a.name ?? ''}`.trim() }))
-  );
 
   const payload = cashbookQuery.data;
   const rows = Array.isArray(payload?.data) ? payload.data : normalizeRows(payload);
@@ -66,7 +61,7 @@ export default function CashbookPage() {
         }
       />
 
-      <ContentCard title="Cashbook" actions={<Badge variant="info">GET /modules/banking/cashbook</Badge>}>
+      <ContentCard title="Cashbook">
         <div className="grid gap-3 md:grid-cols-4">
           <BankAccountSelect
             label="Bank account"
@@ -76,7 +71,7 @@ export default function CashbookPage() {
               setFilters((p) => ({ ...p, bankAccountId: e.target.value }));
             }}
             allowEmpty
-            emptyLabel="All bank accounts"
+            emptyLabel="Select a bank account"
             allowCreate={false}
           />
           <Input
@@ -112,7 +107,9 @@ export default function CashbookPage() {
         </div>
 
         <div className="mt-4">
-          {cashbookQuery.isLoading ? (
+          {!filters.bankAccountId ? (
+            <div className="text-sm text-slate-700">Select a bank account to view its cashbook.</div>
+          ) : cashbookQuery.isLoading ? (
             <div className="text-sm text-slate-700">Loading...</div>
           ) : cashbookQuery.isError ? (
             <div className="text-sm text-red-700">{cashbookQuery.error?.message ?? 'Failed to load cashbook.'}</div>
@@ -120,7 +117,7 @@ export default function CashbookPage() {
             <>
               <Table
                 columns={[
-                  { header: 'Date', key: 'txn_date', render: (r) => <span className="font-mono text-xs">{r.txn_date ?? '—'}</span> },
+                  { header: 'Date', key: 'txn_date', render: (r) => <span className="font-mono text-xs">{cellText(r.txn_date) ?? '—'}</span> },
                   { header: 'Description', att: 'description' },
                   { header: 'Reference', att: 'reference', className: 'font-mono text-xs' },
                   { header: 'Amount', key: 'amount', render: (r) => <span className="font-mono text-xs">{r.amount ?? '—'}</span> },

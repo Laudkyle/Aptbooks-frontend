@@ -323,7 +323,7 @@ export default function PnL() {
               <div className="flex items-center gap-3">
                 <FileText className="w-8 h-8" />
                 <div>
-                  <h1 className="text-3xl font-bold">Income Statement</h1>
+                  <h1 className="text-3xl font-bold">Profit and Loss</h1>
                   <p className="text-slate-300 mt-1">Profit & Loss Report</p>
                 </div>
               </div>
@@ -456,7 +456,7 @@ export default function PnL() {
               {/* Statement Table */}
               <div className="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
                 <div className="p-6 text-center border-b border-slate-200 bg-slate-50">
-                  <h2 className="text-xl font-bold text-slate-900">Income Statement</h2>
+                  <h2 className="text-xl font-bold text-slate-900">Profit and Loss</h2>
                   <p className="text-sm text-slate-600 mt-1">
                     {selectedPeriod?.name || selectedPeriod?.code || 'Selected Period'}
                   </p>

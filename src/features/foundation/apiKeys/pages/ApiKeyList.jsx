@@ -13,6 +13,7 @@ import { Badge } from '../../../../shared/components/ui/Badge.jsx';
 import { useToast } from '../../../../shared/components/ui/Toast.jsx';
 import { Ban, RotateCcw, Plus, X, Check, KeyRound, CircleCheck } from 'lucide-react';
 import { FitText } from '../../../../shared/components/ui/FitText.jsx';
+import { formatDateTimeOrDash as formatDate } from '../../../../shared/utils/formatDate.js';
 
 export default function ApiKeyList() {
   const { http } = useApi();
@@ -50,7 +51,7 @@ export default function ApiKeyList() {
   return (
     <div className="max-w-7xl mx-auto space-y-6 pb-8">
       <PageHeader
-        title="API Key Management"
+        title="API Keys"
         subtitle="Securely manage API keys for system integration and automation"
         actions={
           <Button onClick={() => setCreateModalOpen(true)}>
@@ -310,7 +311,7 @@ export default function ApiKeyList() {
       {/* Revoke Confirmation Modal */}
       {revokeConfirm && (
         <Modal
-          isOpen={true}
+          open
           onClose={() => setRevokeConfirm(null)}
           title="Revoke API Key"
         >
@@ -409,7 +410,7 @@ function CreateApiKeyModal({ onClose, onSuccess, api, toast }) {
 
   return (
     <Modal
-      isOpen={true}
+      open
       onClose={onClose}
       title="Create New API Key"
     >
@@ -494,7 +495,7 @@ function NewSecretModal({ secret, onClose }) {
 
   return (
     <Modal
-      isOpen={true}
+      open
       onClose={onClose}
       title="API Key Created Successfully"
     >
@@ -535,9 +536,9 @@ function NewSecretModal({ secret, onClose }) {
             <div className="bg-slate-900 rounded-lg p-4 font-mono text-sm text-green-400 break-all border-2 border-slate-700">
               {secret}
             </div>
-            <button
+            <Button
               onClick={handleCopy}
-              className="absolute top-3 right-3 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs rounded-md transition-colors flex items-center gap-2"
+              
             >
               {copied ? (
                 <>
@@ -554,7 +555,7 @@ function NewSecretModal({ secret, onClose }) {
                   Copy Key
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -578,20 +579,3 @@ function NewSecretModal({ secret, onClose }) {
   );
 }
 
-// Helper function to format dates
-function formatDate(dateString) {
-  if (!dateString) return '—';
-  
-  try {
-    const date = new Date(dateString);
-    return new Intl.DateTimeFormat('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    }).format(date);
-  } catch (e) {
-    return dateString;
-  }
-}

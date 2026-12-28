@@ -20,6 +20,7 @@ import { useToast } from '../../../../../shared/components/ui/Toast.jsx';
 import { makeGhanaComplianceApi } from '../../api/ghanaCompliance.api.js';
 import { GhanaComplianceShell } from '../../components/GhanaComplianceShell.jsx';
 import { GhanaWithholdingNav } from '../../components/GhanaWithholdingNav.jsx';
+import { cellText } from '../../../../../shared/utils/formatDate.js';
 
 function currentMonth(){const n=new Date();const y=n.getFullYear(),m=n.getMonth();const f=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;return {periodStart:f(new Date(y,m,1)),periodEnd:f(new Date(y,m+1,0))};}
 export default function GhanaWithholdingReturns(){
@@ -32,7 +33,7 @@ export default function GhanaWithholdingReturns(){
   <GhanaWithholdingNav/>
   <ContentCard title="Filter"><Select label="Regime" value={regime} onChange={e=>setRegime(e.target.value)} options={[{value:'',label:'All returns'},{value:'income_wht',label:'DT110 — Income Withholding Tax'},{value:'vat_withholding',label:'WHVAT — VAT Withholding'}]}/></ContentCard>
   <ContentCard title={`Returns (${allReturns.length})`}><Table rows={allReturns} columns={[
-    {header:'Return',render:r=><div><div className="font-semibold">{r.form_code} · v{r.version_no}</div><div className="text-xs text-slate-500">{r.period_start} → {r.period_end}</div></div>},
+    {header:'Return',render:r=><div><div className="font-semibold">{r.form_code} · v{r.version_no}</div><div className="text-xs text-slate-500">{cellText(r.period_start)} → {cellText(r.period_end)}</div></div>},
     {header:'Due',render:r=>r.due_date||'—'},
     {header:'Taxable basis',className:'text-right',render:r=>formatMoney(r.total_taxable_basis,'GHS')},
     {header:'Withheld',className:'text-right',render:r=><span className="font-semibold">{formatMoney(r.total_withheld,'GHS')}</span>},
@@ -41,7 +42,7 @@ export default function GhanaWithholdingReturns(){
     {header:'',render:r=><Button iconOnly tooltip="Open" variant="ghost" size="sm" onClick={()=>nav(ROUTES.accountingTaxGhanaWithholdingReturnDetail(r.id))}><ExternalLink className="h-4 w-4"/></Button>},
   ]}/></ContentCard>
   <Modal open={open} title="Prepare Ghana withholding return" onClose={()=>setOpen(false)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={()=>setOpen(false)}>Cancel</Button><Button leftIcon={ClipboardList} loading={create.isPending} disabled={!form.periodStart||!form.periodEnd} onClick={()=>create.mutate()}>Prepare return</Button></div>}>
-    <div className="space-y-4"><Select label="Return type" value={form.regime} onChange={e=>setForm(s=>({...s,regime:e.target.value,amendsReturnId:''}))} options={[{value:'income_wht',label:'DT110 — Income Withholding Tax'},{value:'vat_withholding',label:'WHVAT — VAT Withholding'}]}/><div className="grid gap-4 sm:grid-cols-2"><Input label="Period start" type="date" value={form.periodStart} onChange={e=>setForm(s=>({...s,periodStart:e.target.value}))}/><Input label="Period end" type="date" value={form.periodEnd} onChange={e=>setForm(s=>({...s,periodEnd:e.target.value}))}/></div><Select label="Amends previous return" value={form.amendsReturnId} onChange={e=>setForm(s=>({...s,amendsReturnId:e.target.value}))} options={[{value:'',label:'No — original return'},...allReturns.filter(r=>r.regime===form.regime).map(r=>({value:r.id,label:`${r.form_code} ${r.period_start} → ${r.period_end} · v${r.version_no} · ${r.status}`}))]}/></div>
+    <div className="space-y-4"><Select label="Return type" value={form.regime} onChange={e=>setForm(s=>({...s,regime:e.target.value,amendsReturnId:''}))} options={[{value:'income_wht',label:'DT110 — Income Withholding Tax'},{value:'vat_withholding',label:'WHVAT — VAT Withholding'}]}/><div className="grid gap-4 sm:grid-cols-2"><Input label="Period start" type="date" value={form.periodStart} onChange={e=>setForm(s=>({...s,periodStart:e.target.value}))}/><Input label="Period end" type="date" value={form.periodEnd} onChange={e=>setForm(s=>({...s,periodEnd:e.target.value}))}/></div><Select label="Amends previous return" value={form.amendsReturnId} onChange={e=>setForm(s=>({...s,amendsReturnId:e.target.value}))} options={[{value:'',label:'No — original return'},...allReturns.filter(r=>r.regime===form.regime).map(r=>({value:r.id,label:`${r.form_code} ${cellText(r.period_start)} to ${cellText(r.period_end)} · v${r.version_no} · ${r.status}`}))]}/></div>
   </Modal>
  </GhanaComplianceShell>;
 }

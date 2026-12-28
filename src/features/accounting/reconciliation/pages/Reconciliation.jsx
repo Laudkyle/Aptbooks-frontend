@@ -34,27 +34,12 @@ import { useToast } from '../../../../shared/components/ui/Toast.jsx';
 import { downloadBlob, filenameFromContentDisposition } from '../../../../shared/utils/fileDownload.js';
 import { Tooltip } from '../../../../shared/components/ui/Tooltip.jsx';
 import { FitText } from '../../../../shared/components/ui/FitText.jsx';
+import { cellText, formatDateTimeOrDash as formatDateTime } from '../../../../shared/utils/formatDate.js';
+import { formatMoney as formatSharedMoney } from '../../../../shared/utils/formatMoney.js';
+import { confirmAction } from '../../../../shared/components/ui/confirmAction.jsx';
+import { Button } from '../../../../shared/components/ui/Button.jsx';
 
-function formatMoney(value) {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(Number(value || 0));
-}
-
-function formatDateTime(value) {
-  if (!value) return '—';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return String(value);
-  return d.toLocaleString(undefined, { 
-    month: 'short', 
-    day: 'numeric', 
-    hour: '2-digit', 
-    minute: '2-digit' 
-  });
-}
+const formatMoney = (value) => formatSharedMoney(value || 0);
 
 function StatCard({ label, value, hint, tone = 'default', icon: Icon, trend }) {
   const gradients = {
@@ -377,43 +362,40 @@ export default function Reconciliation() {
                   ]}
                   className="min-w-[100px] border-0 bg-transparent text-sm"
                 />
-                <button
+                <Button
                   onClick={() => exportMutation.mutate()}
                   disabled={!periodId || exportMutation.isPending}
-                  className="inline-flex items-center gap-2 rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-all hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  leftIcon={Download}
                 >
-                  <Download className="h-4 w-4" />
                   {exportMutation.isPending ? 'Exporting...' : 'Export'}
-                </button>
+                </Button>
               </div>
               
-              <button
+              <Button
                 onClick={() => reconcileQ.refetch()}
                 disabled={!periodId || reconcileQ.isFetching}
-                className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition-all hover:bg-gray-50 hover:shadow disabled:cursor-not-allowed disabled:opacity-50"
+                variant="outline"
               >
                 <RefreshCw className={`h-4 w-4 ${reconcileQ.isFetching ? 'animate-spin' : ''}`} />
                 Refresh
-              </button>
+              </Button>
               
-              <button
+              <Button
                 onClick={() => setShowRebuildModal(true)}
                 disabled={!periodId}
-                className="inline-flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-700 shadow-sm transition-all hover:bg-amber-100 hover:shadow disabled:cursor-not-allowed disabled:opacity-50"
+                variant="outline" leftIcon={Database}
               >
-                <Database className="h-4 w-4" />
                 Rebuild
-              </button>
+              </Button>
               
               {mismatchCount > 0 && (
-                <button
+                <Button
                   onClick={() => setShowAutoCorrectModal(true)}
                   disabled={!periodId}
-                  className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-emerald-500 to-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-lg shadow-emerald-500/25 transition-all hover:from-emerald-600 hover:to-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  leftIcon={Sparkles}
                 >
-                  <Sparkles className="h-4 w-4" />
                   Auto-Correct
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -427,14 +409,13 @@ export default function Reconciliation() {
             subtitle="Cross-check immutable journals, ledger projections, source links, AR/AP, inventory, and posting provenance."
             variant={integrityStatus === 'passed' ? 'highlight' : 'default'}
             actions={
-              <button
+              <Button
                 onClick={() => runIntegrityMutation.mutate()}
                 disabled={runIntegrityMutation.isPending}
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                leftIcon={Shield}
               >
-                <Shield className="h-4 w-4" />
                 {runIntegrityMutation.isPending ? 'Running checks…' : 'Run integrity checks'}
-              </button>
+              </Button>
             }
           >
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -533,14 +514,13 @@ export default function Reconciliation() {
             subtitle="Configure thresholds and tolerances"
             variant="highlight"
             actions={
-              <button
+              <Button
                 onClick={() => savePolicyMutation.mutate()}
                 disabled={!policyDraft || savePolicyMutation.isPending}
-                className="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white shadow-lg shadow-gray-900/20 transition-all hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                leftIcon={Save}
               >
-                <Save className="h-4 w-4" />
                 {savePolicyMutation.isPending ? 'Saving...' : 'Save Policy'}
-              </button>
+              </Button>
             }
           >
             {policyDraft ? (
@@ -555,7 +535,7 @@ export default function Reconciliation() {
                       <input
                         type="number"
                         step="0.01"
-                        value={policyDraft.defaultThreshold}
+                        aria-label="Default threshold" value={policyDraft.defaultThreshold}
                         onChange={(e) => setPolicyDraft((prev) => ({ ...prev, defaultThreshold: e.target.value }))}
                         className="w-full rounded-lg border border-gray-200 bg-white py-2 pl-8 pr-3 text-sm shadow-sm transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
                       />
@@ -570,7 +550,7 @@ export default function Reconciliation() {
                       <input
                         type="number"
                         step="0.001"
-                        value={policyDraft.exactMatchTolerance}
+                        aria-label="Exact match tolerance" value={policyDraft.exactMatchTolerance}
                         onChange={(e) => setPolicyDraft((prev) => ({ ...prev, exactMatchTolerance: e.target.value }))}
                         className="w-full rounded-lg border border-gray-200 bg-white py-2 pl-8 pr-3 text-sm shadow-sm transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
                       />
@@ -939,7 +919,7 @@ export default function Reconciliation() {
                       <tbody className="divide-y divide-gray-100">
                         {discrepancyDetails.transactions.map((txn) => (
                           <tr key={txn.lineId} className="transition-colors hover:bg-gray-50">
-                            <td className="px-4 py-3 text-sm text-gray-700">{txn.entryDate || '—'}</td>
+                            <td className="px-4 py-3 text-sm text-gray-700">{cellText(txn.entryDate) || '—'}</td>
                             <td className="px-4 py-3 font-mono text-sm text-gray-700">{txn.reference || txn.entryNo || '—'}</td>
                             <td className="px-4 py-3 text-sm text-gray-900">{txn.memo || txn.lineDescription || '—'}</td>
                             <td className="px-4 py-3 text-right font-mono text-sm text-gray-700">
@@ -1047,30 +1027,30 @@ export default function Reconciliation() {
               ) : null}
             </div>
             <div className="flex items-center justify-end gap-2 border-t border-gray-200 bg-gray-50 px-6 py-4">
-              <button 
+              <Button 
                 onClick={() => setShowAutoCorrectModal(false)} 
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 hover:shadow-sm"
+                variant="outline" leftIcon={X}
               >
-               <X className="h-4 w-4 shrink-0" aria-hidden="true" />  Cancel
-              </button>
-              <button
+               Cancel
+              </Button>
+              <Button
                 onClick={() => autoCorrectMutation.mutate({ dryRun: true })}
                 disabled={autoCorrectMutation.isPending || !autoCorrectThreshold}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+                variant="outline" leftIcon={Eye}
               >
-               <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />  Preview
-              </button>
-              <button
-                onClick={() => {
-                  if (window.confirm(`Apply corrections to ${autoCorrectPreview?.summary?.correctableAccounts || 0} account(s)?`)) {
+               Preview
+              </Button>
+              <Button
+                onClick={async () => {
+                  if (await confirmAction(`Apply corrections to ${autoCorrectPreview?.summary?.correctableAccounts || 0} account(s)?`)) {
                     autoCorrectMutation.mutate({ dryRun: false });
                   }
                 }}
                 disabled={autoCorrectMutation.isPending || !autoCorrectThreshold || !autoCorrectPreview}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-lg shadow-emerald-500/25 transition-all hover:from-emerald-600 hover:to-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                leftIcon={Check}
               >
-                <Check className="h-4 w-4 shrink-0" aria-hidden="true" /> {autoCorrectMutation.isPending ? 'Applying...' : 'Apply Corrections'}
-              </button>
+                {autoCorrectMutation.isPending ? 'Applying...' : 'Apply Corrections'}
+              </Button>
             </div>
           </div>
         </div>
@@ -1124,30 +1104,30 @@ export default function Reconciliation() {
               ) : null}
             </div>
             <div className="flex items-center justify-end gap-2 border-t border-gray-200 bg-gray-50 px-6 py-4">
-              <button 
+              <Button 
                 onClick={() => setShowRebuildModal(false)} 
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 hover:shadow-sm"
+                variant="outline" leftIcon={X}
               >
-               <X className="h-4 w-4 shrink-0" aria-hidden="true" />  Cancel
-              </button>
-              <button
+               Cancel
+              </Button>
+              <Button
                 onClick={() => rebuildMutation.mutate({ dryRun: true })}
                 disabled={rebuildMutation.isPending}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+                variant="outline" leftIcon={Eye}
               >
-               <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />  Preview
-              </button>
-              <button
-                onClick={() => {
-                  if (window.confirm('Rebuild the ledger balances for this period now?')) {
+               Preview
+              </Button>
+              <Button
+                onClick={async () => {
+                  if (await confirmAction('Rebuild the ledger balances for this period now?')) {
                     rebuildMutation.mutate({ dryRun: false });
                   }
                 }}
                 disabled={rebuildMutation.isPending || !rebuildPreview}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 px-4 py-2 text-sm font-medium text-white shadow-lg shadow-amber-500/25 transition-all hover:from-amber-600 hover:to-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
+                leftIcon={RefreshCw}
               >
-                <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" /> {rebuildMutation.isPending ? 'Running...' : 'Rebuild Balances'}
-              </button>
+                {rebuildMutation.isPending ? 'Running...' : 'Rebuild Balances'}
+              </Button>
             </div>
           </div>
         </div>

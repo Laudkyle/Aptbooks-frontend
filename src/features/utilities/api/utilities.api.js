@@ -9,11 +9,6 @@ export function makeUtilitiesApi(http) {
     modulesHealth: async () => (await http.get(endpoints.health.modules)).data,
     moduleHealth: async (moduleKey) => (await http.get(endpoints.health.moduleDetail(moduleKey))).data,
 
-    scheduledTasks: async () => (await http.get(endpoints.utilities.scheduledTasks)).data,
-    scheduledToggle: async (code, status) => (await http.post(endpoints.utilities.scheduledTaskToggle(code, status))).data,
-    scheduledRuns: async (code, qs) => (await http.get(endpoints.utilities.scheduledTaskRuns(code, qs))).data,
-    scheduledRunNow: async (code) => (await http.post(endpoints.utilities.scheduledTaskRunNow(code))).data,
-    scheduledRunDetail: async (code, runId) => (await http.get(endpoints.utilities.scheduledTaskRunDetail(code, runId))).data,
 
     errorsList: async (qs) => (await http.get(endpoints.utilities.errors(qs))).data,
     errorsStats: async (qs) => (await http.get(endpoints.utilities.errorStats(qs))).data,

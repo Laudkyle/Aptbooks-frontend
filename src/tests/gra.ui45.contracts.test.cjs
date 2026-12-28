@@ -34,8 +34,8 @@ const wave45Pages = [
 test('UI waves 4 and 5 use exact Ghana payroll endpoints', () => {
   for (const endpoint of [
     "const BASE = '/modules/hr/payroll/ghana'",
-    '`$\{BASE}/settings`',
-    '`$\{BASE}/returns`',
+    '`${BASE}/settings`',
+    '`${BASE}/returns`',
     '/pension-schedule',
     '/disengaged-schedule',
     '/remittances',
@@ -78,6 +78,6 @@ test('UI waves 4 and 5 never ask users to type AptBooks internal IDs', () => {
 });
 
 test('E-VAT document list does not invent unsupported sourceId filtering', () => {
-  const method = advancedApi.match(/async listDocuments\(query = \{\}\)[\s\S]*?\n      \},/)[0];
+  const method = advancedApi.match(/async listDocuments\(query = \{\}\)[\s\S]*?\n {6}\},/)[0];
   assert.doesNotMatch(method, /sourceId/);
 });

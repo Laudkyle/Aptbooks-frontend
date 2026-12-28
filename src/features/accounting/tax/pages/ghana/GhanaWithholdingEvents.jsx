@@ -15,6 +15,7 @@ import { makePartnersApi } from '../../../../business/api/partners.api.js';
 import { makeGhanaComplianceApi } from '../../api/ghanaCompliance.api.js';
 import { GhanaComplianceShell } from '../../components/GhanaComplianceShell.jsx';
 import { GhanaWithholdingNav } from '../../components/GhanaWithholdingNav.jsx';
+import { cellText } from '../../../../../shared/utils/formatDate.js';
 
 export default function GhanaWithholdingEvents(){
  const {http}=useApi(); const api=useMemo(()=>makeGhanaComplianceApi(http),[http]); const partnersApi=useMemo(()=>makePartnersApi(http),[http]);
@@ -27,7 +28,7 @@ export default function GhanaWithholdingEvents(){
   <GhanaWithholdingNav/>
   <ContentCard title="Filters"><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6"><Select label="Regime" value={f.regime} onChange={e=>setF(s=>({...s,regime:e.target.value}))} options={[{value:'',label:'All regimes'},{value:'income_wht',label:'Income WHT'},{value:'vat_withholding',label:'VAT Withholding (WHVAT)'}]}/><Select label="Direction" value={f.direction} onChange={e=>setF(s=>({...s,direction:e.target.value}))} options={[{value:'',label:'All directions'},{value:'payable',label:'Payable'},{value:'receivable',label:'Receivable credit'}]}/><Select label="Status" value={f.status} onChange={e=>setF(s=>({...s,status:e.target.value}))} options={[{value:'',label:'All statuses'},{value:'open',label:'Open'},{value:'remitted',label:'Remitted'},{value:'voided',label:'Voided'}]}/><Select label="Partner" value={f.partnerId} onChange={e=>setF(s=>({...s,partnerId:e.target.value}))} options={[{value:'',label:'All partners'},...partners.map(p=>({value:p.id,label:`${p.code?`${p.code} — `:''}${p.name}`}))]}/><Input label="From" type="date" value={f.fromDate} onChange={e=>setF(s=>({...s,fromDate:e.target.value}))}/><Input label="To" type="date" value={f.toDate} onChange={e=>setF(s=>({...s,toDate:e.target.value}))}/></div></ContentCard>
   <ContentCard title={`Events (${(query.data??[]).length})`}>{query.isLoading?<div className="py-10 text-center text-sm text-slate-500">Loading events…</div>:(query.data??[]).length===0?<div className="py-10 text-center text-sm text-slate-500"><Search className="mx-auto mb-2 h-5 w-5"/>No events match these filters.</div>:<Table rows={query.data??[]} columns={[
-    {header:'Date / source',render:r=><div><div className="font-medium">{r.event_date}</div><div className="text-xs text-slate-500">{r.source_document_no || String(r.source_type||'manual').replaceAll('_',' ')}</div></div>},
+    {header:'Date / source',render:r=><div><div className="font-medium">{cellText(r.event_date)}</div><div className="text-xs text-slate-500">{r.source_document_no || String(r.source_type||'manual').replaceAll('_',' ')}</div></div>},
     {header:'Partner',render:r=><div><div className="font-medium">{r.partner_name || '—'}</div><div className="text-xs text-slate-500">{r.category_code || '—'}</div></div>},
     {header:'Regime',render:r=><Badge tone={r.regime==='vat_withholding'?'info':'default'}>{r.regime==='vat_withholding'?'WHVAT':'Income WHT'}</Badge>},
     {header:'Basis',className:'text-right',render:r=>formatMoney(r.taxable_basis,'GHS')},

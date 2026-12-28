@@ -8,12 +8,14 @@ import { makeWriteoffsApi } from '../api/writeoffs.api.js';
 import { makeCoaApi } from '../../accounting/chartOfAccounts/api/coa.api.js';
 import { useArEntityOptions } from '../hooks/useArEntityOptions.js';
 import { ArEntitySelectFields } from '../components/ArEntitySelectFields.jsx';
+import { WriteoffActions, WriteoffStatus } from '../components/WriteoffActions.jsx';
 
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Tabs } from '../../../shared/components/ui/Tabs.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
+import { formatMoney } from '../../../shared/utils/formatMoney.js';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
 import { DataTable } from '../../../shared/components/data/DataTable.jsx';
 import { FilterBar } from '../../../shared/components/data/FilterBar.jsx';
@@ -22,15 +24,18 @@ import { Select } from '../../../shared/components/ui/Select.jsx';
 import { AccountSelect } from '../../../shared/components/forms/AccountSelect.jsx';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
-import { NONE_OPTION, toOptions } from '../../../shared/utils/options.js';
+import { ALL_OPTION, NONE_OPTION, toOptions } from '../../../shared/utils/options.js';
+import { codeLabel } from '../../../shared/utils/labels.js';
+import { formatDateOrDash } from '../../../shared/utils/formatDate.js';
 
 const WRITEOFF_STATUS_OPTIONS = [
-  NONE_OPTION,
+  ALL_OPTION,
   { value: 'draft', label: 'Draft' },
   { value: 'submitted', label: 'Submitted' },
   { value: 'approved', label: 'Approved' },
   { value: 'posted', label: 'Posted' },
-  { value: 'voided', label: 'Voided' }
+  { value: 'rejected', label: 'Rejected' },
+  { value: 'void', label: 'Voided' }
 ];
 
 export default function Writeoffs() {
@@ -99,13 +104,15 @@ export default function Writeoffs() {
 
   const columns = useMemo(
     () => [
-      { header: 'ID', render: (r) => <span className="text-sm font-semibold text-slate-900">#{r.id}</span> },
-      { header: 'Entity', render: (r) => <span className="text-sm text-slate-700">{r.entity_type}:{String(r.entity_id)}</span> },
+      { header: 'Document', render: (r) => <span className="text-sm font-semibold text-slate-900">{r.document_no ?? '—'}</span> },
+      { header: 'Type', render: (r) => <span className="text-sm text-slate-700">{codeLabel(r.entity_type)}</span> },
+      { header: 'Created', render: (r) => <span className="text-sm text-slate-700">{formatDateOrDash(r.created_at)}</span> },
       { header: 'Partner', render: (r) => <span className="text-sm text-slate-700">{r.partner_name ?? '—'}</span> },
-      { header: 'Amount', render: (r) => <span className="text-sm text-slate-900">{r.amount}</span> },
-      { header: 'Status', render: (r) => <Badge tone={(r.status ?? 'draft') === 'posted' ? 'success' : 'muted'}>{r.status ?? 'draft'}</Badge> }
+      { header: 'Amount', render: (r) => <span className="text-sm text-slate-900">{formatMoney(r.amount, r.currency_code)}</span> },
+      { header: 'Status', render: (r) => <WriteoffStatus status={r.status} /> },
+      { header: 'Actions', render: (r) => <WriteoffActions writeoff={r} api={api} /> }
     ],
-    []
+    [api]
   );
 
   const submitWriteoff = () => {

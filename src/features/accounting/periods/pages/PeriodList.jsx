@@ -16,17 +16,7 @@ import { usePermissions } from '../../../../shared/hooks/usePermissions.js';
 import { PERMISSIONS } from '../../../../app/constants/permissions.js';
 import { Plus, Lock, LockOpen, FastForward, X, CalendarCheck } from 'lucide-react';
 import { Tooltip } from '../../../../shared/components/ui/Tooltip.jsx';
-
-/** Format an ISO date string (or date-time) to a locale date-only string. */
-function formatDate(value) {
-  if (!value) return '—';
-  // Accept "2026-01-31" or "2026-01-31T00:00:00Z"
-  const iso = String(value).slice(0, 10);
-  const [year, month, day] = iso.split('-');
-  if (!year || !month || !day) return value;
-  const d = new Date(Number(year), Number(month) - 1, Number(day));
-  return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-}
+import { formatDateOrDash as formatDate } from '../../../../shared/utils/formatDate.js';
 
 const STATUS_BADGE = {
   open:   'success',

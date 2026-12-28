@@ -22,7 +22,7 @@ export const printingRoutes = [
   {
     path: ROUTES.printingAssignments,
     element: (
-      <RequirePermission any={[PERMISSIONS.printingAssignmentsManage, PERMISSIONS.printingTemplatesManage]}>
+      <RequirePermission any={[PERMISSIONS.printingTemplatesManage]}>
         <Lazy>
           <PrintAssignmentsPage />
         </Lazy>

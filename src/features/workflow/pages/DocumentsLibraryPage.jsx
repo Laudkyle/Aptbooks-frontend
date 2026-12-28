@@ -12,6 +12,8 @@ import { Table } from "../../../shared/components/ui/Table.jsx";
 import { Badge } from "../../../shared/components/ui/Badge.jsx";
 import { Input } from "../../../shared/components/ui/Input.jsx";
 import { ROUTES } from '../../../app/constants/routes.js';
+import { formatDate } from '../../../shared/utils/formatDate.js';
+import { Select } from '../../../shared/components/ui/Select.jsx';
 
 export default function DocumentsLibraryPage() {
   const navigate = useNavigate();
@@ -107,7 +109,7 @@ export default function DocumentsLibraryPage() {
       header: 'Created',
       render: (value) => (
         <span className="text-sm text-gray-600">
-          {new Date(value).toLocaleDateString()}
+          {formatDate(value)}
         </span>
       )
     }
@@ -153,17 +155,17 @@ export default function DocumentsLibraryPage() {
               <label className="block text-xs font-medium text-gray-700 mb-1.5">
                 Status
               </label>
-              <select
+              <Select
                 value={filters.status}
                 onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none text-sm"
+               
               >
                 <option value="">All Statuses</option>
                 <option value="DRAFT">Draft</option>
                 <option value="SUBMITTED">Submitted</option>
                 <option value="APPROVED">Approved</option>
                 <option value="REJECTED">Rejected</option>
-              </select>
+              </Select>
             </div>
             <div className="flex items-end">
               <Button leftIcon={FilterX}

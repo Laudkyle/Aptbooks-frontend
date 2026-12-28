@@ -33,6 +33,8 @@ import { Table, THead, TBody, TH, TD } from '../../../../shared/components/ui/Ta
 import { useToast } from '../../../../shared/components/ui/Toast.jsx';
 import { ROUTES } from '../../../../app/constants/routes.js';
 import { SignatureManager } from '../components/SignatureManager.jsx';
+import { formatDateOrDash as formatDate, formatDateTimeOrDash as formatDateTime } from '../../../../shared/utils/formatDate.js';
+import { Select } from '../../../../shared/components/ui/Select.jsx';
 
 
 export default function UserDetail() {
@@ -98,23 +100,6 @@ const toast = useToast();
     });
     setHasChanges(false);
   }, [user]);
-
-  // Format date
-  const formatDate = useCallback((dateString) => {
-    if (!dateString) return '—';
-    try {
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) return dateString;
-      
-      return new Intl.DateTimeFormat('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      }).format(date);
-    } catch {
-      return dateString;
-    }
-  }, []);
 
   // Get status configuration
   const getStatusConfig = useCallback((status) => {
@@ -460,8 +445,8 @@ const toast = useToast();
                 {rolesQuery.isLoading ? (
                   <div className="text-sm text-slate-500">Loading roles...</div>
                 ) : (
-                  <select
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-sm"
+                  <Select
+                    aria-label="Role to assign"
                     value={rolePick}
                     onChange={(e) => setRolePick(e.target.value)}
                   >
@@ -476,7 +461,7 @@ const toast = useToast();
                         {assignedRoleIds.has(role.id) ? ' (Already assigned)' : ''}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 )}
               </div>
               <Button
@@ -719,25 +704,6 @@ function AdminLoginHistory({ userId }) {
     if (data?.data && Array.isArray(data.data)) return data.data;
     return [];
   }, [query.data]);
-
-  const formatDateTime = useCallback((dateString) => {
-    if (!dateString) return '—';
-    try {
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) return dateString;
-      
-      return new Intl.DateTimeFormat('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-      }).format(date);
-    } catch {
-      return dateString;
-    }
-  }, []);
 
   return (
     <div className="space-y-4">

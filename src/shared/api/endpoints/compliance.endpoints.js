@@ -1,3 +1,5 @@
+import { cleanQueryString } from "../query-string.js";
+
 export const complianceEndpoints = {
     health: "/compliance/health",
     ifrs16: {
@@ -7,7 +9,7 @@ export const complianceEndpoints = {
       },
       leases: {
         list: (qs) =>
-          `/compliance/ifrs16/leases?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/compliance/ifrs16/leases?${cleanQueryString(qs)}`,
         create: "/compliance/ifrs16/leases",
         detail: (leaseId) => `/compliance/ifrs16/leases/${leaseId}`,
         update: (leaseId) => `/compliance/ifrs16/leases/${leaseId}`,
@@ -20,7 +22,7 @@ export const complianceEndpoints = {
         assets: (leaseId) => `/compliance/ifrs16/leases/${leaseId}/assets`,
         assetDetail: (leaseId, assetId) => `/compliance/ifrs16/leases/${leaseId}/assets/${assetId}`,
         payments: (leaseId, qs) => {
-          const query = new URLSearchParams(qs ?? {}).toString();
+          const query = cleanQueryString(qs);
           return `/compliance/ifrs16/leases/${leaseId}/payments${query ? `?${query}` : ''}`;
         },
         paymentDetail: (leaseId, paymentId) => `/compliance/ifrs16/leases/${leaseId}/payments/${paymentId}`,
@@ -31,7 +33,7 @@ export const complianceEndpoints = {
         modificationReject: (leaseId, modificationId) => `/compliance/ifrs16/leases/${leaseId}/modifications/${modificationId}/reject`,
         modificationApply: (leaseId, modificationId) => `/compliance/ifrs16/leases/${leaseId}/modifications/${modificationId}/apply`,
         events: (leaseId, qs) => {
-          const query = new URLSearchParams(qs ?? {}).toString();
+          const query = cleanQueryString(qs);
           return `/compliance/ifrs16/leases/${leaseId}/events${query ? `?${query}` : ''}`;
         },
         postingLedger: (leaseId) => `/compliance/ifrs16/leases/${leaseId}/posting-ledger`,
@@ -43,8 +45,8 @@ export const complianceEndpoints = {
           `/compliance/ifrs16/leases/${leaseId}/initial-recognition/post`,
       },
       reports: {
-        dashboard: (qs) => `/compliance/ifrs16/reports/dashboard?${new URLSearchParams(qs ?? {}).toString()}`,
-        disclosures: (qs) => `/compliance/ifrs16/reports/disclosures?${new URLSearchParams(qs ?? {}).toString()}`,
+        dashboard: (qs) => `/compliance/ifrs16/reports/dashboard?${cleanQueryString(qs)}`,
+        disclosures: (qs) => `/compliance/ifrs16/reports/disclosures?${cleanQueryString(qs)}`,
       },
     },
     ifrs15: {
@@ -54,7 +56,7 @@ export const complianceEndpoints = {
       },
       contracts: {
         list: (qs) =>
-          `/compliance/ifrs15/contracts?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/compliance/ifrs15/contracts?${cleanQueryString(qs)}`,
         create: "/compliance/ifrs15/contracts",
         detail: (contractId) => `/compliance/ifrs15/contracts/${contractId}`,
         update: (contractId) => `/compliance/ifrs15/contracts/${contractId}`,
@@ -108,10 +110,10 @@ export const complianceEndpoints = {
         events: (contractId) => `/compliance/ifrs15/contracts/${contractId}/events`,
       },
       reports: {
-        contractRollforward: (qs) => `/compliance/ifrs15/reports/contract-rollforward?${new URLSearchParams(qs ?? {}).toString()}`,
-        rpo: (qs) => `/compliance/ifrs15/reports/remaining-performance-obligations?${new URLSearchParams(qs ?? {}).toString()}`,
-        revenueDisaggregation: (qs) => `/compliance/ifrs15/reports/revenue-disaggregation?${new URLSearchParams(qs ?? {}).toString()}`,
-        judgements: (qs) => `/compliance/ifrs15/reports/judgements?${new URLSearchParams(qs ?? {}).toString()}`,
+        contractRollforward: (qs) => `/compliance/ifrs15/reports/contract-rollforward?${cleanQueryString(qs)}`,
+        rpo: (qs) => `/compliance/ifrs15/reports/remaining-performance-obligations?${cleanQueryString(qs)}`,
+        revenueDisaggregation: (qs) => `/compliance/ifrs15/reports/revenue-disaggregation?${cleanQueryString(qs)}`,
+        judgements: (qs) => `/compliance/ifrs15/reports/judgements?${cleanQueryString(qs)}`,
       },
     },
     ias12: {
@@ -138,7 +140,7 @@ export const complianceEndpoints = {
       },
       tempDifferences: {
         list: (qs) =>
-          `/compliance/ias12/temp-differences?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/compliance/ias12/temp-differences?${cleanQueryString(qs)}`,
         create: "/compliance/ias12/temp-differences",
         update: (id) => `/compliance/ias12/temp-differences/${id}`,
         remove: (id) => `/compliance/ias12/temp-differences/${id}`,
@@ -148,7 +150,7 @@ export const complianceEndpoints = {
       deferredTax: {
         compute: "/compliance/ias12/deferred-tax/compute",
         runs: (qs) =>
-          `/compliance/ias12/deferred-tax/runs?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/compliance/ias12/deferred-tax/runs?${cleanQueryString(qs)}`,
         runDetail: (runId) => `/compliance/ias12/deferred-tax/runs/${runId}`,
         finalize: (runId) =>
           `/compliance/ias12/deferred-tax/runs/${runId}/finalize`,
@@ -157,11 +159,11 @@ export const complianceEndpoints = {
       },
       reports: {
         rollForward: (qs) =>
-          `/compliance/ias12/reports/roll-forward?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/compliance/ias12/reports/roll-forward?${cleanQueryString(qs)}`,
         byCategory: (qs) =>
-          `/compliance/ias12/reports/by-category?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/compliance/ias12/reports/by-category?${cleanQueryString(qs)}`,
         unrecognised: (qs) =>
-          `/compliance/ias12/reports/unrecognised?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/compliance/ias12/reports/unrecognised?${cleanQueryString(qs)}`,
       },
     },
     ifrs9: {
@@ -185,7 +187,7 @@ export const complianceEndpoints = {
       ecl: {
         compute: "/compliance/ifrs9/ecl/compute",
         runs: (qs) =>
-          `/compliance/ifrs9/ecl/runs?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/compliance/ifrs9/ecl/runs?${cleanQueryString(qs)}`,
         runDetail: (runId) => `/compliance/ifrs9/ecl/runs/${runId}`,
         finalize: (runId) => `/compliance/ifrs9/ecl/runs/${runId}/finalize`,
         post: "/compliance/ifrs9/ecl/post",
@@ -193,9 +195,9 @@ export const complianceEndpoints = {
       },
       reports: {
         allowanceMovement: (qs) =>
-          `/compliance/ifrs9/reports/allowance-movement?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/compliance/ifrs9/reports/allowance-movement?${cleanQueryString(qs)}`,
         disclosures: (qs) =>
-          `/compliance/ifrs9/reports/disclosures?${new URLSearchParams(qs ?? {}).toString()}`,
+          `/compliance/ifrs9/reports/disclosures?${cleanQueryString(qs)}`,
       },
 
       macroScenarios: {
@@ -211,7 +213,7 @@ export const complianceEndpoints = {
         behavioral: "/compliance/ifrs9/analytics/behavioral",
       },
       modelChanges: {
-        list: (qs) => `/compliance/ifrs9/model-changes?${new URLSearchParams(qs ?? {}).toString()}`,
+        list: (qs) => `/compliance/ifrs9/model-changes?${cleanQueryString(qs)}`,
         create: "/compliance/ifrs9/model-changes",
         submit: (changeId) => `/compliance/ifrs9/model-changes/${changeId}/submit`,
         approve: (changeId) => `/compliance/ifrs9/model-changes/${changeId}/approve`,

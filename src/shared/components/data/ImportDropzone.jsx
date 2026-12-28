@@ -21,6 +21,7 @@ export function ImportDropzone({ accept = '.csv,text/csv,text/plain', onText }) 
           <input
             ref={inputRef}
             type="file"
+            aria-label="Choose file"
             accept={accept}
             className="hidden"
             onChange={(e) => handleFile(e.target.files?.[0])}

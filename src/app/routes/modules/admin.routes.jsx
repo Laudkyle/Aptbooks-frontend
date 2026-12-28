@@ -3,6 +3,7 @@ import { PERMISSIONS } from "../../constants/permissions.js";
 import { Lazy, RequirePermission } from "../route-elements.jsx";
 import {
   ApiKeyList,
+  Connections,
   DimensionRules,
   OrganizationSettings,
   PermissionMatrix,
@@ -10,7 +11,8 @@ import {
   RoleList,
   SystemSettings,
   UserDetail,
-  UserList
+  UserList,
+  Webhooks
 } from "../lazy-pages.jsx";
 
 // Admin
@@ -125,6 +127,26 @@ export const adminRoutes = [
       >
         <Lazy>
           <ApiKeyList />
+        </Lazy>
+      </RequirePermission>
+    ),
+  },
+  {
+    path: ROUTES.adminWebhooks,
+    element: (
+      <RequirePermission any={[PERMISSIONS.webhooksManage]}>
+        <Lazy>
+          <Webhooks />
+        </Lazy>
+      </RequirePermission>
+    ),
+  },
+  {
+    path: ROUTES.adminConnections,
+    element: (
+      <RequirePermission any={[PERMISSIONS.integrationConnectionsRead, PERMISSIONS.integrationConnectionsManage]}>
+        <Lazy>
+          <Connections />
         </Lazy>
       </RequirePermission>
     ),

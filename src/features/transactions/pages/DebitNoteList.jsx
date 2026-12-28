@@ -6,7 +6,7 @@ import { useApi } from "../../../shared/hooks/useApi.js";
 import { qk } from "../../../shared/query/keys.js";
 import { makeDebitNotesApi } from "../api/debitNotes.api.js";
 import { makePartnersApi } from "../../business/api/partners.api.js";
-import { toOptions, NONE_OPTION } from "../../../shared/utils/options.js";
+import { toOptions, ALL_OPTION } from "../../../shared/utils/options.js";
 import { Select } from "../../../shared/components/ui/Select.jsx";
 import { useToast } from "../../../shared/components/ui/Toast.jsx";
 import { ROUTES } from "../../../app/constants/routes.js";
@@ -16,6 +16,9 @@ import { FilterBar } from "../../../shared/components/data/FilterBar.jsx";
 import { DataTable } from "../../../shared/components/data/DataTable.jsx";
 import { Button } from "../../../shared/components/ui/Button.jsx";
 import { Badge } from "../../../shared/components/ui/Badge.jsx";
+import { formatDateOrDash as formatDate } from "../../../shared/utils/formatDate.js";
+import { formatMoneyOrDash as formatCurrency } from "../../../shared/utils/formatMoney.js";
+import { getBaseCurrency } from '../../../shared/utils/baseCurrency.js';
 
 /**
  * DebitNoteList Component
@@ -46,7 +49,7 @@ export default function DebitNoteList() {
 
   const vendorsQ = useQuery({ queryKey: ['partners', 'vendors'], queryFn: () => partnersApi.list({ type: 'vendor' }), staleTime: 60_000 });
   const vendorRows = Array.isArray(vendorsQ.data) ? vendorsQ.data : vendorsQ.data?.data ?? [];
-  const vendorOptions = [NONE_OPTION, ...toOptions(vendorRows, { valueKey: 'id', label: (v) => `${v.code ?? ''} ${v.name ?? v.business_name ?? ''}`.trim() || 'Unnamed vendor' })];
+  const vendorOptions = [ALL_OPTION, ...toOptions(vendorRows, { valueKey: 'id', label: (v) => `${v.code ?? ''} ${v.name ?? v.business_name ?? ''}`.trim() || 'Unnamed vendor' })];
 
   // Fetch debit notes
   const { data, isLoading, error, isError } = useQuery({
@@ -83,37 +86,6 @@ export default function DebitNoteList() {
   // Clear filter
   const handleClearFilter = useCallback(() => {
     setVendorId("");
-  }, []);
-
-  // Format currency
-  const formatCurrency = useCallback((amount, currencyCode = "USD") => {
-    if (amount == null || amount === "") return "—";
-    const numAmount = typeof amount === "string" ? parseFloat(amount) : amount;
-    if (isNaN(numAmount)) return "—";
-
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: currencyCode,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(numAmount);
-  }, []);
-
-  // Format date
-  const formatDate = useCallback((dateString) => {
-    if (!dateString) return "—";
-    try {
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) return dateString;
-
-      return new Intl.DateTimeFormat("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      }).format(date);
-    } catch {
-      return dateString;
-    }
   }, []);
 
   // Get status badge configuration
@@ -289,7 +261,7 @@ export default function DebitNoteList() {
                   (sum, row) => sum + (parseFloat(row.total) || 0),
                   0,
                 ),
-                rows[0]?.currency_code || "USD",
+                rows[0]?.currency_code || getBaseCurrency(),
               )}
             </span>
           )}

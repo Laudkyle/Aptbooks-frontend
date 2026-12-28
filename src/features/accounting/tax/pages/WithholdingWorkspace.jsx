@@ -21,16 +21,10 @@ import { Badge } from '../../../../shared/components/ui/Badge.jsx';
 import { DataTable } from '../../../../shared/components/data/DataTable.jsx';
 import { makeGhanaComplianceApi } from '../api/ghanaCompliance.api.js';
 import { FitText } from '../../../../shared/components/ui/FitText.jsx';
+import { formatMoney } from '../../../../shared/utils/formatMoney.js';
+import { cellText } from '../../../../shared/utils/formatDate.js';
 
-function money(value) {
-  const amount = Number(value || 0);
-  return new Intl.NumberFormat('en-GH', {
-    style: 'currency',
-    currency: 'GHS',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(Number.isFinite(amount) ? amount : 0);
-}
+const money = (value) => formatMoney(value || 0);
 
 function titleCase(value) {
   return String(value || '—').replaceAll('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase());
@@ -134,7 +128,7 @@ export default function WithholdingWorkspace() {
       header: 'Date / source',
       render: (row) => (
         <div>
-          <div className="font-medium text-slate-900">{row.event_date || '—'}</div>
+          <div className="font-medium text-slate-900">{cellText(row.event_date) || '—'}</div>
           <div className="text-xs text-slate-500">{row.source_document_no || titleCase(row.source_type || 'manual')}</div>
         </div>
       ),
@@ -165,7 +159,7 @@ export default function WithholdingWorkspace() {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <div className="text-sm font-semibold text-brand-deep">Withholding control</div>
-          <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">WHT & WHVAT</h2>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">WHT & WHVAT</h1>
           <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-500">
             One statutory lifecycle from the source transaction to certificate, remittance, return and reconciliation.
           </p>

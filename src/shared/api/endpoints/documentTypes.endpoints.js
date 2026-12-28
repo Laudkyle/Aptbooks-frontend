@@ -1,6 +1,8 @@
+import { cleanQueryString } from "../query-string.js";
+
 export const documentTypesEndpoints = {
     list: (qs) =>
-      `/workflow/documents/types?${new URLSearchParams(qs ?? {}).toString()}`,
+      `/workflow/documents/types?${cleanQueryString(qs)}`,
     create: "/workflow/documents/types",
     get: (id) => `/workflow/documents/types/${id}`,
     update: (id) => `/workflow/documents/types/${id}`,

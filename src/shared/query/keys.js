@@ -17,8 +17,6 @@ export const qk = {
   utilitiesErrors: (qs) => ['utilitiesErrors', qs],
   utilitiesClientLogs: (qs) => ['utilitiesClientLogs', qs],
   healthSystem: ['healthSystem'],
-  scheduledTasks: ['scheduledTasks'],
-  scheduledTaskRuns: (code, qs) => ['scheduledTaskRuns', code, qs],
   i18nLocales: ['i18nLocales'],
   i18nMessages: (locale) => ['i18nMessages', locale],
   a11yStatus: ['a11yStatus'],

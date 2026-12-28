@@ -14,6 +14,7 @@ import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Table } from '../../../shared/components/ui/Table.jsx';
 import { RefreshCw } from 'lucide-react';
+import { cellText } from '../../../shared/utils/formatDate.js';
 
 function normalizeRows(data) {
   return Array.isArray(data?.data) ? data.data : Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : data?.rows ?? [];
@@ -49,7 +50,7 @@ export default function StatementStatusPage() {
         actions={<Button leftIcon={RefreshCw} variant="secondary" onClick={() => statusQuery.refetch()} disabled={!params.from || !params.to}>Refresh</Button>}
       />
 
-      <ContentCard title="Parameters" actions={<Badge variant="info">GET /reporting/banking/statement-status</Badge>}>
+      <ContentCard title="Parameters">
         <div className="grid gap-3 md:grid-cols-3">
           <Input label="From" placeholder="YYYY-MM-DD" value={params.from} onChange={(e) => setParams((p) => ({ ...p, from: e.target.value }))} />
           <Input label="To" placeholder="YYYY-MM-DD" value={params.to} onChange={(e) => setParams((p) => ({ ...p, to: e.target.value }))} />
@@ -73,7 +74,7 @@ export default function StatementStatusPage() {
           <Table
             columns={[
               { header: 'Bank account', key: 'bank', render: (r) => { const a = accountsById.get(String(r.bank_account_id ?? r.bankAccountId)); return <span>{a ? `${a.code} — ${a.name}` : (r.bank_account_name || r.bank_account_code || '—')}</span>; } },
-              { header: 'Last statement', key: 'last_statement_date', render: (r) => <span className="font-mono text-xs">{r.last_statement_date ?? '—'}</span> },
+              { header: 'Last statement', key: 'last_statement_date', render: (r) => <span className="font-mono text-xs">{cellText(r.last_statement_date) ?? '—'}</span> },
               { header: 'Missing count', key: 'missing_count', render: (r) => <span className="font-mono text-xs">{r.missing_count ?? r.missingCount ?? '—'}</span> },
               { header: 'Unmatched lines', key: 'unmatched_lines', render: (r) => <span className="font-mono text-xs">{r.unmatched_lines ?? r.unmatchedLines ?? '—'}</span> },
               { header: 'Status', key: 'status', render: (r) => <Badge variant={r.status === 'ok' ? 'success' : 'warning'}>{r.status ?? '—'}</Badge> }

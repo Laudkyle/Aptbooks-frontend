@@ -1,3 +1,4 @@
+import { plainText } from '../../../../shared/utils/labels.js';
 import React, { useMemo, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -29,6 +30,8 @@ import { Badge } from '../../../../shared/components/ui/Badge.jsx';
 import { Modal } from '../../../../shared/components/ui/Modal.jsx';
 import { useToast } from '../../../../shared/components/ui/Toast.jsx';
 import { getApprovalDetailRoute } from '../utils/approvalNavigation.js';
+import { formatDateTimeOrDash as formatDateTime } from '../../../../shared/utils/formatDate.js';
+import { Select } from '../../../../shared/components/ui/Select.jsx';
 
 // ─── Formatters ───────────────────────────────────────────────────────────────
 
@@ -38,26 +41,9 @@ function formatSource(s) {
     .replace(/\b\w/g, (l) => l.toUpperCase());
 }
 
-function formatDateTime(v) {
-  if (!v) return '—';
-  try {
-    const d = new Date(v);
-    if (isNaN(d.getTime())) return String(v);
-    return new Intl.DateTimeFormat('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    }).format(d);
-  } catch {
-    return String(v);
-  }
-}
-
 function getRef(row) {
-  if (row.source === 'documents') return row.title ?? row.document_type_name ?? 'Document approval';
-  return row.title ?? formatSource(row.source) ?? 'Approval request';
+  if (row.source === 'documents') return plainText(row.title ?? row.document_type_name ?? 'Document approval');
+  return plainText(row.title ?? formatSource(row.source) ?? 'Approval request');
 }
 
 // ─── Status config ────────────────────────────────────────────────────────────
@@ -240,31 +226,31 @@ export default function ApprovalQueue() {
           {/* Source */}
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-2">Source</label>
-            <select
+            <Select
               value={sourceFilter}
               onChange={handleSourceChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-sm"
+             
             >
               <option value="">All Sources</option>
               {availableSources.map((s) => (
                 <option key={s} value={s}>{formatSource(s)}</option>
               ))}
-            </select>
+            </Select>
           </div>
 
           {/* State */}
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-2">State</label>
-            <select
+            <Select
               value={state}
               onChange={handleStateChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-sm"
+             
             >
               <option value="">All Pending Requests</option>
               <option value="pending">Pending Approval</option>
               <option value="submitted">Submitted</option>
               <option value="in_review">In Review</option>
-            </select>
+            </Select>
           </div>
 
           {/* Document Type — grayed out + cleared when non-documents source selected */}
@@ -280,11 +266,11 @@ export default function ApprovalQueue() {
                 Loading types...
               </div>
             ) : (
-              <select
+              <Select
                 value={documentTypeId}
                 onChange={handleDocTypeChange}
                 disabled={!docTypeFilterEnabled}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-sm disabled:bg-slate-50 disabled:cursor-not-allowed"
+               
               >
                 <option value="">All Document Types</option>
                 {documentTypes.map((dt) => (
@@ -292,7 +278,7 @@ export default function ApprovalQueue() {
                     {dt.name ?? dt.code ?? 'Document type'}
                   </option>
                 ))}
-              </select>
+              </Select>
             )}
           </div>
 

@@ -1,3 +1,4 @@
+import { cellText } from '../../../../../shared/utils/formatDate.js';
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
@@ -21,7 +22,7 @@ export default function GhanaWithholdingReconciliation(){
  return <GhanaComplianceShell title="Withholding Reconciliation" subtitle="Reconcile open income-WHT and WHVAT events to the corresponding posted GL control-account balances." actions={<Button leftIcon={RefreshCw} variant="outline" onClick={()=>query.refetch()}>Re-run</Button>}>
   <GhanaWithholdingNav/>
   <ContentCard title="Reconciliation date"><Input label="As of" type="date" value={toDate} onChange={e=>setToDate(e.target.value)}/></ContentCard>
-  <ContentCard title={`Control-account reconciliation · ${data.asOf}`}><Table rows={data.regimes??[]} columns={[
+  <ContentCard title={`Control-account reconciliation · ${cellText(data.asOf)}`}><Table rows={data.regimes??[]} columns={[
     {header:'Regime',render:r=><div className="font-semibold">{r.regime==='vat_withholding'?'VAT Withholding (WHVAT)':'Income WHT'}</div>},
     {header:'Open withholding events',className:'text-right',render:r=>formatMoney(r.openWithholdingEvents,'GHS')},
     {header:'GL control balance',className:'text-right',render:r=>formatMoney(r.glControlBalance,'GHS')},

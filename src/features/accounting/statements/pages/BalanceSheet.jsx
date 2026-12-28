@@ -2,20 +2,34 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useApi } from '../../../../shared/hooks/useApi.js';
 import { makeStatementsApi } from '../api/statements.api.js';
+import { useStatementPeriod } from '../hooks/useStatementPeriod.js';
 import { makePeriodsApi } from '../../periods/api/periods.api.js';
-import { PageHeader } from '../../../../shared/components/layout/PageHeader.jsx';
-import { ContentCard } from '../../../../shared/components/layout/ContentCard.jsx';
-import { FilterBar } from '../../../../shared/components/data/FilterBar.jsx';
 import { Select } from '../../../../shared/components/ui/Select.jsx';
 import { Printer, Download, ChevronDown, ChevronRight } from 'lucide-react';
+import { formatDateOrDash as formatDate } from '../../../../shared/utils/formatDate.js';
 import { formatMoney } from '../../../../shared/utils/formatMoney.js';
 import { moneyStringFromUnits, moneyUnits } from '../../../../shared/finance/money.js';
+import { Button } from '../../../../shared/components/ui/Button.jsx';
 
 function formatCurrency(amount, currency) {
   return formatMoney(amount ?? '0', currency);
 }
 
-function StatementLine({ line, currencyCode, level = 0, isExpanded = true, onToggle }) {
+const lineTypeOf = (line) => line?.lineType || line?.line_type;
+const withoutTotals = (lines) => (lines || []).filter((line) => lineTypeOf(line) !== 'total');
+
+function Amounts({ amount, compare, currencyCode, className }) {
+  return (
+    <>
+      <span className={className}>{formatCurrency(amount, currencyCode)}</span>
+      {compare !== undefined && (
+        <span className={`${className} w-40 text-right text-gray-500`}>{formatCurrency(compare, currencyCode)}</span>
+      )}
+    </>
+  );
+}
+
+function StatementLine({ line, compareAmounts, currencyCode, level = 0, isExpanded = true, onToggle }) {
   const hasChildren = line.children && line.children.length > 0;
   const isSection = (line.lineType || line.line_type) === 'section';
   const isFormula = (line.lineType || line.line_type) === 'formula';
@@ -47,6 +61,7 @@ function StatementLine({ line, currencyCode, level = 0, isExpanded = true, onTog
         {showToggle && (
           <button 
             onClick={() => onToggle?.(line.id)}
+            aria-label={`${isExpanded ? 'Hide' : 'Show'} the accounts in ${line.label}`}
             className="mr-2 md:mr-3 text-gray-600 hover:text-gray-900 flex-shrink-0"
           >
             {isExpanded ? (
@@ -62,9 +77,7 @@ function StatementLine({ line, currencyCode, level = 0, isExpanded = true, onTog
         <span className={`flex-1 break-words pr-2 text-sm md:text-base ${getTextStyle()}`}>
           {line.label}
         </span>
-        <span className="text-gray-900 whitespace-nowrap text-sm md:text-base">
-          {formatCurrency(line.amount, currencyCode)}
-        </span>
+        <Amounts amount={line.amount} compare={compareAmounts ? compareAmounts.get(line.id) ?? '0' : undefined} currencyCode={currencyCode} className="text-gray-900 whitespace-nowrap text-sm md:text-base" />
       </div>
       
       {hasChildren && isExpanded && (
@@ -73,6 +86,7 @@ function StatementLine({ line, currencyCode, level = 0, isExpanded = true, onTog
             <StatementLine 
               key={child.id}
               line={child}
+              compareAmounts={compareAmounts}
               currencyCode={currencyCode}
               level={level + 1}
               isExpanded={isExpanded}
@@ -91,18 +105,13 @@ export default function BalanceSheet() {
   const periodsApi = useMemo(() => makePeriodsApi(http), [http]);
 
   const [expandedSections, setExpandedSections] = useState(new Set());
-  const [selectedDate, setSelectedDate] = useState(() => {
-    const today = new Date();
-    return today.toISOString().split('T')[0];
-  });
-
   const periodsQ = useQuery({ 
     queryKey: ['periods'], 
     queryFn: periodsApi.list, 
     staleTime: 10_000 
   });
   
-  const [periodId, setPeriodId] = useState('');
+  const { periodId, choosePeriod, selectedDate, chooseDate, periodEnd } = useStatementPeriod(periodsQ.data);
   const [comparePeriodId, setComparePeriodId] = useState('');
 
   const q = useQuery({
@@ -155,6 +164,23 @@ export default function BalanceSheet() {
     setExpandedSections(allSectionIds);
   }, [statementRoots.assets, statementRoots.liabilities, statementRoots.equity]);
 
+  const compareAmounts = useMemo(() => {
+    const roots = statementData?.compare?.lines;
+    if (!roots) return null;
+    const amounts = new Map();
+    const walk = (line) => {
+      amounts.set(line.id, line.amount);
+      (line.children || []).forEach(walk);
+    };
+    roots.forEach(walk);
+    return amounts;
+  }, [statementData]);
+  const compareUnits = (root) => (compareAmounts && root ? moneyUnits(compareAmounts.get(root.id) || '0') : null);
+  const compareText = (...roots) => (compareAmounts
+    ? moneyStringFromUnits(roots.reduce((sum, root) => sum + (compareUnits(root) ?? 0n), 0n))
+    : undefined);
+  const periodCode = (id) => (periodsQ.data ?? []).find((p) => p.id === id)?.code ?? '';
+
   const totalAssetsUnits = moneyUnits(statementRoots.assets?.amount || '0');
   const totalLiabilitiesUnits = moneyUnits(statementRoots.liabilities?.amount || '0');
   const totalEquityUnits = moneyUnits(statementRoots.equity?.amount || '0');
@@ -175,9 +201,9 @@ export default function BalanceSheet() {
           {/* Header */}
           <div className="flex flex-col md:flex-row md:justify-between md:items-center mb-6 md:mb-8 space-y-4 md:space-y-0">
             <div>
-              <h2 className="text-2xl md:text-3xl font-bold text-gray-900">Balance Sheet</h2>
+              <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Balance Sheet</h1>
               <p className="text-sm md:text-md text-gray-600 mt-1">
-                As of {selectedDate}
+                {periodEnd ? `As of ${formatDate(periodEnd)}` : 'Choose a period'}
               </p>
             </div>
             
@@ -186,25 +212,24 @@ export default function BalanceSheet() {
                 type="date" 
                 className="border border-gray-300 rounded-md px-3 py-2 text-sm text-gray-700"
                 value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
+                onChange={(e) => chooseDate(e.target.value)}
+                aria-label="Show the period that contains this date"
               />
               
               <div className="flex gap-2 md:gap-4">
-                <button
+                <Button
                   onClick={handlePrint}
-                  className="flex-1 md:flex-none inline-flex items-center justify-center px-3 md:px-5 py-2 md:py-3 bg-gray-100 text-xs md:text-sm font-medium text-gray-700 border border-gray-300 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                  variant="outline" leftIcon={Printer} className="flex-1 md:flex-none"
                 >
-                  <Printer className="w-4 h-4 md:w-5 md:h-5 mr-1 md:mr-2" />
                   <span className="hidden md:inline">Print</span>
-                </button>
+                </Button>
                 
-                <button
+                <Button
                   onClick={handleExport}
-                  className="flex-1 md:flex-none inline-flex items-center justify-center px-3 md:px-5 py-2 md:py-3 bg-gray-100 text-xs md:text-sm font-medium text-gray-700 border border-gray-300 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                  variant="outline" leftIcon={Download} className="flex-1 md:flex-none"
                 >
-                  <Download className="w-4 h-4 md:w-5 md:h-5 mr-1 md:mr-2" />
                   <span className="hidden md:inline">Export</span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -213,7 +238,7 @@ export default function BalanceSheet() {
           <div className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
             <Select 
               value={periodId} 
-              onChange={(e) => setPeriodId(e.target.value)} 
+              onChange={(e) => choosePeriod(e.target.value)} 
               options={periodOptions} 
               placeholder="Select period"
             />
@@ -251,16 +276,23 @@ export default function BalanceSheet() {
           {/* Balance Sheet Content */}
           {periodId && statementData?.lines && (
             <div>
+              {compareAmounts && (
+                <div className="flex justify-end px-2 md:px-4 text-sm font-medium text-gray-500">
+                  <span>{periodCode(periodId)}</span>
+                  <span className="w-40 text-right">{periodCode(comparePeriodId)}</span>
+                </div>
+              )}
               {/* Assets Section */}
               <div className="mb-6 md:mb-10">
                 <h3 className="text-lg md:text-xl font-semibold text-gray-900 mb-3 md:mb-4 px-2 md:px-4">
                   Assets
                 </h3>
                 <div className="overflow-x-auto">
-                  {(statementRoots.assets?.children || []).map((line) => (
+                  {withoutTotals(statementRoots.assets?.children).map((line) => (
                     <StatementLine 
                       key={line.id}
                       line={line}
+                      compareAmounts={compareAmounts}
                       currencyCode={currencyCode}
                       isExpanded={expandedSections.has(line.id)}
                       onToggle={toggleSection}
@@ -272,9 +304,7 @@ export default function BalanceSheet() {
                     <span className="flex-1 font-semibold text-gray-900 text-sm md:text-base">
                       Total Assets
                     </span>
-                    <span className="font-semibold text-gray-900 text-sm md:text-base">
-                      {formatCurrency(moneyStringFromUnits(totalAssetsUnits), currencyCode)}
-                    </span>
+                    <Amounts className="font-semibold text-gray-900 text-sm md:text-base" amount={moneyStringFromUnits(totalAssetsUnits)} compare={compareText(statementRoots.assets)} currencyCode={currencyCode} />
                   </div>
                 </div>
               </div>
@@ -288,10 +318,11 @@ export default function BalanceSheet() {
                 </h3>
                 <div className="overflow-x-auto">
                   {/* Liabilities */}
-                  {(statementRoots.liabilities?.children || []).map((line) => (
+                  {withoutTotals(statementRoots.liabilities?.children).map((line) => (
                     <StatementLine 
                       key={line.id}
                       line={line}
+                      compareAmounts={compareAmounts}
                       currencyCode={currencyCode}
                       isExpanded={expandedSections.has(line.id)}
                       onToggle={toggleSection}
@@ -303,16 +334,15 @@ export default function BalanceSheet() {
                     <span className="flex-1 font-semibold text-gray-900 text-sm md:text-base">
                       Total Liabilities
                     </span>
-                    <span className="font-semibold text-gray-900 text-sm md:text-base">
-                      {formatCurrency(moneyStringFromUnits(totalLiabilitiesUnits), currencyCode)}
-                    </span>
+                    <Amounts className="font-semibold text-gray-900 text-sm md:text-base" amount={moneyStringFromUnits(totalLiabilitiesUnits)} compare={compareText(statementRoots.liabilities)} currencyCode={currencyCode} />
                   </div>
 
                   {/* Equity */}
-                  {(statementRoots.equity?.children || []).map((line) => (
+                  {withoutTotals(statementRoots.equity?.children).map((line) => (
                     <StatementLine 
                       key={line.id}
                       line={line}
+                      compareAmounts={compareAmounts}
                       currencyCode={currencyCode}
                       isExpanded={expandedSections.has(line.id)}
                       onToggle={toggleSection}
@@ -324,9 +354,7 @@ export default function BalanceSheet() {
                     <span className="flex-1 font-semibold text-gray-900 text-sm md:text-base">
                       Total Equity
                     </span>
-                    <span className="font-semibold text-gray-900 text-sm md:text-base">
-                      {formatCurrency(moneyStringFromUnits(totalEquityUnits), currencyCode)}
-                    </span>
+                    <Amounts className="font-semibold text-gray-900 text-sm md:text-base" amount={moneyStringFromUnits(totalEquityUnits)} compare={compareText(statementRoots.equity)} currencyCode={currencyCode} />
                   </div>
 
                   {/* Total Liabilities & Equity */}
@@ -334,9 +362,7 @@ export default function BalanceSheet() {
                     <span className="flex-1 text-base md:text-lg font-semibold text-gray-900">
                       Total Liabilities & Equity
                     </span>
-                    <span className="text-base md:text-lg font-semibold text-gray-900">
-                      {formatCurrency(moneyStringFromUnits(totalLiabilitiesEquityUnits), currencyCode)}
-                    </span>
+                    <Amounts className="text-base md:text-lg font-semibold text-gray-900" amount={moneyStringFromUnits(totalLiabilitiesEquityUnits)} compare={compareText(statementRoots.liabilities, statementRoots.equity)} currencyCode={currencyCode} />
                   </div>
 
                   {statementRoots.check && (
@@ -344,9 +370,7 @@ export default function BalanceSheet() {
                       <span className="flex-1 font-medium text-gray-700">
                         {statementRoots.check.label}
                       </span>
-                      <span className="font-medium text-gray-700">
-                        {formatCurrency(statementRoots.check.amount, currencyCode)}
-                      </span>
+                      <Amounts className="font-medium text-gray-700" amount={statementRoots.check.amount} compare={compareText(statementRoots.check)} currencyCode={currencyCode} />
                     </div>
                   )}
                 </div>

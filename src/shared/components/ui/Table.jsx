@@ -1,6 +1,19 @@
 import React from 'react';
 import clsx from 'clsx';
 
+import { cellText } from '../../utils/formatDate.js';
+import { codeLabel } from '../../utils/labels.js';
+
+function renderCell(col, row) {
+  if (typeof col.render === 'function') return col.render(row);
+  if (typeof col.cell === 'function') return col.cell({ row: { original: row } });
+  const key = col.att ?? col.accessorKey;
+  if (!key) return undefined;
+  // Some lists come back from the server as warehouse_name, others as warehouseName.
+  const value = row?.[key] ?? row?.[key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)];
+  return key === 'status' && typeof value === 'string' ? codeLabel(value) : value;
+}
+
 export function Table({ className, children, columns, rows, keyField = 'id', onRowClick }) {
   // Two modes:
   // 1) Declarative: provide <THead> / <TBody> children
@@ -13,14 +26,14 @@ export function Table({ className, children, columns, rows, keyField = 'id', onR
           <>
             <THead>
               <tr>
-                {columns.map((col) => (
-                  <TH key={col.key ?? col.header}>{col.header}</TH>
+                {columns.map((col, colIndex) => (
+                  <TH key={`${col.key ?? col.header}-${colIndex}`}>{col.header}</TH>
                 ))}
               </tr>
             </THead>
             <TBody>
-              {rows.map((r) => {
-                const key = r?.[keyField] ?? JSON.stringify(r);
+              {rows.map((r, index) => {
+                const key = r?.[keyField] ?? `${index}-${JSON.stringify(r)}`;
                 const clickable = typeof onRowClick === 'function';
                 return (
                   <tr
@@ -31,9 +44,9 @@ export function Table({ className, children, columns, rows, keyField = 'id', onR
                       clickable && 'cursor-pointer hover:bg-slate-900/5'
                     )}
                   >
-                    {columns.map((col) => (
-                      <TD key={col.key ?? col.header} className={col.className}>
-                        {typeof col.render === 'function' ? col.render(r) : r?.[col.att ?? col.accessorKey]}
+                    {columns.map((col, colIndex) => (
+                      <TD key={`${col.key ?? col.header}-${colIndex}`} className={col.className}>
+                        {renderCell(col, r)}
                       </TD>
                     ))}
                   </tr>
@@ -78,7 +91,7 @@ export function TH({ className, children, ...props }) {
 export function TD({ className, children, ...props }) {
   return (
     <td className={clsx('px-4 py-3 align-top text-slate-800', className)} {...props}>
-      {children}
+      {cellText(children)}
     </td>
   );
 }

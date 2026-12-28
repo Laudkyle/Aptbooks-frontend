@@ -14,7 +14,7 @@ export function DomainWorkspaceShell({ title, subtitle, icon: WorkspaceIcon, bad
             <div className="flex min-w-0 items-start gap-4">
               <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-slate-950 text-white shadow-sm"><WorkspaceIcon className="h-5 w-5" /></div>
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2"><h1 className="text-2xl font-bold tracking-tight text-slate-950">{title}</h1>{badge ? <Badge tone="muted">{badge}</Badge> : null}</div>
+                <div className="flex flex-wrap items-center gap-2"><p className="text-2xl font-bold tracking-tight text-slate-950">{title}</p>{badge ? <Badge tone="muted">{badge}</Badge> : null}</div>
                 <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-500">{subtitle}</p>
               </div>
             </div>

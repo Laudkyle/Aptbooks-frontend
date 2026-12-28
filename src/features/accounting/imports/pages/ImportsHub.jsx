@@ -76,8 +76,8 @@ export default function ImportsHub() {
           }
         >
           <div className="mb-3">
-            <label className="mb-1 block text-xs font-medium text-slate-700">journalKeyField (optional)</label>
-            <input className="w-full rounded-md border border-slate-200 p-2 text-sm" value={journalKeyField} onChange={(e) => setJournalKeyField(e.target.value)} />
+            <label className="mb-1 block text-xs font-medium text-slate-700">Column that groups lines into one journal (optional)</label>
+            <input aria-label="Column that groups lines into one journal" className="w-full rounded-md border border-slate-200 p-2 text-sm" value={journalKeyField} onChange={(e) => setJournalKeyField(e.target.value)} />
           </div>
           <ImportDropzone onText={setJournalsText} />
           <textarea className="mt-3 w-full rounded-md border border-slate-200 p-2 text-xs" rows={10} value={journalsText} onChange={(e) => setJournalsText(e.target.value)} placeholder="Paste CSV content here…" />

@@ -1,7 +1,7 @@
 import React from 'react';
 import clsx from 'clsx';
 
-export function FilterBar({ className, children, right }) {
+export function FilterBar({ className, left, children, right }) {
   return (
     <div
       className={clsx(
@@ -9,7 +9,7 @@ export function FilterBar({ className, children, right }) {
         className
       )}
     >
-      <div className="flex flex-wrap items-center gap-2">{children}</div>
+      <div className="flex flex-wrap items-center gap-2">{left}{children}</div>
       {right ? <div className="flex items-center gap-2">{right}</div> : null}
     </div>
   );

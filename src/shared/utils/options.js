@@ -12,3 +12,6 @@ export function toOptions(list, { valueKey = 'id', label = (x) => x?.name ?? x?.
 }
 
 export const NONE_OPTION = { value: '', label: '— None —' };
+
+/** The first choice of a list filter: nothing is filtered out. */
+export const ALL_OPTION = { value: '', label: 'All' };

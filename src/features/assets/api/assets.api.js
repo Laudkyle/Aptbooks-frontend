@@ -1,10 +1,10 @@
 import { ensureIdempotencyKey } from '../../../shared/api/idempotency.js';
+import { cleanQueryString } from '../../../shared/api/query-string.js';
 
 // Phase 6A — Assets (backend-exact routes)
 
 function qs(params) {
-  const sp = new URLSearchParams(params ?? {});
-  const s = sp.toString();
+  const s = cleanQueryString(params ?? {});
   return s ? `?${s}` : '';
 }
 

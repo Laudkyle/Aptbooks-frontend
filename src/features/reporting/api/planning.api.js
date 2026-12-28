@@ -17,11 +17,11 @@ export function makePlanningApi(http) {
   const del = (...args) => unwrap(http.delete(...args));
 
   // Helper that accepts idempotencyKey parameter
-  const idem = (cfg = {}, idempotencyKey) => {
+  const idem = ({ idempotencyKey: _key, ...cfg } = {}, idempotencyKey) => {
     const headers = idempotencyKey
       ? { "Idempotency-Key": idempotencyKey, ...cfg.headers }
       : cfg.headers;
-    return ensureIdempotencyKey({ ...cfg, headers });
+    return { ...cfg, headers: ensureIdempotencyKey(headers) };
   };
 
   return {
@@ -290,7 +290,7 @@ export function makePlanningApi(http) {
           ),
         upsertAmount: (budgetId, versionId, body, options = {}) =>
           post(
-            `${base}/budgets/${budgetId}/versions/${versionId}/annual`,
+            `${base}/budgets/${budgetId}/versions/${versionId}/distribute`,
             body,
             idem(options, options?.idempotencyKey),
           ),
@@ -358,7 +358,7 @@ export function makePlanningApi(http) {
         // Mass operations
         massAdjust: (budgetId, versionId, body, options = {}) =>
           post(
-            `${base}/budgets/${budgetId}/versions/${versionId}/lines/mass-adjust`,
+            `${base}/budgets/${budgetId}/versions/${versionId}/mass-adjust`,
             body,
             idem(options, options?.idempotencyKey),
           ),
@@ -898,7 +898,7 @@ export function makePlanningApi(http) {
 
     // Compatibility aliases used by existing Planning pages
     periods: {
-      list: (params = {}) => get(`/accounting/periods`, { params }),
+      list: (params = {}) => get(`/core/accounting/periods`, { params }),
     },
     savedReports: {
       list: (params = {}) => get(`${base}/saved-reports`, { params }),

@@ -1067,7 +1067,7 @@ export default function IFRS9ECLPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="IFRS 9 — Expected Credit Loss"
+        title="IFRS 9 ECL"
         subtitle="Production-grade ECL settings, models, macro overlays, SICR controls, counterparty overrides, run lifecycle, disclosures and model governance."
         actions={
           <div className="flex flex-wrap gap-2">

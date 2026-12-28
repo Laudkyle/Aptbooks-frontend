@@ -21,6 +21,8 @@ import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { formatMoney } from '../../../shared/utils/formatMoney.js';
 import { Tooltip } from '../../../shared/components/ui/Tooltip.jsx';
+import { Select } from '../../../shared/components/ui/Select.jsx';
+import { cellText } from '../../../shared/utils/formatDate.js';
 
 function normalizeRows(data) {
   return Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : data?.rows ?? [];
@@ -183,21 +185,19 @@ export default function BankStatementDetailPage() {
               {statement?.status === 'draft' ? <Button leftIcon={ShieldCheck} size="sm" variant="secondary" onClick={() => statementAction.mutate('validate')} loading={statementAction.isPending}>Validate</Button> : null}
               {statement?.status === 'validated' ? <Button leftIcon={Lock} size="sm" onClick={() => statementAction.mutate('lock')} loading={statementAction.isPending}>Lock statement</Button> : null}
               <Badge variant={statement?.status === 'locked' ? 'success' : statement?.status === 'validated' ? 'info' : 'secondary'}>{statement?.status || 'draft'}</Badge>
-              <button
+              <Button
                 disabled={statement?.status === 'locked'}
                 onClick={() => setCsvOpen(true)}
-                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 transition-colors inline-flex items-center gap-2"
+                variant="outline" leftIcon={Upload}
               >
-                <Upload className="h-4 w-4" />
                 Import CSV
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => setJsonOpen(true)}
-                className="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 transition-colors inline-flex items-center gap-2"
+                leftIcon={Upload}
               >
-                <Upload className="h-4 w-4" />
                 Import JSON
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -259,13 +259,12 @@ export default function BankStatementDetailPage() {
               })}
             </div>
             <div className="ml-auto">
-              <button
+              <Button
                 onClick={() => linesQuery.refetch()}
-                className="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 transition-colors inline-flex items-center gap-2"
+                variant="outline" leftIcon={RefreshCw}
               >
-                <RefreshCw className="h-4 w-4" />
                 Refresh
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -300,7 +299,7 @@ export default function BankStatementDetailPage() {
                       }`}
                     >
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {line.txn_date ?? '—'}
+                        {cellText(line.txn_date) ?? '—'}
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-900">
                         {line.description || '—'}
@@ -359,13 +358,12 @@ export default function BankStatementDetailPage() {
           <div className="mt-6 bg-white rounded-lg shadow-sm border border-gray-200 p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-semibold text-gray-900">Find Matching Transaction</h2>
-              <button
+              <Button
                 onClick={() => suggestionsQuery.refetch()}
-                className="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 transition-colors inline-flex items-center gap-2"
+                variant="outline" leftIcon={RefreshCw}
               >
-                <RefreshCw className="h-4 w-4" />
                 Refresh
-              </button>
+              </Button>
             </div>
 
             {suggestionsNote && (
@@ -409,7 +407,7 @@ export default function BankStatementDetailPage() {
                               </span>
                             </div>
                           </td>
-                          <td className="px-4 py-3 text-sm text-gray-900">{sug.entry_date ?? '—'}</td>
+                          <td className="px-4 py-3 text-sm text-gray-900">{cellText(sug.entry_date) ?? '—'}</td>
                           <td className="px-4 py-3 text-sm text-gray-700">{sug.journal_entry_no ? `Journal #${sug.journal_entry_no}` : 'Posted journal'}</td>
                           <td className="px-4 py-3 text-sm text-gray-900">{sug.memo || '—'}</td>
                           <td className="px-4 py-3 text-sm text-right font-semibold text-gray-900">
@@ -444,25 +442,25 @@ export default function BankStatementDetailPage() {
                 <div className="border-t border-gray-200 pt-6">
                   <h3 className="text-sm font-semibold text-gray-900 mb-3">Manual Match</h3>
                   <div className="flex gap-3">
-                    <select
+                    <Select
                       value={manualJournalId}
                       onChange={(e) => setManualJournalId(e.target.value)}
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                     
                     >
                       {postedJournalOptions.map((option) => (
                         <option key={option.value} value={option.value}>{option.label}</option>
                       ))}
-                    </select>
-                    <button
+                    </Select>
+                    <Button
                       onClick={() => matchMutation.mutate({ 
                         lineId: selectedLineId, 
                         journalEntryId: manualJournalId 
                       })}
                       disabled={!manualJournalId || matchMutation.isLoading}
-                      className="inline-flex items-center gap-1.5 px-6 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+                      leftIcon={GitCompareArrows}
                     >
-                      <GitCompareArrows className="h-4 w-4 shrink-0" aria-hidden="true" /> Match Transaction
-                    </button>
+                      Match Transaction
+                    </Button>
                   </div>
                   <p className="mt-2 text-xs text-gray-500">
                     Select a posted journal to manually match this transaction
@@ -481,20 +479,20 @@ export default function BankStatementDetailPage() {
         onClose={() => !importJsonMutation.isLoading && setJsonOpen(false)}
         footer={
           <div className="flex items-center justify-end gap-2">
-            <button
+            <Button
               onClick={() => setJsonOpen(false)}
               disabled={importJsonMutation.isLoading}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 disabled:bg-gray-100 disabled:cursor-not-allowed transition-colors"
+              variant="outline" leftIcon={X}
             >
-              <X className="h-4 w-4 shrink-0" aria-hidden="true" /> Cancel
-            </button>
-            <button
+              Cancel
+            </Button>
+            <Button
               onClick={() => importJsonMutation.mutate()}
               disabled={importJsonMutation.isLoading || !jsonText.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+              leftIcon={Upload}
             >
-              <Upload className="h-4 w-4 shrink-0" aria-hidden="true" /> Import
-            </button>
+              Import
+            </Button>
           </div>
         }
       >
@@ -516,20 +514,20 @@ export default function BankStatementDetailPage() {
         onClose={() => !importCsvMutation.isLoading && setCsvOpen(false)}
         footer={
           <div className="flex items-center justify-end gap-2">
-            <button
+            <Button
               onClick={() => setCsvOpen(false)}
               disabled={importCsvMutation.isLoading}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 disabled:bg-gray-100 disabled:cursor-not-allowed transition-colors"
+              variant="outline" leftIcon={X}
             >
-              <X className="h-4 w-4 shrink-0" aria-hidden="true" /> Cancel
-            </button>
-            <button
+              Cancel
+            </Button>
+            <Button
               onClick={() => importCsvMutation.mutate()}
               disabled={importCsvMutation.isLoading || !csvText.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+              leftIcon={Upload}
             >
-              <Upload className="h-4 w-4 shrink-0" aria-hidden="true" /> Import
-            </button>
+              Import
+            </Button>
           </div>
         }
       >

@@ -11,6 +11,35 @@ import { useToast } from '../../../../shared/components/ui/Toast.jsx';
 import { PERMISSIONS } from '../../../../app/constants/permissions.js';
 import { usePermissions } from '../../../../shared/hooks/usePermissions.js';
 import { ArrowLeft, Lock } from 'lucide-react';
+import { formatDateOrDash } from '../../../../shared/utils/formatDate.js';
+import { codeLabel } from '../../../../shared/utils/labels.js';
+
+function ClosePreview({ preview }) {
+  const { period = {}, checks = {}, blockers = [], canClose } = preview ?? {};
+  const rows = [
+    ['Period', period.code],
+    ['Dates', `${formatDateOrDash(period.start_date)} to ${formatDateOrDash(period.end_date)}`],
+    ['Status', codeLabel(period.status)],
+    ['Draft journals', checks.draftJournalsCount ?? 0],
+    ['Required accruals not run', checks.missingRequiredAccruals?.length ? checks.missingRequiredAccruals.map((rule) => `${rule.code} ${rule.name}`).join(', ') : 'None'],
+    ['Failed accrual runs', checks.failedAccrualRunsCount ?? 0]
+  ];
+  return (
+    <div className="space-y-4 text-sm">
+      <div className={canClose ? 'rounded-lg bg-emerald-50 p-3 text-emerald-800' : 'rounded-lg bg-amber-50 p-3 text-amber-900'}>
+        {canClose ? 'This period is ready to close.' : (
+          <>
+            <div className="font-semibold">This period cannot be closed yet:</div>
+            <ul className="mt-1 list-disc pl-5">{blockers.map((blocker) => <li key={blocker.code}>{blocker.message}</li>)}</ul>
+          </>
+        )}
+      </div>
+      <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[14rem_1fr]">
+        {rows.map(([label, value]) => <React.Fragment key={label}><dt className="text-slate-500">{label}</dt><dd className="text-slate-900">{value ?? '—'}</dd></React.Fragment>)}
+      </dl>
+    </div>
+  );
+}
 
 export default function PeriodClose() {
   const { id } = useParams();
@@ -47,7 +76,7 @@ export default function PeriodClose() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Close period" subtitle="Review close preview and execute close." />
+      <PageHeader title="Close Period" subtitle="Review close preview and execute close." />
 
       <ContentCard title="Close preview">
         {preview.isLoading ? (
@@ -55,9 +84,7 @@ export default function PeriodClose() {
         ) : preview.isError ? (
           <div className="text-sm text-red-700">{preview.error?.message ?? 'Failed to load preview.'}</div>
         ) : (
-          <pre className="max-h-96 overflow-auto rounded bg-slate-50 p-3 text-xs text-slate-800">
-            {JSON.stringify(preview.data, null, 2)}
-          </pre>
+          <ClosePreview preview={preview.data} />
         )}
       </ContentCard>
 
@@ -78,7 +105,7 @@ export default function PeriodClose() {
             onChange={(e) => setForce(e.target.value)}
             options={[
               { value: 'false', label: 'No' },
-              { value: 'true', label: canForce ? 'Yes' : 'Yes (requires accounting.period.force_close)' }
+              { value: 'true', label: canForce ? 'Yes' : 'Yes (you do not have permission)' }
             ]}
           />
         </div>

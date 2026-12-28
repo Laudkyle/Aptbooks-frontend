@@ -1,4 +1,7 @@
 /** @jsx jsx */
+import { cellText, formatDateTimeOrDash } from '../../../shared/utils/formatDate.js';
+import { formatAmount } from '../../../shared/utils/formatMoney.js';
+
 export function rowsOf(data) {
   if (Array.isArray(data)) return data;
   if (Array.isArray(data?.data)) return data.data;
@@ -17,17 +20,9 @@ export function firstValue(obj, keys, fallback = '') {
   return fallback;
 }
 
-export function money(value) {
-  if (value === null || value === undefined || value === '') return '—';
-  const n = Number(value);
-  return Number.isFinite(n) ? n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : String(value);
-}
+export const money = formatAmount;
 
-export function dateish(value) {
-  if (!value) return '—';
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString();
-}
+export const dateish = formatDateTimeOrDash;
 
 export function statusClass(status) {
   const s = String(status ?? '').toLowerCase();
@@ -79,7 +74,7 @@ export function SimpleTable({ columns, rows, keyOf }) {
         <tbody className="divide-y divide-slate-100 bg-white">
           {rows.length ? rows.map((row, idx) => (
             <tr key={keyOf ? keyOf(row, idx) : row.id ?? idx}>
-              {columns.map((c) => <td key={c.key} className="px-3 py-2 align-top text-slate-700">{c.render ? c.render(row) : row[c.key] ?? '—'}</td>)}
+              {columns.map((c) => <td key={c.key} className="px-3 py-2 align-top text-slate-700">{c.render ? c.render(row) : cellText(row[c.key]) ?? '—'}</td>)}
             </tr>
           )) : (
             <tr><td className="px-3 py-6 text-center text-slate-500" colSpan={columns.length}>No records found.</td></tr>

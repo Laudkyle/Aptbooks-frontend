@@ -60,8 +60,8 @@ export default function AIClassificationPage() {
   const [sampleText, setSampleText] = useState('');
   const [sampleKind, setSampleKind] = useState('transaction');
   const rulesQ = useQuery({ queryKey:['automation.aiClassification.rules'], queryFn:()=>api.listClassificationRules() });
-  const classify = useMutation({ mutationFn:(payload)=>api.classifyPreview(payload), onError:(e)=>toast.error(e?.response?.data?.error || e.message) });
-  const create = useMutation({ mutationFn:(payload)=>api.createClassificationRule(payload), onSuccess:()=>{ toast.success('Classification rule created'); setOpen(false); setRule(EMPTY_RULE); qc.invalidateQueries({ queryKey:['automation.aiClassification.rules'] }); }, onError:(e)=>toast.error(e?.response?.data?.error || e.message) });
+  const classify = useMutation({ mutationFn:(payload)=>api.classifyPreview(payload), onError:(e)=>toast.error(e?.message) });
+  const create = useMutation({ mutationFn:(payload)=>api.createClassificationRule(payload), onSuccess:()=>{ toast.success('Classification rule created'); setOpen(false); setRule(EMPTY_RULE); qc.invalidateQueries({ queryKey:['automation.aiClassification.rules'] }); }, onError:(e)=>toast.error(e?.message) });
   const rules = rowsOf(rulesQ.data);
 
   const columns = [

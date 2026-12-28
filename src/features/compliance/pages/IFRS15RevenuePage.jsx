@@ -249,7 +249,7 @@ export default function IFRS15RevenuePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="IFRS 15 Revenue Contracts"
+        title="IFRS 15 Contracts"
         subtitle="Manage customer contracts, module settings, and revenue recognition readiness."
         icon={FolderKanban}
         actions={

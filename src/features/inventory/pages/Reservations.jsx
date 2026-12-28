@@ -16,9 +16,9 @@ export default function Reservations(){
  const rows = Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : data?.rows ?? [];
  return <><PageHeader title="Stock Reservations" subtitle="Reserve stock before issue, picking, or transfer." actions={<Button leftIcon={Plus} onClick={()=>nav(ROUTES.inventoryReservationsNew)}>New Reservation</Button>} />
  <ContentCard><Table rows={rows} columns={[
-  { header:'Warehouse', accessorKey:'warehouseName' },
+  { header:'Warehouse', accessorKey:'warehouse_code' },
   { header:'Item', accessorKey:'itemName' },
-  { header:'Quantity', accessorKey:'quantity' },
+  { header:'Quantity', accessorKey:'qty_reserved' },
   { header:'Status', accessorKey:'status' },
   { header:'Reference', accessorKey:'reference' },
  ]} /></ContentCard></>;

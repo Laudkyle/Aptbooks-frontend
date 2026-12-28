@@ -18,7 +18,7 @@ import { Select } from '../../../shared/components/ui/Select.jsx';
 import { AccountSelect } from '../../../shared/components/forms/AccountSelect.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { formatDocumentOptionLabel, formatDocumentAmount, getDocumentOutstanding, getDocumentSettlementBasis, getDocumentWithholding } from '../utils/documentDisplay.js';
-import { moneyNumberFromUnits, moneyString, moneyUnits } from '../../../shared/finance/money.js';
+import { moneyNumberFromUnits, moneyString, moneyUnits } from '../../../shared/finance/money.js'; import { formatMoney } from '../../../shared/utils/formatMoney.js';
 import { hydrateVendorPaymentDraft } from '../utils/draftHydration.js';
 
 // Generate UUID v4
@@ -70,8 +70,8 @@ export default function VendorPaymentCreate() {
     if (!isEditing || !editQuery.data) return;
     const detail = editQuery.data?.data ?? editQuery.data;
     const header = detail?.vendorPayment ?? {};
-    if (String(header.status ?? '').toLowerCase() !== 'draft') {
-      toast.error('Only draft vendor payments can be edited');
+    if (!['draft', 'rejected'].includes(String(header.status ?? '').toLowerCase())) {
+      toast.error('Only draft or rejected vendor payments can be edited');
       navigate(ROUTES.vendorPaymentDetail(editId), { replace: true });
       return;
     }
@@ -330,7 +330,7 @@ export default function VendorPaymentCreate() {
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <button
+              <button aria-label="Go back"
                 onClick={() => navigate(-1)}
                 className="p-2 hover:bg-gray-100 rounded-md transition-colors"
               >
@@ -344,20 +344,19 @@ export default function VendorPaymentCreate() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <button
+              <Button
                 onClick={() => navigate(-1)}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 transition-colors"
+                variant="outline" leftIcon={X}
               >
-                <X className="h-4 w-4 shrink-0" aria-hidden="true" /> Cancel
-              </button>
-              <button
+                Cancel
+              </Button>
+              <Button
                 onClick={() => create.mutate()}
                 disabled={create.isPending || !isValid || isLoading}
-                className="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors inline-flex items-center gap-2"
+                leftIcon={Save}
               >
-                <Save className="h-4 w-4" />
                 {create.isPending ? (isEditing ? 'Saving...' : 'Creating...') : (isEditing ? 'Save Draft Changes' : 'Save Payment')}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -501,18 +500,18 @@ export default function VendorPaymentCreate() {
                       <p className="text-sm text-gray-500 mt-1">Debit notes are non-cash vendor settlements. Open one to apply it to the relevant bill.</p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <button
+                      <Button
                         onClick={() => navigate(ROUTES.debitNoteNew)}
-                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 transition-colors"
+                        variant="outline" leftIcon={Plus}
                       >
-                        <Plus className="h-4 w-4 shrink-0" aria-hidden="true" /> New Debit Note
-                      </button>
-                      <button
+                        New Debit Note
+                      </Button>
+                      <Button
                         onClick={() => navigate(ROUTES.debitNotes)}
-                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-slate-50 transition-colors"
+                        variant="outline" leftIcon={Eye}
                       >
-                        <Eye className="h-4 w-4 shrink-0" aria-hidden="true" /> View All
-                      </button>
+                        View All
+                      </Button>
                     </div>
                   </div>
                   <div className="p-6">
@@ -531,12 +530,12 @@ export default function VendorPaymentCreate() {
                                 <div className="text-sm font-semibold text-gray-900">{noteNo}</div>
                                 <div className="text-xs text-gray-500 mt-1">Remaining: ${remaining.toFixed(2)}</div>
                               </div>
-                              <button
+                              <Button
                                 onClick={() => navigate(ROUTES.debitNoteDetail(note.id))}
-                                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium text-green-700 bg-green-50 border border-green-200 rounded-md hover:bg-green-100 transition-colors"
+                                variant="outline" leftIcon={Link2}
                               >
-                                <Link2 className="h-4 w-4 shrink-0" aria-hidden="true" /> Open & Apply
-                              </button>
+                                Open & Apply
+                              </Button>
                             </div>
                           );
                         })}
@@ -553,14 +552,13 @@ export default function VendorPaymentCreate() {
                     <DollarSign className="h-5 w-5 text-gray-600" />
                     <h2 className="text-lg font-semibold text-gray-900">Apply to Bills</h2>
                   </div>
-                  <button
+                  <Button
                     onClick={addAllocation}
                     disabled={!formData.vendorId || billsLoading}
-                    className="px-3 py-1.5 text-sm font-medium text-green-700 bg-green-50 border border-green-300 rounded-md hover:bg-green-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors inline-flex items-center gap-1"
+                    variant="outline" leftIcon={Plus}
                   >
-                    <Plus className="h-4 w-4" />
                     Add Bill
-                  </button>
+                  </Button>
                 </div>
 
                 <div className="p-6">
@@ -585,13 +583,12 @@ export default function VendorPaymentCreate() {
                           : 'No outstanding bills found for this vendor'}
                       </p>
                       {bills.length > 0 && (
-                        <button
+                        <Button
                           onClick={addAllocation}
-                          className="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 transition-colors inline-flex items-center gap-2"
+                          leftIcon={Plus}
                         >
-                          <Plus className="h-4 w-4" />
                           Apply to Bill
-                        </button>
+                        </Button>
                       )}
                     </div>
                   ) : (
@@ -704,10 +701,7 @@ export default function VendorPaymentCreate() {
 
                   <div className="text-xs text-gray-500">
                     <div className="flex items-center gap-1">
-                      <span>Idempotency Key:</span>
-                      <code className="bg-gray-100 px-1 py-0.5 rounded text-[10px]">
-                        {idempotencyKey.slice(0, 8)}...
-                      </code>
+                      <span>Pressing the button twice will not record this payment twice.</span>
                     </div>
                   </div>
 
@@ -742,15 +736,15 @@ export default function VendorPaymentCreate() {
                         <div className="flex items-center justify-between"><span className="text-gray-600">WHVAT eligibility</span><span className="font-medium">{vendorTaxProfile.vat_withholding_eligible === false ? 'Not eligible' : 'Eligible / subject to transaction test'}</span></div>
                         {thresholdQuery.data ? (
                           <div className="rounded-md bg-slate-50 p-3 space-y-1">
-                            <div className="flex justify-between"><span>Prior qualifying payments</span><strong>{Number(thresholdQuery.data.qualifyingPayments || 0).toLocaleString('en-GH', { style: 'currency', currency: 'GHS' })}</strong></div>
-                            <div className="flex justify-between"><span>Annual threshold</span><strong>{Number(thresholdQuery.data.thresholdAmount || 0).toLocaleString('en-GH', { style: 'currency', currency: 'GHS' })}</strong></div>
-                            <div className="flex justify-between"><span>Remaining before threshold</span><strong>{Number(thresholdQuery.data.remainingAmount || 0).toLocaleString('en-GH', { style: 'currency', currency: 'GHS' })}</strong></div>
+                            <div className="flex justify-between"><span>Prior qualifying payments</span><strong>{formatMoney(thresholdQuery.data.qualifyingPayments || 0, 'GHS')}</strong></div>
+                            <div className="flex justify-between"><span>Annual threshold</span><strong>{formatMoney(thresholdQuery.data.thresholdAmount || 0, 'GHS')}</strong></div>
+                            <div className="flex justify-between"><span>Remaining before threshold</span><strong>{formatMoney(thresholdQuery.data.remainingAmount || 0, 'GHS')}</strong></div>
                           </div>
                         ) : null}
                         {incomeWithholdingPreviewQuery.data ? (
                           <div className="rounded-md border border-blue-200 bg-blue-50 p-3 text-blue-900">
                             <div className="flex justify-between"><span>Indicative WHT rate</span><strong>{Number(incomeWithholdingPreviewQuery.data.rate || 0).toFixed(2)}%</strong></div>
-                            <div className="mt-1 flex justify-between"><span>Indicative WHT</span><strong>{Number(incomeWithholdingPreviewQuery.data.withheldAmount || 0).toLocaleString('en-GH', { style: 'currency', currency: 'GHS' })}</strong></div>
+                            <div className="mt-1 flex justify-between"><span>Indicative WHT</span><strong>{formatMoney(incomeWithholdingPreviewQuery.data.withheldAmount || 0, 'GHS')}</strong></div>
                             <div className="mt-1 flex justify-between"><span>Threshold status</span><strong>{String(incomeWithholdingPreviewQuery.data.thresholdStatus || 'not_applicable').replaceAll('_', ' ')}</strong></div>
                             <p className="mt-2 text-xs text-blue-700">This is an on-screen estimate from the entered payment amount. Final statutory capture at posting uses the bill tax lines and actual payment allocations.</p>
                           </div>

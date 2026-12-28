@@ -145,7 +145,8 @@ export function makeWorkflowDocumentsApi(http) {
      * @returns {Promise<Array>} List of documents
      */
     listDocuments(params = {}) {
-      return http.get(BASE, { params });
+      const active = Object.fromEntries(Object.entries(params).filter(([, value]) => value !== '' && value != null));
+      return http.get(BASE, { params: active });
     },
 
     /**

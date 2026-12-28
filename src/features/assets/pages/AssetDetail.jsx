@@ -8,6 +8,7 @@ import { makeAssetsApi } from '../api/assets.api.js';
 import { ROUTES } from '../../../app/constants/routes.js';
 
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
+import { formatDateOrDash } from '../../../shared/utils/formatDate.js';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
@@ -65,7 +66,7 @@ export default function AssetDetail() {
             </div>
             <div>
               <div className="text-sm text-muted-foreground">Acquisition date</div>
-              <div className="font-medium">{asset.acquisition_date ?? asset.acquisitionDate ?? '—'}</div>
+              <div className="font-medium">{formatDateOrDash(asset.acquisition_date ?? asset.acquisitionDate)}</div>
             </div>
             <div>
               <div className="text-sm text-muted-foreground">Cost</div>

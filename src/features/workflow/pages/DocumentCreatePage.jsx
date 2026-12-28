@@ -11,6 +11,7 @@ import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Card, CardContent, CardHeader, CardTitle } from '../../../shared/components/ui/Card.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { Select } from '../../../shared/components/ui/Select.jsx';
 
 function generateUUID() {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
@@ -103,7 +104,7 @@ export default function DocumentCreatePage() {
             <div>
               <div className="flex items-center gap-3 mb-2">
                 <FilePlus2 className="h-7 w-7 text-gray-700" />
-                <h1 className="text-2xl font-bold text-gray-900">Create New Document</h1>
+                <h1 className="text-2xl font-bold text-gray-900">New Document</h1>
               </div>
               <p className="text-sm text-gray-600">
                 Fill in the details below to create a new document
@@ -154,10 +155,10 @@ export default function DocumentCreatePage() {
               {typesLoading ? (
                 <div className="text-sm text-gray-500">Loading document types...</div>
               ) : (
-                <select
+                <Select
                   value={payload.document_type_id}
                   onChange={(e) => updateField('document_type_id', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none text-sm"
+                 
                 >
                   <option value="">Select document type</option>
                   {documentTypes.map((type) => (
@@ -165,7 +166,7 @@ export default function DocumentCreatePage() {
                       {type.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               )}
             </div>
 
@@ -174,10 +175,10 @@ export default function DocumentCreatePage() {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Entity Type <span className="text-red-500">*</span>
               </label>
-              <select
+              <Select
                 value={payload.entity_type}
                 onChange={(e) => updateField('entity_type', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none text-sm"
+               
               >
                 <option value="">Select entity type</option>
                 {entityTypes.map((type) => (
@@ -185,7 +186,7 @@ export default function DocumentCreatePage() {
                     {type}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             {/* Entity ID */}

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../app/constants/routes.js';
 import { DashboardPlacementSlot } from '../../../shared/dashboard/DashboardPlacementSlot.jsx';
 import { ArrowUpRight, LayoutDashboard, TrendingUp } from 'lucide-react';
+import { Button } from '../../../shared/components/ui/Button.jsx';
 
 function Tile({ title, description, to, tag }) {
   return (
@@ -15,7 +16,7 @@ function Tile({ title, description, to, tag }) {
           </div>
           {tag ? <span className="inline-flex px-2.5 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800">{tag}</span> : null}
         </div>
-        <Link to={to}><button className="inline-flex items-center gap-1.5 w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2.5 rounded-md font-medium transition-colors"><ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" /> Open</button></Link>
+        <Link to={to}><Button leftIcon={ArrowUpRight} className="w-full">Open</Button></Link>
       </div>
     </div>
   );
@@ -31,8 +32,8 @@ export default function TreasuryOverview() {
             <p className="mt-1 text-sm text-gray-600">Payment execution, liquidity visibility, transfers, cheques, and approval batches.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Link to={ROUTES.treasuryDashboard}><button className="inline-flex items-center gap-1.5 bg-white border border-gray-300 text-gray-700 px-4 py-2.5 rounded-md font-medium hover:bg-slate-50 transition-colors"><LayoutDashboard className="h-4 w-4 shrink-0" aria-hidden="true" /> Dashboard</button></Link>
-            <Link to={ROUTES.cashForecast}><button className="inline-flex items-center gap-1.5 bg-green-600 hover:bg-green-700 text-white px-4 py-2.5 rounded-md font-medium transition-colors shadow-sm"><TrendingUp className="h-4 w-4 shrink-0" aria-hidden="true" /> Forecast Cash</button></Link>
+            <Link to={ROUTES.treasuryDashboard}><Button variant="outline" leftIcon={LayoutDashboard}>Dashboard</Button></Link>
+            <Link to={ROUTES.cashForecast}><Button leftIcon={TrendingUp}>Forecast Cash</Button></Link>
           </div>
         </div>
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3 mb-6">

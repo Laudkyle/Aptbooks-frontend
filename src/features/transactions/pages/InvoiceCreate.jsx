@@ -20,6 +20,7 @@ import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { JsonPanel } from '../../../shared/components/data/JsonPanel.jsx';
 import { applyTaxProfileToDocument, buildTransactionTaxPayload, computeDocumentSummary, normalizeRows } from '../../../shared/tax/frontendTax.js';
 import { hydrateInvoiceDraft } from '../utils/draftHydration.js';
+import { cellText } from '../../../shared/utils/formatDate.js';
 
 function generateUUID() {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
@@ -111,8 +112,8 @@ export default function InvoiceCreate() {
     if (!isEditing || !editQuery.data) return;
     const detail = editQuery.data?.data ?? editQuery.data;
     const header = detail?.invoice ?? {};
-    if (String(header.status ?? '').toLowerCase() !== 'draft') {
-      toast.error('Only draft invoices can be edited');
+    if (!['draft', 'rejected'].includes(String(header.status ?? '').toLowerCase())) {
+      toast.error('Only draft or rejected invoices can be edited');
       navigate(ROUTES.invoiceDetail(editId), { replace: true });
       return;
     }
@@ -200,7 +201,7 @@ export default function InvoiceCreate() {
 
   return (
     <div className="space-y-6 pb-8">
-      <PageHeader title={isEditing ? "Edit draft invoice" : "Create invoice"} subtitle="International-grade invoice capture with tax determination, withholding overlays, recoverability, and e-invoicing metadata." icon={FilePlus2} />
+      <PageHeader title={isEditing ? "Edit draft invoice" : "New Invoice"} subtitle="International-grade invoice capture with tax determination, withholding overlays, recoverability, and e-invoicing metadata." icon={FilePlus2} />
       <div className="grid gap-6 xl:grid-cols-[1.2fr,0.8fr]">
         <div className="space-y-6">
           <ContentCard title="Commercial details" actions={<Button variant="outline" leftIcon={ArrowLeft} onClick={() => navigate(-1)}>Back</Button>}>
@@ -279,7 +280,7 @@ export default function InvoiceCreate() {
           <ContentCard title="E-invoicing readiness">
             <div className="space-y-2 text-sm text-text-body">
               <p>Buyer reference: <span className="font-medium text-text-strong">{payload.buyerReference || 'Missing'}</span></p>
-              <p>Tax point date: <span className="font-medium text-text-strong">{payload.taxDate || 'Missing'}</span></p>
+              <p>Tax point date: <span className="font-medium text-text-strong">{cellText(payload.taxDate) || 'Missing'}</span></p>
               <p>Jurisdiction: <span className="font-medium text-text-strong">{jurisdictions.find((j) => j.id === payload.jurisdictionId)?.name || 'Auto'}</span></p>
               <p>Pricing mode: <span className="font-medium text-text-strong">{payload.pricingMode}</span></p>
             </div>

@@ -75,12 +75,12 @@ export default function AccrualsHub() {
             <h1 className="text-2xl font-semibold text-gray-900">Accruals</h1>
             <p className="mt-1 text-sm text-gray-600">Manage accrual rules and run accrual processes</p>
           </div>
-          <button
+          <Button
             onClick={() => navigate(ROUTES.accountingAccrualNew)}
-            className="inline-flex items-center justify-center gap-1.5 bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-md font-medium transition-colors shadow-sm"
+            leftIcon={Plus}
           >
-           <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />  New Rule
-          </button>
+           New Rule
+          </Button>
         </div>
 
         <div className="space-y-6">

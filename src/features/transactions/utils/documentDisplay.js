@@ -1,3 +1,4 @@
+import { formatMoney } from '../../../shared/utils/formatMoney.js';
 export function getDocumentNumber(doc, kind = "document") {
   if (!doc) return "";
   const candidates =
@@ -130,74 +131,52 @@ export function getDocumentOutstanding(doc, kind = "document") {
 
 export function formatDocumentAmount(
   doc,
-  fallbackCurrency = "USD",
+  fallbackCurrency = undefined,
   kind = "document",
 ) {
   const total = getDocumentTotal(doc, kind);
   if (total == null) return "—";
   const currency = doc?.currency_code || doc?.currencyCode || fallbackCurrency;
-  try {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(total);
-  } catch {
-    return `${currency} ${total.toFixed(2)}`;
-  }
-}
-
-function formatMoneyValue(amount, currency) {
-  try {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(amount);
-  } catch {
-    return `${currency} ${amount.toFixed(2)}`;
-  }
+  return formatMoney(total, currency);
 }
 
 export function formatDocumentOutstanding(
   doc,
-  fallbackCurrency = "USD",
+  fallbackCurrency = undefined,
   kind = "document",
 ) {
   const outstanding = getDocumentOutstanding(doc, kind);
   if (outstanding == null) return "—";
   const currency = doc?.currency_code || doc?.currencyCode || fallbackCurrency;
-  return formatMoneyValue(outstanding, currency);
+  return formatMoney(outstanding, currency);
 }
 
 export function formatDocumentWithholding(
   doc,
-  fallbackCurrency = "USD",
+  fallbackCurrency = undefined,
   kind = "document",
 ) {
   const withholding = getDocumentWithholding(doc, kind);
   if (withholding == null) return "—";
   const currency = doc?.currency_code || doc?.currencyCode || fallbackCurrency;
-  return formatMoneyValue(withholding, currency);
+  return formatMoney(withholding, currency);
 }
 
 export function formatDocumentSettlementBasis(
   doc,
-  fallbackCurrency = "USD",
+  fallbackCurrency = undefined,
   kind = "document",
 ) {
   const settlementBasis = getDocumentSettlementBasis(doc, kind);
   if (settlementBasis == null) return "—";
   const currency = doc?.currency_code || doc?.currencyCode || fallbackCurrency;
-  return formatMoneyValue(settlementBasis, currency);
+  return formatMoney(settlementBasis, currency);
 }
 
 export function formatDocumentOptionLabel(
   doc,
   kind = "document",
-  fallbackCurrency = "USD",
+  fallbackCurrency = undefined,
 ) {
   const number =
     getDocumentNumber(doc, kind) ||
@@ -215,7 +194,7 @@ export function formatDocumentOptionLabel(
 export function formatDocumentSummary(
   doc,
   kind = "document",
-  fallbackCurrency = "USD",
+  fallbackCurrency = undefined,
 ) {
   const number = getDocumentNumber(doc, kind);
   const totalLabel = formatDocumentAmount(doc, fallbackCurrency, kind);

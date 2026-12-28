@@ -94,9 +94,10 @@ export function makeApprovalsApi(http) {
 
     reject: async (row, reason) => {
       const url = actionUrl(row, 'reject');
-      const payload = reason
-        ? (row?.source === 'documents' ? { comment: reason } : { reason })
-        : {};
+      // Journals and some other records refuse a rejection without a reason.
+      // Record routes read `reason`; the documents workflow reads `comment`.
+      const text = String(reason ?? '').trim() || 'Rejected in Approvals Inbox';
+      const payload = row?.source === 'documents' ? { comment: text } : { reason: text };
       const res = await http.post(url, payload, { headers: ensureIdempotencyKey() });
       return res.data;
     }

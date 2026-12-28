@@ -129,7 +129,7 @@ export default function OrganizationSettings() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Organization Settings"
+        title="Organization"
         subtitle="Manage your organization profile, contact details, address, and brand identity."
         icon={Building2}
         actions={
@@ -299,7 +299,7 @@ export default function OrganizationSettings() {
             </div>
 
             <input
-              type="file"
+              type="file" aria-label="Upload new logo"
               accept="image/*"
               onChange={(e) => {
                 const file = e.target.files?.[0];

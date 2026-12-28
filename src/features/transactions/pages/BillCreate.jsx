@@ -20,6 +20,7 @@ import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { JsonPanel } from '../../../shared/components/data/JsonPanel.jsx';
 import { applyTaxProfileToDocument, buildTransactionTaxPayload, computeDocumentSummary, normalizeRows } from '../../../shared/tax/frontendTax.js';
 import { hydrateBillDraft } from '../utils/draftHydration.js';
+import { cellText } from '../../../shared/utils/formatDate.js';
 
 function generateUUID() {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
@@ -111,8 +112,8 @@ export default function BillCreate() {
     if (!isEditing || !editQuery.data) return;
     const detail = editQuery.data?.data ?? editQuery.data;
     const header = detail?.bill ?? {};
-    if (String(header.status ?? '').toLowerCase() !== 'draft') {
-      toast.error('Only draft bills can be edited');
+    if (!['draft', 'rejected'].includes(String(header.status ?? '').toLowerCase())) {
+      toast.error('Only draft or rejected bills can be edited');
       navigate(ROUTES.billDetail(editId), { replace: true });
       return;
     }
@@ -200,7 +201,7 @@ export default function BillCreate() {
 
   return (
     <div className="space-y-6 pb-8">
-      <PageHeader title={isEditing ? "Edit draft bill" : "Create bill"} subtitle="Capture AP documents with recoverability, withholding overlays, jurisdiction-aware tax treatment, and filing metadata." icon={FilePlus2} />
+      <PageHeader title={isEditing ? "Edit draft bill" : "New Bill"} subtitle="Capture AP documents with recoverability, withholding overlays, jurisdiction-aware tax treatment, and filing metadata." icon={FilePlus2} />
       <div className="grid gap-6 xl:grid-cols-[1.2fr,0.8fr]">
         <div className="space-y-6">
           <ContentCard title="Commercial details" actions={<Button variant="outline" leftIcon={ArrowLeft} onClick={() => navigate(-1)}>Back</Button>}>
@@ -280,7 +281,7 @@ export default function BillCreate() {
           <ContentCard title="Filing readiness">
             <div className="space-y-2 text-sm text-text-body">
               <p>Supplier reference: <span className="font-medium text-text-strong">{payload.supplierReference || 'Missing'}</span></p>
-              <p>Tax point date: <span className="font-medium text-text-strong">{payload.taxDate || 'Missing'}</span></p>
+              <p>Tax point date: <span className="font-medium text-text-strong">{cellText(payload.taxDate) || 'Missing'}</span></p>
               <p>Jurisdiction: <span className="font-medium text-text-strong">{jurisdictions.find((j) => j.id === payload.jurisdictionId)?.name || 'Auto'}</span></p>
               <p>Pricing mode: <span className="font-medium text-text-strong">{payload.pricingMode}</span></p>
             </div>

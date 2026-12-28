@@ -1,3 +1,4 @@
+import { getBaseCurrency } from '../utils/baseCurrency.js';
 import {
   FINANCIAL_SCALE,
   applyPercentagePointUnits,
@@ -339,7 +340,6 @@ export function buildPartnerTaxProfilePayload(state = {}) {
     registrationStatus,
     eInvoiceNetwork: state.eInvoiceScheme || undefined,
     eInvoiceEndpoint: state.eInvoiceEndpoint || undefined,
-    legalName: state.legalName || state.name || undefined,
     filingContactEmail: state.filingContactEmail || undefined,
     customerTaxIdentifierType: state.customerTaxIdentifierType || undefined,
     vendorTaxIdentifierType: state.vendorTaxIdentifierType || undefined,
@@ -399,7 +399,7 @@ export function normalizePartnerTaxFormState(form = {}) {
   if (type === 'vendor' && taxTreatment === 'standard_output') taxTreatment = 'standard_input';
 
   const next = {
-    filingCurrency: 'USD',
+    filingCurrency: getBaseCurrency(),
     taxRegistrationStatus: 'registered',
     placeOfSupplyBasis: 'customer_location',
     ...form,

@@ -13,6 +13,7 @@ import { Input } from '../../../../shared/components/ui/Input.jsx';
 import { Badge } from '../../../../shared/components/ui/Badge.jsx';
 import { ROUTES } from '../../../../app/constants/routes.js';
 import { useToast } from '../../../../shared/components/ui/Toast.jsx';
+import { formatDateTimeOrDash as formatDate } from '../../../../shared/utils/formatDate.js';
 
 /**
  * UserList Component
@@ -73,25 +74,6 @@ const toast = useToast();
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   }, [formData]);
-
-  // Format date
-  const formatDate = useCallback((dateString) => {
-    if (!dateString) return '—';
-    try {
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) return dateString;
-      
-      return new Intl.DateTimeFormat('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      }).format(date);
-    } catch {
-      return dateString;
-    }
-  }, []);
 
   // Get status configuration
   const getStatusConfig = useCallback((status) => {

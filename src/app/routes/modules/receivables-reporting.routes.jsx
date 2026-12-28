@@ -3,12 +3,15 @@ import { ROUTES } from "../../constants/routes.js";
 import { PERMISSIONS } from "../../constants/permissions.js";
 import { Lazy, RequirePermission } from "../route-elements.jsx";
 import {
+  AgingBucketSets,
+  CashFlowSetup,
   ReportApAging,
   ReportApOpenItems,
   ReportApVendorStatement,
   ReportArAging,
   ReportArCustomerStatement,
-  ReportArOpenItems
+  ReportArOpenItems,
+  VendorTaxForms
 } from "../lazy-pages.jsx";
 
 // Phase 5 — Reporting
@@ -69,6 +72,36 @@ export const receivablesReportingRoutes = [
       <RequirePermission any={[PERMISSIONS.reportingApRead]}>
         <Lazy>
           <ReportApVendorStatement />
+        </Lazy>
+      </RequirePermission>
+    ),
+  },
+  {
+    path: ROUTES.reportVendorTaxForms,
+    element: (
+      <RequirePermission any={[PERMISSIONS.taxFormsRead, PERMISSIONS.taxFormsManage]}>
+        <Lazy>
+          <VendorTaxForms />
+        </Lazy>
+      </RequirePermission>
+    ),
+  },
+  {
+    path: ROUTES.reportAgingRanges,
+    element: (
+      <RequirePermission any={[PERMISSIONS.reportingConfigManage]}>
+        <Lazy>
+          <AgingBucketSets />
+        </Lazy>
+      </RequirePermission>
+    ),
+  },
+  {
+    path: ROUTES.reportCashFlowSetup,
+    element: (
+      <RequirePermission any={[PERMISSIONS.reportingConfigManage]}>
+        <Lazy>
+          <CashFlowSetup />
         </Lazy>
       </RequirePermission>
     ),

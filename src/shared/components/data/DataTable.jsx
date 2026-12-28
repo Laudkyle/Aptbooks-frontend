@@ -7,6 +7,7 @@ export function DataTable({
   rows,
   keyField = 'id',
   isLoading,
+  loading = false,
   emptyTitle = 'No results',
   emptyDescription = 'Try adjusting your filters.',
   empty,
@@ -15,7 +16,7 @@ export function DataTable({
   const resolvedEmptyTitle = empty?.title ?? emptyTitle;
   const resolvedEmptyDescription = empty?.description ?? emptyDescription;
 
-  if (isLoading) {
+  if (isLoading || loading) {
     return (
       <div className="app-surface p-4">
         <Skeleton className="h-6 w-40" />

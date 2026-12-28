@@ -23,6 +23,7 @@ import { GhanaComplianceShell } from '../../components/GhanaComplianceShell.jsx'
 import { GhanaVatNav } from '../../components/GhanaVatNav.jsx';
 import { ImportedServiceForm } from '../../components/ImportedServiceForm.jsx';
 import { FitText } from '../../../../../shared/components/ui/FitText.jsx';
+import { cellText } from '../../../../../shared/utils/formatDate.js';
 
 function today() { return new Date().toISOString().slice(0,10); }
 function monthRange() { const d=new Date(); const y=d.getFullYear(),m=d.getMonth(); const f=(x)=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; return {fromDate:f(new Date(y,m,1)),toDate:f(new Date(y,m+1,0))}; }
@@ -83,7 +84,7 @@ export default function GhanaImportedServices() {
     </div>
     <ContentCard title="Filters"><div className="grid gap-4 sm:grid-cols-3"><Input label="From" type="date" value={filters.fromDate} onChange={(e)=>setFilters((s)=>({...s,fromDate:e.target.value}))}/><Input label="To" type="date" value={filters.toDate} onChange={(e)=>setFilters((s)=>({...s,toDate:e.target.value}))}/><Select label="Status" value={filters.status} onChange={(e)=>setFilters((s)=>({...s,status:e.target.value}))} options={[{value:'',label:'All statuses'},{value:'draft',label:'Draft'},{value:'posted',label:'Posted'},{value:'voided',label:'Voided'}]}/></div></ContentCard>
     <ContentCard title={`Imported services (${rows.length})`}>{listQuery.isLoading?<div className="py-10 text-center text-sm text-slate-500">Loading imported services…</div>:rows.length===0?<div className="py-10 text-center text-sm text-slate-500">No imported services match the selected filters.</div>:<Table rows={rows} columns={[
-      {header:'Date',render:(r)=><div><div className="font-semibold">{r.service_date}</div><div className="text-xs text-slate-500">Due {r.declaration_due_date}</div></div>},
+      {header:'Date',render:(r)=><div><div className="font-semibold">{cellText(r.service_date)}</div><div className="text-xs text-slate-500">Due {cellText(r.declaration_due_date)}</div></div>},
       {header:'Supplier / document',render:(r)=><div><div className="font-semibold">{r.supplier_name||'Unspecified supplier'}</div><div className="text-xs text-slate-500">{r.document_no||r.reference||'No reference'}</div></div>},
       {header:'Service',render:(r)=><div className="max-w-xs truncate">{r.description}</div>},
       {header:'Taxable',className:'text-right',render:(r)=>formatMoney(r.taxable_amount,'GHS')},

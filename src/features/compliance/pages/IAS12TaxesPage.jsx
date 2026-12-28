@@ -406,7 +406,7 @@ export default function IAS12TaxesPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="IAS 12 — Income Taxes"
+        title="IAS 12 Tax"
         subtitle="Deferred-tax settings, authorities, temporary differences, and deferred-tax runs."
         actions={
           <div className="flex gap-2">
