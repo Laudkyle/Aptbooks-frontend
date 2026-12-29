@@ -12,6 +12,7 @@ import { Select } from '../../../../../shared/components/ui/Select.jsx';
 import { Badge } from '../../../../../shared/components/ui/Badge.jsx';
 import { Table } from '../../../../../shared/components/ui/Table.jsx';
 import { makePartnersApi } from '../../../../business/api/partners.api.js';
+import { codeLabel } from '../../../../../shared/utils/labels.js';
 import { makeGhanaComplianceApi } from '../../api/ghanaCompliance.api.js';
 import { GhanaComplianceShell } from '../../components/GhanaComplianceShell.jsx';
 import { GhanaWithholdingNav } from '../../components/GhanaWithholdingNav.jsx';
@@ -35,7 +36,7 @@ export default function GhanaWithholdingEvents(){
     {header:'Rate',className:'text-right',render:r=>`${Number(r.tax_rate||0).toFixed(2)}%`},
     {header:'Withheld',className:'text-right',render:r=><span className="font-semibold">{formatMoney(r.withheld_amount,'GHS')}</span>},
     {header:'Certificate',render:r=>r.certificate_no || '—'},
-    {header:'Status',render:r=><Badge tone={r.status==='remitted'?'success':r.status==='open'?'warning':'danger'}>{r.status}</Badge>},
+    {header:'Status',render:r=><Badge tone={r.status==='remitted'?'success':r.status==='open'?'warning':'danger'}>{codeLabel(r.status)}</Badge>},
   ]}/>}</ContentCard>
  </GhanaComplianceShell>;
 }

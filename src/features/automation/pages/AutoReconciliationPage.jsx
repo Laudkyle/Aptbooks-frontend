@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, RefreshCw, Play, X } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
-import { trimNumber } from '../../../shared/utils/labels.js';
+import { statusLabel, trimNumber } from '../../../shared/utils/labels.js';
 import { formatDate } from '../../../shared/utils/formatDate.js';
 import { makeAutomationApi } from '../api/automation.api.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
@@ -50,7 +50,7 @@ export default function AutoReconciliationPage() {
       <div className="grid gap-4 xl:grid-cols-2">
         <ContentCard title="Profiles"><DataTable columns={columns} rows={profiles} isLoading={profilesQ.isLoading} empty={{ title: 'No profiles configured', description: 'Create a profile to scope and score reconciliation suggestions.' }} /></ContentCard>
         <ContentCard title="Recent runs" actions={<Button variant="outline" leftIcon={RefreshCw} onClick={()=>runsQ.refetch()}>Refresh</Button>}>
-          <div className="space-y-3">{runs.map((r)=><div key={r.id} className="rounded-2xl border border-border-subtle p-4"><div className="flex items-center justify-between"><div className="font-medium text-slate-900">{r.profile_name ?? 'Run'}</div><Badge tone={r.status === 'completed' ? 'success' : r.status === 'failed' ? 'danger' : 'warning'}>{r.status ?? 'pending'}</Badge></div><div className="mt-2 text-sm text-slate-600">{r.run_date ? `${formatDate(String(r.run_date).slice(0,10))} · ` : ''}Lines checked: {r.summary_json?.candidateLines ?? 0} · Suggestions: {r.summary_json?.suggestionsStored ?? 0}</div></div>)}{!runs.length && <div className="rounded-2xl border border-dashed border-border-subtle p-8 text-center text-sm text-slate-500">No auto-reconciliation runs yet.</div>}</div>
+          <div className="space-y-3">{runs.map((r)=><div key={r.id} className="rounded-2xl border border-border-subtle p-4"><div className="flex items-center justify-between"><div className="font-medium text-slate-900">{r.profile_name ?? 'Run'}</div><Badge tone={r.status === 'completed' ? 'success' : r.status === 'failed' ? 'danger' : 'warning'}>{statusLabel(r.status ?? 'pending')}</Badge></div><div className="mt-2 text-sm text-slate-600">{r.run_date ? `${formatDate(String(r.run_date).slice(0,10))} · ` : ''}Bank lines checked: {r.summary_json?.candidateLines ?? 0} · Suggestions: {r.summary_json?.suggestionsStored ?? 0}</div></div>)}{!runs.length && <div className="rounded-2xl border border-dashed border-border-subtle p-8 text-center text-sm text-slate-500">No auto-reconciliation runs yet.</div>}</div>
         </ContentCard>
       </div>
       <Modal open={open} title="Create auto reconciliation profile" onClose={()=>setOpen(false)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="ghost" onClick={()=>setOpen(false)}>Cancel</Button><Button leftIcon={Plus} loading={create.isPending} disabled={!form.name || !form.bankAccountId} onClick={()=>create.mutate({ name: form.name, bankAccountId: form.bankAccountId, minConfidenceScore: Number(form.minConfidenceScore || 0.9) })}>Create profile</Button></div>}>
@@ -62,4 +62,4 @@ export default function AutoReconciliationPage() {
       </Modal>
     </div>
   );
-}
+}

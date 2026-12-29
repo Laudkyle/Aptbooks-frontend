@@ -57,7 +57,6 @@ import { Select } from '../../../shared/components/ui/Select.jsx';
 import { AccountSelect } from '../../../shared/components/forms/AccountSelect.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
 import { Tabs } from '../../../shared/components/ui/Tabs.jsx';
-import { JsonEditor } from '../../../shared/components/data/JsonEditor.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import {
   DropdownMenu,
@@ -66,14 +65,14 @@ import {
   DropdownMenuTrigger,
 } from '../../../shared/components/ui/DropDownMenu.jsx';
 import { ROUTES } from '../../../app/constants/routes.js';
-import { generateUUID } from "../../../shared/utils/generateUUID.js";
+import { codeLabel } from "../../../shared/utils/labels.js"; import { generateUUID } from "../../../shared/utils/generateUUID.js";
 import { formatDateOrDash as formatDate } from '../../../shared/utils/formatDate.js';
 import { formatMoneyOrDash as formatCurrency } from '../../../shared/utils/formatMoney.js';
 
 /**
  * Helper function to safely extract rows from various API response formats
  */
-function extractRows(data) {
+const BASIS_BY_UNIT = { headcount: 'headcount', employees: 'headcount', sqm: 'area', sqft: 'area', area: 'area', revenue: 'revenue' }; const basisOf = (unit) => BASIS_BY_UNIT[unit] ?? 'custom'; const dimensionName = (key = '') => key.replace(/Id$/, '').replace(/([A-Z])/g, ' $1').toLowerCase(); function extractRows(data) {
   if (!data) return [];
   
   if (data.data && Array.isArray(data.data.data)) {
@@ -389,7 +388,7 @@ export default function Allocations() {
     return [
       { label: 'Select period', value: '' },
       ...periods.map(period => ({
-        label: `${period.name} (${period.start_date} to ${period.end_date})`,
+        label: `${period.code ?? period.name} (${formatDate(period.start_date)} to ${formatDate(period.end_date)})`,
         value: period.id
       }))
     ];
@@ -537,7 +536,7 @@ export default function Allocations() {
         code: baseForm.code.trim().toUpperCase(),
         name: baseForm.name.trim(),
         status: baseForm.status,
-        payloadJson: baseForm.payloadJson // Contains { unit: 'hours' } etc.
+        basis_type: basisOf(baseForm.payloadJson?.unit), payloadJson: baseForm.payloadJson
       };
       
       return api.allocations.bases.create(payload, { idempotencyKey });
@@ -566,7 +565,7 @@ export default function Allocations() {
         code: baseForm.code.trim().toUpperCase(),
         name: baseForm.name.trim(),
         status: baseForm.status,
-        payloadJson: baseForm.payloadJson
+        basis_type: basisOf(baseForm.payloadJson?.unit), payloadJson: baseForm.payloadJson
       };
       
       return api.allocations.bases.update(selectedBase.id, payload, { idempotencyKey });
@@ -606,8 +605,8 @@ export default function Allocations() {
       });
     },
     onSuccess: (data) => {
-      toast.success(`Computed ${data.length} allocations successfully`);
-      setComputeState(prev => ({ ...prev, result: data, loading: false }));
+      const result = extractRows(data); toast.success(`Computed ${result.length} allocations successfully`);
+      setComputeState(prev => ({ ...prev, result, loading: false }));
     },
     onError: (err) => {
       const message = err?.response?.data?.message ?? err?.message ?? 'Failed to compute allocations';
@@ -633,7 +632,7 @@ export default function Allocations() {
     },
     onSuccess: (data) => {
       toast.success('Preview generated successfully');
-      setPreviewState(prev => ({ ...prev, result: data, loading: false }));
+      setPreviewState(prev => ({ ...prev, result: extractRows(data), loading: false }));
     },
     onError: (err) => {
       const message = err?.response?.data?.message ?? err?.message ?? 'Failed to generate preview';
@@ -654,8 +653,8 @@ export default function Allocations() {
       );
     },
     onSuccess: (data) => {
-      toast.success(data.journalEntryId 
-        ? `Allocation posted with journal entry ${data.journalEntryId}`
+      toast.success((data?.data ?? data)?.journalEntryId
+        ? 'Allocation posted to the ledger'
         : 'Allocation posted successfully (zero amount)'
       );
       setModals(prev => ({ ...prev, postConfirm: false }));
@@ -665,7 +664,7 @@ export default function Allocations() {
         memo: '',
         loading: false
       });
-      updateComputedAllocation(postState.allocationId, { ...data, status: data?.status || 'posted' });
+      updateComputedAllocation(postState.allocationId, { ...(data?.data ?? data), status: (data?.data ?? data)?.status || 'posted' });
     },
     onError: (err) => {
       const message = err?.response?.data?.message ?? err?.message ?? 'Failed to post allocation';
@@ -687,7 +686,7 @@ export default function Allocations() {
     mutationFn: async (allocation) => api.allocations.approve(allocation.id, {}, { idempotencyKey: generateUUID() }),
     onSuccess: (data, allocation) => {
       toast.success('Allocation approved');
-      updateComputedAllocation(allocation.id, { ...data, status: data?.status || 'approved' });
+      updateComputedAllocation(allocation.id, { ...(data?.data ?? data), status: (data?.data ?? data)?.status || 'approved' });
     },
     onError: (err) => toast.error(err?.response?.data?.message ?? err?.message ?? 'Failed to approve allocation'),
   });
@@ -696,7 +695,7 @@ export default function Allocations() {
     mutationFn: async (allocation) => api.allocations.reject(allocation.id, { reason: 'Rejected from allocation workspace' }, { idempotencyKey: generateUUID() }),
     onSuccess: (data, allocation) => {
       toast.success('Allocation rejected');
-      updateComputedAllocation(allocation.id, { ...data, status: data?.status || 'rejected' });
+      updateComputedAllocation(allocation.id, { ...(data?.data ?? data), status: (data?.data ?? data)?.status || 'rejected' });
     },
     onError: (err) => toast.error(err?.response?.data?.message ?? err?.message ?? 'Failed to reject allocation'),
   });
@@ -705,7 +704,7 @@ export default function Allocations() {
     mutationFn: async (allocation) => api.allocations.reverse(allocation.id, { memo: 'Reversed from allocation workspace' }, { idempotencyKey: generateUUID() }),
     onSuccess: (data, allocation) => {
       toast.success('Allocation reversed');
-      updateComputedAllocation(allocation.id, { ...data, status: data?.status || 'reversed' });
+      updateComputedAllocation(allocation.id, { ...(data?.data ?? data), status: (data?.data ?? data)?.status || 'reversed' });
     },
     onError: (err) => toast.error(err?.response?.data?.message ?? err?.message ?? 'Failed to reverse allocation'),
   });
@@ -1197,7 +1196,7 @@ export default function Allocations() {
             <Badge tone="info" size="sm">
               {option?.label || dimension}
             </Badge>
-            <span className="text-xs text-slate-400 mt-1">Key: {option?.dimensionKey || 'costCenterId'}</span>
+            
           </div>
         ) : (
           <Badge tone="muted" size="sm">—</Badge>
@@ -1329,9 +1328,9 @@ export default function Allocations() {
             </Button>
             <Button
               leftIcon={Plus}
-              onClick={() => openModal('createRule')}
+              onClick={() => openModal(tab === 'bases' ? 'createBase' : 'createRule')}
             >
-              New Rule
+              {tab === 'bases' ? 'New Base' : 'New Rule'}
             </Button>
           </div>
         }
@@ -1521,7 +1520,7 @@ export default function Allocations() {
                               return (
                                 <div key={lineIdx} className="flex justify-between text-sm bg-slate-50 p-2 rounded">
                                   <div>
-                                    <span className="font-mono text-xs">{account?.code || line.toAccountId.substring(0, 8)}...</span>
+                                    <span className="font-mono text-xs">{account?.code || 'Unknown account'}</span>
                                     {line.notes && <span className="text-xs text-slate-500 ml-2">({line.notes})</span>}
                                   </div>
                                   <div className="flex gap-4">
@@ -1604,7 +1603,7 @@ export default function Allocations() {
                         <div className="flex justify-between items-start">
                           <div>
                             <Badge tone={allocation.status === 'computed' ? 'info' : 'success'}>
-                              {allocation.status}
+                              {codeLabel(allocation.status)}
                             </Badge>
                             {allocation.reused && (
                               <Badge tone="muted" size="sm" className="ml-2">Reused</Badge>
@@ -1658,7 +1657,7 @@ export default function Allocations() {
                         </div>
                         {allocation.journalEntryId && (
                           <div className="mt-2 text-xs text-slate-600">
-                            Journal Entry: {allocation.journalEntryId}
+                            <a className="text-brand-primary hover:underline" href={`/accounting/journals/${allocation.journalEntryId}`}>View journal entry</a>
                           </div>
                         )}
                       </div>
@@ -1705,8 +1704,7 @@ export default function Allocations() {
                     </div>
                     <div className="text-blue-700">
                       Rules define how amounts from source accounts are allocated to target centers
-                      based on allocation bases. The target dimension type determines which dimension
-                      the allocation will be applied to (e.g., cost_center for database, costCenterId for JSON).
+                      based on allocation bases. The target dimension type decides whether they go to cost centers, profit centers, investment centers or projects.
                     </div>
                   </div>
                 </div>
@@ -1779,11 +1777,6 @@ export default function Allocations() {
                 required
                 helperText="Select the dimension type for allocation"
               />
-              {ruleForm.dimensionKey && (
-                <p className="text-xs text-slate-500 mt-1">
-                  JSON key: <code className="bg-slate-100 px-1 rounded">{ruleForm.dimensionKey}</code>
-                </p>
-              )}
             </div>
 
             <div>
@@ -1832,7 +1825,7 @@ export default function Allocations() {
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
                           <Badge tone="info" size="sm">{index + 1}</Badge>
-                          <span className="font-medium text-sm">{account?.code || target.toAccountId.substring(0, 8)}...</span>
+                          <span className="font-medium text-sm">{account?.code || 'Unknown account'}</span>
                           <span className="text-xs text-slate-500">Weight: {target.weight}</span>
                           {center && (
                             <Badge tone="primary" size="sm">
@@ -1844,7 +1837,7 @@ export default function Allocations() {
                           )}
                         </div>
                         <div className="text-xs text-slate-400 mt-1">
-                          Dimension: {ruleForm.targetDimension} → Key: {ruleForm.dimensionKey}
+                          {dimensionName(ruleForm.dimensionKey)}
                         </div>
                       </div>
                       <div className="flex items-center gap-1">
@@ -1936,12 +1929,12 @@ export default function Allocations() {
           />
 
           <Select
-            label={`Target ${ruleForm.dimensionKey.replace(/([A-Z])/g, ' $1').trim()}`}
+            label={`Target ${dimensionName(ruleForm.dimensionKey)}`}
             value={targetForm.centerId}
             onChange={(e) => setTargetForm(f => ({ ...f, centerId: e.target.value }))}
             options={centerOptions}
             required
-            helperText={`Select the specific ${ruleForm.dimensionKey.replace(/([A-Z])/g, ' $1').toLowerCase()} for this allocation`}
+            helperText={`The ${dimensionName(ruleForm.dimensionKey)} that receives this share`}
           />
 
           <Input
@@ -1975,7 +1968,7 @@ export default function Allocations() {
               )}
             </div>
             <p className="text-xs text-slate-500 mt-2">
-              Internal dimension IDs are stored by the system, but users select dimensions by code and name. The primary dimension is added automatically from the target above.
+              The primary dimension is added automatically from the target above.
             </p>
           </div>
         </div>
@@ -2082,21 +2075,6 @@ export default function Allocations() {
             </div>
           </div>
 
-          {/* JSON Configuration */}
-          <div className="border-t border-slate-200 pt-4">
-            <label className="block text-sm font-medium text-slate-700 mb-2">
-              Additional Configuration (JSON)
-            </label>
-            <JsonEditor
-              value={baseForm.payloadJson}
-              onChange={(v) => setBaseForm(f => ({ ...f, payloadJson: v }))}
-              height={200}
-              placeholder='{ "unit": "hours", "description": "Based on actual labour hours" }'
-            />
-            <p className="text-xs text-slate-500 mt-1">
-              Configure additional properties in JSON format. The 'unit' field is required.
-            </p>
-          </div>
         </div>
 
         <div className="mt-6 flex justify-end gap-3">

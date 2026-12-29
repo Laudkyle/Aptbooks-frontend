@@ -73,11 +73,15 @@ export const cell = (column, line = 0) => finder('field', column, (root) => {
   return undefined;
 });
 
-const PRESSABLE = 'button, a[href], [role="tab"], [role="button"]';
+const PRESSABLE = 'button, a[href], [role="tab"], [role="button"], [role="menuitem"]';
 const pressableText = (el) => [clean(el.textContent), clean(el.getAttribute('aria-label')), clean(el.title)];
 
 export const button = (text) => finder('button', text, (root) =>
   all(root, PRESSABLE).find((el) => pressableText(el).includes(text)));
+
+/** A tab in the page, where the breadcrumb or menu has a link of the same name. */
+export const tab = (text) => finder('button', text, (root) =>
+  all(root, 'button, [role="tab"]').find((el) => pressableText(el).includes(text)));
 
 /** A button whose text has more in it than the part given, e.g. a product tile. */
 export const buttonWith = (text) => finder('sample', text, (root) =>
@@ -247,6 +251,18 @@ function createPlayer(signal) {
         await wait(prefersReducedMotion() ? 0 : 45 + Math.random() * 55);
       }
       return element;
+    },
+
+    /** Hands the page a small sample file, since a script cannot open the file window. */
+    async upload({ find, value: name }) {
+      const element = await waitFor(find);
+      await show(element);
+      await press();
+      const input = element.control ?? element.querySelector('input[type="file"]') ?? element;
+      const files = new DataTransfer();
+      files.items.add(new File(['Sample file'], name, { type: 'application/pdf' }));
+      input.files = files.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
     },
 
     // Browsers do not let a page open a native dropdown, so the list is drawn

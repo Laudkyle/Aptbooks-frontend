@@ -1,96 +1,92 @@
 import React, { useMemo, useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { Play } from 'lucide-react';
+
 import { useApi } from '../../../../shared/hooks/useApi.js';
 import { makeImportsApi } from '../api/imports.api.js';
+import { makePeriodsApi } from '../../periods/api/periods.api.js';
+import { ImportResult } from '../components/ImportResult.jsx';
+import { withPeriodIds } from '../utils/journalCsv.js';
 import { PageHeader } from '../../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../../shared/components/layout/ContentCard.jsx';
 import { ImportDropzone } from '../../../../shared/components/data/ImportDropzone.jsx';
 import { Select } from '../../../../shared/components/ui/Select.jsx';
+import { Input } from '../../../../shared/components/ui/Input.jsx';
+import { Textarea } from '../../../../shared/components/ui/Textarea.jsx';
 import { Button } from '../../../../shared/components/ui/Button.jsx';
 import { useToast } from '../../../../shared/components/ui/Toast.jsx';
-import { Play } from 'lucide-react';
 
 export default function ImportsHub() {
   const { http } = useApi();
   const api = useMemo(() => makeImportsApi(http), [http]);
+  const periodsApi = useMemo(() => makePeriodsApi(http), [http]);
   const toast = useToast();
 
-  
   const [coaText, setCoaText] = useState('');
   const [journalsText, setJournalsText] = useState('');
-  const [dryRun, setDryRun] = useState('true');
+  const [mode, setMode] = useState('check');
   const [journalKeyField, setJournalKeyField] = useState('journalKey');
   const [result, setResult] = useState(null);
+  const dryRun = mode === 'check';
 
-  const importCoa = useMutation({
-    mutationFn: () => api.importCoa({ csvText: coaText, dryRun: dryRun === 'true' }),
-    onSuccess: (data) => {
+  const periodsQ = useQuery({ queryKey: ['periods'], queryFn: () => periodsApi.list(), staleTime: 10_000 });
+  const periods = Array.isArray(periodsQ.data) ? periodsQ.data : periodsQ.data?.data ?? [];
+
+  const outcome = {
+    onSuccess: (response) => {
+      const data = response?.data ?? response;
       setResult(data);
-      toast.success('COA import processed.');
+      const problems = data.errorCount || data.journals?.some((journal) => journal.status === 'error');
+      if (problems) toast.error('Some rows need fixing. See the result below.');
+      else toast.success(dryRun ? 'The file looks right.' : 'Import finished.');
     },
     onError: (e) => toast.error(e.response?.data?.message ?? e.message ?? 'Import failed')
-  });
+  };
+  const importCoa = useMutation({ mutationFn: () => api.importCoa({ csvText: coaText, dryRun }), ...outcome });
+  const importJournals = useMutation({ mutationFn: (csvText) => api.importJournals({ csvText, dryRun, journalKeyField }), ...outcome });
 
-  const importJournals = useMutation({
-    mutationFn: () => api.importJournals({ csvText: journalsText, dryRun: dryRun === 'true', journalKeyField }),
-    onSuccess: (data) => {
-      setResult(data);
-      toast.success('Journals import processed.');
-    },
-    onError: (e) => toast.error(e.response?.data?.message ?? e.message ?? 'Import failed')
-  });
+  const startJournals = () => {
+    const { csvText, unmatched } = withPeriodIds(journalsText, periods);
+    if (unmatched.length) return toast.error(`Line ${unmatched[0].line}: there is no accounting period for the date "${unmatched[0].date}". Use dates like 2026-01-31.`);
+    return importJournals.mutate(csvText);
+  };
+  const action = dryRun ? 'Check' : 'Import';
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Imports" subtitle="Import COA CSV and journals CSV (supports dry-run)." />
+      <PageHeader title="Imports" subtitle="Bring in accounts and journals from a CSV file." />
 
       <ContentCard title="Settings">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <Select
-            label="Dry run"
-            value={dryRun}
-            onChange={(e) => setDryRun(e.target.value)}
+            label="What to do"
+            value={mode}
+            onChange={(e) => setMode(e.target.value)}
             options={[
-              { value: 'true', label: 'Yes (validate only)' },
-              { value: 'false', label: 'No (apply changes)' }
+              { value: 'check', label: 'Check the file only' },
+              { value: 'import', label: 'Import and save' }
             ]}
           />
-          <div className="md:col-span-2 text-xs text-slate-600">
-            Import endpoints accept raw text CSV (text/plain) or JSON with csvText. This UI posts raw text.
-          </div>
+          <p className="self-end text-xs text-slate-600 md:col-span-2">Check first. It shows any problems without saving anything.</p>
         </div>
       </ContentCard>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <ContentCard title="Import COA CSV" actions={<Button leftIcon={Play} onClick={() => importCoa.mutate()} disabled={!coaText || importCoa.isPending}>Run</Button>}>
+        <ContentCard title="Accounts" actions={<Button leftIcon={Play} onClick={() => importCoa.mutate()} disabled={!coaText.trim()} loading={importCoa.isPending}>{action} accounts</Button>}>
+          <p className="mb-3 text-xs text-slate-600">Columns: code, name, accountTypeCode (ASSET, LIABILITY, EQUITY, REVENUE or EXPENSE). Optional: parentCode, isPostable, status. Accounts you already have are skipped.</p>
           <ImportDropzone onText={setCoaText} />
-          <textarea className="mt-3 w-full rounded-md border border-slate-200 p-2 text-xs" rows={10} value={coaText} onChange={(e) => setCoaText(e.target.value)} placeholder="Paste CSV content here…" />
+          <Textarea className="mt-3" aria-label="Accounts file" rows={10} value={coaText} onChange={(e) => setCoaText(e.target.value)} placeholder="Or paste the accounts here" />
         </ContentCard>
 
-        <ContentCard
-          title="Import Journals CSV"
-          actions={
-            <Button leftIcon={Play} onClick={() => importJournals.mutate()} disabled={!journalsText || importJournals.isPending}>
-              Run
-            </Button>
-          }
-        >
-          <div className="mb-3">
-            <label className="mb-1 block text-xs font-medium text-slate-700">Column that groups lines into one journal (optional)</label>
-            <input aria-label="Column that groups lines into one journal" className="w-full rounded-md border border-slate-200 p-2 text-sm" value={journalKeyField} onChange={(e) => setJournalKeyField(e.target.value)} />
-          </div>
+        <ContentCard title="Journals" actions={<Button leftIcon={Play} onClick={startJournals} disabled={!journalsText.trim() || periodsQ.isLoading} loading={importJournals.isPending}>{action} journals</Button>}>
+          <p className="mb-3 text-xs text-slate-600">Columns: journalKey, entryDate (2026-01-31), memo, accountCode, description, debit, credit. Lines with the same journalKey become one draft journal.</p>
           <ImportDropzone onText={setJournalsText} />
-          <textarea className="mt-3 w-full rounded-md border border-slate-200 p-2 text-xs" rows={10} value={journalsText} onChange={(e) => setJournalsText(e.target.value)} placeholder="Paste CSV content here…" />
+          <Textarea className="mt-3" aria-label="Journals file" rows={10} value={journalsText} onChange={(e) => setJournalsText(e.target.value)} placeholder="Or paste the journals here" />
+          <Input className="mt-3" label="Column that groups lines into one journal" value={journalKeyField} onChange={(e) => setJournalKeyField(e.target.value)} />
         </ContentCard>
       </div>
 
-      <ContentCard title="Result">
-        {result ? (
-          <pre className="max-h-96 overflow-auto rounded bg-slate-50 p-3 text-xs text-slate-800">{JSON.stringify(result, null, 2)}</pre>
-        ) : (
-          <div className="text-sm text-slate-700">Run an import to see the response.</div>
-        )}
-      </ContentCard>
+      <ContentCard title="Result"><ImportResult result={result} /></ContentCard>
     </div>
   );
 }

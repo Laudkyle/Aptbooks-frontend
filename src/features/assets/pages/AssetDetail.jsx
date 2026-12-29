@@ -12,11 +12,19 @@ import { formatDateOrDash } from '../../../shared/utils/formatDate.js';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
+import { confirmAction } from '../../../shared/components/ui/confirmAction.jsx';
+import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { usePermissions } from '../../../shared/hooks/usePermissions.js';
+import { PERMISSIONS } from '../../../app/constants/permissions.js';
+import { formatMoney } from '../../../shared/utils/formatMoney.js';
+import { statusLabel } from '../../../shared/utils/labels.js';
 
 export default function AssetDetail() {
   const { id } = useParams();
   const nav = useNavigate();
   const qc = useQueryClient();
+  const toast = useToast();
+  const canManage = usePermissions().can(PERMISSIONS.assetsFixedAssetsManage);
   const { http } = useApi();
   const api = useMemo(() => makeAssetsApi(http), [http]);
 
@@ -30,13 +38,20 @@ export default function AssetDetail() {
 
   async function onDeleteDraft() {
     if (!asset) return;
-    // Only backend allows DELETE for draft assets.
-    await api.deleteFixedAsset(id);
-    await qc.invalidateQueries({ queryKey: ['assets.fixedAssets'] });
-    nav(-1);
+    if (!(await confirmAction(`Delete the draft asset ${asset.name}?`, { confirmText: 'Delete draft', danger: true }))) return;
+    try {
+      await api.deleteFixedAsset(id);
+      await qc.invalidateQueries({ queryKey: ['assets.fixedAssets'] });
+      nav(ROUTES.assetsRegister);
+    } catch (error) {
+      toast.error(error?.response?.data?.message ?? error?.message ?? 'The asset could not be deleted.');
+    }
   }
 
   if (!asset) return null;
+  // The server accepts each action only from these statuses.
+  const isDraft = asset.status === 'draft';
+  const inBooks = ['active', 'retired'].includes(asset.status);
 
   return (
     <>
@@ -48,7 +63,7 @@ export default function AssetDetail() {
             <Button leftIcon={ArrowLeft} variant="ghost" onClick={() => nav(-1)}>
               Back
             </Button>
-            {asset.status === 'draft' ? (
+            {isDraft && canManage ? (
               <Button leftIcon={Trash2} variant="danger" onClick={onDeleteDraft}>
                 Delete draft
               </Button>
@@ -62,7 +77,7 @@ export default function AssetDetail() {
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div>
               <div className="text-sm text-muted-foreground">Status</div>
-              <Badge>{asset.status ?? 'draft'}</Badge>
+              <Badge>{statusLabel(asset.status)}</Badge>
             </div>
             <div>
               <div className="text-sm text-muted-foreground">Acquisition date</div>
@@ -70,12 +85,18 @@ export default function AssetDetail() {
             </div>
             <div>
               <div className="text-sm text-muted-foreground">Cost</div>
-              <div className="font-medium">{asset.cost ?? '—'}</div>
+              <div className="font-medium">{formatMoney(asset.cost ?? 0)}</div>
             </div>
             <div>
               <div className="text-sm text-muted-foreground">Salvage value</div>
-              <div className="font-medium">{asset.salvage_value ?? asset.salvageValue ?? '—'}</div>
+              <div className="font-medium">{formatMoney(asset.salvage_value ?? 0)}</div>
             </div>
+            {detail?.book?.carryingAmount != null ? (
+              <div>
+                <div className="text-sm text-muted-foreground">Value in the books</div>
+                <div className="font-medium">{formatMoney(detail.book.carryingAmount)}</div>
+              </div>
+            ) : null}
             <div>
               <div className="text-sm text-muted-foreground">Category</div>
               <div className="font-medium">{asset.category_name || '—'}</div>
@@ -98,27 +119,25 @@ export default function AssetDetail() {
         <ContentCard>
           <div className="text-sm font-semibold mb-2">Actions</div>
           <div className="grid grid-cols-1 gap-2">
-            <Button rightIcon={ArrowRight} onClick={() => nav(ROUTES.assetsAssetAcquire(id))}>
-              Acquire
-            </Button>
-            <Button rightIcon={ArrowRight} onClick={() => nav(ROUTES.assetsAssetTransfer(id))} variant="secondary">
-              Transfer
-            </Button>
-            <Button rightIcon={ArrowRight} onClick={() => nav(ROUTES.assetsAssetRevalue(id))} variant="secondary">
-              Revalue
-            </Button>
-            <Button rightIcon={ArrowRight} onClick={() => nav(ROUTES.assetsAssetImpair(id))} variant="secondary">
-              Impair
-            </Button>
-            <Button rightIcon={ArrowRight} onClick={() => nav(ROUTES.assetsAssetDispose(id))} variant="secondary">
-              Dispose
-            </Button>
-
-            <div className="border-t my-2" />
-
-            <Button rightIcon={ArrowRight} onClick={() => nav(ROUTES.assetsAssetDeprScheduleNew(id))} variant="secondary">
-              New depreciation schedule
-            </Button>
+            {isDraft && canManage ? <Button rightIcon={ArrowRight} onClick={() => nav(ROUTES.assetsAssetAcquire(id))}>Acquire</Button> : null}
+            {inBooks && canManage ? (
+              <>
+                <Button rightIcon={ArrowRight} onClick={() => nav(ROUTES.assetsAssetTransfer(id))} variant="secondary">Transfer</Button>
+                {asset.status === 'active' ? (
+                  <>
+                    <Button rightIcon={ArrowRight} onClick={() => nav(ROUTES.assetsAssetRevalue(id))} variant="secondary">Revalue</Button>
+                    <Button rightIcon={ArrowRight} onClick={() => nav(ROUTES.assetsAssetImpair(id))} variant="secondary">Impair</Button>
+                  </>
+                ) : null}
+                <Button rightIcon={ArrowRight} onClick={() => nav(ROUTES.assetsAssetDispose(id))} variant="secondary">Dispose</Button>
+              </>
+            ) : null}
+            {canManage && asset.status !== 'disposed' ? (
+              <>
+                <div className="border-t my-2" />
+                <Button rightIcon={ArrowRight} onClick={() => nav(ROUTES.assetsAssetDeprScheduleNew(id))} variant="secondary">New depreciation schedule</Button>
+              </>
+            ) : <p className="text-sm text-muted-foreground">Nothing more to do on this asset.</p>}
           </div>
         </ContentCard>
       </div>

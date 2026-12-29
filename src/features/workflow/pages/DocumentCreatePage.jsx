@@ -12,14 +12,10 @@ import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Card, CardContent, CardHeader, CardTitle } from '../../../shared/components/ui/Card.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
+import { codeLabel } from '../../../shared/utils/labels.js';
+import { generateUUID } from '../../../shared/utils/generateUUID.js';
+import { RecordPicker } from '../components/RecordPicker.jsx';
 
-function generateUUID() {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-    const r = Math.random() * 16 | 0;
-    const v = c === 'x' ? r : (r & 0x3 | 0x8);
-    return v.toString(16);
-  });
-}
 
 export default function DocumentCreatePage() {
   const navigate = useNavigate();
@@ -49,7 +45,7 @@ export default function DocumentCreatePage() {
   });
 
   const documentTypes = Array.isArray(typesData) ? typesData : typesData?.data ?? [];
-  const entityTypes = Array.isArray(entityTypesData) ? entityTypesData : entityTypesData?.supported ?? [];
+  const entityTypes = Array.isArray(entityTypesData) ? entityTypesData : entityTypesData?.data?.supported ?? entityTypesData?.supported ?? [];
 
   const createMutation = useMutation({
     mutationFn: () => {
@@ -83,12 +79,12 @@ export default function DocumentCreatePage() {
     }
     
     if (!payload.entity_type) {
-      toast.error('Please select an entity type');
+      toast.error('Please choose what the document belongs to');
       return;
     }
     
     if (!payload.entity_id?.trim()) {
-      toast.error('Please enter an entity ID');
+      toast.error('Please choose the record it belongs to');
       return;
     }
     
@@ -135,89 +131,20 @@ export default function DocumentCreatePage() {
             <CardTitle>Document Information</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            {/* Title */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Document Title <span className="text-red-500">*</span>
-              </label>
-              <Input
-                value={payload.title}
-                onChange={(e) => updateField('title', e.target.value)}
-                placeholder="Enter document title"
-              />
-            </div>
-
-            {/* Document Type */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Document Type <span className="text-red-500">*</span>
-              </label>
-              {typesLoading ? (
-                <div className="text-sm text-gray-500">Loading document types...</div>
-              ) : (
-                <Select
-                  value={payload.document_type_id}
-                  onChange={(e) => updateField('document_type_id', e.target.value)}
-                 
-                >
-                  <option value="">Select document type</option>
-                  {documentTypes.map((type) => (
-                    <option key={type.id} value={type.id}>
-                      {type.name}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </div>
-
-            {/* Entity Type */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Entity Type <span className="text-red-500">*</span>
-              </label>
-              <Select
-                value={payload.entity_type}
-                onChange={(e) => updateField('entity_type', e.target.value)}
-               
-              >
-                <option value="">Select entity type</option>
-                {entityTypes.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </Select>
-            </div>
-
-            {/* Entity ID */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Entity ID <span className="text-red-500">*</span>
-              </label>
-              <Input
-                value={payload.entity_id}
-                onChange={(e) => updateField('entity_id', e.target.value)}
-                placeholder="e.g., invoice-123, contract-456"
-              />
-              <p className="text-xs text-gray-500 mt-1">
-                The ID of the entity this document is linked to
-              </p>
-            </div>
-
-            {/* Entity Reference (Optional) */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Entity Reference
-              </label>
-              <Input
-                value={payload.entity_ref}
-                onChange={(e) => updateField('entity_ref', e.target.value)}
-                placeholder="Optional reference (e.g., invoice number)"
-              />
-              <p className="text-xs text-gray-500 mt-1">
-                Optional human-readable reference for the entity
-              </p>
-            </div>
+            <Input label="Document Title" value={payload.title} onChange={(e) => updateField('title', e.target.value)} placeholder="Enter document title" required />
+            <Select
+              label="Document Type"
+              value={payload.document_type_id}
+              onChange={(e) => updateField('document_type_id', e.target.value)}
+              options={[{ value: '', label: typesLoading ? 'Loading document types…' : 'Select document type' }, ...documentTypes.map((type) => ({ value: type.id, label: type.name }))]}
+            />
+            <Select
+              label="Belongs to"
+              value={payload.entity_type}
+              onChange={(e) => setPayload((prev) => ({ ...prev, entity_type: e.target.value, entity_id: '', entity_ref: '' }))}
+              options={[{ value: '', label: 'Select what it is about' }, ...entityTypes.map((type) => ({ value: type, label: codeLabel(type) }))]}
+            />
+            <RecordPicker type={payload.entity_type} value={payload.entity_id} onChange={(entityId, reference) => setPayload((prev) => ({ ...prev, entity_id: entityId, entity_ref: reference }))} />
           </CardContent>
         </Card>
 
@@ -229,9 +156,7 @@ export default function DocumentCreatePage() {
               <div>
                 <h3 className="text-sm font-medium text-blue-900 mb-1">Next Steps</h3>
                 <p className="text-sm text-blue-700">
-                  After creating the document, you'll be able to upload versions and submit it for approval.
-                  Make sure you have the correct entity type and ID to link this document to.
-                </p>
+                  After creating the document, you'll be able to upload versions and submit it for approval.</p>
               </div>
             </div>
           </CardContent>
@@ -239,4 +164,4 @@ export default function DocumentCreatePage() {
       </div>
     </div>
   );
-}
+}

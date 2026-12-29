@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Save, X, Plus } from 'lucide-react';
 
+import { ROUTES } from '../../../app/constants/routes.js';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeInventoryApi } from '../api/inventory.api.js';
 
+import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
@@ -14,6 +16,7 @@ import { Input } from '../../../shared/components/ui/Input.jsx';
 export default function UnitCreate() {
   const nav = useNavigate();
   const qc = useQueryClient();
+  const toast = useToast();
   const { http } = useApi();
   const invApi = useMemo(() => makeInventoryApi(http), [http]);
 
@@ -26,7 +29,10 @@ export default function UnitCreate() {
     try {
       await invApi.createUnit(form);
       await qc.invalidateQueries({ queryKey: ['inventory.units'] });
-      nav(-1);
+      toast.success('Unit created');
+      nav(ROUTES.inventoryUnits);
+    } catch (error) {
+      toast.error(error?.response?.data?.message ?? error?.message ?? 'The change could not be saved.');
     } finally {
       setSaving(false);
     }
@@ -39,7 +45,7 @@ export default function UnitCreate() {
         subtitle="Create an inventory unit of measure."
         actions={
           <div className="flex items-center gap-2">
-            <Button leftIcon={ArrowLeft} variant="ghost" onClick={() => nav(-1)}>
+            <Button leftIcon={ArrowLeft} variant="ghost" onClick={() => nav(ROUTES.inventoryUnits)}>
               Back
             </Button>
             <Button leftIcon={Save} onClick={onSubmit} disabled={saving}>
@@ -55,7 +61,7 @@ export default function UnitCreate() {
           <Input label="Name" value={form.name} onChange={(e) => setForm((s) => ({ ...s, name: e.target.value }))} required />
 
           <div className="md:col-span-2 flex justify-end gap-2 pt-2">
-            <Button leftIcon={X} type="button" variant="ghost" onClick={() => nav(-1)}>Cancel</Button>
+            <Button leftIcon={X} type="button" variant="ghost" onClick={() => nav(ROUTES.inventoryUnits)}>Cancel</Button>
             <Button leftIcon={Plus} type="submit" disabled={saving}>Create unit</Button>
           </div>
         </form>

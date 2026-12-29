@@ -171,7 +171,7 @@ export default function Centers() {
           includeArchived: statusFilter === 'archived' ? true : undefined
         });
       } else {
-        return api.centers.list(viewMode, queryParams);
+        return api.centers.list(viewMode, {});
       }
     },
     staleTime: 30000,
@@ -214,7 +214,7 @@ export default function Centers() {
   });
 
   const rows = useMemo(() => {
-    const allRows = rowsFrom(data);
+    const allRows = rowsFrom(data).filter((center) => !statusFilter || center.status === statusFilter);
     
     // Apply client-side filtering for all view
     if (viewMode === 'all' && allRows.length > 0) {
@@ -238,7 +238,7 @@ export default function Centers() {
     }
     
     return allRows;
-  }, [data, viewMode, typeFilter, debouncedSearch]);
+  }, [data, viewMode, typeFilter, statusFilter, debouncedSearch]);
 
   const allCenters = useMemo(() => rowsFrom(allCentersData), [allCentersData]);
 

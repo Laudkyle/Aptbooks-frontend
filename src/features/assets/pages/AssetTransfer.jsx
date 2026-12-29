@@ -14,10 +14,12 @@ import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { AssetDimensionSelect } from '../components/AssetMasterSelects.jsx';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
+import { ROUTES } from '../../../app/constants/routes.js';
+import { useToast } from '../../../shared/components/ui/Toast.jsx';
 
 export default function AssetTransfer() {
   const { id } = useParams();
-  const nav = useNavigate();
+  const nav = useNavigate(); const toast = useToast();
   const qc = useQueryClient();
   const { http } = useApi();
   const assetsApi = useMemo(() => makeAssetsApi(http), [http]);
@@ -44,8 +46,9 @@ export default function AssetTransfer() {
       await assetsApi.transferFixedAsset(id, payload);
       await qc.invalidateQueries({ queryKey: ['assets.fixedAsset', id] });
       await qc.invalidateQueries({ queryKey: ['assets.fixedAssets'] });
-      nav(-1);
-    } finally {
+      toast.success('Asset transferred.');
+      nav(ROUTES.assetsAssetDetail(id));
+    } catch (error) { toast.error(error?.response?.data?.message ?? error?.message ?? 'The change could not be saved.'); } finally {
       setSaving(false);
     }
   }

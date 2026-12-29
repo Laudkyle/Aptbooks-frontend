@@ -131,7 +131,7 @@ export default function TemplatesPage() {
     },
     {
       header: 'Design',
-      render: (row) => <span className="text-sm text-slate-700">{row.base_template_key ?? row.baseTemplateKey ?? 'classic'}</span>,
+      render: (row) => <span className="text-sm text-slate-700">{DESIGN_OPTIONS.find((option) => option.value === (row.base_template_key ?? row.baseTemplateKey ?? 'classic'))?.label ?? 'Classic'}</span>,
     },
     {
       header: 'Paper',
@@ -146,9 +146,9 @@ export default function TemplatesPage() {
       render: (row) => (
         <div className="flex items-center gap-2">
           <Badge tone={(row.is_active ?? row.isActive) ? 'success' : 'muted'}>
-            {(row.is_active ?? row.isActive) ? 'active' : 'inactive'}
+            {(row.is_active ?? row.isActive) ? 'Active' : 'Inactive'}
           </Badge>
-          {(row.is_published ?? row.isPublished) ? <Badge tone="brand">published</Badge> : null}
+          {(row.is_published ?? row.isPublished) ? <Badge tone="brand">Published</Badge> : null}
         </div>
       ),
     },
@@ -219,7 +219,7 @@ export default function TemplatesPage() {
                 label="Template"
                 value={sampleTemplateId}
                 onChange={(e) => setSampleTemplateId(e.target.value)}
-                options={[{ value: '', label: 'Use resolved default' }, ...templates.map((x) => ({ value: String(x.id), label: x.name ?? x.code ?? x.id }))]}
+                options={[{ value: '', label: 'Use the default' }, ...templates.map((x) => ({ value: String(x.id), label: x.name ?? x.code ?? x.id }))]}
               />
               <div className="text-sm text-slate-500">
                 Preview the selected production template with representative sample transaction data.
@@ -280,7 +280,7 @@ export default function TemplatesPage() {
               label="Template"
               value={sampleTemplateId}
               onChange={(e) => setSampleTemplateId(e.target.value)}
-              options={[{ value: '', label: 'Use resolved default' }, ...templates.map((x) => ({ value: String(x.id), label: x.name ?? x.code ?? x.id }))]}
+              options={[{ value: '', label: 'Use the default' }, ...templates.map((x) => ({ value: String(x.id), label: x.name ?? x.code ?? x.id }))]}
             />
           </div>
 

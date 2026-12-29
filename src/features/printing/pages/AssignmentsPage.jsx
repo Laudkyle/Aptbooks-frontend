@@ -9,7 +9,7 @@ import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
-import { Save, Eraser } from 'lucide-react';
+import { Save } from 'lucide-react';
 
 // Ensure these match the API's expected enum exactly
 const DOCUMENT_TYPES = [
@@ -64,7 +64,7 @@ export default function AssignmentsPage() {
     const next = {};
     assignments.forEach((row) => {
       // Handle both camelCase and snake_case responses
-      const key = row.document_type ?? row.documentType ?? row.entityType;
+      const key = row.entity_type ?? row.document_type ?? row.entityType;
       const templateId = row.template_id ?? row.templateId;
       if (key) next[key] = templateId != null ? String(templateId) : '';
     });
@@ -72,23 +72,18 @@ export default function AssignmentsPage() {
     setOriginalAssignments(next);
   }, [assignments]);
 
-  const templateOptions = [
-    { value: '', label: 'None (use system default)' },
+  // The server keeps one template per document type, so a type cannot go back to having none.
+  const optionsFor = (documentType) => [
+    ...(originalAssignments[documentType] ? [] : [{ value: '', label: 'System default' }]),
     ...templates.map((x) => ({ value: String(x.id), label: x.name ?? x.code ?? x.id }))
   ];
 
   // Individual save mutation per document type
   const saveAssignment = useMutation({
     mutationFn: ({ documentType, templateId }) => {
-      // The API likely expects entityType, not document_type
       return api.upsertAssignment({
         entityType: documentType,
-        templateId: templateId || null,
-        // Also include camelCase version if API accepts both
-        ...(api.upsertAssignment.name === 'upsertAssignment' ? {
-          document_type: documentType,
-          template_id: templateId || null
-        } : {})
+        templateId: templateId || null
       });
     },
     onSuccess: (_, variables) => {
@@ -195,18 +190,18 @@ export default function AssignmentsPage() {
                         <Select
                           label="Template"
                           value={currentTemplateId}
-                          options={templateOptions}
+                          options={optionsFor(doc.value)}
                           onChange={(e) => setSelected(prev => ({ ...prev, [doc.value]: e.target.value }))}
                           disabled={isSaving}
                         />
                         
-                        <Button leftIcon={currentTemplateId ? Save : Eraser}
+                        <Button leftIcon={Save}
                           variant="outline"
                           onClick={() => handleSave(doc.value, currentTemplateId)}
-                          disabled={isSaving || (currentTemplateId === (originalAssignments[doc.value] ?? ''))}
+                          disabled={isSaving || !currentTemplateId || (currentTemplateId === (originalAssignments[doc.value] ?? ''))}
                           loading={isSaving}
                         >
-                          {currentTemplateId ? 'Update' : 'Clear Assignment'}
+                          Update
                         </Button>
                       </div>
                     );
@@ -223,20 +218,8 @@ export default function AssignmentsPage() {
         <div className="flex items-center justify-between">
           <div className="text-sm text-slate-600">
             <span className="font-medium">{Object.values(selected).filter(id => id && id !== '').length}</span> of{' '}
-            <span className="font-medium">{DOCUMENT_TYPES.length}</span> document types have custom templates assigned
+            <span className="font-medium">{DOCUMENT_TYPES.length}</span> document types have a template
           </div>
-          <Button leftIcon={Eraser}
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              // Reset all selections to empty
-              const reset = {};
-              DOCUMENT_TYPES.forEach(doc => { reset[doc.value] = ''; });
-              setSelected(reset);
-            }}
-          >
-            Clear All
-          </Button>
         </div>
       </ContentCard>
     </div>
@@ -264,4 +247,4 @@ function getDocumentDescription(documentType) {
     'refund': 'Customer refunds'
   };
   return descriptions[documentType] || 'Document template assignment';
-}
+}

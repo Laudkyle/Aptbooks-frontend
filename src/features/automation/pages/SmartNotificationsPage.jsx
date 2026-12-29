@@ -13,6 +13,7 @@ import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
 import { DataTable } from '../../../shared/components/data/DataTable.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { statusLabel } from '../../../shared/utils/labels.js';
 import { formatDateTimeOrDash } from '../../../shared/utils/formatDate.js';
 
 const TRIGGER_LABELS = { recurring_due: 'Recurring transaction due', low_bank_balance: 'Low bank balance' };
@@ -46,7 +47,7 @@ export default function SmartNotificationsPage() {
     { header: 'Code', render: (r) => <span className="font-medium text-slate-900">{r.code}</span> },
     { header: 'Name', render: (r) => r.name ?? '—' },
     { header: 'Trigger', render: (r) => TRIGGER_LABELS[r.trigger_type] ?? r.trigger_type ?? '—' },
-    { header: 'Severity', render: (r) => r.severity ?? 'info' },
+    { header: 'Severity', render: (r) => statusLabel(r.severity ?? 'info') },
     { header: 'Enabled', render: (r) => <Badge tone={r.is_enabled ? 'success' : 'warning'}>{r.is_enabled ? 'Yes' : 'No'}</Badge> }
   ];
 
@@ -56,7 +57,7 @@ export default function SmartNotificationsPage() {
       <div className="grid gap-4 xl:grid-cols-2">
         <ContentCard title="Notification rules"><DataTable columns={ruleColumns} rows={rules} isLoading={rulesQ.isLoading} empty={{ title: 'No smart notification rules', description: 'Create a rule to notify users when important accounting events occur.' }} /></ContentCard>
         <ContentCard title="Recent events" actions={<Button variant="outline" leftIcon={RefreshCw} onClick={()=>eventsQ.refetch()}>Refresh</Button>}>
-          <div className="space-y-3">{events.map((e)=><div key={e.id} className="rounded-2xl border border-border-subtle p-4"><div className="flex items-center justify-between gap-3"><div className="font-medium text-slate-900">{e.title ?? 'Event'}</div><Badge tone={SEVERITY_TONES[e.severity] ?? 'default'}>{e.severity ?? 'info'}</Badge></div><div className="mt-2 text-sm text-slate-600">{e.body ?? '—'}</div><div className="mt-1 text-xs text-slate-500">{e.created_at ? formatDateTimeOrDash(e.created_at) : ''} · sent to {e.recipient_count ?? 1} user(s), read by {e.read_count ?? 0}</div></div>)}{!events.length && <div className="rounded-2xl border border-dashed border-border-subtle p-8 text-center text-sm text-slate-500">No notification events yet.</div>}</div>
+          <div className="space-y-3">{events.map((e)=><div key={e.id} className="rounded-2xl border border-border-subtle p-4"><div className="flex items-center justify-between gap-3"><div className="font-medium text-slate-900">{e.title ?? 'Event'}</div><Badge tone={SEVERITY_TONES[e.severity] ?? 'default'}>{statusLabel(e.severity ?? 'info')}</Badge></div><div className="mt-2 text-sm text-slate-600">{e.body ?? '—'}</div><div className="mt-1 text-xs text-slate-500">{e.created_at ? formatDateTimeOrDash(e.created_at) : ''} · sent to {e.recipient_count ?? 1} user(s), read by {e.read_count ?? 0}</div></div>)}{!events.length && <div className="rounded-2xl border border-dashed border-border-subtle p-8 text-center text-sm text-slate-500">No notification events yet.</div>}</div>
         </ContentCard>
       </div>
       <Modal open={open} title="Create smart notification rule" onClose={()=>setOpen(false)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="ghost" onClick={()=>setOpen(false)}>Cancel</Button><Button leftIcon={Plus} loading={create.isPending} disabled={!rule.code || !rule.name} onClick={()=>create.mutate(toPayload(rule))}>Create rule</Button></div>}>

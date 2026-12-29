@@ -28,6 +28,8 @@ import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { Tooltip } from '../../../shared/components/ui/Tooltip.jsx';
+import { codeLabel } from '../../../shared/utils/labels.js';
+import { makeDocumentTypesApi } from '../approvals/api/documentTypes.api.js';
 import { formatDateOrDash as formatDate } from '../../../shared/utils/formatDate.js';
 
 // ---------------------------------------------------------------------------
@@ -100,6 +102,9 @@ export default function DocumentDetailPage() {
   const doc      = raw.document ?? raw;
   const versions = raw.versions  ?? doc.versions  ?? [];
   const approvals= raw.approvals ?? doc.approvals ?? [];
+  const typesQ = useQuery({ queryKey: ['documentTypes'], queryFn: () => makeDocumentTypesApi(http).list() });
+  const types = Array.isArray(typesQ.data) ? typesQ.data : typesQ.data?.data ?? [];
+  const typeName = types.find((type) => type.id === doc.document_type_id)?.name ?? '—';
   const status   = getStatus(doc);
 
   // ── Mutations ──────────────────────────────────────────────────────────────
@@ -172,7 +177,7 @@ export default function DocumentDetailPage() {
     );
   }
 
-  const latestVersion = versions[versions.length - 1];
+  const latestVersion = versions[0]; // The server sends the newest first.
   const isTerminal    = status === 'APPROVED' || status === 'REJECTED';
 
   // ── Render ─────────────────────────────────────────────────────────────────
@@ -194,8 +199,8 @@ export default function DocumentDetailPage() {
                 </span>
               </div>
               <p className="text-sm text-gray-500">
-                <span className="font-medium text-gray-600">Entity:</span>{' '}
-                {doc.entity_type ?? '—'}
+                <span className="font-medium text-gray-600">About:</span>{' '}
+                {codeLabel(doc.entity_type)}
                 {doc.entity_ref && (
                   <> · <span className="font-medium text-gray-600">Ref:</span> {doc.entity_ref}</>
                 )}
@@ -225,7 +230,7 @@ export default function DocumentDetailPage() {
         {/* ── Stat Pills ── */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
-            { label: 'Document Type',    value: doc.document_type?.name ?? '—' },
+            { label: 'Document Type',    value: typeName },
             { label: 'Created',          value: formatDate(doc.created_at) },
             { label: 'Current Version',  value: latestVersion ? `v${latestVersion.version_no}` : '—' },
             { label: 'Total Versions',   value: versions.length },
@@ -253,7 +258,7 @@ export default function DocumentDetailPage() {
                     <FileText className="h-4 w-4" />
                     Versions
                   </CardTitle>
-                  {status === 'DRAFT' && (
+                  {['DRAFT', 'REJECTED'].includes(status) && (
                     <>
                       <input
                         type="file"
@@ -399,9 +404,9 @@ export default function DocumentDetailPage() {
                 <dl className="space-y-3 text-sm">
                   {[
                     { label: 'Status',        value: <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium border ${STATUS_COLORS[status] ?? ''}`}>{STATUS_LABEL[status] ?? status}</span> },
-                    { label: 'Entity Type',   value: doc.entity_type ?? '—' },
-                    { label: 'Entity Ref',    value: doc.entity_ref  ?? '—' },
-                    { label: 'Document Type', value: doc.document_type?.name ?? '—' },
+                    { label: 'About',   value: codeLabel(doc.entity_type) },
+                    { label: 'Record',    value: doc.entity_ref  ?? '—' },
+                    { label: 'Document Type', value: typeName },
                     { label: 'Created',       value: formatDate(doc.created_at) },
                     { label: 'Last Updated',  value: formatDate(doc.updated_at) },
                   ].map(({ label, value }) => (
@@ -482,4 +487,4 @@ export default function DocumentDetailPage() {
       </Modal>
     </div>
   );
-}
+}

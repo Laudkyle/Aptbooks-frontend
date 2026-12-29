@@ -17,6 +17,7 @@ import { Modal } from '../../../../../shared/components/ui/Modal.jsx';
 import { Badge } from '../../../../../shared/components/ui/Badge.jsx';
 import { Table } from '../../../../../shared/components/ui/Table.jsx';
 import { useToast } from '../../../../../shared/components/ui/Toast.jsx';
+import { codeLabel } from '../../../../../shared/utils/labels.js';
 import { makeGhanaComplianceApi } from '../../api/ghanaCompliance.api.js';
 import { GhanaComplianceShell } from '../../components/GhanaComplianceShell.jsx';
 import { GhanaWithholdingNav } from '../../components/GhanaWithholdingNav.jsx';
@@ -33,11 +34,11 @@ export default function GhanaWithholdingReturns(){
   <GhanaWithholdingNav/>
   <ContentCard title="Filter"><Select label="Regime" value={regime} onChange={e=>setRegime(e.target.value)} options={[{value:'',label:'All returns'},{value:'income_wht',label:'DT110 — Income Withholding Tax'},{value:'vat_withholding',label:'WHVAT — VAT Withholding'}]}/></ContentCard>
   <ContentCard title={`Returns (${allReturns.length})`}><Table rows={allReturns} columns={[
-    {header:'Return',render:r=><div><div className="font-semibold">{r.form_code} · v{r.version_no}</div><div className="text-xs text-slate-500">{cellText(r.period_start)} → {cellText(r.period_end)}</div></div>},
-    {header:'Due',render:r=>r.due_date||'—'},
+    {header:'Return',render:r=><div><div className="font-semibold">{r.form_code} · v{r.version_no}</div><div className="text-xs text-slate-500">{cellText(r.period_start)} to {cellText(r.period_end)}</div></div>},
+    {header:'Due',render:r=>r.due_date?cellText(r.due_date):'—'},
     {header:'Taxable basis',className:'text-right',render:r=>formatMoney(r.total_taxable_basis,'GHS')},
     {header:'Withheld',className:'text-right',render:r=><span className="font-semibold">{formatMoney(r.total_withheld,'GHS')}</span>},
-    {header:'Status',render:r=><Badge tone={r.status==='filed'?'success':r.status==='finalized'?'info':'warning'}>{r.status}</Badge>},
+    {header:'Status',render:r=><Badge tone={r.status==='filed'?'success':r.status==='finalized'?'info':'warning'}>{codeLabel(r.status)}</Badge>},
     {header:'GRA reference',render:r=>r.gra_reference||'—'},
     {header:'',render:r=><Button iconOnly tooltip="Open" variant="ghost" size="sm" onClick={()=>nav(ROUTES.accountingTaxGhanaWithholdingReturnDetail(r.id))}><ExternalLink className="h-4 w-4"/></Button>},
   ]}/></ContentCard>

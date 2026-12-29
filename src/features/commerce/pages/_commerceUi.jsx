@@ -1,6 +1,7 @@
 /** @jsx jsx */
 import { cellText, formatDateTimeOrDash } from '../../../shared/utils/formatDate.js';
 import { formatAmount } from '../../../shared/utils/formatMoney.js';
+import { codeLabel } from '../../../shared/utils/labels.js';
 
 export function rowsOf(data) {
   if (Array.isArray(data)) return data;
@@ -33,7 +34,7 @@ export function statusClass(status) {
 }
 
 export function Badge({ children }) {
-  return <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ring-1 ${statusClass(children)}`}>{children || '—'}</span>;
+  return <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ring-1 ${statusClass(children)}`}>{codeLabel(children)}</span>;
 }
 
 export function Panel({ title, subtitle, children, actions }) {

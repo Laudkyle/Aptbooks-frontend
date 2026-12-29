@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Save, RefreshCcw } from 'lucide-react';
+import { ROUTES } from '../../../app/constants/routes.js';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeInventoryApi } from '../api/inventory.api.js';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
@@ -20,8 +21,8 @@ export default function ReservationCreate(){
  const { data: availability, refetch } = useQuery({ queryKey:['inventory.availability',form.warehouseId,form.itemId], enabled:!!form.warehouseId && !!form.itemId, queryFn:()=>api.getAvailability({ warehouseId: form.warehouseId, itemId: form.itemId }) });
  const whRows = Array.isArray(warehouses?.items) ? warehouses.items : Array.isArray(warehouses) ? warehouses : warehouses?.rows ?? [];
  const itemRows = Array.isArray(items?.items) ? items.items : Array.isArray(items) ? items : items?.rows ?? [];
- async function onSubmit(e){ e.preventDefault(); try { await api.createReservation({ ...form, quantity:Number(form.quantity||0), notes: form.notes || null, reference: form.reference || null }); await qc.invalidateQueries({ queryKey:['inventory.reservations']}); toast.success('Reservation created'); nav(-1);} catch(err){ toast.error(err?.response?.data?.message || 'Failed to create reservation'); } }
- return <><PageHeader title="New Reservation" subtitle="Reserve inventory against a warehouse and item." actions={<div className="flex gap-2"><Button leftIcon={ArrowLeft} variant="ghost" onClick={()=>nav(-1)}>Back</Button><Button leftIcon={RefreshCcw} variant="secondary" onClick={()=>refetch()} disabled={!form.warehouseId || !form.itemId}>Check availability</Button><Button leftIcon={Save} onClick={onSubmit}>Create</Button></div>} />
+ async function onSubmit(e){ e.preventDefault(); try { await api.createReservation({ ...form, quantity:Number(form.quantity||0), notes: form.notes || null, reference: form.reference || null }); await qc.invalidateQueries({ queryKey:['inventory.reservations']}); toast.success('Reservation created'); nav(ROUTES.inventoryReservations);} catch(err){ toast.error(err?.response?.data?.message || 'Failed to create reservation'); } }
+ return <><PageHeader title="New Reservation" subtitle="Reserve inventory against a warehouse and item." actions={<div className="flex gap-2"><Button leftIcon={ArrowLeft} variant="ghost" onClick={()=>nav(ROUTES.inventoryReservations)}>Back</Button><Button leftIcon={RefreshCcw} variant="secondary" onClick={()=>refetch()} disabled={!form.warehouseId || !form.itemId}>Check availability</Button><Button leftIcon={Save} onClick={onSubmit}>Create</Button></div>} />
  <div className="grid grid-cols-1 gap-4 xl:grid-cols-3"><ContentCard className="xl:col-span-2"><form className="grid grid-cols-1 gap-4 md:grid-cols-2" onSubmit={onSubmit}>
  <InventoryWarehouseSelect label="Warehouse" value={form.warehouseId} onChange={(e)=>setForm(s=>({...s, warehouseId:e.target.value}))} required />
  <InventoryItemSelect label="Item" value={form.itemId} onChange={(e)=>setForm(s=>({...s, itemId:e.target.value}))} required />

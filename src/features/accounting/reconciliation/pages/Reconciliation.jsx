@@ -32,10 +32,11 @@ import { makePeriodsApi } from '../../periods/api/periods.api.js';
 import { Select } from '../../../../shared/components/ui/Select.jsx';
 import { useToast } from '../../../../shared/components/ui/Toast.jsx';
 import { downloadBlob, filenameFromContentDisposition } from '../../../../shared/utils/fileDownload.js';
-import { Tooltip } from '../../../../shared/components/ui/Tooltip.jsx';
+import { Tooltip } from '../../../../shared/components/ui/Tooltip.jsx';
+
 import { FitText } from '../../../../shared/components/ui/FitText.jsx';
 import { cellText, formatDateTimeOrDash as formatDateTime } from '../../../../shared/utils/formatDate.js';
-import { formatMoney as formatSharedMoney } from '../../../../shared/utils/formatMoney.js';
+import { formatMoney as formatSharedMoney } from '../../../../shared/utils/formatMoney.js'; import { getBaseCurrency } from '../../../../shared/utils/baseCurrency.js';
 import { confirmAction } from '../../../../shared/components/ui/confirmAction.jsx';
 import { Button } from '../../../../shared/components/ui/Button.jsx';
 
@@ -531,13 +532,13 @@ export default function Reconciliation() {
                       Default Threshold
                     </label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">$</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">{getBaseCurrency()}</span>
                       <input
                         type="number"
                         step="0.01"
                         aria-label="Default threshold" value={policyDraft.defaultThreshold}
                         onChange={(e) => setPolicyDraft((prev) => ({ ...prev, defaultThreshold: e.target.value }))}
-                        className="w-full rounded-lg border border-gray-200 bg-white py-2 pl-8 pr-3 text-sm shadow-sm transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                        className="w-full rounded-lg border border-gray-200 bg-white py-2 pl-12 pr-3 text-sm shadow-sm transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
                       />
                     </div>
                   </div>
@@ -546,13 +547,13 @@ export default function Reconciliation() {
                       Exact Match Tolerance
                     </label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">$</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">{getBaseCurrency()}</span>
                       <input
                         type="number"
                         step="0.001"
                         aria-label="Exact match tolerance" value={policyDraft.exactMatchTolerance}
                         onChange={(e) => setPolicyDraft((prev) => ({ ...prev, exactMatchTolerance: e.target.value }))}
-                        className="w-full rounded-lg border border-gray-200 bg-white py-2 pl-8 pr-3 text-sm shadow-sm transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                        className="w-full rounded-lg border border-gray-200 bg-white py-2 pl-12 pr-3 text-sm shadow-sm transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
                       />
                     </div>
                   </div>
@@ -570,7 +571,7 @@ export default function Reconciliation() {
                       <label key={key} className="block">
                         <span className="mb-1.5 block text-xs font-medium text-gray-600">{key}</span>
                         <div className="relative">
-                          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400">$</span>
+                          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400">{getBaseCurrency()}</span>
                           <input
                             type="number"
                             step="0.01"
@@ -582,7 +583,7 @@ export default function Reconciliation() {
                                 [key]: e.target.value,
                               },
                             }))}
-                            className="w-full rounded-md border border-gray-200 bg-white py-1.5 pl-7 pr-2 text-sm shadow-sm transition-all focus:border-blue-400 focus:ring-1 focus:ring-blue-100"
+                            className="w-full rounded-md border border-gray-200 bg-white py-1.5 pl-12 pr-2 text-sm shadow-sm transition-all focus:border-blue-400 focus:ring-1 focus:ring-blue-100"
                           />
                         </div>
                       </label>
@@ -975,13 +976,13 @@ export default function Reconciliation() {
                   Maximum Variance Threshold
                 </span>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">$</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">{getBaseCurrency()}</span>
                   <input
                     type="number"
                     step="0.01"
                     value={autoCorrectThreshold}
                     onChange={(e) => setAutoCorrectThreshold(e.target.value)}
-                    className="w-full rounded-lg border border-gray-200 bg-white py-2 pl-8 pr-3 text-sm shadow-sm transition-all focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
+                    className="w-full rounded-lg border border-gray-200 bg-white py-2 pl-12 pr-3 text-sm shadow-sm transition-all focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
                   />
                 </div>
               </label>
@@ -1134,4 +1135,4 @@ export default function Reconciliation() {
       )}
     </div>
   );
-}
+}

@@ -1,9 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Save, CheckCircle2, Send, Plus, X, BookCheck } from 'lucide-react';
 
+import { PERMISSIONS } from '../../../app/constants/permissions.js';
+import { ROUTES } from '../../../app/constants/routes.js';
 import { useApi } from '../../../shared/hooks/useApi.js';
+import { usePermissions } from '../../../shared/hooks/usePermissions.js';
+import { formatDateOrDash } from '../../../shared/utils/formatDate.js';
+import { codeLabel, trimNumber } from '../../../shared/utils/labels.js';
+import { stockCountActions } from '../utils/stockTransaction.js';
+import { useStockAction } from '../utils/useStockAction.js';
 import { makeInventoryApi } from '../api/inventory.api.js';
 import { makePeriodsApi } from '../../accounting/periods/api/periods.api.js';
 import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
@@ -20,7 +27,6 @@ import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 export default function StockCountDetail() {
   const { id } = useParams();
   const nav = useNavigate();
-  const qc = useQueryClient();
   const { http } = useApi();
   const api = useMemo(() => makeInventoryApi(http), [http]);
   const periodsApi = useMemo(() => makePeriodsApi(http), [http]);
@@ -47,75 +53,42 @@ export default function StockCountDetail() {
   const periodOptions = useMemo(() => [NONE_OPTION, ...toOptions(periodsRaw, { valueKey: 'id', label: (p) => p.code ?? p.name })], [periodsRaw]);
 
   const [mode, setMode] = useState('view');// view | lines | post
-  const [saving, setSaving] = useState(false);
+  const { run, saving } = useStockAction([['inventory.stockCount', id], ['inventory.stockCounts']]);
+  const { can } = usePermissions();
 
   const [linesForm, setLinesForm] = useState([{ itemId: '', countedQty: '', unitCost: '' }]);
 
   const [postForm, setPostForm] = useState({ periodId: '', txnDate: '', reference: '', memo: '' });
 
-  async function refresh() {
-    await qc.invalidateQueries({ queryKey: ['inventory.stockCount', id] });
-    await qc.invalidateQueries({ queryKey: ['inventory.stockCounts'] });
-  }
+  const submit = () => run(() => api.submitStockCount(id), 'Stock count submitted');
+  const approve = () => run(() => api.approveStockCount(id), 'Stock count approved');
 
-  async function submit() {
-    setSaving(true);
-    try {
-      await api.submitStockCount(id);
-      await refresh();
-    } finally {
-      setSaving(false);
+  // A second visit starts from the lines saved before, so none has to be typed again.
+  function openLines() {
+    if (sc.lines?.length) {
+      setLinesForm(sc.lines.map((line) => ({ itemId: line.item_id, countedQty: trimNumber(line.counted_qty, ''), unitCost: trimNumber(line.unit_cost, '') })));
     }
-  }
-
-  async function approve() {
-    setSaving(true);
-    try {
-      await api.approveStockCount(id);
-      await refresh();
-    } finally {
-      setSaving(false);
-    }
+    setMode('lines');
   }
 
   async function saveLines(e) {
     e.preventDefault();
-    setSaving(true);
-    try {
-      const payload = {
-        lines: linesForm.map((l) => ({
-          itemId: l.itemId,
-          countedQty: Number(l.countedQty),
-          unitCost: l.unitCost === '' ? null : Number(l.unitCost)
-        }))
-      };
-      await api.upsertStockCountLines(id, payload);
-      await refresh();
-      setMode('view');
-    } finally {
-      setSaving(false);
-    }
+    const lines = linesForm.map((line) => ({ itemId: line.itemId, countedQty: Number(line.countedQty), unitCost: line.unitCost === '' ? null : Number(line.unitCost) }));
+    if (await run(() => api.upsertStockCountLines(id, { lines }), 'Count saved')) setMode('view');
   }
 
   async function postAdjustments(e) {
     e.preventDefault();
-    setSaving(true);
-    try {
-      const payload = {
-        periodId: postForm.periodId,
-        txnDate: postForm.txnDate,
-        reference: postForm.reference ? postForm.reference : null,
-        memo: postForm.memo ? postForm.memo : null
-      };
-      await api.postStockCount(id, payload);
-      await refresh();
-      setMode('view');
-    } finally {
-      setSaving(false);
-    }
+    const payload = { periodId: postForm.periodId, txnDate: postForm.txnDate, reference: postForm.reference || null, memo: postForm.memo || null };
+    if (await run(() => api.postStockCount(id, payload), 'Stock count posted')) setMode('view');
   }
 
   if (!sc) return null;
+  const actions = stockCountActions(sc.status ?? 'draft', {
+    manage: can(PERMISSIONS.inventoryTransactionsManage),
+    approve: can(PERMISSIONS.inventoryTransactionsApprove),
+    post: can(PERMISSIONS.inventoryTransactionsPost)
+  });
 
   if (mode === 'lines') {
     return (
@@ -212,24 +185,16 @@ export default function StockCountDetail() {
     <>
       <PageHeader
         title="Stock Count"
-        subtitle={`Date: ${sc.countDate ?? '—'}`}
+        subtitle={`${sc.warehouse_name ?? 'Warehouse'} · ${formatDateOrDash(sc.count_date)}`}
         actions={
           <div className="flex items-center gap-2">
-            <Button leftIcon={ArrowLeft} variant="ghost" onClick={() => nav(-1)}>
+            <Button leftIcon={ArrowLeft} variant="ghost" onClick={() => nav(ROUTES.inventoryStockCounts)}>
               Back
             </Button>
-            <Button leftIcon={Save} variant="secondary" onClick={() => setMode('lines')} disabled={saving}>
-              Record lines
-            </Button>
-            <Button leftIcon={CheckCircle2} variant="secondary" onClick={submit} disabled={saving}>
-              Submit
-            </Button>
-            <Button leftIcon={CheckCircle2} variant="secondary" onClick={approve} disabled={saving}>
-              Approve
-            </Button>
-            <Button leftIcon={Send} onClick={() => setMode('post')} disabled={saving}>
-              Post
-            </Button>
+            {actions.record ? <Button leftIcon={Save} variant="secondary" onClick={openLines} disabled={saving}>Record lines</Button> : null}
+            {actions.submit ? <Button leftIcon={CheckCircle2} variant="secondary" onClick={submit} disabled={saving}>Submit</Button> : null}
+            {actions.approve ? <Button leftIcon={CheckCircle2} variant="secondary" onClick={approve} disabled={saving}>Approve</Button> : null}
+            {actions.post ? <Button leftIcon={Send} onClick={() => setMode('post')} disabled={saving}>Post</Button> : null}
           </div>
         }
       />
@@ -238,7 +203,7 @@ export default function StockCountDetail() {
         <ContentCard className="xl:col-span-1">
           <div className="grid gap-2">
             <div className="text-sm text-muted-foreground">Status</div>
-            <Badge>{sc.status ?? 'draft'}</Badge>
+            <Badge>{codeLabel(sc.status ?? 'draft')}</Badge>
             <div className="text-sm text-muted-foreground mt-3">Reference</div>
             <div className="text-sm">{sc.reference ?? '—'}</div>
             <div className="text-sm text-muted-foreground mt-3">Memo</div>
@@ -251,8 +216,8 @@ export default function StockCountDetail() {
           <Table
             columns={[
               { header: 'Item', render: (line) => [line.sku, line.name].filter(Boolean).join(' ') || line.itemName || '—' },
-              { header: 'Counted', accessorKey: 'countedQty' },
-              { header: 'Unit cost', accessorKey: 'unitCost' }
+              { header: 'Counted', render: (line) => trimNumber(line.counted_qty) },
+              { header: 'Unit cost', render: (line) => trimNumber(line.unit_cost) }
             ]}
             rows={sc.lines ?? []}
           />

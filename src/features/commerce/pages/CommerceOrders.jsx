@@ -1,15 +1,17 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, PackageCheck, ShoppingBag, XCircle, Undo2 } from 'lucide-react';
+import { CheckCircle2, ShoppingBag, XCircle, Undo2 } from 'lucide-react';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { makeCommerceApi } from '../api/commerce.api.js';
-import { Badge, Field, Panel, SimpleTable, dateish, money, rowsOf } from './_commerceUi';
+import { FulfilOrder } from '../components/FulfilOrder.jsx';
+import { confirmAction } from '../../../shared/components/ui/confirmAction.jsx';
+import { codeLabel } from '../../../shared/utils/labels.js';
+import { Badge, Panel, SimpleTable, dateish, money, rowsOf } from './_commerceUi';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 
-const inputClass = 'w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15';
 
 export default function CommerceOrders() {
   const { http } = useApi();
@@ -19,39 +21,45 @@ export default function CommerceOrders() {
   const [status, setStatus] = useState('');
   const [channel, setChannel] = useState('');
 
-  const ordersQ = useQuery({ queryKey: ['commerce.orders', status, channel], queryFn: () => api.orders.list({ status: status || undefined, channel: channel || undefined }) });
-  const orders = rowsOf(ordersQ.data);
+  const ordersQ = useQuery({ queryKey: ['commerce.orders', status], queryFn: () => api.orders.list({ status: status || undefined }) });
+  const allOrders = rowsOf(ordersQ.data);
+  const channels = [...new Set(allOrders.map((order) => order.channelCode).filter(Boolean))].sort();
+  const orders = channel ? allOrders.filter((order) => order.channelCode === channel) : allOrders;
+  const refresh = () => qc.invalidateQueries({ queryKey: ['commerce.orders'] });
 
   const action = useMutation({
     mutationFn: async ({ type, id }) => {
       if (type === 'pay') return api.orders.pay(id, {});
-      if (type === 'fulfill') return api.orders.fulfill(id, {});
       if (type === 'cancel') return api.orders.cancel(id, { reason: 'Cancelled from order workspace' });
       if (type === 'refund') return api.orders.refund(id, { reason: 'Refund requested from order workspace' });
       return null;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['commerce.orders'] }); toast.success?.('Order updated.'); },
-    onError: (e) => toast.error?.(e?.message || 'Order action failed.'),
+    onSuccess: () => { refresh(); toast.success?.('Order updated.'); },
+    onError: (e) => toast.error?.(e?.response?.data?.message ?? e?.message ?? 'The order could not be changed.'),
   });
+
+  const ask = async (type, id, message, confirmText) => {
+    if (await confirmAction(message, { confirmText, danger: true })) action.mutate({ type, id });
+  };
 
   return (
     <div className="space-y-6">
       <PageHeader icon={ShoppingBag} title="Online Orders" subtitle="Track website, WhatsApp, marketplace and manual online orders through payment and fulfilment." />
-      <Panel title="Order filters" subtitle="Use these controls for the order operations queue.">
+      <Panel title="Order filters" subtitle="Show only the orders you are working on.">
         <div className="grid gap-3 md:grid-cols-3">
           <Select label="Status" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All</option><option value="pending_payment">Pending payment</option><option value="paid">Paid</option><option value="processing">Processing</option><option value="fulfilled">Fulfilled</option><option value="cancelled">Cancelled</option><option value="refunded">Refunded</option></Select>
-          <Select label="Channel" value={channel} onChange={(e) => setChannel(e.target.value)}><option value="">All</option><option value="website">Website</option><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="manual">Manual</option><option value="marketplace">Marketplace</option></Select>
+          <Select label="Channel" value={channel} onChange={(e) => setChannel(e.target.value)}><option value="">All</option>{channels.map((code) => <option key={code} value={code}>{codeLabel(code)}</option>)}</Select>
         </div>
       </Panel>
-      <Panel title="Orders" subtitle="Only valid lifecycle actions should be used after backend validation.">
+      <Panel title="Orders" subtitle="Mark an order paid when the money arrives, then fulfil it to record the sale and take the stock out.">
         <SimpleTable rows={orders} columns={[
-          { key: 'orderNo', label: 'Order', render: (r) => r.orderNo || r.code || r.id },
-          { key: 'channel', label: 'Channel' },
-          { key: 'customerName', label: 'Customer', render: (r) => r.customerName || r.partnerName || r.customerId || 'Walk-in/guest' },
-          { key: 'totalAmount', label: 'Total', render: (r) => money(r.totalAmount || r.grandTotal) },
+          { key: 'orderNo', label: 'Order', render: (r) => r.orderNo || '—' },
+          { key: 'channelCode', label: 'Channel', render: (r) => codeLabel(r.channelCode) },
+          { key: 'customerName', label: 'Customer', render: (r) => r.customerName || 'Guest' },
+          { key: 'totalAmount', label: 'Total', render: (r) => money(r.totalAmount) },
           { key: 'status', label: 'Status', render: (r) => <Badge>{r.status}</Badge> },
-          { key: 'createdAt', label: 'Date', render: (r) => dateish(r.createdAt || r.orderDate) },
-          { key: 'actions', label: 'Actions', render: (r) => <div className="flex flex-wrap gap-2">{['pending_payment', 'cart'].includes(String(r.status)) ? <Button iconOnly size="sm" variant="outline" leftIcon={CheckCircle2} onClick={() => action.mutate({ type: 'pay', id: r.id })}>Mark paid</Button> : null}{['paid', 'processing'].includes(String(r.status)) ? <Button iconOnly size="sm" variant="primary" leftIcon={PackageCheck} onClick={() => action.mutate({ type: 'fulfill', id: r.id })}>Fulfil</Button> : null}{!['cancelled', 'fulfilled', 'refunded'].includes(String(r.status)) ? <Button iconOnly size="sm" variant="danger" leftIcon={XCircle} onClick={() => action.mutate({ type: 'cancel', id: r.id })}>Cancel</Button> : null}{['paid', 'fulfilled'].includes(String(r.status)) ? <Button iconOnly size="sm" variant="outline" leftIcon={Undo2} onClick={() => action.mutate({ type: 'refund', id: r.id })}>Refund</Button> : null}</div> },
+          { key: 'createdAt', label: 'Date', render: (r) => dateish(r.createdAt) },
+          { key: 'actions', label: 'Actions', render: (r) => <div className="flex flex-wrap gap-2">{['pending_payment', 'payment_failed'].includes(String(r.status)) ? <Button iconOnly size="sm" variant="outline" leftIcon={CheckCircle2} onClick={() => action.mutate({ type: 'pay', id: r.id })}>Mark paid</Button> : null}{['paid', 'processing'].includes(String(r.status)) ? <FulfilOrder order={r} onDone={refresh} /> : null}{!['cancelled', 'fulfilled', 'refunded'].includes(String(r.status)) ? <Button iconOnly size="sm" variant="danger" leftIcon={XCircle} onClick={() => ask('cancel', r.id, `Cancel order ${r.orderNo ?? ''}? This cannot be undone.`, 'Cancel order')}>Cancel</Button> : null}{['paid', 'fulfilled'].includes(String(r.status)) ? <Button iconOnly size="sm" variant="outline" leftIcon={Undo2} onClick={() => ask('refund', r.id, `Refund order ${r.orderNo ?? ''}? The customer gets back what is left of the payment.`, 'Refund order')}>Refund</Button> : null}</div> },
         ]} />
       </Panel>
     </div>

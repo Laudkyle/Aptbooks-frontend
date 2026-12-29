@@ -89,7 +89,7 @@ export default function ProjectDetail() {
   const qc = useQueryClient();
   const toast = useToast();
 
-  const userList = useQuery({
+  const userList = useQuery({ queryKey: ['users', 'names'],
     queryFn: async () => {
       const res = await http.get(endpoints.core.users.list);
       return res.data;
@@ -880,7 +880,7 @@ export default function ProjectDetail() {
               <div className="flex items-center gap-1 text-xs text-slate-600">
                 <Calendar className="h-3.5 w-3.5 text-slate-400" />
                 {row.start_date && formatDate(row.start_date)}
-                {row.end_date && ` → ${formatDate(row.end_date)}`}
+                {row.end_date && ` to ${formatDate(row.end_date)}`}
               </div>
             );
           }
@@ -1032,7 +1032,7 @@ export default function ProjectDetail() {
               <div className="flex items-center gap-1 text-xs text-slate-600">
                 <Calendar className="h-3.5 w-3.5 text-slate-400" />
                 {row.start_date && formatDate(row.start_date)}
-                {row.end_date && ` → ${formatDate(row.end_date)}`}
+                {row.end_date && ` to ${formatDate(row.end_date)}`}
                 {row.completed_date && (
                   <span className="text-green-600 ml-1">
                     (Completed: {formatDate(row.completed_date)})
@@ -1368,7 +1368,7 @@ export default function ProjectDetail() {
                               <Calendar className="h-3 w-3" />
                               {phase.start_date && formatDate(phase.start_date)}
                               {phase.end_date &&
-                                ` → ${formatDate(phase.end_date)}`}
+                                ` to ${formatDate(phase.end_date)}`}
                             </div>
                           )}
                         </div>
@@ -1605,7 +1605,7 @@ export default function ProjectDetail() {
                                     {task.assigned_to && (
                                       <span className="flex items-center gap-1 text-slate-600">
                                         <Users className="h-3 w-3" />
-                                        {task.assigned_to}
+                                        {getUserDisplayName(task.assigned_to)}
                                       </span>
                                     )}
                                     <span className="flex items-center gap-1 text-slate-600">
@@ -1632,7 +1632,7 @@ export default function ProjectDetail() {
                                       {task.start_date &&
                                         formatDate(task.start_date)}
                                       {task.end_date &&
-                                        ` → ${formatDate(task.end_date)}`}
+                                        ` to ${formatDate(task.end_date)}`}
                                       {task.completed_date && (
                                         <Badge tone="success" size="sm">
                                           Completed:{" "}

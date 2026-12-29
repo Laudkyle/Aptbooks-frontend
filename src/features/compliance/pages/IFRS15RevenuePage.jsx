@@ -30,6 +30,7 @@ import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { formatMoney } from '../../../shared/utils/formatMoney.js';
 import { formatDate } from '../../../shared/utils/formatDate.js';
+import { statusLabel } from '../../../shared/utils/labels.js';
 import { FitText } from '../../../shared/components/ui/FitText.jsx';
 
 function rowsOf(data, keys = ['items', 'data', 'rows', 'contracts']) {
@@ -154,7 +155,7 @@ export default function IFRS15RevenuePage() {
       revenue_account_id: src.revenue_account_id || '',
       contract_asset_account_id: src.contract_asset_account_id || '',
       contract_liability_account_id: src.contract_liability_account_id || '',
-      billing_account_id: src.billing_account_id || '',
+      billing_account_id: src.default_billing_account_id || '',
       financing_interest_income_account_id: src.financing_interest_income_account_id || '',
       financing_interest_expense_account_id: src.financing_interest_expense_account_id || '',
       default_cost_asset_account_id: src.default_cost_asset_account_id || '',
@@ -237,12 +238,11 @@ export default function IFRS15RevenuePage() {
         if (st === 'draft') acc.draft += 1;
         if (st === 'completed') acc.completed += 1;
         acc.transactionPrice += firstNumber(row.transaction_price, row.base_transaction_price);
-        acc.contractAsset += firstNumber(row.contract_asset_balance);
-        acc.contractLiability += firstNumber(row.contract_liability_balance);
-        acc.recognized += firstNumber(row.recognized_revenue, row.recognised_revenue);
+            acc.recognized += firstNumber(row.recognized_total);
+        acc.remaining += firstNumber(row.scheduled_total) - firstNumber(row.recognized_total);
         return acc;
       },
-      { total: 0, active: 0, draft: 0, completed: 0, transactionPrice: 0, contractAsset: 0, contractLiability: 0, recognized: 0 }
+      { total: 0, active: 0, draft: 0, completed: 0, transactionPrice: 0, recognized: 0, remaining: 0 }
     );
   }, [filtered]);
 
@@ -250,7 +250,7 @@ export default function IFRS15RevenuePage() {
     <div className="space-y-6">
       <PageHeader
         title="IFRS 15 Contracts"
-        subtitle="Manage customer contracts, module settings, and revenue recognition readiness."
+        subtitle="Record customer contracts and recognize their revenue as you earn it."
         icon={FolderKanban}
         actions={
           <>
@@ -289,8 +289,8 @@ export default function IFRS15RevenuePage() {
         <ContentCard className="p-0">
           <div className="flex items-center justify-between p-5">
             <div>
-              <div className="text-sm text-slate-500">Contract asset</div>
-              <FitText className="mt-2 text-2xl font-semibold text-slate-900" size="2xl">{formatMoney(metrics.contractAsset)}</FitText>
+              <div className="text-sm text-slate-500">Contract value</div>
+              <FitText className="mt-2 text-2xl font-semibold text-slate-900" size="2xl">{formatMoney(metrics.transactionPrice)}</FitText>
             </div>
             <CheckCircle2 className="h-8 w-8 text-slate-400" />
           </div>
@@ -298,8 +298,8 @@ export default function IFRS15RevenuePage() {
         <ContentCard className="p-0">
           <div className="flex items-center justify-between p-5">
             <div>
-              <div className="text-sm text-slate-500">Contract liability</div>
-              <FitText className="mt-2 text-2xl font-semibold text-slate-900" size="2xl">{formatMoney(metrics.contractLiability)}</FitText>
+              <div className="text-sm text-slate-500">Scheduled, not yet recognized</div>
+              <FitText className="mt-2 text-2xl font-semibold text-slate-900" size="2xl">{formatMoney(metrics.remaining)}</FitText>
             </div>
             <AlertCircle className="h-8 w-8 text-slate-400" />
           </div>
@@ -362,7 +362,7 @@ export default function IFRS15RevenuePage() {
                   <th className="py-3 pr-4">Contract date</th>
                   <th className="py-3 pr-4">Transaction price</th>
                   <th className="py-3 pr-4">Recognized</th>
-                  <th className="py-3 pr-4">Contract balances</th>
+                  <th className="py-3 pr-4">Still to come</th>
                   <th className="py-3 text-right">Open</th>
                 </tr>
               </thead>
@@ -372,14 +372,13 @@ export default function IFRS15RevenuePage() {
                     <td className="py-3 pr-4 font-medium text-slate-900">{contract.code || '—'}</td>
                     <td className="py-3 pr-4 text-slate-700">{contract.customer_name || contract.business_partner_name || contract.customer_code || '—'}</td>
                     <td className="py-3 pr-4">
-                      <Badge tone={statusTone(contract.status)}>{contract.status || 'unknown'}</Badge>
+                      <Badge tone={statusTone(contract.status)}>{statusLabel(contract.status)}</Badge>
                     </td>
                     <td className="py-3 pr-4 text-slate-700">{formatDate(contract.contract_date)}</td>
                     <td className="py-3 pr-4 text-slate-700">{formatMoney(firstNumber(contract.transaction_price, contract.base_transaction_price), contract.currency_code || 'GHS')}</td>
-                    <td className="py-3 pr-4 text-slate-700">{formatMoney(firstNumber(contract.recognized_revenue, contract.recognised_revenue), contract.currency_code || 'GHS')}</td>
+                    <td className="py-3 pr-4 text-slate-700">{formatMoney(firstNumber(contract.recognized_total), contract.currency_code || 'GHS')}</td>
                     <td className="py-3 pr-4 text-slate-700">
-                      <div>Asset: {formatMoney(firstNumber(contract.contract_asset_balance), contract.currency_code || 'GHS')}</div>
-                      <div>Liability: {formatMoney(firstNumber(contract.contract_liability_balance), contract.currency_code || 'GHS')}</div>
+                      {formatMoney(firstNumber(contract.scheduled_total) - firstNumber(contract.recognized_total), contract.currency_code || 'GHS')}
                     </td>
                     <td className="py-3 text-right">
                       <Link to={ROUTES.complianceIFRS15ContractDetail(contract.id)}>
@@ -434,7 +433,7 @@ export default function IFRS15RevenuePage() {
           <AccountSelect label="Billing account" value={form.billing_account_id} onChange={(e) => setForm((s) => ({ ...s, billing_account_id: e.target.value }))} className="md:col-span-2" allowEmpty />
         </div>
         <div className="mt-4 rounded-2xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-900">
-          After creation, the app opens the contract detail page so the user can continue in sequence: add obligations, activate the contract, generate the schedule, then post revenue.
+          Next, the contract opens so you can add what you promised the customer, get it approved and post revenue.
         </div>
       </Modal>
 

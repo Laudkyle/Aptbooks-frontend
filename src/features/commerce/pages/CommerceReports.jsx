@@ -68,7 +68,7 @@ export default function CommerceReports() {
       </Panel>
       <div className="grid gap-4 md:grid-cols-4"><Kpi title="Sales" value={money(kpiValue(dailyQ.data, ['netSales', 'totalSales']))} icon={TrendingUp} /><Kpi title="Payments" value={money(kpiValue(paymentsQ.data, ['confirmedAmount', 'amount']))} icon={CreditCard} /><Kpi title="Tax" value={money(kpiValue(taxQ.data, ['taxAmount']))} icon={Percent} /><Kpi title="Returns" value={money(kpiValue(returnsQ.data, ['amount']))} icon={RefreshCw} /></div>
       <div className="flex flex-wrap gap-2">{[{ id: 'daily', label: 'Daily sales', icon: CalendarDays }, { id: 'products', label: 'Products', icon: Package }, { id: 'margin', label: 'Gross margin', icon: TrendingUp }, { id: 'tax', label: 'Tax', icon: Percent }, { id: 'payments', label: 'Payments', icon: CreditCard }, { id: 'returns', label: 'Returns/refunds', icon: Undo2 }, { id: 'discounts', label: 'Discounts', icon: Tag }, { id: 'orders', label: 'E-commerce', icon: ShoppingCart }].map((tab) => <Button key={tab.id} variant={active === tab.id ? 'primary' : 'outline'} onClick={() => setActive(tab.id)}><tab.icon className="h-4 w-4" /> {tab.label}</Button>)}</div>
-      <Panel title="Report detail" subtitle="Drill-down rows returned by the backend reporting endpoint."><SimpleTable rows={activeRows} columns={columns[active] || columns.daily} /></Panel>
+      <Panel title="Report detail" subtitle="The sales behind the figures above."><SimpleTable rows={activeRows} columns={columns[active] || columns.daily} /></Panel>
     </div>
   );
 }

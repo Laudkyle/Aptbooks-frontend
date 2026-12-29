@@ -1,12 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Save, X, Plus } from 'lucide-react';
 
+import { ROUTES } from '../../../app/constants/routes.js';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeInventoryApi } from '../api/inventory.api.js';
-import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
 
+import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
@@ -17,19 +18,9 @@ import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 export default function StockCountCreate() {
   const nav = useNavigate();
   const qc = useQueryClient();
+  const toast = useToast();
   const { http } = useApi();
   const invApi = useMemo(() => makeInventoryApi(http), [http]);
-
-  const { data: warehousesRaw } = useQuery({
-    queryKey: ['inventory.warehouses'],
-    queryFn: async () => invApi.listWarehouses(),
-    staleTime: 60_000
-  });
-
-  const warehouseOptions = useMemo(
-    () => [NONE_OPTION, ...toOptions(warehousesRaw, { valueKey: 'id', label: (w) => `${w.code ?? ''} ${w.name ?? ''}`.trim() || w.id })],
-    [warehousesRaw]
-  );
 
   const [form, setForm] = useState({
     warehouseId: '',
@@ -43,14 +34,17 @@ export default function StockCountCreate() {
     e.preventDefault();
     setSaving(true);
     try {
-      await invApi.createStockCount({
+      const created = await invApi.createStockCount({
         warehouseId: form.warehouseId,
         countDate: form.countDate,
         reference: form.reference ? form.reference : null,
         memo: form.memo ? form.memo : null
       });
       await qc.invalidateQueries({ queryKey: ['inventory.stockCounts'] });
-      nav(-1);
+      toast.success('Stock count created');
+      nav(created?.id ? ROUTES.inventoryStockCountDetail(created.id) : ROUTES.inventoryStockCounts);
+    } catch (error) {
+      toast.error(error?.response?.data?.message ?? error?.message ?? 'The change could not be saved.');
     } finally {
       setSaving(false);
     }
@@ -63,7 +57,7 @@ export default function StockCountCreate() {
         subtitle="Create a stock count sheet for a warehouse."
         actions={
           <div className="flex items-center gap-2">
-            <Button leftIcon={ArrowLeft} variant="ghost" onClick={() => nav(-1)}>
+            <Button leftIcon={ArrowLeft} variant="ghost" onClick={() => nav(ROUTES.inventoryStockCounts)}>
               Back
             </Button>
             <Button leftIcon={Save} onClick={onSubmit} disabled={saving}>
@@ -82,7 +76,7 @@ export default function StockCountCreate() {
           <Textarea label="Memo (optional)" value={form.memo} onChange={(e) => setForm((s) => ({ ...s, memo: e.target.value }))} />
 
           <div className="md:col-span-2 flex justify-end gap-2 pt-2">
-            <Button leftIcon={X} type="button" variant="ghost" onClick={() => nav(-1)}>Cancel</Button>
+            <Button leftIcon={X} type="button" variant="ghost" onClick={() => nav(ROUTES.inventoryStockCounts)}>Cancel</Button>
             <Button leftIcon={Plus} type="submit" disabled={saving}>Create stock count</Button>
           </div>
         </form>

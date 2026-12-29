@@ -18,10 +18,12 @@ import { Badge } from '../../../../../shared/components/ui/Badge.jsx';
 import { Table } from '../../../../../shared/components/ui/Table.jsx';
 import { useToast } from '../../../../../shared/components/ui/Toast.jsx';
 import { makePartnersApi } from '../../../../business/api/partners.api.js';
+import { codeLabel } from '../../../../../shared/utils/labels.js';
 import { makeGhanaComplianceApi } from '../../api/ghanaCompliance.api.js';
 import { GhanaComplianceShell } from '../../components/GhanaComplianceShell.jsx';
 import { GhanaVatNav } from '../../components/GhanaVatNav.jsx';
-import { ImportedServiceForm } from '../../components/ImportedServiceForm.jsx';
+import { ImportedServiceForm } from '../../components/ImportedServiceForm.jsx';
+
 import { FitText } from '../../../../../shared/components/ui/FitText.jsx';
 import { cellText } from '../../../../../shared/utils/formatDate.js';
 
@@ -90,7 +92,7 @@ export default function GhanaImportedServices() {
       {header:'Taxable',className:'text-right',render:(r)=>formatMoney(r.taxable_amount,'GHS')},
       {header:'Tax',className:'text-right',render:(r)=><div><div className="font-semibold">{formatMoney(r.total_tax_amount,'GHS')}</div><div className="text-xs text-emerald-700">Recoverable {formatMoney(r.recoverable_tax_amount,'GHS')}</div></div>},
       {header:'Recovery',render:(r)=><div><div className="capitalize">{String(r.recovery_basis).replaceAll('_',' ')}</div><div className="text-xs text-slate-500">{(Number(r.recoverable_percent)*100).toFixed(2)}%</div></div>},
-      {header:'Status',render:(r)=><Badge tone={r.status==='posted'?'success':r.status==='voided'?'danger':'info'}>{r.status}</Badge>},
+      {header:'Status',render:(r)=><Badge tone={r.status==='posted'?'success':r.status==='voided'?'danger':'info'}>{codeLabel(r.status)}</Badge>},
       {header:'',render:(r)=><Button iconOnly tooltip="Open" variant="ghost" size="sm" onClick={()=>nav(ROUTES.accountingTaxGhanaImportedServiceDetail(r.id))}><ExternalLink className="h-4 w-4"/></Button>},
     ]}/>}</ContentCard>
     <Modal open={createOpen} title="New imported service" onClose={()=>setCreateOpen(false)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={()=>setCreateOpen(false)}>Cancel</Button><Button leftIcon={Save} loading={createMutation.isPending} disabled={!form.serviceDate||form.description.trim().length<2||!form.taxableAmount} onClick={()=>createMutation.mutate()}>Save draft</Button></div>}><ImportedServiceForm form={form} setForm={setForm} supplierOptions={supplierOptions} taxCodeOptions={taxCodeOptions}/></Modal>

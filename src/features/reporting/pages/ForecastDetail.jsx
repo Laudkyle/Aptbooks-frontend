@@ -1721,7 +1721,7 @@ export default function ForecastDetail() {
 
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
-                                <Button
+                                <Button aria-label="More actions"
                                   variant="ghost"
                                   size="sm"
                                   className="h-8 w-8 p-0"

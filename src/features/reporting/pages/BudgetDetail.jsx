@@ -1047,7 +1047,7 @@ export default function BudgetDetail() {
               </div>
               <div className="flex items-start gap-2">
                 <div className="h-1.5 w-1.5 rounded-full bg-blue-400 mt-1.5" />
-                <span>Use workflow: Draft → Submit → Approve → Finalize</span>
+                <span>The steps are submit, approve, then finalize</span>
               </div>
               <div className="flex items-start gap-2">
                 <div className="h-1.5 w-1.5 rounded-full bg-blue-400 mt-1.5" />

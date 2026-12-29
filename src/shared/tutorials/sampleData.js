@@ -32,19 +32,37 @@ const account = (key, code, name, type, category) => ({
 export const accounts = {
   bank: account('bank', '1010', 'Main Bank Account', 'ASSET', 'Cash and bank'),
   cash: account('cash', '1000', 'Cash on Hand', 'ASSET', 'Cash and bank'),
+  savings: account('savings', '1020', 'Savings Account', 'ASSET', 'Cash and bank'),
   receivable: account('receivable', '1100', 'Trade Receivables', 'ASSET', 'Receivables'),
   stock: account('stock', '1200', 'Inventory', 'ASSET', 'Inventory'),
+  equipment: account('equipment', '1500', 'Office Equipment', 'ASSET', 'Fixed assets'),
+  accumulatedDepreciation: account('accumulated-depreciation', '1590', 'Accumulated Depreciation', 'ASSET', 'Fixed assets'),
+  rightOfUse: account('right-of-use', '1550', 'Right-of-use Assets', 'ASSET', 'Fixed assets'),
+  contractAsset: account('contract-asset', '1150', 'Contract Assets', 'ASSET', 'Receivables'),
+  lossAllowance: account('loss-allowance', '1190', 'Allowance for Credit Losses', 'ASSET', 'Receivables'),
+  deferredTaxAsset: account('deferred-tax-asset', '1700', 'Deferred Tax Asset', 'ASSET', 'Taxes'),
   payable: account('payable', '2000', 'Trade Payables', 'LIABILITY', 'Payables'),
+  accrued: account('accrued', '2050', 'Accrued Expenses', 'LIABILITY', 'Payables'),
   vat: account('vat', '2100', 'VAT Payable', 'LIABILITY', 'Taxes'),
   salariesPayable: account('salaries-payable', '2200', 'Salaries Payable', 'LIABILITY', 'Payroll'),
+  leaseLiability: account('lease-liability', '2300', 'Lease Liability', 'LIABILITY', 'Loans'),
+  contractLiability: account('contract-liability', '2350', 'Contract Liabilities', 'LIABILITY', 'Payables'),
+  deferredTaxLiability: account('deferred-tax-liability', '2700', 'Deferred Tax Liability', 'LIABILITY', 'Taxes'),
   capital: account('capital', '3000', 'Owner Capital', 'EQUITY', 'Equity'),
   sales: account('sales', '4000', 'Sales Revenue', 'REVENUE', 'Income'),
   services: account('services', '4100', 'Service Income', 'REVENUE', 'Income'),
+  disposalGain: account('disposal-gain', '4900', 'Gain on Sale of Assets', 'REVENUE', 'Other income'),
   costOfSales: account('cost-of-sales', '5000', 'Cost of Sales', 'EXPENSE', 'Cost of sales'),
   rent: account('rent', '6000', 'Rent', 'EXPENSE', 'Operating expenses'),
+  badDebts: account('bad-debts', '6050', 'Bad Debts', 'EXPENSE', 'Operating expenses'),
+  bankCharges: account('bank-charges', '6060', 'Bank Charges', 'EXPENSE', 'Operating expenses'),
+  depreciation: account('depreciation', '6070', 'Depreciation', 'EXPENSE', 'Operating expenses'),
+  disposalLoss: account('disposal-loss', '6080', 'Loss on Sale of Assets', 'EXPENSE', 'Operating expenses'),
   travel: account('travel', '6100', 'Transport and Travel', 'EXPENSE', 'Operating expenses'),
   supplies: account('supplies', '6200', 'Office Supplies', 'EXPENSE', 'Operating expenses'),
-  salaries: account('salaries', '6300', 'Salaries', 'EXPENSE', 'Payroll')
+  salaries: account('salaries', '6300', 'Salaries', 'EXPENSE', 'Payroll'),
+  interest: account('interest', '7000', 'Interest Expense', 'EXPENSE', 'Finance costs'),
+  deferredTax: account('deferred-tax', '8000', 'Deferred Tax Expense', 'EXPENSE', 'Taxes')
 };
 export const accountList = Object.values(accounts);
 
@@ -70,6 +88,9 @@ export const items = [
 export const bankAccounts = [{
   id: id('bank-account'), code: 'GCB-001', name: 'GCB Main Account', bank_name: 'GCB Bank', branch_name: 'Accra Main', currency_code: 'GHS',
   account_type: 'current', account_number_masked: '****1234', gl_account_id: accounts.bank.id, minimum_balance: '0.00', reconciliation_tolerance: '0.01', is_active: true
+}, {
+  id: id('bank-account-2'), code: 'ECO-002', name: 'Ecobank Savings', bank_name: 'Ecobank', branch_name: 'Osu', currency_code: 'GHS',
+  account_type: 'savings', account_number_masked: '****5678', gl_account_id: accounts.savings.id, minimum_balance: '0.00', reconciliation_tolerance: '0.01', is_active: true
 }];
 export const currency = getBaseCurrency;
 
@@ -107,24 +128,30 @@ export const practice = (routes) => createPracticeHttp([...routes, ...commonRout
 
 /**
  * Routes for a document that is created, submitted, approved and then issued or
- * posted. `present(body, state)` gives the detail page its data.
+ * posted, and can be voided. `present(body, state)` gives the detail page its
+ * data. Use `startAt` for a document that already exists when the tutorial
+ * starts, and `approval: false` for one that needs no approval.
  */
-export function documentRoutes({ paths, documentId, last, present }) {
+export function documentRoutes({ paths, documentId, last, present, startAt = 'draft', approval = true }) {
   let body = null;
-  let status = 'draft';
+  let status = startAt;
   const final = last === 'issue' ? 'issued' : 'posted';
-  const state = () => ({
-    status: status === final ? final : 'draft',
-    workflow_status: status === final ? 'approved' : status,
-    approval_required: true, can_approve: true, can_reject: true, can_issue: true, can_post: true,
-    workflow_document_id: id('workflow')
-  });
+  const state = () => {
+    const finished = status === final || status === 'voided';
+    return {
+      status: finished ? status : 'draft',
+      workflow_status: finished ? 'approved' : status,
+      approval_required: approval, can_approve: true, can_reject: true, can_issue: true, can_post: true,
+      workflow_document_id: approval ? id('workflow') : undefined
+    };
+  };
   const move = (to) => () => { status = to; return { id: documentId, status }; };
   return [
     post(paths.create, (sent) => { body = sent; status = 'draft'; return { id: documentId }; }),
     get(paths.detail(documentId), () => present(body, state())),
     post(paths.submitForApproval(documentId), move('submitted')),
     post(paths.approve(documentId), move('approved')),
-    post(paths[last](documentId), move(final))
+    post(paths[last](documentId), move(final)),
+    ...(paths.void ? [post(paths.void(documentId), move('voided'))] : [])
   ];
 }

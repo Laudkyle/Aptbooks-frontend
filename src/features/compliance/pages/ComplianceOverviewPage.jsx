@@ -13,7 +13,7 @@ export default function ComplianceOverviewPage() {
     <div className="space-y-6">
       <PageHeader
         title="Compliance Overview"
-        subtitle="IFRS/IAS workbench (leases, revenue, ECL, taxes)."
+        subtitle="Leases, revenue, credit losses and deferred tax under IFRS."
         actions={
           <div className="flex flex-wrap gap-2">
             <Button leftIcon={BookOpen} asChild variant="outline">
@@ -42,19 +42,19 @@ export default function ComplianceOverviewPage() {
             <div className="grid gap-3 md:grid-cols-2">
               <div className="rounded-xl border p-4">
                 <div className="text-sm font-semibold text-brand-deep">Controls</div>
-                <div className="mt-1 text-sm text-slate-600">Idempotency keys, validations, workflow-friendly statuses, and audit fields.</div>
+                <div className="mt-1 text-sm text-slate-600">Entries are checked, approved and never posted twice.</div>
               </div>
               <div className="rounded-xl border p-4">
                 <div className="text-sm font-semibold text-brand-deep">Posting</div>
-                <div className="mt-1 text-sm text-slate-600">All standards post into Journals via period-aware posting endpoints.</div>
+                <div className="mt-1 text-sm text-slate-600">Each standard posts its own journals into the right period.</div>
               </div>
               <div className="rounded-xl border p-4">
                 <div className="text-sm font-semibold text-brand-deep">Traceability</div>
-                <div className="mt-1 text-sm text-slate-600">Runs keep input snapshots and generated schedules to support audits.</div>
+                <div className="mt-1 text-sm text-slate-600">Each run keeps the figures it used, so auditors can follow it.</div>
               </div>
               <div className="rounded-xl border p-4">
                 <div className="text-sm font-semibold text-brand-deep">Disclosures</div>
-                <div className="mt-1 text-sm text-slate-600">Each module exposes report endpoints to build note disclosures.</div>
+                <div className="mt-1 text-sm text-slate-600">Each standard has the figures for your notes.</div>
               </div>
             </div>
           </CardContent>

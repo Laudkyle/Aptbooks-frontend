@@ -14,10 +14,12 @@ import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { AccountSelect } from '../../../shared/components/forms/AccountSelect.jsx';
+import { ROUTES } from '../../../app/constants/routes.js';
+import { useToast } from '../../../shared/components/ui/Toast.jsx';
 
 export default function AssetCategoryEdit() {
   const { id } = useParams();
-  const nav = useNavigate();
+  const nav = useNavigate(); const toast = useToast();
   const qc = useQueryClient();
   const { http } = useApi();
   const assetsApi = useMemo(() => makeAssetsApi(http), [http]);
@@ -51,11 +53,11 @@ export default function AssetCategoryEdit() {
     setForm({
       code: category.code ?? '',
       name: category.name ?? '',
-      assetAccountId: category.assetAccountId ?? '',
-      accumDeprAccountId: category.accumDeprAccountId ?? '',
-      deprExpenseAccountId: category.deprExpenseAccountId ?? '',
-      disposalGainAccountId: category.disposalGainAccountId ?? '',
-      disposalLossAccountId: category.disposalLossAccountId ?? '',
+      assetAccountId: category.asset_account_id ?? category.assetAccountId ?? '',
+      accumDeprAccountId: category.accum_depr_account_id ?? category.accumDeprAccountId ?? '',
+      deprExpenseAccountId: category.depr_expense_account_id ?? category.deprExpenseAccountId ?? '',
+      disposalGainAccountId: category.disposal_gain_account_id ?? category.disposalGainAccountId ?? '',
+      disposalLossAccountId: category.disposal_loss_account_id ?? category.disposalLossAccountId ?? '',
       status: category.status ?? 'active'
     });
   }, [category]);
@@ -68,8 +70,9 @@ export default function AssetCategoryEdit() {
       await assetsApi.updateCategory(id, form);
       await qc.invalidateQueries({ queryKey: ['assets.categories'] });
       await qc.invalidateQueries({ queryKey: ['assets.category', id] });
-      nav(-1);
-    } finally {
+      toast.success('Asset category saved.');
+      nav(ROUTES.assetsCategories);
+    } catch (error) { toast.error(error?.response?.data?.message ?? error?.message ?? 'The change could not be saved.'); } finally {
       setSaving(false);
     }
   }
@@ -159,4 +162,4 @@ export default function AssetCategoryEdit() {
       </ContentCard>
     </>
   );
-}
+}

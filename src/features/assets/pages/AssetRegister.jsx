@@ -5,6 +5,7 @@ import { Plus, ArrowRight } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeAssetsApi } from '../api/assets.api.js';
+import { codeLabel } from '../../../shared/utils/labels.js';
 import { ROUTES } from '../../../app/constants/routes.js';
 
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
@@ -45,7 +46,7 @@ export default function AssetRegister() {
             { header: 'Category', accessorKey: 'category_name' },
             { header: 'Location', accessorKey: 'location_name', cell: ({ row }) => [row.original.location_code, row.original.location_name].filter(Boolean).join(' — ') || '—' },
             { header: 'Department', accessorKey: 'department_name', cell: ({ row }) => [row.original.department_code, row.original.department_name].filter(Boolean).join(' — ') || '—' },
-            { header: 'Status', accessorKey: 'status', cell: ({ row }) => <Badge>{row.original.status}</Badge> },
+            { header: 'Status', accessorKey: 'status', cell: ({ row }) => <Badge>{codeLabel(row.original.status)}</Badge> },
             {
               header: '',
               accessorKey: 'id',

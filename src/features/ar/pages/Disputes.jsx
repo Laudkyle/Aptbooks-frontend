@@ -6,6 +6,7 @@ import { useApi } from '../../../shared/hooks/useApi.js';
 import { qk } from '../../../shared/query/keys.js';
 import { makeDisputesApi } from '../api/disputes.api.js';
 import { useArEntityOptions } from '../hooks/useArEntityOptions.js';
+import { DisputeActions } from '../components/RecordActions.jsx';
 import { useSourceInvoice } from '../hooks/useSourceInvoice.js';
 import { ArEntitySelectFields } from '../components/ArEntitySelectFields.jsx';
 
@@ -95,9 +96,10 @@ export default function Disputes() {
       { header: 'Opened', render: (r) => <span className="text-sm text-slate-700">{formatDateOrDash(r.opened_at)}</span> },
       { header: 'Partner', render: (r) => <span className="text-sm text-slate-700">{r.partner_name ?? '—'}</span> },
       { header: 'Reason', render: (r) => <span className="text-sm text-slate-700">{r.reason_code ?? '—'}</span> },
-      { header: 'Status', render: (r) => <Badge tone={(r.status ?? 'open') === 'open' ? 'brand' : 'muted'}>{r.status === 'void' ? 'voided' : (r.status ?? 'open')}</Badge> }
+      { header: 'Status', render: (r) => <Badge tone={(r.status ?? 'open') === 'open' ? 'brand' : 'muted'}>{r.status === 'void' ? 'voided' : (r.status ?? 'open')}</Badge> },
+      { header: 'Actions', render: (r) => <DisputeActions dispute={r} api={api} /> }
     ],
-    []
+    [api]
   );
 
   const submitDispute = () => {

@@ -14,8 +14,10 @@ import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { AccountSelect } from '../../../shared/components/forms/AccountSelect.jsx';
+import { ROUTES } from '../../../app/constants/routes.js';
+import { useToast } from '../../../shared/components/ui/Toast.jsx';
 export default function AssetCategoryCreate() {
-  const nav = useNavigate();
+  const nav = useNavigate(); const toast = useToast();
   const qc = useQueryClient();
   const { http } = useApi();
   const assetsApi = useMemo(() => makeAssetsApi(http), [http]);
@@ -52,8 +54,9 @@ export default function AssetCategoryCreate() {
     try {
       await assetsApi.createCategory(form);
       await qc.invalidateQueries({ queryKey: ['assets.categories'] });
-      nav(-1);
-    } finally {
+      toast.success('Asset category created.');
+      nav(ROUTES.assetsCategories);
+    } catch (error) { toast.error(error?.response?.data?.message ?? error?.message ?? 'The change could not be saved.'); } finally {
       setSaving(false);
     }
   }
@@ -138,4 +141,4 @@ export default function AssetCategoryCreate() {
       </ContentCard>
     </>
   );
-}
+}

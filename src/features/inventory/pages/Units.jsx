@@ -31,7 +31,7 @@ export default function Units() {
         subtitle="Manage units of measure."
         actions={
           <Button leftIcon={Plus} onClick={() => nav(ROUTES.inventoryUnitsNew)}>
-            New
+            New unit
           </Button>
         }
       />

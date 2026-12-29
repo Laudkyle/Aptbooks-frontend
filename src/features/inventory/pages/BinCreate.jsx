@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Save } from 'lucide-react';
+import { ROUTES } from '../../../app/constants/routes.js';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeInventoryApi } from '../api/inventory.api.js';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
@@ -19,9 +20,9 @@ export default function BinCreate() {
   const [form, setForm] = useState({ warehouseId: '', code: '', name: '', status: 'active', notes: '' });
   const { data: warehouses } = useQuery({ queryKey: ['inventory.warehouses'], queryFn: () => api.listWarehouses() });
   const warehouseRows = Array.isArray(warehouses?.items) ? warehouses.items : Array.isArray(warehouses) ? warehouses : warehouses?.rows ?? [];
-  async function onSubmit(e){ e.preventDefault(); try { await api.createBin({ ...form, notes: form.notes || null }); await qc.invalidateQueries({ queryKey:['inventory.bins']}); toast.success('Bin created successfully'); nav(-1); } catch(err){ toast.error(err?.response?.data?.message || 'Failed to create bin'); } }
+  async function onSubmit(e){ e.preventDefault(); try { await api.createBin({ ...form, notes: form.notes || null }); await qc.invalidateQueries({ queryKey:['inventory.bins']}); toast.success('Bin created successfully'); nav(ROUTES.inventoryBins); } catch(err){ toast.error(err?.response?.data?.message || 'Failed to create bin'); } }
   return <>
-    <PageHeader title="New Bin" subtitle="Create a warehouse bin or shelf location." actions={<div className="flex gap-2"><Button leftIcon={ArrowLeft} variant="ghost" onClick={()=>nav(-1)}>Back</Button><Button leftIcon={Save} onClick={onSubmit}>Create</Button></div>} />
+    <PageHeader title="New Bin" subtitle="Create a warehouse bin or shelf location." actions={<div className="flex gap-2"><Button leftIcon={ArrowLeft} variant="ghost" onClick={()=>nav(ROUTES.inventoryBins)}>Back</Button><Button leftIcon={Save} onClick={onSubmit}>Create</Button></div>} />
     <ContentCard>
       <form className="grid grid-cols-1 gap-4 md:grid-cols-2" onSubmit={onSubmit}>
         <InventoryWarehouseSelect label="Warehouse" value={form.warehouseId} onChange={(e)=>setForm(s=>({...s, warehouseId:e.target.value}))} required />

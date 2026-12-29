@@ -89,7 +89,7 @@ export default function RecurringTransactionsPage() {
     { header: 'On run', render: (r) => (r.auto_post ? 'Posts the journal' : 'Creates a draft') },
     { header: 'Frequency', render: frequencyLabel },
     { header: 'Next run', render: (r) => formatDate(r.next_run_date) },
-    { header: 'Status', render: (r) => <Badge tone={(r.is_enabled ?? r.isEnabled) ? 'success' : 'muted'}>{(r.is_enabled ?? r.isEnabled) ? 'enabled' : 'disabled'}</Badge> },
+    { header: 'Status', render: (r) => <Badge tone={(r.is_enabled ?? r.isEnabled) ? 'success' : 'muted'}>{(r.is_enabled ?? r.isEnabled) ? 'Enabled' : 'Disabled'}</Badge> },
     {
       header: 'Actions',
       render: (r) => (

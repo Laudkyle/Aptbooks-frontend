@@ -14,6 +14,8 @@ import { Table, THead, TBody, TH, TD } from '../../../../shared/components/ui/Ta
 import { useToast } from '../../../../shared/components/ui/Toast.jsx';
 import { ROUTES } from '../../../../app/constants/routes.js';
 import { Plus, Play } from 'lucide-react';
+import { formatDate } from '../../../../shared/utils/formatDate.js';
+import { codeLabel } from '../../../../shared/utils/labels.js';
 
 
 export default function AccrualsHub() {
@@ -34,7 +36,7 @@ export default function AccrualsHub() {
   const runDue = useMutation({
     mutationFn: () => api.runDue({ asOfDate }),
     onSuccess: () => {
-      toast.success('Due accrual run started.');
+      toast.success('Due accrual run finished.');
       qc.invalidateQueries({ queryKey: ['accrual-runs'] });
     },
     onError: (e) => toast.error(e.response?.data?.message ?? e.message ?? 'Run failed')
@@ -43,7 +45,7 @@ export default function AccrualsHub() {
   const runReversals = useMutation({
     mutationFn: () => api.runReversals({ periodId }),
     onSuccess: () => {
-      toast.success('Reversals run started.');
+      toast.success('Reversals run finished.');
       qc.invalidateQueries({ queryKey: ['accrual-runs'] });
     },
     onError: (e) => toast.error(e.response?.data?.message ?? e.message ?? 'Run failed')
@@ -52,7 +54,7 @@ export default function AccrualsHub() {
   const runPeriodEnd = useMutation({
     mutationFn: () => api.runPeriodEnd({ periodId, asOfDate: asOfDate || undefined }),
     onSuccess: () => {
-      toast.success('Period-end accrual run started.');
+      toast.success('Period-end accrual run finished.');
       qc.invalidateQueries({ queryKey: ['accrual-runs'] });
     },
     onError: (e) => toast.error(e.response?.data?.message ?? e.message ?? 'Run failed')
@@ -177,10 +179,10 @@ export default function AccrualsHub() {
                         <td className="px-6 py-4 text-sm text-gray-900">{r.name}</td>
                         <td className="px-6 py-4 text-sm text-gray-700">
                           <span className="inline-flex px-2 py-1 text-xs font-medium rounded-full bg-indigo-100 text-indigo-800">
-                            {r.rule_type}
+                            {codeLabel(r.rule_type)}
                           </span>
                         </td>
-                        <td className="px-6 py-4 text-sm text-gray-700">{r.frequency}</td>
+                        <td className="px-6 py-4 text-sm text-gray-700">{codeLabel(r.frequency)}</td>
                         <td className="px-6 py-4 text-sm">
                           <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
                             r.status === 'active' ? 'bg-green-100 text-green-800' : 
@@ -209,9 +211,9 @@ export default function AccrualsHub() {
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Run ID</th>
+                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Rule</th>
                     <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Status</th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Created</th>
+                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">As of</th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
@@ -224,8 +226,8 @@ export default function AccrualsHub() {
                   ) : (
                     runs.map((r) => (
                       <tr key={r.runId ?? r.id} className="hover:bg-slate-50 transition-colors">
-                        <td className="px-6 py-4 text-sm font-mono text-gray-900 ">
-                          {r.runId ?? r.id}
+                        <td className="px-6 py-4 text-sm text-gray-900">
+                          {r.rule_name ?? r.rule_code ?? '—'}
                         </td>
                         <td className="px-6 py-4 text-sm">
                           <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
@@ -234,11 +236,11 @@ export default function AccrualsHub() {
                             r.status === 'failed' ? 'bg-red-100 text-red-800' :
                             'bg-gray-100 text-gray-800'
                           }`}>
-                            {r.status || 'Pending'}
+                            {codeLabel(r.status || 'pending')}
                           </span>
                         </td>
                         <td className="px-6 py-4 text-sm text-gray-700">
-                          {r.createdAt ?? r.created_at ?? '—'}
+                          {formatDate(r.as_of_date ?? r.created_at) || '—'}
                         </td>
                       </tr>
                     ))
@@ -251,4 +253,4 @@ export default function AccrualsHub() {
       </div>
     </div>
   );
-}
+}

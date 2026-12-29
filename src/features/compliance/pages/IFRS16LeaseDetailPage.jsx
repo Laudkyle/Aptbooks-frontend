@@ -29,7 +29,7 @@ import {
   RotateCcw, X, WandSparkles, BookCheck,
 } from 'lucide-react';
 
-import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx'; import { codeLabel } from '../../../shared/utils/labels.js';
+import { confirmAction } from '../../../shared/components/ui/confirmAction.jsx'; import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx'; import { codeLabel, statusLabel } from '../../../shared/utils/labels.js';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
@@ -260,7 +260,7 @@ export default function IFRS16LeaseDetailPage() {
   };
 
   const statusMutation = useMutation({
-    mutationFn: () => api.updateLeaseStatus(leaseId, { status: statusForm.status, reason: statusForm.reason || undefined }),
+    mutationFn: () => api.updateLeaseStatus(leaseId, { status: statusForm.status, reason: statusForm.reason || undefined, effective_date: statusForm.effective_date || undefined }),
     onSuccess: async () => { toast.success('Lease status updated'); setStatusOpen(false); await invalidateAll(); },
     onError: (e) => toast.error(e?.response?.data?.message ?? e?.response?.data?.error ?? 'Failed to update lease status'),
   });
@@ -270,7 +270,7 @@ export default function IFRS16LeaseDetailPage() {
   const deleteLeaseMutation = useMutation({ mutationFn: () => api.deleteLease(leaseId), onSuccess: async () => { toast.success('Draft lease deleted'); navigate(ROUTES.complianceIFRS16); }, onError: (e) => toast.error(e?.response?.data?.message ?? e?.response?.data?.error ?? 'Failed to delete lease') });
   const scheduleMutation = useMutation({ mutationFn: () => api.generateSchedule(leaseId, {}), onSuccess: async () => { toast.success('Lease schedule generated'); setScheduleOpen(false); await invalidateAll(); }, onError: (e) => toast.error(e?.response?.data?.message ?? e?.response?.data?.error ?? 'Failed to generate schedule') });
   const initialMutation = useMutation({ mutationFn: () => api.postInitialRecognition(leaseId, { entry_date: initialForm.entry_date || undefined, memo: initialForm.memo || undefined }), onSuccess: async () => { toast.success('Initial recognition posted'); setInitialOpen(false); setInitialForm({ entry_date: '', memo: '' }); await invalidateAll(); }, onError: (e) => toast.error(e?.response?.data?.message ?? e?.response?.data?.error ?? 'Failed to post initial recognition') });
-  const postMutation = useMutation({ mutationFn: () => api.postForRange(leaseId, { from_date: postForm.from_date, to_date: postForm.to_date, memo: postForm.memo || undefined, post_depreciation: postForm.post_depreciation === 'true', post_interest_and_payment: postForm.post_interest_and_payment === 'true' }), onSuccess: async () => { toast.success('Lease period posted'); setPostOpen(false); setPostForm({ from_date: '', to_date: '', memo: '', post_depreciation: 'true', post_interest_and_payment: 'true' }); await invalidateAll(); }, onError: (e) => toast.error(e?.response?.data?.message ?? e?.response?.data?.error ?? 'Failed to post lease period') });
+  const postMutation = useMutation({ mutationFn: () => api.postForRange(leaseId, { from_date: postForm.from_date, to_date: postForm.to_date, memo: postForm.memo || undefined, post_depreciation: postForm.post_depreciation === 'true', post_interest_and_payment: postForm.post_interest_and_payment === 'true' }), onSuccess: async (result) => { if (result?.posted === 0) { toast.error('No unposted payments fall between those dates.'); return; } toast.success('Lease period posted'); setPostOpen(false); setPostForm({ from_date: '', to_date: '', memo: '', post_depreciation: 'true', post_interest_and_payment: 'true' }); await invalidateAll(); }, onError: (e) => toast.error(e?.response?.data?.message ?? e?.response?.data?.error ?? 'Failed to post lease period') });
   const contractMutation = useMutation({ mutationFn: () => api.updateContract(leaseId, {
     counterparty_partner_id: contractForm.counterparty_partner_id || undefined,
     contract_reference: contractForm.contract_reference || undefined,
@@ -344,7 +344,7 @@ export default function IFRS16LeaseDetailPage() {
         <div className="grid gap-3 md:grid-cols-2">
           <DetailRow label="Lease code" value={lease.code} />
           <DetailRow label="Lease name" value={lease.name} />
-          <DetailRow label="Status" value={<Badge tone={toneForStatus(lease.status)}>{lease.status || 'unknown'}</Badge>} />
+          <DetailRow label="Status" value={<Badge tone={toneForStatus(lease.status)}>{statusLabel(lease.status)}</Badge>} />
           <DetailRow label="Recognition model" value={codeLabel(lease.recognition_model || 'on_balance_sheet')} />
           <DetailRow label="Commencement date" value={formatDate(lease.commencement_date)} />
           <DetailRow label="Term" value={lease.term_months ? `${lease.term_months} months` : '—'} />
@@ -361,9 +361,9 @@ export default function IFRS16LeaseDetailPage() {
           <DetailRow label="Contract reference" value={contract?.contract_reference || lease.contract_reference} />
           <DetailRow label="Currency" value={contract?.currency_code || currency} />
           <DetailRow label="Indexation" value={contract?.indexation || '—'} />
-          <DetailRow label="Has purchase option" value={String(Boolean(contract?.has_purchase_option))} />
-          <DetailRow label="Has extension option" value={String(Boolean(contract?.has_extension_option))} />
-          <DetailRow label="Has termination option" value={String(Boolean(contract?.has_termination_option))} />
+          <DetailRow label="Has purchase option" value={contract?.has_purchase_option ? 'Yes' : 'No'} />
+          <DetailRow label="Has extension option" value={contract?.has_extension_option ? 'Yes' : 'No'} />
+          <DetailRow label="Has termination option" value={contract?.has_termination_option ? 'Yes' : 'No'} />
           <DetailRow label="Residual value guarantee" value={formatMoney(numberOf(contract?.residual_value_guarantee), currency)} />
           <DetailRow label="Purchase option amount" value={formatMoney(numberOf(contract?.purchase_option_amount), currency)} />
         </div>
@@ -399,7 +399,7 @@ export default function IFRS16LeaseDetailPage() {
           rows={measurementSnapshots}
           emptyLabel="No measurement snapshots recorded yet."
           columns={[
-            { key: 'snapshot_type', label: 'Type' },
+            { key: 'snapshot_type', label: 'Type', render: (row) => codeLabel(row.snapshot_type) },
             { key: 'effective_date', label: 'Effective date', render: (row) => formatDate(row.effective_date) },
             { key: 'discount_rate', label: 'Discount rate', render: (row) => `${(numberOf(row.discount_rate) * 100).toFixed(2)}%` },
             { key: 'lease_liability_amount', label: 'Lease liability', render: (row) => formatMoney(numberOf(row.lease_liability_amount), currency) },
@@ -414,7 +414,7 @@ export default function IFRS16LeaseDetailPage() {
     if (currentStatus === 'draft' && approvalStatus === 'draft') {
       return [
         <Button key="submit" leftIcon={Send} loading={submitLeaseMutation.isPending} onClick={() => submitLeaseMutation.mutate()}>Submit</Button>,
-        isLeaseEditable ? <Button key="delete" variant="danger" leftIcon={Trash2} loading={deleteLeaseMutation.isPending} onClick={() => deleteLeaseMutation.mutate()}>Delete</Button> : null,
+        isLeaseEditable ? <Button key="delete" variant="danger" leftIcon={Trash2} loading={deleteLeaseMutation.isPending} onClick={async () => { if (await confirmAction('Delete this draft lease?', { danger: true })) deleteLeaseMutation.mutate(); }}>Delete</Button> : null,
       ].filter(Boolean);
     }
     if (approvalStatus === 'submitted') {
@@ -426,7 +426,7 @@ export default function IFRS16LeaseDetailPage() {
     if (currentStatus === 'draft' && approvalStatus === 'rejected') {
       return [
         <Button key="resubmit" leftIcon={Send} loading={submitLeaseMutation.isPending} onClick={() => submitLeaseMutation.mutate()}>Resubmit</Button>,
-        isLeaseEditable ? <Button key="delete" variant="danger" leftIcon={Trash2} loading={deleteLeaseMutation.isPending} onClick={() => deleteLeaseMutation.mutate()}>Delete</Button> : null,
+        isLeaseEditable ? <Button key="delete" variant="danger" leftIcon={Trash2} loading={deleteLeaseMutation.isPending} onClick={async () => { if (await confirmAction('Delete this draft lease?', { danger: true })) deleteLeaseMutation.mutate(); }}>Delete</Button> : null,
       ].filter(Boolean);
     }
     if (currentStatus === 'draft' && approvalStatus === 'approved') {
@@ -444,14 +444,14 @@ export default function IFRS16LeaseDetailPage() {
 
   const operationsContent = (
     <div className="space-y-6">
-      <ContentCard title="Workflow & posting actions" subtitle="Only the valid next IFRS 16 action is shown for the current lifecycle and approval state.">
+      <ContentCard title="Workflow & posting actions" subtitle="The next step for this lease is shown here.">
         <div className="grid gap-4 md:grid-cols-3">
-          <DetailRow label="Lease lifecycle status" value={<Badge tone={toneForStatus(lease.status)}>{lease.status || 'unknown'}</Badge>} />
-          <DetailRow label="Approval status" value={<Badge tone={toneForStatus(approvalStatus)}>{approvalStatus}</Badge>} />
+          <DetailRow label="Lease lifecycle status" value={<Badge tone={toneForStatus(lease.status)}>{statusLabel(lease.status)}</Badge>} />
+          <DetailRow label="Approval status" value={<Badge tone={toneForStatus(approvalStatus)}>{approvalStatus === 'draft' ? 'Not submitted' : statusLabel(approvalStatus)}</Badge>} />
           <DetailRow label="Initial recognition" value={lease.initial_recognition_journal_id || lease.initial_recognition_date ? 'Posted' : 'Not posted'} />
         </div>
         <div className="mt-5 flex flex-wrap gap-2">
-          {leaseActionButtons.length ? leaseActionButtons : <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">No workflow action is currently available for this lease.</div>}
+          {leaseActionButtons.length ? leaseActionButtons : <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">There is nothing to do for this lease right now.</div>}
         </div>
         {approvalStatus === 'submitted' || approvalStatus === 'rejected' ? (
           <div className="mt-4 max-w-xl"><Textarea label="Approval / rejection comment" value={workflowComment} onChange={(e) => setWorkflowComment(e.target.value)} rows={3} /></div>
@@ -484,7 +484,7 @@ export default function IFRS16LeaseDetailPage() {
       asset_class: row.asset_class || '',
       useful_life_months: row.useful_life_months != null ? String(row.useful_life_months) : '',
       rou_cost: row.rou_cost != null ? String(row.rou_cost) : '',
-      is_primary: String(Boolean(row.is_primary)),
+      is_primary: row.is_primary ? 'Yes' : 'No',
     });
     setAssetOpen(true);
   };
@@ -501,7 +501,7 @@ export default function IFRS16LeaseDetailPage() {
       due_date: row.due_date ? String(row.due_date).slice(0, 10) : '',
       amount: row.amount != null ? String(row.amount) : '',
       payment_type: row.payment_type || 'fixed',
-      is_actual: String(Boolean(row.is_actual)),
+      is_actual: row.is_actual ? 'Yes' : 'No',
       paid_date: row.paid_date ? String(row.paid_date).slice(0, 10) : '',
       reference: row.reference || '',
     });
@@ -562,7 +562,7 @@ export default function IFRS16LeaseDetailPage() {
           { key: 'asset_class', label: 'Class' },
           { key: 'useful_life_months', label: 'Useful life', render: (row) => row.useful_life_months ? `${row.useful_life_months} months` : '—' },
           { key: 'rou_cost', label: 'ROU cost', render: (row) => formatMoney(numberOf(row.rou_cost), currency) },
-          { key: 'is_primary', label: 'Primary', render: (row) => String(Boolean(row.is_primary)) },
+          { key: 'is_primary', label: 'Primary', render: (row) => row.is_primary ? 'Yes' : 'No' },
           { key: 'actions', label: 'Actions', render: (row) => (
             <div className="flex flex-wrap gap-2">
               <Button iconOnly size="sm" variant="outline" leftIcon={PencilLine} onClick={() => openEditAsset(row)}>Edit</Button>
@@ -575,8 +575,8 @@ export default function IFRS16LeaseDetailPage() {
         <MiniTable rows={payments} emptyLabel="No lease payments recorded." columns={[
           { key: 'due_date', label: 'Due date', render: (row) => formatDate(row.due_date) },
           { key: 'amount', label: 'Amount', render: (row) => formatMoney(numberOf(row.amount), currency) },
-          { key: 'payment_type', label: 'Type' },
-          { key: 'is_actual', label: 'Actual', render: (row) => String(Boolean(row.is_actual)) },
+          { key: 'payment_type', label: 'Type', render: (row) => codeLabel(row.payment_type) },
+          { key: 'is_actual', label: 'Actual', render: (row) => row.is_actual ? 'Yes' : 'No' },
           { key: 'paid_date', label: 'Paid date', render: (row) => formatDate(row.paid_date) },
           { key: 'reference', label: 'Reference' },
           { key: 'actions', label: 'Actions', render: (row) => (
@@ -590,7 +590,7 @@ export default function IFRS16LeaseDetailPage() {
       <ContentCard title="Modifications" actions={<Button variant="outline" leftIcon={Plus} onClick={openNewModification}>Create modification</Button>}>
         <MiniTable rows={modifications} emptyLabel="No lease modifications recorded." columns={[
           { key: 'effective_date', label: 'Effective date', render: (row) => formatDate(row.effective_date) },
-          { key: 'status', label: 'Status', render: (row) => <Badge tone={toneForStatus(row.status)}>{row.status || 'draft'}</Badge> },
+          { key: 'status', label: 'Status', render: (row) => <Badge tone={toneForStatus(row.status)}>{statusLabel(row.status || 'draft')}</Badge> },
           { key: 'reason', label: 'Reason' },
           { key: 'new_term_months', label: 'New term', render: (row) => row.new_term_months ? `${row.new_term_months} months` : '—' },
           { key: 'new_payment_amount', label: 'New payment', render: (row) => row.new_payment_amount != null ? formatMoney(numberOf(row.new_payment_amount), currency) : '—' },
@@ -605,17 +605,16 @@ export default function IFRS16LeaseDetailPage() {
       <ContentCard title="Lease events">
         <MiniTable rows={events} emptyLabel="No lease events recorded." columns={[
           { key: 'created_at', label: 'When', render: (row) => formatDate(row.created_at) },
-          { key: 'event_type', label: 'Event type' },
+          { key: 'event_type', label: 'What happened', render: (row) => codeLabel(row.event_type) },
           { key: 'message', label: 'Message', render: (row) => row.message || row.notes || '—' },
         ]} />
       </ContentCard>
       <ContentCard title="Posting ledger">
         <MiniTable rows={postingLedger} emptyLabel="No posting ledger entries recorded." columns={[
           { key: 'created_at', label: 'When', render: (row) => formatDate(row.created_at) },
-          { key: 'action_type', label: 'Action', render: (row) => row.action_type || row.action || '—' },
+          { key: 'action_type', label: 'Action', render: (row) => codeLabel(row.action_type || row.action) },
           { key: 'journal_id', label: 'Journal', render: (row) => row.entry_no || row.journal_entry_no || ((row.journal_entry_id || row.journal_id) ? 'Posted journal' : '—') },
           { key: 'amount', label: 'Amount', render: (row) => formatMoney(numberOf(row.amount), currency) },
-          { key: 'idempotency_key', label: 'Idempotency key' },
         ]} />
       </ContentCard>
     </div>
@@ -679,7 +678,7 @@ export default function IFRS16LeaseDetailPage() {
       />
 
       <div className="grid gap-4 xl:grid-cols-4 md:grid-cols-2">
-        <StatCard label="Lease status" value={<Badge tone={toneForStatus(lease.status)}>{lease.status || 'unknown'}</Badge>} subvalue="Current lifecycle state" icon={Workflow} />
+        <StatCard label="Lease status" value={<Badge tone={toneForStatus(lease.status)}>{statusLabel(lease.status)}</Badge>} subvalue="Where the lease stands" icon={Workflow} />
         <StatCard label="Recurring payment" value={formatMoney(numberOf(lease.payment_amount), currency)} subvalue={`${numberOf(lease.payments_per_year)} payments per year`} icon={Wallet} />
         <StatCard label="Discount rate" value={`${(numberOf(lease.annual_discount_rate) * 100).toFixed(2)}%`} subvalue={lease.payment_timing === 'advance' ? 'Advance timing' : 'Arrears timing'} icon={BarChart3} />
         <StatCard label="Schedule lines" value={metrics.lines} subvalue={`${formatMoney(metrics.closing, currency)} closing liability`} icon={Activity} />
@@ -701,13 +700,13 @@ export default function IFRS16LeaseDetailPage() {
       <Modal open={statusOpen} title="Update lease status" onClose={() => setStatusOpen(false)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={() => setStatusOpen(false)}>Cancel</Button><Button leftIcon={Save} loading={statusMutation.isPending} onClick={() => statusMutation.mutate()}>Save</Button></div>}>
         <div className="grid gap-4 md:grid-cols-2">
           <Select label="Status" value={statusForm.status} onChange={(e) => setStatusForm((s) => ({ ...s, status: e.target.value }))} options={[{ value: 'draft', label: 'Draft' }, { value: 'active', label: 'Active' }, { value: 'terminated', label: 'Terminated' }, { value: 'closed', label: 'Closed' }]} />
-          <Input label="Known periods" value={periods.length ? `${periods.length} periods available` : 'No periods loaded'} disabled />
+          <Input label="Effective date" type="date" value={statusForm.effective_date || ''} onChange={(e) => setStatusForm((s) => ({ ...s, effective_date: e.target.value }))} />
           <Textarea label="Reason" value={statusForm.reason} onChange={(e) => setStatusForm((s) => ({ ...s, reason: e.target.value }))} rows={3} className="md:col-span-2" />
         </div>
       </Modal>
 
       <Modal open={scheduleOpen} title="Generate measurement schedule" onClose={() => setScheduleOpen(false)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={() => setScheduleOpen(false)}>Cancel</Button><Button leftIcon={WandSparkles} loading={scheduleMutation.isPending} onClick={() => scheduleMutation.mutate()}>Generate</Button></div>}>
-        <div className="text-sm text-slate-600">This will call the backend schedule generation endpoint and refresh the schedule, snapshots, and disclosure views.</div>
+        <div className="text-sm text-slate-600">This works out the interest, principal and depreciation for every payment in the lease term.</div>
       </Modal>
 
       <Modal open={initialOpen} title="Post initial recognition" onClose={() => setInitialOpen(false)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={() => setInitialOpen(false)}>Cancel</Button><Button leftIcon={BookCheck} loading={initialMutation.isPending} onClick={() => initialMutation.mutate()}>Post</Button></div>}>

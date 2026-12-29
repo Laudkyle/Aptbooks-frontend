@@ -12,3 +12,22 @@ export function stockTransactionActions(txn, { manage, approve, post }) {
     void: manage && ['draft', 'rejected', 'submitted', 'approved'].includes(status)
   };
 }
+
+/** The same for a transfer request, which also can be rejected and cancelled. */
+export function transferActions(status, { manage, approve, post }) {
+  return {
+    submit: manage && ['draft', 'rejected'].includes(status),
+    approve: approve && status === 'submitted',
+    post: post && status === 'approved',
+    cancel: manage && ['draft', 'rejected', 'submitted', 'approved'].includes(status)
+  };
+}
+
+export function stockCountActions(status, { manage, approve, post }) {
+  return {
+    record: manage && ['draft', 'rejected'].includes(status),
+    submit: manage && ['draft', 'rejected'].includes(status),
+    approve: approve && status === 'submitted',
+    post: post && status === 'approved'
+  };
+}

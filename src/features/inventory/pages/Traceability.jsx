@@ -4,14 +4,16 @@ import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeInventoryApi } from '../api/inventory.api.js';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
-import { formatDate } from '../../../shared/utils/formatDate.js';
+import { formatDate, formatDateOrDash } from '../../../shared/utils/formatDate.js';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
+import { Input } from '../../../shared/components/ui/Input.jsx';
+import { trimNumber } from '../../../shared/utils/labels.js';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { Table } from '../../../shared/components/ui/Table.jsx';
 import { Tabs } from '../../../shared/components/ui/Tabs.jsx';
-import { PackageCheck, Boxes, Barcode } from 'lucide-react';
+import { PackageCheck, Boxes, Barcode, Plus } from 'lucide-react';
 
 function transactionLabel(txn) {
   const type = String(txn.txn_type || 'transaction').replaceAll('_', ' ');
@@ -21,15 +23,17 @@ function transactionLabel(txn) {
 
 function lineLabel(line) {
   const item = line.sku ? `${line.sku} — ${line.name}` : line.name || 'Inventory item';
-  return `${item} — Qty ${line.quantity}`;
+  return `${item} — Qty ${trimNumber(line.quantity)}`;
 }
+
+const EMPTY_BATCH = { batchNo: '', quantity: '', expiryDate: '' };
 
 export default function Traceability() {
   const { http } = useApi();
   const api = useMemo(() => makeInventoryApi(http), [http]);
   const toast = useToast();
   const qc = useQueryClient();
-  const [batchForm, setBatchForm] = useState({ transactionId: '', lineId: '', rows: '[]' });
+  const [batchForm, setBatchForm] = useState({ transactionId: '', lineId: '', rows: [EMPTY_BATCH] });
   const [serialForm, setSerialForm] = useState({ transactionId: '', lineId: '', values: '' });
 
   const batchesQ = useQuery({ queryKey: ['inventory.batches'], queryFn: () => api.listBatches() });
@@ -67,6 +71,8 @@ export default function Traceability() {
     ...(serialTxnQ.data?.lines ?? []).map((line) => ({ value: line.id, label: lineLabel(line) })),
   ];
 
+  const setBatchRow = (index, patch) => setBatchForm((state) => ({ ...state, rows: state.rows.map((row, at) => (at === index ? { ...row, ...patch } : row)) }));
+
   async function receiveBatches() {
     if (!batchForm.transactionId || !batchForm.lineId) {
       toast.error('Choose a posted transaction and inventory line first');
@@ -76,12 +82,13 @@ export default function Traceability() {
       await api.receiveBatches({
         transactionId: batchForm.transactionId,
         lineId: batchForm.lineId,
-        batches: JSON.parse(batchForm.rows || '[]'),
+        batches: batchForm.rows.filter((row) => row.batchNo.trim()).map((row) => ({ batchNo: row.batchNo.trim(), quantity: Number(row.quantity), expiryDate: row.expiryDate || null })),
       });
       await qc.invalidateQueries({ queryKey: ['inventory.batches'] });
-      toast.success('Batches received');
+      toast.success('Batches saved');
+      setBatchForm({ transactionId: '', lineId: '', rows: [EMPTY_BATCH] });
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Failed to receive batches');
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to receive batches');
     }
   }
 
@@ -98,9 +105,10 @@ export default function Traceability() {
         serialNumbers,
       });
       await qc.invalidateQueries({ queryKey: ['inventory.serials'] });
-      toast.success('Serials received');
+      toast.success('Serial numbers saved');
+      setSerialForm({ transactionId: '', lineId: '', values: '' });
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Failed to receive serials');
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to receive serials');
     }
   }
 
@@ -119,27 +127,37 @@ export default function Traceability() {
                     { header: 'Warehouse', accessorKey: 'warehouse_code' },
                     { header: 'Item', render: (row) => row.sku ? `${row.sku} — ${row.item_name}` : row.item_name },
                     { header: 'Batch No', accessorKey: 'batch_no' },
-                    { header: 'Qty', accessorKey: 'qty_on_hand' },
-                    { header: 'Expiry', accessorKey: 'expiry_date' },
+                    { header: 'Qty', render: (row) => trimNumber(row.qty_on_hand) },
+                    { header: 'Expiry', render: (row) => formatDateOrDash(row.expiry_date) },
                   ]} />
                 </ContentCard>
                 <ContentCard>
                   <div className="space-y-3">
                     <Select
-                      label="Posted inventory transaction"
+                      label="Stock receipt"
                       value={batchForm.transactionId}
                       options={transactionOptions}
                       onChange={(e) => setBatchForm((state) => ({ ...state, transactionId: e.target.value, lineId: '' }))}
                     />
                     <Select
-                      label="Inventory line"
+                      label="Item received"
                       value={batchForm.lineId}
                       options={batchLineOptions}
                       disabled={!batchForm.transactionId || batchTxnQ.isLoading}
                       onChange={(e) => setBatchForm((state) => ({ ...state, lineId: e.target.value }))}
                     />
-                    <Textarea label="Batches JSON" value={batchForm.rows} onChange={(e) => setBatchForm((state) => ({ ...state, rows: e.target.value }))} />
-                    <Button leftIcon={PackageCheck} onClick={receiveBatches}>Receive batches</Button>
+                    {batchForm.rows.map((row, index) => (
+                      <div key={index} className="space-y-2 rounded-xl border border-border-subtle p-3">
+                        <Input label="Batch number" value={row.batchNo} onChange={(e) => setBatchRow(index, { batchNo: e.target.value })} />
+                        <div className="grid grid-cols-2 gap-2">
+                          <Input label="Batch quantity" type="number" min="0" step="any" value={row.quantity} onChange={(e) => setBatchRow(index, { quantity: e.target.value })} />
+                          <Input label="Expiry date" type="date" value={row.expiryDate} onChange={(e) => setBatchRow(index, { expiryDate: e.target.value })} />
+                        </div>
+                      </div>
+                    ))}
+                    <p className="text-xs text-slate-500">The batch quantities must add up to the quantity on the line.</p>
+                    <Button leftIcon={Plus} variant="secondary" onClick={() => setBatchForm((state) => ({ ...state, rows: [...state.rows, EMPTY_BATCH] }))}>Add another batch</Button>
+                    <Button leftIcon={PackageCheck} onClick={receiveBatches}>Save batches</Button>
                   </div>
                 </ContentCard>
               </div>
@@ -161,20 +179,20 @@ export default function Traceability() {
                 <ContentCard>
                   <div className="space-y-3">
                     <Select
-                      label="Posted inventory transaction"
+                      label="Stock receipt"
                       value={serialForm.transactionId}
                       options={transactionOptions}
                       onChange={(e) => setSerialForm((state) => ({ ...state, transactionId: e.target.value, lineId: '' }))}
                     />
                     <Select
-                      label="Inventory line"
+                      label="Item received"
                       value={serialForm.lineId}
                       options={serialLineOptions}
                       disabled={!serialForm.transactionId || serialTxnQ.isLoading}
                       onChange={(e) => setSerialForm((state) => ({ ...state, lineId: e.target.value }))}
                     />
                     <Textarea label="Serial numbers (one per line)" value={serialForm.values} onChange={(e) => setSerialForm((state) => ({ ...state, values: e.target.value }))} />
-                    <Button leftIcon={PackageCheck} onClick={receiveSerials}>Receive serials</Button>
+                    <Button leftIcon={PackageCheck} onClick={receiveSerials}>Save serial numbers</Button>
                   </div>
                 </ContentCard>
               </div>

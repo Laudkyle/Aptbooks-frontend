@@ -32,7 +32,7 @@ export default function Warehouses() {
         subtitle="Manage stock locations/warehouses."
         actions={
           <Button leftIcon={Plus} onClick={() => nav(ROUTES.inventoryWarehousesNew)}>
-            New
+            New warehouse
           </Button>
         }
       />

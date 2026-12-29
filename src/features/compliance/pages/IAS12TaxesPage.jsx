@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, RefreshCw, Pencil, Save, Calculator, BookCheck, X, Play, Settings, Database, Scale } from 'lucide-react';
+import { Plus, RefreshCw, Pencil, Save, Calculator, BookCheck, X, Play, Settings, Database, Scale, Stamp } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { qk } from '../../../shared/query/keys.js';
@@ -21,6 +21,9 @@ import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { formatDate } from '../../../shared/utils/formatDate.js';
+import { codeLabel, rateLabel, statusLabel } from '../../../shared/utils/labels.js';
+import { DeferredTaxResult } from '../components/DeferredTaxResult.jsx';
+import { DeferredTaxSetup } from '../components/DeferredTaxSetup.jsx';
 import { formatMoney } from '../../../shared/utils/formatMoney.js';
 
 const diffTypeOptions = [
@@ -65,7 +68,7 @@ export default function IAS12TaxesPage() {
 
   const periodRows = Array.isArray(periods) ? periods : periods?.data ?? [];
   const periodOptions = useMemo(
-    () => [{ value: '', label: '— Select —' }].concat(periodRows.map((p) => ({ value: String(p.id), label: `${p.code ?? p.name ?? p.id} (${formatDate(p.start_date)} → ${formatDate(p.end_date)})` }))),
+    () => [{ value: '', label: '— Select —' }].concat(periodRows.map((p) => ({ value: String(p.id), label: `${p.code ?? p.name} (${formatDate(p.start_date)} to ${formatDate(p.end_date)})` }))),
     [periodRows]
   );
 
@@ -75,6 +78,7 @@ export default function IAS12TaxesPage() {
     [categoryRows]
   );
 
+  const [tab, setTab] = useState('settings');
   const [settingsForm, setSettingsForm] = useState(null);
   React.useEffect(() => {
     if (!settingsForm && settings) setSettingsForm({ ...settings });
@@ -86,7 +90,7 @@ export default function IAS12TaxesPage() {
       toast.show({ title: 'Saved', message: 'IAS 12 settings updated.' });
       qc.invalidateQueries({ queryKey: qk.ias12Settings });
     },
-    onError: (e) => toast.show({ title: 'Failed', message: String(e?.message ?? 'Could not save settings'), tone: 'error' })
+    onError: (e) => toast.show({ title: 'Failed', message: String(e?.response?.data?.message ?? e?.message ?? 'Could not save settings'), tone: 'error' })
   });
 
   const [authModal, setAuthModal] = useState({ open: false, mode: 'create', row: null });
@@ -117,7 +121,7 @@ export default function IAS12TaxesPage() {
       setAuthModal({ open: false, mode: 'create', row: null });
       qc.invalidateQueries({ queryKey: qk.ias12Authorities });
     },
-    onError: (e) => toast.show({ title: 'Failed', message: String(e?.message ?? 'Could not save authority'), tone: 'error' })
+    onError: (e) => toast.show({ title: 'Failed', message: String(e?.response?.data?.message ?? e?.message ?? 'Could not save authority'), tone: 'error' })
   });
 
   const [tdPeriodId, setTdPeriodId] = useState('');
@@ -152,7 +156,7 @@ export default function IAS12TaxesPage() {
       setTdModalOpen(false);
       qc.invalidateQueries({ queryKey: qk.ias12TempDifferences(tdQs) });
     },
-    onError: (e) => toast.show({ title: 'Failed', message: String(e?.message ?? 'Could not save'), tone: 'error' })
+    onError: (e) => toast.show({ title: 'Failed', message: String(e?.response?.data?.message ?? e?.message ?? 'Could not save'), tone: 'error' })
   });
 
   const [runsQs, setRunsQs] = useState({ period_id: '' });
@@ -169,30 +173,41 @@ export default function IAS12TaxesPage() {
   const compute = useMutation({
     mutationFn: async () => api.computeDeferredTax({
       ...computeForm,
-      period_id: computeForm.period_id || undefined
+      period_id: computeForm.period_id || undefined, rate_set_id: computeForm.rate_set_id || undefined
     }),
     onSuccess: () => {
       toast.show({ title: 'Done', message: 'Deferred tax computed.' });
       setComputeOpen(false);
-      qc.invalidateQueries({ queryKey: qk.ias12DeferredTaxRuns(runsQs) });
+      setRunsQs({ period_id: computeForm.period_id }); setSelectedRunId(''); setTab('runs'); qc.invalidateQueries({ queryKey: ['compliance', 'ias12', 'deferredTaxRuns'] });
     },
-    onError: (e) => toast.show({ title: 'Failed', message: String(e?.message ?? 'Compute failed'), tone: 'error' })
+    onError: (e) => toast.show({ title: 'Failed', message: String(e?.response?.data?.message ?? e?.message ?? 'Compute failed'), tone: 'error' })
   });
+
+  const [selectedRunId, setSelectedRunId] = useState('');
+  const finalize = useMutation({
+    mutationFn: async (runId) => api.finalizeDeferredTaxRun(runId),
+    onSuccess: () => {
+      toast.show({ title: 'Finalized', message: 'The run can now be posted.' });
+      qc.invalidateQueries({ queryKey: ['compliance', 'ias12', 'deferredTaxRuns'] });
+    },
+    onError: (e) => toast.show({ title: 'Failed', message: String(e?.response?.data?.message ?? 'Could not finalize the run'), tone: 'error' })
+  });
+  const { mutate: finalizeRun, isPending: finalizing } = finalize;
 
   const [postOpen, setPostOpen] = useState(false);
   const [postForm, setPostForm] = useState({ period_id: '', run_id: '', memo: '' });
   const postRun = useMutation({
-    mutationFn: async () => api.postDeferredTax(postForm),
+    mutationFn: async () => api.postDeferredTax({ ...postForm, run_id: postForm.run_id || undefined }),
     onSuccess: () => {
       toast.show({ title: 'Posted', message: 'Deferred tax posted.' });
       setPostOpen(false);
-      qc.invalidateQueries({ queryKey: qk.ias12DeferredTaxRuns(runsQs) });
+      qc.invalidateQueries({ queryKey: ['compliance', 'ias12', 'deferredTaxRuns'] });
     },
-    onError: (e) => toast.show({ title: 'Failed', message: String(e?.message ?? 'Post failed'), tone: 'error' })
+    onError: (e) => toast.show({ title: 'Failed', message: String(e?.response?.data?.message ?? e?.message ?? 'Post failed'), tone: 'error' })
   });
 
   const runOptions = useMemo(
-    () => [{ value: '', label: 'Latest final run for selected period' }].concat(runRows.map((r) => ({ value: String(r.run_id), label: `${r.run_id} — ${r.run_status ?? 'draft'}` }))),
+    () => [{ value: '', label: 'Latest final run for selected period' }].concat(runRows.filter((r) => r.run_status === 'final').map((r) => ({ value: String(r.run_id), label: `Computed ${formatDate(r.created_at)}` }))),
     [runRows]
   );
 
@@ -201,7 +216,7 @@ export default function IAS12TaxesPage() {
       { header: 'Name', render: (r) => <div className="font-medium text-slate-900">{r.name ?? '—'}</div> },
       { header: 'Code', render: (r) => <span className="text-sm text-slate-700">{r.code ?? '—'}</span> },
       { header: 'Country', render: (r) => <span className="text-sm text-slate-700">{r.country_code ?? '—'}</span> },
-      { header: 'Status', render: (r) => <span className="text-sm text-slate-700">{r.status ?? '—'}</span> },
+      { header: 'Status', render: (r) => <span className="text-sm text-slate-700">{statusLabel(r.status)}</span> },
       {
         header: '',
         render: (r) => (
@@ -218,7 +233,7 @@ export default function IAS12TaxesPage() {
 
   const tdColumns = useMemo(
     () => [
-      { header: 'Type', render: (r) => <div className="font-medium text-slate-900">{r.diff_type ?? '—'}</div> },
+      { header: 'Type', render: (r) => <div className="font-medium text-slate-900">{codeLabel(r.diff_type)}</div> },
       { header: 'Category', render: (r) => <span className="text-sm text-slate-700">{r.category_name ?? r.category_code ?? 'Unknown category'}</span> },
       { header: 'Difference', render: (r) => <span className="text-sm text-slate-700">{formatMoney(r.difference)}</span> },
       { header: 'Recognisable', render: (r) => <span className="text-sm text-slate-700">{r.recognisable === false ? 'No' : 'Yes'}</span> },
@@ -229,13 +244,14 @@ export default function IAS12TaxesPage() {
 
   const runColumns = useMemo(
     () => [
-      { header: 'Run', render: (r) => <span className="text-sm text-slate-700">{r.run_id ?? '—'}</span> },
-      { header: 'Period', render: (r) => <span className="text-sm text-slate-700">{r.period_code ?? r.period_name ?? 'Unknown period'}</span> },
-      { header: 'Rate set', render: (r) => <span className="text-sm text-slate-700">{r.rate_set_id ?? '—'}</span> },
-      { header: 'Status', render: (r) => <span className="text-sm text-slate-700">{r.run_status ?? '—'}</span> },
-      { header: 'Computed at', render: (r) => <span className="text-sm text-slate-700">{formatDate(r.created_at)}</span> }
+      { header: 'Computed', render: (r) => <button type="button" className="font-medium text-brand-primary hover:underline" onClick={() => setSelectedRunId(r.run_id)}>{formatDate(r.created_at)}</button> },
+      { header: 'Period', render: (r) => { const found = periodRows.find((p) => p.id === r.period_id); return found?.code ?? found?.name ?? '—'; } },
+      { header: 'Rate set', render: (r) => rateSetRows.find((x) => x.id === r.rate_set_id)?.name ?? '—' },
+      { header: 'Tax rate', render: (r) => rateLabel(r.effective_rate) },
+      { header: 'Status', render: (r) => statusLabel(r.run_status) },
+      { header: 'Actions', render: (r) => (r.run_status === 'draft' ? <Button iconOnly size="sm" variant="secondary" leftIcon={Stamp} disabled={finalizing} onClick={() => finalizeRun(r.run_id)}>Finalize</Button> : null) }
     ],
-    []
+    [periodRows, rateSetRows, finalizeRun, finalizing]
   );
 
   const tabs = [
@@ -293,7 +309,7 @@ export default function IAS12TaxesPage() {
     },
     {
       value: 'master',
-      label: 'Master data',
+      label: 'Rates and categories',
       content: (
         <ContentCard>
           <FilterBar
@@ -317,12 +333,7 @@ export default function IAS12TaxesPage() {
             />
           </div>
 
-          <div className="mt-6 rounded-xl border border-border-subtle p-4">
-            <div className="text-sm font-semibold text-brand-deep">Rate sets and categories</div>
-            <div className="mt-1 text-xs text-slate-500">
-              Rate-set lines, category setup, copy-forward, imports, and detailed reports remain backend-capable. This screen now stays aligned with the current deferred-tax data contract.
-            </div>
-          </div>
+          <DeferredTaxSetup api={api} authorityOptions={authorityOptions} rateSets={rateSetRows} categories={categoryRows} />
         </ContentCard>
       ), icon: Database
     },
@@ -359,7 +370,7 @@ export default function IAS12TaxesPage() {
               columns={tdColumns}
               rows={tdRows}
               isLoading={tdLoading}
-              empty={{ title: 'No temporary differences', description: 'Select a period and add deductible or taxable temporary differences.' }}
+              empty={{ title: 'No temporary differences', description: 'Choose a period, then add what differs between your books and your tax return.' }}
             />
           </div>
         </ContentCard>
@@ -397,7 +408,8 @@ export default function IAS12TaxesPage() {
               isLoading={runsLoading}
               empty={{ title: 'No runs', description: 'Compute deferred tax to create a run.' }}
             />
-          </div>
+            <DeferredTaxResult api={api} runId={selectedRunId || runRows[0]?.run_id} />
+              </div>
         </ContentCard>
       ), icon: Calculator
     }
@@ -407,7 +419,7 @@ export default function IAS12TaxesPage() {
     <div className="space-y-4">
       <PageHeader
         title="IAS 12 Tax"
-        subtitle="Deferred-tax settings, authorities, temporary differences, and deferred-tax runs."
+        subtitle="Work out the tax you will pay or save later because your books and your tax return differ."
         actions={
           <div className="flex gap-2">
             <Button variant="secondary" onClick={openNewAuthority} leftIcon={Plus}>
@@ -420,7 +432,7 @@ export default function IAS12TaxesPage() {
         }
       />
 
-      <Tabs tabs={tabs} />
+      <Tabs tabs={tabs} value={tab} onChange={setTab} />
 
       <Modal
         open={authModal.open}

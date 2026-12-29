@@ -1,4 +1,4 @@
-import { trimNumber } from '../../../shared/utils/labels.js';
+import { codeLabel, trimNumber } from '../../../shared/utils/labels.js';
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BadgePercent, Plus, TicketCheck } from 'lucide-react';
@@ -41,8 +41,8 @@ export default function CommercePromotions() {
           <div className="grid gap-3 md:grid-cols-2"><Field label="Code"><input className={inputClass} value={couponForm.code} onChange={(e) => setCouponForm((f) => ({ ...f, code: e.target.value.toUpperCase() }))} /></Field><Select label="Promotion" value={couponForm.promotionId} onChange={(e) => setCouponForm((f) => ({ ...f, promotionId: e.target.value }))}><option value="">Select promotion</option>{promotions.map((p) => <option value={p.id} key={p.id}>{p.name}</option>)}</Select><Field label="Max redemptions"><input className={inputClass} value={couponForm.usageLimit} onChange={(e) => setCouponForm((f) => ({ ...f, usageLimit: e.target.value }))} /></Field><Select label="Status" value={couponForm.status} onChange={(e) => setCouponForm((f) => ({ ...f, status: e.target.value }))}><option value="active">Active</option><option value="inactive">Inactive</option></Select></div>
         </Panel>
       </div>
-      <Panel title="Promotion rules"><SimpleTable rows={promotions} columns={[{ key: 'name', label: 'Promotion' }, { key: 'promotionType', label: 'Type' }, { key: 'discountValue', label: 'Value', render: (r) => r.promotionType === 'fixed_amount' ? money(r.discountValue) : `${trimNumber(r.discountValue)}%` }, { key: 'startsAt', label: 'Starts', render: (r) => dateish(r.startsAt) }, { key: 'endsAt', label: 'Ends', render: (r) => dateish(r.endsAt) }, { key: 'status', label: 'Status', render: (r) => <Badge>{r.status}</Badge> }]} /></Panel>
-      <Panel title="Coupons"><SimpleTable rows={coupons} columns={[{ key: 'code', label: 'Code' }, { key: 'promotionName', label: 'Promotion', render: (r) => r.promotionName || '—' }, { key: 'redemptions', label: 'Used' }, { key: 'usageLimit', label: 'Limit' }, { key: 'status', label: 'Status', render: (r) => <Badge>{r.status}</Badge> }]} /></Panel>
+      <Panel title="Promotion rules"><SimpleTable rows={promotions} columns={[{ key: 'name', label: 'Promotion' }, { key: 'promotionType', label: 'Type', render: (r) => codeLabel(r.promotionType) }, { key: 'discountValue', label: 'Value', render: (r) => r.promotionType === 'fixed_amount' ? money(r.discountValue) : `${trimNumber(r.discountValue)}%` }, { key: 'startsAt', label: 'Starts', render: (r) => dateish(r.startsAt) }, { key: 'endsAt', label: 'Ends', render: (r) => dateish(r.endsAt) }, { key: 'status', label: 'Status', render: (r) => <Badge>{r.status}</Badge> }]} /></Panel>
+      <Panel title="Coupons"><SimpleTable rows={coupons} columns={[{ key: 'code', label: 'Code' }, { key: 'promotionName', label: 'Promotion', render: (r) => promotions.find((p) => p.id === r.promotionId)?.name || '—' }, { key: 'usedCount', label: 'Used' }, { key: 'usageLimit', label: 'Limit' }, { key: 'status', label: 'Status', render: (r) => <Badge>{r.status}</Badge> }]} /></Panel>
     </div>
   );
 }

@@ -31,11 +31,11 @@ const PLAN_STATUS_OPTIONS = [
   { value: 'completed', label: 'Completed' }
 ];
 
+// The server gives every quarterly installment the same due date, so quarterly is not offered.
 const FREQUENCY_OPTIONS = [
   { value: 'weekly', label: 'Weekly' },
   { value: 'biweekly', label: 'Biweekly' },
-  { value: 'monthly', label: 'Monthly' },
-  { value: 'quarterly', label: 'Quarterly' }
+  { value: 'monthly', label: 'Monthly' }
 ];
 
 const newDraft = () => ({ customerId: '', entityValue: '', totalAmount: '', startDate: new Date().toISOString().slice(0, 10), frequency: 'monthly', installmentCount: '6' });
@@ -114,7 +114,7 @@ export default function PaymentPlans() {
       { header: 'Total', render: (r) => <span className="text-sm text-slate-900">{formatMoney(r.total_amount, r.currency_code)}</span> },
       { header: 'Start', render: (r) => <span className="text-sm text-slate-700">{formatDateOrDash(r.start_date)}</span> },
       { header: 'Frequency', render: (r) => <span className="text-sm text-slate-700">{codeLabel(r.frequency)}</span> },
-      { header: 'Status', render: (r) => <Badge tone={(r.status ?? 'active') === 'active' ? 'success' : 'muted'}>{r.status ?? 'active'}</Badge> },
+      { header: 'Status', render: (r) => <Badge tone={(r.status ?? 'active') === 'active' ? 'success' : 'muted'}>{codeLabel(r.status ?? 'active')}</Badge> },
       {
         header: '',
         render: (r) => (

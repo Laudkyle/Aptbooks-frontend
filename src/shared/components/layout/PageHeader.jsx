@@ -6,7 +6,7 @@ export function PageHeader({ title, subtitle, actions, icon: Icon }) {
       <div className="min-w-0">
         <div className="flex items-center gap-3">
           {Icon ? (
-            <div className="hidden h-10 w-10 items-center justify-center rounded-2xl bg-brand-primary/10 text-brand-deep sm:flex">
+            <div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-primary/10 text-brand-deep sm:flex">
               <Icon className="h-5 w-5" />
             </div>
           ) : null}

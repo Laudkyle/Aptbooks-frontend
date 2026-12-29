@@ -16,6 +16,7 @@ import { Badge } from '../../../../../shared/components/ui/Badge.jsx';
 import { Table } from '../../../../../shared/components/ui/Table.jsx';
 import { useToast } from '../../../../../shared/components/ui/Toast.jsx';
 import { makePartnersApi } from '../../../../business/api/partners.api.js';
+import { codeLabel } from '../../../../../shared/utils/labels.js';
 import { makeGhanaComplianceApi } from '../../api/ghanaCompliance.api.js';
 import { GhanaComplianceShell } from '../../components/GhanaComplianceShell.jsx';
 import { GhanaWithholdingNav } from '../../components/GhanaWithholdingNav.jsx';
@@ -39,12 +40,12 @@ export default function GhanaWithholdingCertificates(){
   <ContentCard title={`Certificates (${(listQ.data??[]).length})`}><Table rows={listQ.data??[]} columns={[
     {header:'Certificate',render:r=><div><div className="font-semibold">{r.certificate_no}</div><div className="text-xs text-slate-500">{cellText(r.certificate_date)}</div></div>},
     {header:'Partner',render:r=>r.partner_name||'—'},
-    {header:'Role',render:r=><Badge tone={r.certificate_role==='received'?'info':'success'}>{r.certificate_role}</Badge>},
+    {header:'Role',render:r=><Badge tone={r.certificate_role==='received'?'info':'success'}>{codeLabel(r.certificate_role)}</Badge>},
     {header:'Regime',render:r=>r.regime==='vat_withholding'?'WHVAT':'Income WHT'},
     {header:'Taxable basis',className:'text-right',render:r=>formatMoney(r.taxable_basis,'GHS')},
     {header:'Withheld',className:'text-right',render:r=><span className="font-semibold">{formatMoney(r.withheld_amount,'GHS')}</span>},
     {header:'Source',render:r=><div><div>{r.source_document_no||'—'}</div><div className="text-xs text-slate-500">{cellText(r.event_date)||''}</div></div>},
-    {header:'Status',render:r=><Badge tone={r.status==='issued'?'success':'neutral'}>{r.status}</Badge>},
+    {header:'Status',render:r=><Badge tone={r.status==='issued'?'success':'neutral'}>{codeLabel(r.status)}</Badge>},
   ]}/></ContentCard>
   <Modal open={open} title="Record received withholding certificate" onClose={()=>setOpen(false)} footer={<div className="flex justify-end gap-2"><Button leftIcon={X} variant="outline" onClick={()=>setOpen(false)}>Cancel</Button><Button leftIcon={Save} loading={create.isPending} disabled={!form.partnerId||!form.certificateNo.trim()||!form.certificateDate||!form.taxableBasis||!form.withheldAmount||!form.taxRate} onClick={()=>create.mutate()}>Save certificate</Button></div>}>
    <div className="grid gap-4 sm:grid-cols-2"><Select label="Regime" value={form.regime} onChange={e=>setForm(s=>({...s,regime:e.target.value,taxCodeId:''}))} options={[{value:'income_wht',label:'Income WHT'},{value:'vat_withholding',label:'VAT Withholding (WHVAT)'}]}/><Select label="Partner" value={form.partnerId} onChange={e=>setForm(s=>({...s,partnerId:e.target.value}))} options={[{value:'',label:'Select partner…'},...partners.map(p=>({value:p.id,label:`${p.code?`${p.code} — `:''}${p.name}`}))]}/><Input label="Certificate number" value={form.certificateNo} onChange={e=>setForm(s=>({...s,certificateNo:e.target.value}))}/><Input label="Certificate date" type="date" value={form.certificateDate} onChange={e=>setForm(s=>({...s,certificateDate:e.target.value,eventDate:e.target.value}))}/><Input label="Taxable basis" type="number" min="0" step="0.01" value={form.taxableBasis} onChange={e=>setForm(s=>({...s,taxableBasis:e.target.value}))}/><Input label="Withheld amount" type="number" min="0" step="0.01" value={form.withheldAmount} onChange={e=>setForm(s=>({...s,withheldAmount:e.target.value}))}/><Input label="Tax rate (%)" type="number" min="0" max="100" step="0.01" value={form.taxRate} onChange={e=>setForm(s=>({...s,taxRate:e.target.value}))}/><Select label="Withholding tax code" value={form.taxCodeId} onChange={e=>{const id=e.target.value;const row=rateOptions.find(x=>x.id===id);setForm(s=>({...s,taxCodeId:id,categoryCode:row?.reporting_group||'',taxRate:row?.rate||s.taxRate}));}} options={[{value:'',label:'Use statutory/default code'},...rateOptions.map(r=>({value:r.id,label:`${r.code} — ${r.name} (${Number(r.rate).toFixed(2)}%)`}))]}/><Input label="Source document number" value={form.sourceDocumentNo} onChange={e=>setForm(s=>({...s,sourceDocumentNo:e.target.value}))}/><Input label="GRA reference" value={form.graReference} onChange={e=>setForm(s=>({...s,graReference:e.target.value}))}/></div>

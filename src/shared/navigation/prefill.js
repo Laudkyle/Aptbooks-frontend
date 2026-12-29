@@ -4,7 +4,7 @@
  * The link carries only which record to copy from, never the amounts, so the
  * form always loads the current balance and still works after a page refresh.
  */
-const RECORD_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const RECORD_ID = /^([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}|practice-[a-z0-9-]+)$/i; // tutorials use practice- ids
 
 export function prefillHref(route, { type, id, partnerId } = {}) {
   const params = new URLSearchParams();

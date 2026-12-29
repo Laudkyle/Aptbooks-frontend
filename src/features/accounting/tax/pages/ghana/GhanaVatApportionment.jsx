@@ -18,6 +18,7 @@ import { Modal } from '../../../../../shared/components/ui/Modal.jsx';
 import { Badge } from '../../../../../shared/components/ui/Badge.jsx';
 import { Table } from '../../../../../shared/components/ui/Table.jsx';
 import { useToast } from '../../../../../shared/components/ui/Toast.jsx';
+import { codeLabel } from '../../../../../shared/utils/labels.js';
 import { makeGhanaComplianceApi } from '../../api/ghanaCompliance.api.js';
 import { GhanaComplianceShell } from '../../components/GhanaComplianceShell.jsx';
 import { GhanaVatNav } from '../../components/GhanaVatNav.jsx';
@@ -90,12 +91,12 @@ export default function GhanaVatApportionment() {
       <ContentCard title="Filters"><div className="grid gap-4 sm:grid-cols-3"><Input label="From" type="date" value={filters.fromDate} onChange={(e)=>setFilters((s)=>({...s,fromDate:e.target.value}))}/><Input label="To" type="date" value={filters.toDate} onChange={(e)=>setFilters((s)=>({...s,toDate:e.target.value}))}/><Select label="Status" value={filters.status} onChange={(e)=>setFilters((s)=>({...s,status:e.target.value}))} options={[{value:'',label:'All statuses'},{value:'calculated',label:'Calculated'},{value:'posted',label:'Posted'},{value:'voided',label:'Voided'}]}/></div></ContentCard>
       <ContentCard title={`Apportionment periods (${rows.length})`}>
         {listQuery.isLoading ? <div className="py-10 text-center text-sm text-slate-500">Loading apportionments…</div> : rows.length === 0 ? <div className="py-10 text-center text-sm text-slate-500">No input VAT apportionments match this period.</div> : <Table rows={rows} columns={[
-          {header:'Period',render:(r)=><div><div className="font-semibold">{cellText(r.period_start)} → {cellText(r.period_end)}</div><div className="text-xs text-slate-500">{String(r.method).replaceAll('_',' ')}</div></div>},
+          {header:'Period',render:(r)=><div><div className="font-semibold">{cellText(r.period_start)} to {cellText(r.period_end)}</div><div className="text-xs text-slate-500">{String(r.method).replaceAll('_',' ')}</div></div>},
           {header:'Supplies',render:(r)=><div className="text-sm"><div>Taxable {formatMoney(r.taxable_supplies,'GHS')}</div><div className="text-slate-500">Exempt {formatMoney(r.exempt_supplies,'GHS')}</div></div>},
           {header:'Recovery ratio',render:(r)=><div><div className="font-semibold">{pct(r.allowed_recovery_ratio)}</div><div className="text-xs text-slate-500">Raw {pct(r.raw_recovery_ratio)} · {String(r.threshold_applied).replaceAll('_',' ')}</div></div>},
           {header:'Mixed input',className:'text-right',render:(r)=>formatMoney(r.mixed_input_tax,'GHS')},
           {header:'Recoverable',className:'text-right',render:(r)=><div><div className="font-semibold text-emerald-700">{formatMoney(r.total_recoverable_input_tax,'GHS')}</div><div className="text-xs text-slate-500">Adjustment {formatMoney(r.adjustment_amount,'GHS')}</div></div>},
-          {header:'Status',render:(r)=><Badge tone={statusTone(r.status)}>{r.status}</Badge>},
+          {header:'Status',render:(r)=><Badge tone={statusTone(r.status)}>{codeLabel(r.status)}</Badge>},
           {header:'Actions',render:(r)=><div className="flex flex-wrap gap-1"><PermissionGate any={[PERMISSIONS.taxManage]} fallback={null}>{r.status==='calculated'?<Button iconOnly leftIcon={BookCheck} variant="ghost" size="sm" onClick={()=>{setPostRow(r);setPostMemo('');}}>Post</Button>:null}{r.status==='posted'?<Button iconOnly leftIcon={Ban} variant="ghost" size="sm" onClick={()=>{setVoidRow(r);setVoidReason('');}}>Void</Button>:null}</PermissionGate>{r.journal_entry_id?<Button iconOnly tooltip="Open" variant="ghost" size="sm" onClick={()=>nav(ROUTES.accountingJournalDetail(r.journal_entry_id))}><ExternalLink className="h-4 w-4"/></Button>:null}</div>},
         ]}/>} 
       </ContentCard>

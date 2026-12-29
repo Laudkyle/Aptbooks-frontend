@@ -34,7 +34,7 @@ import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { Tabs } from '../../../shared/components/ui/Tabs.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { formatMoney } from '../../../shared/utils/formatMoney.js';
-import { formatDate } from '../../../shared/utils/formatDate.js'; import { FitText } from '../../../shared/components/ui/FitText.jsx';
+import { formatDate } from '../../../shared/utils/formatDate.js'; import { statusLabel } from '../../../shared/utils/labels.js'; import { FitText } from '../../../shared/components/ui/FitText.jsx';
 
 function rowsOf(data, keys = ['items', 'data', 'rows', 'leases']) {
   if (Array.isArray(data)) return data;
@@ -256,21 +256,15 @@ function IFRS16SettingsForm({ settingsForm, setSettingsForm, settingsErrors, sav
       <ContentCard>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-            <div className="text-sm font-medium text-slate-900">How this now works</div>
+            <div className="text-sm font-medium text-slate-900">How these are used</div>
             <div className="mt-2 text-sm text-slate-600">
-              This page saves directly to <code>/compliance/ifrs16/settings</code>. Lease creation will use these saved defaults whenever lease-level accounts are not provided.
+              New leases start with these values. A lease uses these accounts unless you choose others on it.
             </div>
           </div>
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
             <div className="text-sm font-medium text-slate-900">Best use</div>
             <div className="mt-2 text-sm text-slate-600">
-              Set your standard accounts once, then only override lease-level mappings for unusual contracts.
-            </div>
-          </div>
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-            <div className="text-sm font-medium text-slate-900">Backend dependency</div>
-            <div className="mt-2 text-sm text-slate-600">
-              This requires the updated IFRS 16 backend with the new settings endpoints and settings table already installed.
+              Set your usual accounts once, then change them only for unusual contracts.
             </div>
           </div>
         </div>
@@ -510,10 +504,10 @@ export default function IFRS16LeasesPage() {
           if (st === 'draft') acc.draft += 1;
           if (['closed', 'terminated'].includes(st)) acc.closed += 1;
           acc.paymentBase += firstNumber(row.payment_amount);
-          acc.discountedBase += firstNumber(row.present_value, row.initial_lease_liability, row.lease_liability_balance);
+          acc.yearly += firstNumber(row.payment_amount) * firstNumber(row.payments_per_year);
           return acc;
         },
-        { total: 0, active: 0, draft: 0, closed: 0, paymentBase: 0, discountedBase: 0 }
+        { total: 0, active: 0, draft: 0, closed: 0, paymentBase: 0, yearly: 0 }
       ),
     [filtered]
   );
@@ -536,7 +530,7 @@ export default function IFRS16LeasesPage() {
             <div>
               <div className="text-sm text-slate-500">Recurring lease payments</div>
               <FitText className="mt-2 text-2xl font-semibold text-slate-900" size="2xl">{formatMoney(metrics.paymentBase, 'GHS')}</FitText>
-              <div className="mt-2 text-xs text-slate-500">Current payment inputs across shown leases</div>
+              <div className="mt-2 text-xs text-slate-500">One payment on each lease shown</div>
             </div>
             <Landmark className="h-8 w-8 text-slate-300" />
           </div>
@@ -544,9 +538,9 @@ export default function IFRS16LeasesPage() {
         <ContentCard>
           <div className="flex items-start justify-between gap-4">
             <div>
-              <div className="text-sm text-slate-500">Measured liability base</div>
-              <FitText className="mt-2 text-2xl font-semibold text-slate-900" size="2xl">{formatMoney(metrics.discountedBase, 'GHS')}</FitText>
-              <div className="mt-2 text-xs text-slate-500">Present-value oriented balances where available</div>
+              <div className="text-sm text-slate-500">Paid each year</div>
+              <FitText className="mt-2 text-2xl font-semibold text-slate-900" size="2xl">{formatMoney(metrics.yearly, 'GHS')}</FitText>
+              <div className="mt-2 text-xs text-slate-500">Payment times payments per year</div>
             </div>
             <BarChart3 className="h-8 w-8 text-slate-300" />
           </div>
@@ -556,7 +550,7 @@ export default function IFRS16LeasesPage() {
             <div>
               <div className="text-sm text-slate-500">Closed / terminated</div>
               <FitText className="mt-2 text-2xl font-semibold text-slate-900" size="2xl">{metrics.closed}</FitText>
-              <div className="mt-2 text-xs text-slate-500">Portfolio lifecycle visibility</div>
+              <div className="mt-2 text-xs text-slate-500">Leases that have ended</div>
             </div>
             <CheckCircle2 className="h-8 w-8 text-slate-300" />
           </div>
@@ -620,7 +614,7 @@ export default function IFRS16LeasesPage() {
                     <td className="py-3 pr-4 font-medium text-slate-900">{lease.code || '—'}</td>
                     <td className="py-3 pr-4 text-slate-700">{lease.name || '—'}</td>
                     <td className="py-3 pr-4">
-                      <Badge tone={statusTone(lease.status)}>{lease.status || 'unknown'}</Badge>
+                      <Badge tone={statusTone(lease.status)}>{statusLabel(lease.status)}</Badge>
                     </td>
                     <td className="py-3 pr-4 text-slate-700">{formatDate(lease.commencement_date)}</td>
                     <td className="py-3 pr-4 text-slate-700">{firstNumber(lease.term_months)} months</td>
@@ -645,7 +639,7 @@ export default function IFRS16LeasesPage() {
     <div className="space-y-6">
       <ContentCard
         title="New lease"
-        subtitle="Create a lease with default IFRS 16 values already pulled from the backend settings. Override any field only where the contract needs it."
+        subtitle="Your usual IFRS 16 values are already filled in. Change a field only where this contract is different."
         actions={
           <div className="flex items-center gap-2">
             <Button leftIcon={RotateCcw} variant="outline" onClick={() => setForm(defaultLeaseForm(settingsForm))}>
@@ -755,19 +749,19 @@ export default function IFRS16LeasesPage() {
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
             <div className="text-sm font-medium text-emerald-900">Pulled from settings</div>
             <div className="mt-2 text-sm text-emerald-800">
-              Default term, payment frequency, discount rate, payment timing, notes template, and posting accounts now come from the IFRS 16 settings endpoint.
+              The term, payment frequency, discount rate, payment timing, notes and accounts come from Settings & defaults.
             </div>
           </div>
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
             <div className="text-sm font-medium text-slate-900">Override only when needed</div>
             <div className="mt-2 text-sm text-slate-600">
-              Leave inherited accounts in place for standard leases. Change them here only for contract-specific accounting treatment.
+              Keep the accounts shown for ordinary leases. Change them here only when this contract needs different ones.
             </div>
           </div>
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-            <div className="text-sm font-medium text-slate-900">Cleaner workflow</div>
+            <div className="text-sm font-medium text-slate-900">What happens next</div>
             <div className="mt-2 text-sm text-slate-600">
-              This matches the IFRS 15 pattern better: one tab for setup, one tab for transaction creation, one tab for the working register.
+              After you create the lease, submit it for approval, generate its schedule, then post it to the ledger.
             </div>
           </div>
         </div>
@@ -789,7 +783,7 @@ export default function IFRS16LeasesPage() {
     <div className="space-y-6">
       <PageHeader
         title="IFRS 16 Leases"
-        subtitle="Manage lease defaults, create leases in a cleaner workflow, and keep the register separate from settings just like IFRS 15."
+        subtitle="Record your leases, work out what you owe and post them to the ledger."
         icon={FolderKanban}
         actions={
           <>
@@ -820,4 +814,4 @@ export default function IFRS16LeasesPage() {
       />
     </div>
   );
-}
+}

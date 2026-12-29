@@ -13,6 +13,7 @@ import { Modal } from '../../../../../shared/components/ui/Modal.jsx';
 import { Badge } from '../../../../../shared/components/ui/Badge.jsx';
 import { Table } from '../../../../../shared/components/ui/Table.jsx';
 import { useToast } from '../../../../../shared/components/ui/Toast.jsx';
+import { codeLabel } from '../../../../../shared/utils/labels.js';
 import { makeGhanaComplianceApi } from '../../api/ghanaCompliance.api.js';
 import { GhanaComplianceShell } from '../../components/GhanaComplianceShell.jsx';
 import { PERMISSIONS } from '../../../../../app/constants/permissions.js';
@@ -222,7 +223,7 @@ export default function TaxCatalogProfiles() {
               { header: 'Purchases', render: (row) => <div><Badge tone={scopeTone(row.purchase_tax_scope)}>{String(row.purchase_tax_scope || '—').replaceAll('_', ' ')}</Badge><div className="mt-1 text-xs text-slate-500">{row.purchase_tax_code ? `${row.purchase_tax_code} — ${row.purchase_tax_code_name}` : 'No default purchase tax code'}</div></div> },
               { header: 'Recovery', render: (row) => <div className="capitalize">{String(row.purchase_recovery_mode || 'not_applicable').replaceAll('_', ' ')}</div> },
               { header: 'Items', render: (row) => row.item_count ?? 0 },
-              { header: 'Status', render: (row) => <Badge tone={row.status === 'active' ? 'success' : 'muted'}>{row.status}</Badge> },
+              { header: 'Status', render: (row) => <Badge tone={row.status === 'active' ? 'success' : 'muted'}>{codeLabel(row.status)}</Badge> },
               { header: '', render: (row) => <PermissionGate any={[PERMISSIONS.taxManage]} fallback={null}><div className="flex justify-end gap-1"><Button iconOnly tooltip={`Edit ${row.name}`} variant="ghost" size="sm" onClick={() => openEdit(row)} aria-label={`Edit ${row.name}`}><Pencil className="h-4 w-4" /></Button><Button iconOnly tooltip={`Remove ${row.name}`} variant="ghost" size="sm" onClick={() => deleteMutation.mutate(row.id)} disabled={deleteMutation.isPending} aria-label={`Remove ${row.name}`}><Trash2 className="h-4 w-4 text-red-600" /></Button></div></PermissionGate> },
             ]}
           />

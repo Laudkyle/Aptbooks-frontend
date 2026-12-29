@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useApi } from '../../../../shared/hooks/useApi.js';
 import { makeBalancesApi } from '../api/balances.api.js';
-import { makeCoaApi } from '../../chartOfAccounts/api/coa.api.js';
 import { PageHeader } from '../../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../../shared/components/layout/ContentCard.jsx';
 import { FilterBar } from '../../../../shared/components/data/FilterBar.jsx';
@@ -11,13 +10,15 @@ import { AccountSelect } from '../../../../shared/components/forms/AccountSelect
 import { Input } from '../../../../shared/components/ui/Input.jsx';
 import { Table, THead, TBody, TH, TD } from '../../../../shared/components/ui/Table.jsx';
 
+import { Link } from 'react-router-dom';
+import { ROUTES } from '../../../../app/constants/routes.js';
+import { formatDate } from '../../../../shared/utils/formatDate.js';
+import { formatMoney } from '../../../../shared/utils/formatMoney.js';
+
 export default function BalanceByAccount() {
   const { http } = useApi();
   const api = useMemo(() => makeBalancesApi(http), [http]);
-  const coaApi = useMemo(() => makeCoaApi(http), [http]);
 
-  
-  const accountsQ = useQuery({ queryKey: ['coa', 'active'], queryFn: () => coaApi.list({ includeArchived: 'false' }), staleTime: 10_000 });
 
   const [accountId, setAccountId] = useState('');
   const [from, setFrom] = useState('');
@@ -29,19 +30,15 @@ export default function BalanceByAccount() {
     enabled: !!accountId && !!from && !!to
   });
 
-  const accountOptions = [{ value: '', label: 'Select account…' }].concat(
-    (accountsQ.data ?? []).map((a) => ({ value: a.id, label: `${a.code} — ${a.name}` }))
-  );
-
   const rows = q.data?.data ?? q.data ?? [];
 
   return (
     <div className="space-y-4">
       <PageHeader title="Account Activity" subtitle="Ledger activity for a single account within a date range." />
       <FilterBar>
-        <AccountSelect value={accountId} onChange={(e) => setAccountId(e.target.value)} allowEmpty />
-        <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-        <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+        <AccountSelect label="Account" value={accountId} onChange={(e) => setAccountId(e.target.value)} allowEmpty />
+        <Input label="From" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+        <Input label="To" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
       </FilterBar>
 
       <ContentCard title="Activity">
@@ -65,12 +62,12 @@ export default function BalanceByAccount() {
               </THead>
               <TBody>
                 {rows.map((r, idx) => (
-                  <tr key={r.id ?? idx}>
-                    <TD>{r.entryDate ?? r.entry_date ?? r.date ?? '—'}</TD>
-                    <TD>{r.entryNo ?? r.entry_no ?? r.journalId ?? '—'}</TD>
+                  <tr key={r.journal_id ? `${r.journal_id}:${r.line_no}` : idx}>
+                    <TD>{formatDate(r.entryDate ?? r.entry_date ?? r.date) || '—'}</TD>
+                    <TD>{r.journal_id ? <Link className="text-brand-primary hover:underline" to={ROUTES.accountingJournalDetail(r.journal_id)}>{r.entry_no}</Link> : r.entryNo ?? r.entry_no ?? '—'}</TD>
                     <TD>{r.description ?? r.memo ?? '—'}</TD>
-                    <TD className="text-right">{r.debit ?? '—'}</TD>
-                    <TD className="text-right">{r.credit ?? '—'}</TD>
+                    <TD className="text-right">{formatMoney(r.debit)}</TD>
+                    <TD className="text-right">{formatMoney(r.credit)}</TD>
                   </tr>
                 ))}
               </TBody>
@@ -80,4 +77,4 @@ export default function BalanceByAccount() {
       </ContentCard>
     </div>
   );
-}
+}

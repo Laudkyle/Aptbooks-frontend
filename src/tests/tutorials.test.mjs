@@ -9,7 +9,9 @@ import { postJournalTutorial } from '../shared/tutorials/scripts/accounting.js';
 import { tutorialStore } from '../shared/tutorials/tutorialStore.js';
 import { cartTotal, lineWithoutPrice, priceByItem } from '../features/commerce/utils/cart.js';
 import { isCashAmount, shiftCloseMessage } from '../features/commerce/utils/shiftClose.js';
-import { stockTransactionActions } from '../features/inventory/utils/stockTransaction.js';
+import { withPeriodIds } from '../features/accounting/imports/utils/journalCsv.js';
+import { contractApproval } from '../features/compliance/utils/contractStatus.js';
+import { stockCountActions, stockTransactionActions, transferActions } from '../features/inventory/utils/stockTransaction.js';
 import { PERMISSIONS } from '../app/constants/permissions.js';
 import { endpoints } from '../shared/api/endpoints.js';
 
@@ -61,11 +63,11 @@ const sourceFiles = (folder) => fs.readdirSync(path.join(SRC, folder), { withFil
   .map((entry) => path.join(entry.parentPath, entry.name));
 
 test('the screens still have every field and button the tutorials use', () => {
-  const screens = [...sourceFiles('features'), ...sourceFiles('shared/components'), ...sourceFiles('app/navigation')]
+  const screens = [...sourceFiles('features'), ...sourceFiles('pages'), ...sourceFiles('shared/components'), ...sourceFiles('app/navigation')]
     .map((file) => fs.readFileSync(file, 'utf8')).join('\n');
   const missing = [];
   // These names are put together from sample data or settings when the page is drawn.
-  const drawn = /^(View kofi@example\.com|Manage Sales Assistant|Select transactions\..*|[A-Z]+-\d+|Office Chair|Kofi Owusu|Finance Manager|(New|Create) Expense)$/;
+  const drawn = /^(View kofi@example\.com|Manage Sales Assistant|Select transactions\..*|[A-Z]+-\d+|Office Chair|Kofi Owusu|Finance Manager|(New|Create) (Expense|Quotation|Return|Refund|Purchase Requisition|Goods Receipt|Petty Cash Voucher|Advance)|Send 1 by email|(Check|Import) accounts|Amount \(GHS\)|Prepare \d{4}|Download DT107A|Target cost center|Code sent to .*)$/;
   for (const { id, steps } of TUTORIALS) {
     for (const { find } of steps) {
       if (!['field', 'button'].includes(find.kind) || drawn.test(find.text)) continue;
@@ -106,4 +108,28 @@ test('a stock transaction offers only the step the server accepts next', () => {
   assert.deepEqual(offered({ status2: 'posted' }), ['reverse']);
   assert.deepEqual(offered({ status2: 'posted', reversed_txn_id: 'x' }), []);
   assert.deepEqual(offered({ status2: 'submitted' }, { ...all, approve: false }), ['void']);
+});
+
+test('transfers and stock counts offer the next step only', () => {
+  const all = { manage: true, approve: true, post: true };
+  const offered = (actions) => Object.keys(actions).filter((key) => actions[key]);
+  assert.deepEqual(offered(transferActions('draft', all)), ['submit', 'cancel']);
+  assert.deepEqual(offered(transferActions('posted', all)), []);
+  assert.deepEqual(offered(stockCountActions('submitted', all)), ['approve']);
+  assert.deepEqual(offered(stockCountActions('approved', { ...all, post: false })), []);
+});
+
+test('imported journals get the period their date falls in', () => {
+  const periods = [{ id: 'p1', start_date: '2026-01-01', end_date: '2026-01-31' }];
+  const { csvText, unmatched } = withPeriodIds('entryDate,memo\n2026-01-15,Rent\n2026-03-01,Late', periods);
+  assert.deepEqual(csvText.split('\n'), ['entryDate,memo,periodId', '2026-01-15,Rent,p1', '2026-03-01,Late,']);
+  assert.deepEqual(unmatched, [{ line: 3, date: '2026-03-01' }]);
+});
+
+test('a revenue contract shows where its approval stands', () => {
+  const contract = { workflow_document_id: 'd1' };
+  const events = [{ event_type: 'WORKFLOW_APPROVED', occurred_at: '2026-01-02' }, { event_type: 'WORKFLOW_SUBMITTED', occurred_at: '2026-01-01' }];
+  assert.equal(contractApproval({}, null, []), 'missing');
+  assert.equal(contractApproval(contract, null, events), 'approved');
+  assert.equal(contractApproval(contract, 'in_review', events), 'in_review');
 });

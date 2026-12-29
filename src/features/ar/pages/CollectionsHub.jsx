@@ -7,6 +7,7 @@ import { useLocation } from 'react-router-dom';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { qk } from '../../../shared/query/keys.js';
 import { makeCollectionsApi } from '../api/collections.api.js';
+import { CaseActions } from '../components/RecordActions.jsx';
 import { DunningRunsCard } from '../components/DunningRunsCard.jsx';
 import { makePartnersApi } from '../../business/api/partners.api.js';
 import { makeUsersApi } from '../../foundation/users/api/users.api.js';
@@ -23,7 +24,8 @@ import { FilterBar } from '../../../shared/components/data/FilterBar.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
-import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { useToast } from '../../../shared/components/ui/Toast.jsx';
+
 import { FitText } from '../../../shared/components/ui/FitText.jsx';
 import { formatDateOrDash } from '../../../shared/utils/formatDate.js';
 import { formatAmount as formatMoneyLike } from '../../../shared/utils/formatMoney.js';
@@ -189,9 +191,10 @@ export default function CollectionsHub() {
       { header: 'Partner', render: (r) => <span>{r.partner_name ?? '—'}</span> },
       { header: 'Status', render: (r) => <Badge tone={(r.status ?? 'open') === 'open' ? 'brand' : 'muted'}>{CASE_STATUS_OPTIONS.find((o) => o.value === r.status)?.label ?? 'Open'}</Badge> },
       { header: 'Assigned to', render: (r) => <span>{r.assigned_to_user_name ?? 'Unassigned'}</span> },
-      { header: 'Updated', render: (r) => <span>{formatDateOrDash(r.updated_at)}</span> }
+      { header: 'Updated', render: (r) => <span>{formatDateOrDash(r.updated_at)}</span> },
+      { header: 'Actions', render: (r) => <CaseActions record={r} api={api} /> }
     ],
-    []
+    [api]
   );
 
   const summary = {
@@ -300,7 +303,7 @@ export default function CollectionsHub() {
           <Input label="Rule name" value={ruleForm.name} onChange={(e) => setRuleForm((s) => ({ ...s, name: e.target.value }))} required />
           <Select label="Severity" value={ruleForm.severity} onChange={(e) => setRuleForm((s) => ({ ...s, severity: e.target.value }))} options={DUNNING_SEVERITY_OPTIONS} />
           <Input type="number" min="0" label="Start days past due" value={ruleForm.startDaysPastDue} onChange={(e) => setRuleForm((s) => ({ ...s, startDaysPastDue: e.target.value }))} />
-          <Input type="number" min="1" label="Cadence days" value={ruleForm.cadenceDays} onChange={(e) => setRuleForm((s) => ({ ...s, cadenceDays: e.target.value }))} />
+          <Input type="number" min="1" label="Days between reminders" value={ruleForm.cadenceDays} onChange={(e) => setRuleForm((s) => ({ ...s, cadenceDays: e.target.value }))} />
           <Input type="number" min="1" label="Maximum reminders" value={ruleForm.maxReminders} onChange={(e) => setRuleForm((s) => ({ ...s, maxReminders: e.target.value }))} />
           <Select label="Template" value={ruleForm.templateId} onChange={(e) => setRuleForm((s) => ({ ...s, templateId: e.target.value }))} options={templateOptions} />
           <Select label="Active" value={ruleForm.isActive} onChange={(e) => setRuleForm((s) => ({ ...s, isActive: e.target.value }))} options={YES_NO_OPTIONS} />

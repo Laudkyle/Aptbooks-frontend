@@ -12,7 +12,11 @@ export function ImportDropzone({ accept = '.csv,text/csv,text/plain', onText }) 
   }
 
   return (
-    <div className="rounded-lg border border-dashed border-slate-300 bg-white p-4">
+    <div
+      className="rounded-lg border border-dashed border-slate-300 bg-white p-4"
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => { e.preventDefault(); handleFile(e.dataTransfer.files?.[0]); }}
+    >
       <div className="flex flex-col items-center gap-2 text-center">
         <Upload className="h-5 w-5 text-brand-primary" />
         <div className="text-sm font-medium text-brand-deep">Drop CSV here</div>

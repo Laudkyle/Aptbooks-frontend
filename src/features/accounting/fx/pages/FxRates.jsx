@@ -11,6 +11,7 @@ import { useToast } from '../../../../shared/components/ui/Toast.jsx';
 import { DollarSign, TrendingUp, Calendar, Plus, RefreshCw, Search, ArrowRightLeft } from 'lucide-react';
 import { usePermissions } from '../../../../shared/hooks/usePermissions.js';
 import { PERMISSIONS } from '../../../../app/constants/permissions.js';
+import { formatDate } from '../../../../shared/utils/formatDate.js';
 
 export default function FxRates() {
   const { http } = useApi();
@@ -71,12 +72,12 @@ export default function FxRates() {
       rate 
     }),
     onSuccess: () => {
-      toast.success('Rate upserted.');
+      toast.success('Rate saved.');
       setEffectiveDate('');
       setRate('');
       qc.invalidateQueries({ queryKey: ['fx-rates'] });
     },
-    onError: (e) => toast.error(e.response?.data?.message ?? e.message ?? 'Upsert failed')
+    onError: (e) => toast.error(e.response?.data?.message ?? e.message ?? 'The rate could not be saved')
   });
 
   const [asOfDate, setAsOfDate] = useState('');
@@ -88,6 +89,9 @@ export default function FxRates() {
     },
     enabled: !!rateTypeCode && !!fromCurrency && !!toCurrency && !!asOfDate
   });
+
+  // The server wraps the rate in { data }.
+  const effective = effectiveQ.data?.data ?? effectiveQ.data;
 
   const typeOptions = [
     { value: '', label: 'Select rate type…' }
@@ -304,7 +308,7 @@ export default function FxRates() {
                         disabled={!canManage || upsert.isPending || !rateTypeCode || !fromCurrency || !toCurrency || !effectiveDate || !rate}
                         className="w-full"
                       >
-                        Upsert Rate
+                        Save Rate
                       </Button>
                     </div>
                     <div className="col-span-2 flex items-end">
@@ -378,7 +382,7 @@ export default function FxRates() {
                             <tr key={r.id ?? idx} className="hover:bg-surface-2 transition-colors">
                               <td className="py-3 px-6">
                                 <div className="text-sm font-medium text-brand-primary">
-                                  {r.rateTypeCode ?? r.rate_type_code ?? '—'}
+                                  {r.rate_type ?? r.rateTypeCode ?? r.rate_type_code ?? '—'}
                                 </div>
                               </td>
                               <td className="py-3 px-6">
@@ -397,7 +401,7 @@ export default function FxRates() {
                               <td className="py-3 px-6">
                                 <div className="text-sm text-text-body flex items-center gap-1">
                                   <Calendar className="w-3 h-3 text-text-body/50" />
-                                  {r.effectiveDate ?? r.effective_date ?? '—'}
+                                  {formatDate(r.effectiveDate ?? r.effective_date) || '—'}
                                 </div>
                               </td>
                               <td className="py-3 px-6 text-right">
@@ -472,7 +476,7 @@ export default function FxRates() {
                       <TrendingUp className="w-12 h-12 text-text-body/30 mx-auto mb-3" />
                       <p className="text-text-body/70">Fill in all required fields to lookup the effective rate</p>
                     </div>
-                  ) : effectiveQ.data ? (
+                  ) : effective ? (
                     <div className="space-y-4">
                       <div className="bg-brand-light/10 border-2 border-brand-primary rounded-lg p-6">
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
@@ -481,7 +485,7 @@ export default function FxRates() {
                               Rate Type
                             </div>
                             <div className="text-lg font-bold text-brand-deep">
-                              {effectiveQ.data.rateTypeCode ?? effectiveQ.data.rate_type_code}
+                              {rateTypeCode}
                             </div>
                           </div>
                           <div>
@@ -489,9 +493,9 @@ export default function FxRates() {
                               Currency Pair
                             </div>
                             <div className="text-lg font-bold text-text-body flex items-center gap-2">
-                              {effectiveQ.data.fromCurrency ?? effectiveQ.data.from_currency}
+                              {fromCurrency}
                               <ArrowRightLeft className="w-4 h-4" />
-                              {effectiveQ.data.toCurrency ?? effectiveQ.data.to_currency}
+                              {toCurrency}
                             </div>
                           </div>
                           <div>
@@ -499,7 +503,7 @@ export default function FxRates() {
                               Effective Date
                             </div>
                             <div className="text-lg font-bold text-text-body">
-                              {effectiveQ.data.effectiveDate ?? effectiveQ.data.effective_date}
+                              {formatDate(effective.effectiveDate ?? effective.effective_date) || '—'}
                             </div>
                           </div>
                           <div>
@@ -507,21 +511,12 @@ export default function FxRates() {
                               Exchange Rate
                             </div>
                             <div className="text-2xl font-bold text-brand-primary">
-                              {effectiveQ.data.rate ? Number(effectiveQ.data.rate).toFixed(6) : '—'}
+                              {effective.rate ? Number(effective.rate).toFixed(6) : '—'}
                             </div>
                           </div>
                         </div>
                       </div>
 
-                      {/* Debug JSON */}
-                      <details className="mt-4">
-                        <summary className="cursor-pointer text-sm font-medium text-text-body/70 hover:text-text-body">
-                          View Raw Response
-                        </summary>
-                        <pre className="mt-2 max-h-80 overflow-auto rounded bg-surface-2 p-4 text-xs text-text-body border border-border-subtle">
-                          {JSON.stringify(effectiveQ.data, null, 2)}
-                        </pre>
-                      </details>
                     </div>
                   ) : null}
                 </div>
@@ -532,4 +527,4 @@ export default function FxRates() {
       </div>
     </div>
   );
-}
+}

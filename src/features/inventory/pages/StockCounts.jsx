@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Plus, ArrowRight } from 'lucide-react';
 
+import { formatDateOrDash } from '../../../shared/utils/formatDate.js';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeInventoryApi } from '../api/inventory.api.js';
 import { ROUTES } from '../../../app/constants/routes.js';
@@ -37,7 +38,7 @@ export default function StockCounts() {
         }
       />
       <ContentCard>
-        <Table columns={[{ header:'Date', accessorKey:'countDate' },        { header:'Warehouse', accessorKey:'warehouseName' },
+        <Table columns={[{ header:'Date', render: (r) => formatDateOrDash(r.count_date) },        { header:'Warehouse', accessorKey:'warehouseName' },
           { header:'Status', render: (r) => codeLabel(r.status) },
           { header:'', accessorKey:'id', cell: ({row}) => (<Button iconOnly rightIcon={ArrowRight} variant='ghost' onClick={() => nav(ROUTES.inventoryStockCountDetail(row.original.id))}>Open</Button>) }]} rows={rows} />
       </ContentCard>
