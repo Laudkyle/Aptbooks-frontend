@@ -13,7 +13,7 @@ export const accountActivityTutorial = {
   permissions: [PERMISSIONS.accountingBalancesRead],
   createPractice() {
     const line = (number, days, description, debit, credit) => ({
-      journal_id: id(`journal-${number}`), entry_no: number, entry_date: isoDay(days), status: 'posted', line_no: 1, description, debit, credit, currency_code: 'GHS'
+      journal_id: id(`journal-${number}`), entry_no: number, entry_date: isoDay(days), status: 'posted', line_no: 1, description, debit, credit, currency_code: 'GHS', fx_rate: '1.000000', amount_base: Number(debit) ? debit : credit
     });
     return practice([
       get(accounting.balances.accountActivity(), () => [
@@ -29,6 +29,7 @@ export const accountActivityTutorial = {
     { do: 'type', find: field('From'), value: isoDay(-30), caption: 'Set the first day.' },
     { do: 'type', find: field('To'), value: isoDay(), caption: 'Set the last day.' },
     { do: 'point', find: row('Payment from Sunrise Stores'), caption: 'Every entry is listed. Debits add to a bank account and credits take from it.' },
+    { do: 'type', find: field('Search'), value: 'supplies', caption: 'Search by entry number, description, date or amount. The analytics above follow your search.' },
     { do: 'point', find: button('91'), caption: 'Click an entry number to open the whole journal.' }
   ]
 };

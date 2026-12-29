@@ -248,3 +248,12 @@ body {
 [data-theme="dark"] .shadow-lift {
   box-shadow: var(--app-shadow-soft) !important;
 }
+
+/* Card headings and the lines between rows. */
+[data-theme="dark"] .app-card-header {
+  background-color: rgba(30, 41, 59, 0.65);
+}
+
+[data-theme="dark"] :is(.divide-slate-50, .divide-slate-100, .divide-slate-200) > * {
+  border-color: rgba(148, 163, 184, 0.20);
+}

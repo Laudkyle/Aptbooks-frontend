@@ -9,12 +9,14 @@ export const uiStore = create((set, get) => ({
   theme: 'light',
   fontFamily: DEFAULT_FONT_FAMILY,
   fontScale: 1,
+  accountActivityAnalytics: true,
 
   setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
   toggleSidebar: () => set({ sidebarOpen: !get().sidebarOpen }),
   setTheme: (theme) => set({ theme }),
   setFontFamily: (fontFamily) => set({ fontFamily: isKnownFont(fontFamily) ? fontFamily : DEFAULT_FONT_FAMILY }),
   setFontScale: (fontScale) => set({ fontScale: clampScale(fontScale, 0.75, 1.5) }),
+  setAccountActivityAnalytics: (accountActivityAnalytics) => set({ accountActivityAnalytics }),
   resetTypography: () => set({ fontFamily: DEFAULT_FONT_FAMILY, fontScale: 1 }),
 
   hydrate: () => {
@@ -26,7 +28,8 @@ export const uiStore = create((set, get) => ({
         sidebarOpen: parsed.sidebarOpen ?? true,
         theme: parsed.theme ?? 'light',
         fontFamily: isKnownFont(parsed.fontFamily) ? parsed.fontFamily : DEFAULT_FONT_FAMILY,
-        fontScale: clampScale(parsed.fontScale, 0.75, 1.5)
+        fontScale: clampScale(parsed.fontScale, 0.75, 1.5),
+        accountActivityAnalytics: parsed.accountActivityAnalytics ?? true
       });
     } catch {
       // ignore
@@ -37,7 +40,7 @@ export const uiStore = create((set, get) => ({
     const s = get();
     localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ sidebarOpen: s.sidebarOpen, theme: s.theme, fontFamily: s.fontFamily, fontScale: s.fontScale })
+      JSON.stringify({ sidebarOpen: s.sidebarOpen, theme: s.theme, fontFamily: s.fontFamily, fontScale: s.fontScale, accountActivityAnalytics: s.accountActivityAnalytics })
     );
   }
 }));
