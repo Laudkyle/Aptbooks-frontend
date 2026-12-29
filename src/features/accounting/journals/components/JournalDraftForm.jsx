@@ -45,7 +45,9 @@ export function JournalDraftForm({ initialAccountId = '', journalId = null, init
         accountId: line.account_id || '',
         description: line.description || '',
         debit: parseAmountToCents(line.debit) > 0n ? String(line.debit) : '',
-        credit: parseAmountToCents(line.credit) > 0n ? String(line.credit) : ''
+        credit: parseAmountToCents(line.credit) > 0n ? String(line.credit) : '',
+        currencyCode: line.currency_code || undefined,
+        fxRate: line.fx_rate ?? undefined
       }));
     }
     return [blankLine(initialAccountId), blankLine()];
@@ -85,7 +87,10 @@ export function JournalDraftForm({ initialAccountId = '', journalId = null, init
       accountId: line.accountId || null,
       description: line.description.trim(),
       debit: line.debit.trim() || undefined,
-      credit: line.credit.trim() || undefined
+      credit: line.credit.trim() || undefined,
+      // Not shown here, but a line in another currency has to keep it when it is saved.
+      currencyCode: line.currencyCode,
+      fxRate: line.fxRate
     }));
   }
 

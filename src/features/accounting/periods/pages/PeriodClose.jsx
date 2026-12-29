@@ -21,6 +21,7 @@ function ClosePreview({ preview }) {
     ['Dates', `${formatDateOrDash(period.start_date)} to ${formatDateOrDash(period.end_date)}`],
     ['Status', codeLabel(period.status)],
     ['Draft journals', checks.draftJournalsCount ?? 0],
+    ['Journals waiting to be approved or posted', checks.pendingJournalsCount ?? 0],
     ['Required accruals not run', checks.missingRequiredAccruals?.length ? checks.missingRequiredAccruals.map((rule) => `${rule.code} ${rule.name}`).join(', ') : 'None'],
     ['Failed accrual runs', checks.failedAccrualRunsCount ?? 0]
   ];
