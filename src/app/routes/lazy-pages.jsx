@@ -671,6 +671,8 @@ export const HrBenefits = lazy(() => import("../../features/hr/pages/Benefits.js
 export const HrStatutory = lazy(() => import("../../features/hr/pages/Statutory.jsx"));
 export const HrReports = lazy(() => import("../../features/hr/pages/Reports.jsx"));
 
+export const Tutorials = lazy(() => import("../../features/tutorials/pages/Tutorials.jsx"));
+
 export function Loader() {
   return <div className="p-4 text-sm text-slate-600">Loading…</div>;
 }

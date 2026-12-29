@@ -29,6 +29,7 @@ const EXACT_LABELS = {
   [ROUTES.dashboard]: 'Dashboard',
   [ROUTES.me]: 'My Account',
   [ROUTES.search]: 'Search',
+  [ROUTES.tutorials]: 'Tutorials',
   [ROUTES.notifications]: 'Inbox',
   [ROUTES.approvalsInbox]: 'Approvals Inbox',
 

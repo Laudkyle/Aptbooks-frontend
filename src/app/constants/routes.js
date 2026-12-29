@@ -9,6 +9,7 @@ export const ROUTES = {
   dashboard: '/',
   me: '/me',
   search: '/search',
+  tutorials: '/tutorials',
   notifications: '/inbox',
   approvalsInbox: '/approvals/inbox',
   analyticsDashboards: '/analytics/dashboards',
