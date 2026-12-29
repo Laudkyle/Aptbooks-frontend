@@ -19,6 +19,7 @@ import {
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { ROUTES } from '../../../app/constants/routes.js';
+import { readAllPages } from '../../../shared/paging/listPage.js';
 import { qk } from '../../../shared/query/keys.js';
 import { makeIfrs16Api } from '../api/ifrs16.api.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
@@ -34,7 +35,10 @@ import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { Tabs } from '../../../shared/components/ui/Tabs.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { formatMoney } from '../../../shared/utils/formatMoney.js';
-import { formatDate } from '../../../shared/utils/formatDate.js'; import { statusLabel } from '../../../shared/utils/labels.js'; import { FitText } from '../../../shared/components/ui/FitText.jsx';
+import { formatDate } from '../../../shared/utils/formatDate.js';
+import { useLocalPage } from '../../../shared/paging/useLocalPage.js';
+import { Pagination } from '../../../shared/components/ui/Pagination.jsx';
+ import { statusLabel } from '../../../shared/utils/labels.js'; import { FitText } from '../../../shared/components/ui/FitText.jsx';
 
 function rowsOf(data, keys = ['items', 'data', 'rows', 'leases']) {
   if (Array.isArray(data)) return data;
@@ -298,7 +302,7 @@ export default function IFRS16LeasesPage() {
 
   const leasesQ = useQuery({
     queryKey: qk.ifrs16Leases(queryParams),
-    queryFn: () => api.listLeases(queryParams),
+    queryFn: () => readAllPages(http, (client) => makeIfrs16Api(client).listLeases(queryParams)),
     staleTime: 30_000,
   });
 
@@ -334,6 +338,7 @@ export default function IFRS16LeasesPage() {
       return !q || haystack.includes(q);
     });
   }, [leases, search]);
+  const { rows: shownLeases, pager } = useLocalPage(filtered);
 
   const validateSettings = useCallback(() => {
     const next = {};
@@ -586,7 +591,7 @@ export default function IFRS16LeasesPage() {
         </div>
       </ContentCard>
 
-      <ContentCard title="Leases" actions={<Badge tone="muted">{filtered.length} shown</Badge>}>
+      <ContentCard title="Leases" actions={<Badge tone="muted">{filtered.length} found</Badge>}>
         {leasesQ.isLoading ? (
           <div className="py-10 text-sm text-slate-500">Loading leases...</div>
         ) : leasesQ.isError ? (
@@ -609,7 +614,7 @@ export default function IFRS16LeasesPage() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((lease) => (
+                {shownLeases.map((lease) => (
                   <tr key={lease.id} className="border-b border-slate-100 align-top">
                     <td className="py-3 pr-4 font-medium text-slate-900">{lease.code || '—'}</td>
                     <td className="py-3 pr-4 text-slate-700">{lease.name || '—'}</td>
@@ -631,6 +636,7 @@ export default function IFRS16LeasesPage() {
             </table>
           </div>
         )}
+        {pager ? <Pagination {...pager} /> : null}
       </ContentCard>
     </div>
   );
@@ -814,4 +820,4 @@ export default function IFRS16LeasesPage() {
       />
     </div>
   );
-}
+}

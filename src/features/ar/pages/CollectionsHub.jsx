@@ -9,7 +9,6 @@ import { qk } from '../../../shared/query/keys.js';
 import { makeCollectionsApi } from '../api/collections.api.js';
 import { CaseActions } from '../components/RecordActions.jsx';
 import { DunningRunsCard } from '../components/DunningRunsCard.jsx';
-import { makePartnersApi } from '../../business/api/partners.api.js';
 import { makeUsersApi } from '../../foundation/users/api/users.api.js';
 import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
 
@@ -29,6 +28,10 @@ import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { FitText } from '../../../shared/components/ui/FitText.jsx';
 import { formatDateOrDash } from '../../../shared/utils/formatDate.js';
 import { formatAmount as formatMoneyLike } from '../../../shared/utils/formatMoney.js';
+import { readAllPages } from '../../../shared/paging/listPage.js';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
+import { partnersLookup } from '../../../shared/query/lookups.js';
+import { useLocalPage } from '../../../shared/paging/useLocalPage.js';
 
 const YES_NO_OPTIONS = [
   { value: 'false', label: 'No' },
@@ -65,7 +68,6 @@ export default function CollectionsHub() {
   const location = useLocation();
   const { http } = useApi();
   const api = useMemo(() => makeCollectionsApi(http), [http]);
-  const partnersApi = useMemo(() => makePartnersApi(http), [http]);
   const usersApi = useMemo(() => makeUsersApi(http), [http]);
   const qc = useQueryClient();
   const toast = useToast();
@@ -88,16 +90,17 @@ export default function CollectionsHub() {
 
   const casesQs = useMemo(() => (caseStatus ? { status: caseStatus } : {}), [caseStatus]);
 
-  const queueQ = useQuery({ queryKey: qk.collectionsQueue(queueQs), queryFn: () => api.queue(queueQs) });
-  const casesQ = useQuery({ queryKey: qk.collectionsCases(casesQs), queryFn: () => api.listCases(casesQs) });
+  // All of it, because the total owed above the list covers every customer in the queue.
+  const queueQ = useQuery({ queryKey: qk.collectionsQueue(queueQs), queryFn: () => readAllPages(http, (client) => makeCollectionsApi(client).queue(queueQs)) });
+  const queueRows = rowsOf(queueQ.data);
+  const queuePage = useLocalPage(queueRows);
+  const casesQ = usePagedList({ queryKey: qk.collectionsCases(casesQs), list: (client) => makeCollectionsApi(client).listCases(casesQs) });
   const templatesQ = useQuery({ queryKey: qk.dunningTemplates, queryFn: () => api.listDunningTemplates() });
   const rulesQ = useQuery({ queryKey: qk.dunningRules, queryFn: () => api.listDunningRules() });
   const runsQ = useQuery({ queryKey: qk.dunningRuns, queryFn: () => api.listDunningRuns() });
-  const partnersQ = useQuery({ queryKey: ['collections.partners'], queryFn: () => partnersApi.list({ type: 'customer' }), staleTime: 60_000 });
+  const partnersQ = useQuery(partnersLookup(http, 'customer'));
   const usersQ = useQuery({ queryKey: ['collections.users'], queryFn: () => usersApi.list(), staleTime: 60_000 });
 
-  const queueRows = rowsOf(queueQ.data);
-  const caseRows = rowsOf(casesQ.data);
   const templates = rowsOf(templatesQ.data);
   const rules = rowsOf(rulesQ.data);
   const runs = rowsOf(runsQ.data);
@@ -200,7 +203,7 @@ export default function CollectionsHub() {
   const summary = {
     openAmount: queueRows.reduce((sum, r) => sum + Number(r.amountDue ?? 0), 0),
     partnerCount: queueRows.length,
-    openCases: caseRows.filter((r) => ['open', 'in_progress'].includes(r.status ?? 'open')).length,
+    openCases: (casesQ.counts.open ?? 0) + (casesQ.counts.in_progress ?? 0),
     activeRules: rules.filter((r) => r.is_active || r.isActive).length
   };
 
@@ -228,7 +231,7 @@ export default function CollectionsHub() {
                   right={<div className="flex items-center gap-2 text-xs text-slate-500"><Search className="h-4 w-4" /><span>{queueRows.length} results</span></div>}
                 />
                 <div className="mt-3">
-                  <DataTable columns={queueColumns} rows={queueRows} isLoading={queueQ.isLoading} empty={{ title: 'No partners in queue', description: 'There are no overdue balances for the current filter set.' }} />
+                  <DataTable columns={queueColumns} rows={queuePage.rows} pager={queuePage.pager} isLoading={queueQ.isLoading} empty={{ title: 'No partners in queue', description: 'There are no overdue balances for the current filter set.' }} />
                 </div>
               </ContentCard>
             ), icon: ListOrdered
@@ -240,7 +243,7 @@ export default function CollectionsHub() {
               <ContentCard>
                 <FilterBar left={<Select label="Case status" value={caseStatus} onChange={(e) => setCaseStatus(e.target.value)} options={CASE_STATUS_OPTIONS} />} right={<Button leftIcon={Shield} onClick={() => { resetCaseForm(); setModal('newCase'); }}>New case</Button>} />
                 <div className="mt-3">
-                  <DataTable columns={caseColumns} rows={caseRows} isLoading={casesQ.isLoading} empty={{ title: 'No cases found', description: 'Create a collections case to coordinate follow-up work.' }} />
+                  <DataTable columns={caseColumns} rows={casesQ.rows} pager={casesQ.pager} isLoading={casesQ.isLoading} empty={{ title: 'No cases found', description: 'Create a collections case to coordinate follow-up work.' }} />
                 </div>
               </ContentCard>
             ), icon: FolderOpen

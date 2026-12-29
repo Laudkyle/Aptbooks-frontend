@@ -11,7 +11,8 @@ export function DataTable({
   emptyTitle = 'No results',
   emptyDescription = 'Try adjusting your filters.',
   empty,
-  onRowClick
+  onRowClick,
+  pager
 }) {
   const resolvedEmptyTitle = empty?.title ?? emptyTitle;
   const resolvedEmptyDescription = empty?.description ?? emptyDescription;
@@ -42,7 +43,7 @@ export function DataTable({
 
   return (
     <div className="app-card">
-      <Table columns={columns} rows={rows} keyField={keyField} onRowClick={onRowClick} />
+      <Table columns={columns} rows={rows} keyField={keyField} onRowClick={onRowClick} pager={pager} />
     </div>
   );
 }

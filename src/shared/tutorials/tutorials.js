@@ -104,7 +104,11 @@ export const TUTORIALS = TUTORIAL_AREAS.flatMap((area) => area.tutorials);
 
 /** A tutorial belongs to the page its first step opens. */
 const pageOf = (tutorial) => tutorial.page ?? tutorial.steps[0].find.text;
-export const tutorialsForPage = (pathname) => TUTORIALS.filter((tutorial) => pageOf(tutorial) === pathname);
+
+/** What tutorialIndex.js holds: enough to offer a tutorial without loading its script. */
+export const indexTutorials = () => TUTORIALS.map((tutorial) => ({
+  id: tutorial.id, title: tutorial.title, page: pageOf(tutorial), permissions: tutorial.permissions
+}));
 
 /** Roughly how long it plays, from its captions. */
 export function durationOf(tutorial) {

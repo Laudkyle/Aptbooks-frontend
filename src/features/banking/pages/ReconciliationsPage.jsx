@@ -14,11 +14,11 @@ import { Badge } from '../../../shared/components/ui/Badge.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { BankAccountSelect } from '../../../shared/components/forms/BankAccountSelect.jsx';
 import { Table } from '../../../shared/components/ui/Table.jsx';
-import { Pagination } from '../../../shared/components/ui/Pagination.jsx';
 import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { RefreshCw, Play, ArrowUpRight, X, LockOpen } from 'lucide-react';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
 
 function normalizeRows(data) {
   return Array.isArray(data?.data) ? data.data : Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : data?.rows ?? [];
@@ -32,7 +32,6 @@ export default function ReconciliationsPage() {
   const api = useMemo(() => makeBankingApi(http), [http]);
   const periodsApi = useMemo(() => makePeriodsApi(http), [http]);
 
-  const [paging, setPaging] = useState({ limit: 100, offset: 0 });
   const [filters, setFilters] = useState({ bankAccountId: '', periodId: '' });
   const [runOpen, setRunOpen] = useState(false);
   const [runForm, setRunForm] = useState({ bankAccountId: '', periodId: '' });
@@ -42,17 +41,15 @@ export default function ReconciliationsPage() {
 
   const listParams = useMemo(
     () => ({
-      ...paging,
       ...(filters.bankAccountId ? { bankAccountId: filters.bankAccountId } : {}),
       ...(filters.periodId ? { periodId: filters.periodId } : {})
     }),
-    [paging, filters]
+    [filters]
   );
 
-  const recsQuery = useQuery({
+  const recsQuery = usePagedList({
     queryKey: ['banking.reconciliations', listParams],
-    queryFn: async () => api.listReconciliations(listParams),
-    keepPreviousData: true
+    list: (client) => makeBankingApi(client).listReconciliations(listParams)
   });
 
   const runMutation = useMutation({
@@ -86,8 +83,6 @@ export default function ReconciliationsPage() {
 
   const accounts = normalizeRows(accountsQuery.data);
   const periods = normalizeRows(periodsQuery.data);
-  const recsPayload = recsQuery.data;
-  const recs = normalizeRows(recsPayload);
 
   const accOptions = [{ value: '', label: 'All bank accounts' }].concat(
     accounts.map((a) => ({ value: String(a.id), label: `${a.code ?? ''} — ${a.name ?? ''}`.trim() }))
@@ -130,7 +125,6 @@ export default function ReconciliationsPage() {
             label="Bank account"
             value={filters.bankAccountId}
             onChange={(e) => {
-              setPaging((p) => ({ ...p, offset: 0 }));
               setFilters((p) => ({ ...p, bankAccountId: e.target.value }));
             }}
             allowEmpty
@@ -141,7 +135,6 @@ export default function ReconciliationsPage() {
             label="Period"
             value={filters.periodId}
             onChange={(e) => {
-              setPaging((p) => ({ ...p, offset: 0 }));
               setFilters((p) => ({ ...p, periodId: e.target.value }));
             }}
             options={periodOptions}
@@ -213,17 +206,10 @@ export default function ReconciliationsPage() {
                     )
                   }
                 ]}
-                rows={recs}
+                rows={recsQuery.rows}
+                pager={recsQuery.pager}
                 keyField="id"
               />
-
-              <div className="mt-3">
-                <Pagination
-                  limit={paging.limit}
-                  offset={paging.offset}
-                  onChange={(p) => setPaging((prev) => ({ ...prev, ...p }))}
-                />
-              </div>
             </>
           )}
         </div>

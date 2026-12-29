@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Pencil, Plus, X, Save } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
@@ -17,6 +17,7 @@ import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { TaxCatalogProfileSelect } from '../../../shared/components/forms/TaxCatalogProfileSelect.jsx';
 import { PermissionGate } from '../../../app/routes/route-guards.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
 
 function treatmentTone(scope) {
   if (scope === 'taxable') return 'success';
@@ -35,9 +36,9 @@ export default function Items() {
   const [selectedItem, setSelectedItem] = useState(null);
   const [taxProfileId, setTaxProfileId] = useState('');
 
-  const { data: rows = [], isLoading } = useQuery({
+  const { rows, isLoading, pager } = usePagedList({
     queryKey: ['inventory.items'],
-    queryFn: () => api.listItems(),
+    list: (client) => makeInventoryApi(client).listItems(),
   });
 
   const classifyMutation = useMutation({
@@ -76,6 +77,7 @@ export default function Items() {
         ) : (
           <Table
             rows={rows}
+            pager={pager}
             columns={[
               { header: 'SKU', render: (row) => <span className="font-semibold text-slate-900">{row.sku}</span> },
               { header: 'Name', render: (row) => row.name },

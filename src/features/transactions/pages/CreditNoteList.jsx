@@ -10,21 +10,20 @@ import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { FilterBar } from '../../../shared/components/data/FilterBar.jsx';
 import { DataTable } from '../../../shared/components/data/DataTable.jsx';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
-import { makePartnersApi } from '../../business/api/partners.api.js';
 import { toOptions, ALL_OPTION } from '../../../shared/utils/options.js';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { formatDateOrDash as formatDate } from '../../../shared/utils/formatDate.js';
 import { formatMoneyOrDash as formatCurrency } from '../../../shared/utils/formatMoney.js';
 import { getBaseCurrency } from '../../../shared/utils/baseCurrency.js';
+import { partnersLookup } from '../../../shared/query/lookups.js';
 
 export default function CreditNoteList() {
   const navigate = useNavigate();
   const { http } = useApi();
-  const api = useMemo(() => makeCreditNotesApi(http), [http]);
-  const partnersApi = useMemo(() => makePartnersApi(http), [http]);
   const toast = useToast();
   
   // Filter state
@@ -36,37 +35,18 @@ export default function CreditNoteList() {
     [customerId]
   );
   
-  const customersQ = useQuery({ queryKey: ['partners', 'customers'], queryFn: () => partnersApi.list({ type: 'customer' }), staleTime: 60_000 });
+  const customersQ = useQuery(partnersLookup(http, 'customer'));
   const customerRows = Array.isArray(customersQ.data) ? customersQ.data : customersQ.data?.data ?? [];
   const customerOptions = [ALL_OPTION, ...toOptions(customerRows, { valueKey: 'id', label: (c) => `${c.code ?? ''} ${c.name ?? c.business_name ?? ''}`.trim() || 'Unnamed customer' })];
 
   // Fetch credit notes
-  const { 
-    data, 
-    isLoading, 
-    error,
-    isError 
-  } = useQuery({
+  const { rows, total, isLoading, error, isError, pager } = usePagedList({
     queryKey: qk.creditNotes(queryString),
-    queryFn: () => api.list(queryString),
+    list: (client) => makeCreditNotesApi(client).list(queryString),
     staleTime: 30000, // Consider data fresh for 30 seconds
     retry: 2,
     refetchOnWindowFocus: true
   });
-  
-  // Extract rows safely with fallback - handle nested structure
-  const rows = useMemo(() => {
-    // Check if data is an array
-    if (Array.isArray(data)) return data;
-    
-    // Check if data has a data property that's an array
-    if (data?.data && Array.isArray(data.data)) return data.data;
-    
-    // Handle the case where credit notes might be in creditNotes property
-    if (data?.creditNotes && Array.isArray(data.creditNotes)) return data.creditNotes;
-    
-    return [];
-  }, [data]);
   
   // Navigation handlers
   const handleCreateCreditNote = useCallback(() => {
@@ -227,6 +207,7 @@ export default function CreditNoteList() {
           <DataTable
             columns={columns}
             rows={rows}
+            pager={pager}
             isLoading={isLoading}
             empty={{ 
               title: 'No credit notes found', 
@@ -242,11 +223,11 @@ export default function CreditNoteList() {
       {/* Results summary */}
       {!isLoading && rows.length > 0 && (
         <div className="text-sm text-slate-600 text-center">
-          Showing {rows.length} credit {rows.length === 1 ? 'note' : 'notes'}
+          {total} credit {total === 1 ? 'note' : 'notes'}
           {customerId && ' for selected customer'}
           {rows.length > 0 && (
             <span className="ml-4">
-              Total: {formatCurrency(
+              {total > rows.length ? 'Total on this page' : 'Total'}: {formatCurrency(
                 rows.reduce((sum, row) => sum + (parseFloat(row.total) || 0), 0),
                 rows[0]?.currency_code || getBaseCurrency()
               )}

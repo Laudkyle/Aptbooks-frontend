@@ -45,7 +45,6 @@ import {
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makePlanningApi } from '../api/planning.api.js';
-import { makeCoaApi } from '../../accounting/chartOfAccounts/api/coa.api.js';
 import { makePeriodsApi } from '../../accounting/periods/api/periods.api.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
@@ -68,6 +67,7 @@ import { ROUTES } from '../../../app/constants/routes.js';
 import { codeLabel } from "../../../shared/utils/labels.js"; import { generateUUID } from "../../../shared/utils/generateUUID.js";
 import { formatDateOrDash as formatDate } from '../../../shared/utils/formatDate.js';
 import { formatMoneyOrDash as formatCurrency } from '../../../shared/utils/formatMoney.js';
+import { accountsLookup } from '../../../shared/query/lookups.js';
 
 /**
  * Helper function to safely extract rows from various API response formats
@@ -142,7 +142,6 @@ const DIMENSION_OPTIONS = [
 export default function Allocations() {
   const { http } = useApi();
   const api = useMemo(() => makePlanningApi(http), [http]);
-  const coaApi = useMemo(() => makeCoaApi(http), [http]);
   const periodsApi = useMemo(() => makePeriodsApi(http), [http]);
   const qc = useQueryClient();
   const toast = useToast();
@@ -274,11 +273,7 @@ export default function Allocations() {
   const rules = useMemo(() => extractRows(rulesData), [rulesData]);
 
   // Fetch Accounts for dropdowns
-  const { data: accountsData } = useQuery({
-    queryKey: ['accounts', 'active'],
-    queryFn: () => coaApi.list({ status: 'active', limit: 1000 }),
-    staleTime: 60000
-  });
+  const { data: accountsData } = useQuery(accountsLookup(http));
 
   const accounts = useMemo(() => extractRows(accountsData), [accountsData]);
   const accountOptions = useMemo(() => {

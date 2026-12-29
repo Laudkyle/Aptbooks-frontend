@@ -16,7 +16,8 @@ import {
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { ROUTES } from '../../../app/constants/routes.js';
 import { makeIfrs15Api } from '../api/ifrs15.api.js';
-import { makePartnersApi } from '../../business/api/partners.api.js';
+import { partnersLookup } from '../../../shared/query/lookups.js';
+import { readAllPages } from '../../../shared/paging/listPage.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
@@ -29,9 +30,12 @@ import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { formatMoney } from '../../../shared/utils/formatMoney.js';
-import { formatDate } from '../../../shared/utils/formatDate.js';
+import { formatDate } from '../../../shared/utils/formatDate.js';
+
 import { statusLabel } from '../../../shared/utils/labels.js';
 import { FitText } from '../../../shared/components/ui/FitText.jsx';
+import { useLocalPage } from '../../../shared/paging/useLocalPage.js';
+import { Pagination } from '../../../shared/components/ui/Pagination.jsx';
 
 function rowsOf(data, keys = ['items', 'data', 'rows', 'contracts']) {
   if (Array.isArray(data)) return data;
@@ -89,7 +93,6 @@ export default function IFRS15RevenuePage() {
   const navigate = useNavigate();
   const { http } = useApi();
   const api = useMemo(() => makeIfrs15Api(http), [http]);
-  const partnersApi = useMemo(() => makePartnersApi(http), [http]);
   const qc = useQueryClient();
   const toast = useToast();
 
@@ -109,7 +112,7 @@ export default function IFRS15RevenuePage() {
 
   const contractsQ = useQuery({
     queryKey: ['ifrs15', 'contracts', queryParams],
-    queryFn: () => api.listContracts(queryParams),
+    queryFn: () => readAllPages(http, (client) => makeIfrs15Api(client).listContracts(queryParams)),
     staleTime: 30_000,
   });
 
@@ -120,13 +123,11 @@ export default function IFRS15RevenuePage() {
   });
 
   const customersQ = useQuery({
-    queryKey: ['ifrs15', 'customers'],
-    queryFn: () => partnersApi.list({ type: 'customer', status: 'active', limit: 500 }),
-    staleTime: 60_000,
+    ...partnersLookup(http, 'customer')
   });
 
   const contracts = useMemo(() => rowsOf(contractsQ.data), [contractsQ.data]);
-  const customers = useMemo(() => rowsOf(customersQ.data), [customersQ.data]);
+  const customers = useMemo(() => rowsOf(customersQ.data).filter((customer) => (customer.status ?? 'active') === 'active'), [customersQ.data]);
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return contracts.filter((contract) => {
@@ -143,6 +144,7 @@ export default function IFRS15RevenuePage() {
       return !q || haystack.includes(q);
     });
   }, [contracts, search]);
+  const { rows: shownContracts, pager } = useLocalPage(filtered);
 
   const customerOptions = useMemo(
     () => [{ value: '', label: 'Select customer' }, ...customers.map((c) => ({ value: c.id, label: c.name || c.display_name || c.code || c.id }))],
@@ -343,7 +345,7 @@ export default function IFRS15RevenuePage() {
 
       <ContentCard
         title="Contracts"
-        actions={<Badge tone="muted">{filtered.length} shown</Badge>}
+        actions={<Badge tone="muted">{filtered.length} found</Badge>}
       >
         {contractsQ.isLoading ? (
           <div className="py-10 text-sm text-slate-500">Loading contracts...</div>
@@ -367,7 +369,7 @@ export default function IFRS15RevenuePage() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((contract) => (
+                {shownContracts.map((contract) => (
                   <tr key={contract.id} className="border-b border-slate-100 align-top">
                     <td className="py-3 pr-4 font-medium text-slate-900">{contract.code || '—'}</td>
                     <td className="py-3 pr-4 text-slate-700">{contract.customer_name || contract.business_partner_name || contract.customer_code || '—'}</td>
@@ -391,6 +393,7 @@ export default function IFRS15RevenuePage() {
             </table>
           </div>
         )}
+        {pager ? <Pagination {...pager} /> : null}
       </ContentCard>
 
       <Modal

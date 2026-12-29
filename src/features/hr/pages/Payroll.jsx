@@ -6,6 +6,8 @@ import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { confirmAction } from '../../../shared/components/ui/confirmAction.jsx';
 import { usePermissions } from '../../../shared/hooks/usePermissions.js';
 import { PERMISSIONS } from '../../../app/constants/permissions.js';
+import { makeHrApi } from '../api/hr.api.js';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
 
 const componentBlank = { code: '', name: '', kind: 'earning', calculation_method: 'fixed', expense_account_id: '', liability_account_id: '', is_taxable: false, is_statutory: false, ghana_category: 'regular', pensionable: false, status: 'active' };
 const assignmentBlank = { employee_id: '', component_id: '', calculation_method: 'fixed', amount: '', percent: '', status: 'active' };
@@ -24,7 +26,7 @@ export default function Payroll() {
   const [run, setRun] = useState(runBlank);
   const components = useQuery({ queryKey: ['hr.payroll.components'], queryFn: () => api.payrollComponents.list() });
   const assignments = useQuery({ queryKey: ['hr.payroll.assignments'], queryFn: () => api.employeeComponents.list() });
-  const runs = useQuery({ queryKey: ['hr.payroll.runs'], queryFn: () => api.payrollRuns.list() });
+  const runs = usePagedList({ queryKey: ['hr.payroll.runs'], list: (client) => makeHrApi(client).payrollRuns.list() });
 
   const resetComponent = () => { setComponent(componentBlank); setComponentEditingId(null); };
   const resetAssignment = () => { setAssignment(assignmentBlank); setAssignmentEditingId(null); };
@@ -146,7 +148,7 @@ export default function Payroll() {
         <ContentCard title="Components"><ErrorBlock query={components} label="components" />{!components.isLoading && !components.isError ? <SimpleTable rows={rowsOf(components.data)} columns={[{ key: 'code', label: 'Code' }, { key: 'name', label: 'Name' }, { key: 'kind', label: 'Kind' }, { key: 'calculation_method', label: 'Method' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startComponentEdit(r)}>Edit</Button><Button iconOnly leftIcon={Trash2} size="sm" variant="danger" loading={removeComponent.isPending} onClick={async () => { if (await confirmAction('Delete this payroll component?')) removeComponent.mutate(r.id); }}>Delete</Button></>)} /> : null}</ContentCard>
         <ContentCard title="Employee assignments"><ErrorBlock query={assignments} label="assignments" />{!assignments.isLoading && !assignments.isError ? <SimpleTable rows={rowsOf(assignments.data)} columns={[{ key: 'employee_id', label: 'Employee', render: (r) => employeeName(rowsOf(lookups.employees), r.employee_id) }, { key: 'component_name', label: 'Component' }, { key: 'component_kind', label: 'Kind' }, { key: 'amount', label: 'Amount' }, { key: 'percent', label: 'Percent' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startAssignmentEdit(r)}>Edit</Button><Button iconOnly leftIcon={Trash2} size="sm" variant="danger" loading={removeAssignment.isPending} onClick={async () => { if (await confirmAction('Delete this employee component assignment?')) removeAssignment.mutate(r.id); }}>Delete</Button></>)} /> : null}</ContentCard>
       </div>
-      <ContentCard title="Payroll runs"><ErrorBlock query={runs} label="payroll runs" />{!runs.isLoading && !runs.isError ? <SimpleTable rows={rowsOf(runs.data)} columns={[{ key: 'period_code', label: 'Period' }, { key: 'pay_date', label: 'Pay date' }, { key: 'currency', label: 'Currency' }, { key: 'gross_amount', label: 'Gross' }, { key: 'net_amount', label: 'Net' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={renderPayrollRunActions} /> : null}</ContentCard>
+      <ContentCard title="Payroll runs"><ErrorBlock query={runs} label="payroll runs" />{!runs.isLoading && !runs.isError ? <SimpleTable rows={runs.rows} pager={runs.pager} columns={[{ key: 'period_code', label: 'Period' }, { key: 'pay_date', label: 'Pay date' }, { key: 'currency', label: 'Currency' }, { key: 'gross_amount', label: 'Gross' }, { key: 'net_amount', label: 'Net' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={renderPayrollRunActions} /> : null}</ContentCard>
     </HrShell>
   );
 }

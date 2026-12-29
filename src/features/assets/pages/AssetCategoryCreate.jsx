@@ -5,7 +5,6 @@ import { ArrowLeft, Save, X, Plus } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeAssetsApi } from '../api/assets.api.js';
-import { makeCoaApi } from '../../accounting/chartOfAccounts/api/coa.api.js';
 import { toOptions } from '../../../shared/utils/options.js';
 
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
@@ -16,12 +15,12 @@ import { Select } from '../../../shared/components/ui/Select.jsx';
 import { AccountSelect } from '../../../shared/components/forms/AccountSelect.jsx';
 import { ROUTES } from '../../../app/constants/routes.js';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { accountsLookup } from '../../../shared/query/lookups.js';
 export default function AssetCategoryCreate() {
   const nav = useNavigate(); const toast = useToast();
   const qc = useQueryClient();
   const { http } = useApi();
   const assetsApi = useMemo(() => makeAssetsApi(http), [http]);
-  const coaApi = useMemo(() => makeCoaApi(http), [http]);
 
     const [form, setForm] = useState({
     code: '',
@@ -34,11 +33,7 @@ export default function AssetCategoryCreate() {
   });
   const [saving, setSaving] = useState(false);
 
-  const { data: accountsRaw } = useQuery({
-    queryKey: ['coa.accounts.list'],
-    queryFn: async () => coaApi.list({ limit: 500 }),
-    staleTime: 60_000
-  });
+  const { data: accountsRaw } = useQuery(accountsLookup(http));
 
   const accountOptions = useMemo(() => {
     const opts = toOptions(accountsRaw, {
@@ -141,4 +136,4 @@ export default function AssetCategoryCreate() {
       </ContentCard>
     </>
   );
-}
+}

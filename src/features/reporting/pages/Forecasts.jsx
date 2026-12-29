@@ -35,6 +35,7 @@ import {
   DropdownMenuTrigger,
 } from "../../../shared/components/ui/DropDownMenu.jsx";
 import { generateUUID } from "../../../shared/utils/generateUUID.js";
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
 
 /**
  * Helper function to safely extract rows from various API response formats
@@ -143,15 +144,13 @@ export default function Forecasts() {
     [],
   );
 
-  // Fetch forecasts with status filter
-  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
+  const { rows, total, pager, isLoading, isError, error, refetch, isFetching } = usePagedList({
     queryKey: ["reporting", "forecasts", { status: statusFilter || undefined }],
-    queryFn: () => api.forecasts.list({ status: statusFilter || undefined }),
+    list: (client) => makePlanningApi(client).forecasts.list({ status: statusFilter || undefined }),
     staleTime: 30000,
     retry: 2,
   });
 
-  const rows = useMemo(() => extractRows(data), [data]);
 
   // Get status configuration
   const getStatusConfig = useCallback((status) => {
@@ -599,13 +598,14 @@ export default function Forecasts() {
             Forecast List
           </div>
           <div className="mt-1 text-sm text-slate-500">
-            {rows.length} {rows.length === 1 ? "forecast" : "forecasts"} configured
+            {total} {total === 1 ? "forecast" : "forecasts"} configured
           </div>
         </div>
 
         <DataTable
           columns={columns}
           rows={rows}
+          pager={pager}
           isLoading={isLoading}
           empty={{
             title: "No forecasts yet",

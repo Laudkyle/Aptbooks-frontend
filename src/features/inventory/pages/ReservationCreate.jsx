@@ -12,12 +12,13 @@ import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { InventoryWarehouseSelect, InventoryItemSelect } from '../components/InventoryMasterSelects.jsx';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
+import { itemsLookup } from '../../../shared/query/lookups.js';
 
 export default function ReservationCreate(){
  const nav=useNavigate(); const qc=useQueryClient(); const toast=useToast(); const { http }=useApi(); const api=useMemo(()=>makeInventoryApi(http),[http]);
  const [form,setForm]=useState({ warehouseId:'', itemId:'', quantity:'', reference:'', notes:'' });
  const { data: warehouses }=useQuery({ queryKey:['inventory.warehouses'], queryFn:()=>api.listWarehouses() });
- const { data: items }=useQuery({ queryKey:['inventory.items'], queryFn:()=>api.listItems() });
+ const { data: items }=useQuery(itemsLookup(http));
  const { data: availability, refetch } = useQuery({ queryKey:['inventory.availability',form.warehouseId,form.itemId], enabled:!!form.warehouseId && !!form.itemId, queryFn:()=>api.getAvailability({ warehouseId: form.warehouseId, itemId: form.itemId }) });
  const whRows = Array.isArray(warehouses?.items) ? warehouses.items : Array.isArray(warehouses) ? warehouses : warehouses?.rows ?? [];
  const itemRows = Array.isArray(items?.items) ? items.items : Array.isArray(items) ? items : items?.rows ?? [];

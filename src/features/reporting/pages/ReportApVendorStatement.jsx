@@ -9,11 +9,13 @@ import { PrintArea } from '../../../shared/print/PrintArea.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
-import { makePartnersApi } from '../../business/api/partners.api.js';
 import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
 import { RotateCcw } from 'lucide-react';
 import { formatDateOrDash as formatDate, formatDateTime, yearToDate } from '../../../shared/utils/formatDate.js';
 import { formatMoneyOrDash as formatCurrency } from '../../../shared/utils/formatMoney.js';
+import { useLocalPage } from '../../../shared/paging/useLocalPage.js';
+import { Pagination } from '../../../shared/components/ui/Pagination.jsx';
+import { partnersLookup } from '../../../shared/query/lookups.js';
 
 /* ─── helpers ─── */
 
@@ -78,7 +80,6 @@ function initials(name = '') {
 export default function ReportApVendorStatement() {
   const { http } = useApi();
   const api         = useMemo(() => makeReportingApi(http), [http]);
-  const partnersApi = useMemo(() => makePartnersApi(http), [http]);
 
   const [vendorId, setVendorId] = useState('');
   const [from, setFrom]         = useState(() => yearToDate().from);
@@ -98,11 +99,7 @@ export default function ReportApVendorStatement() {
     staleTime: 60_000,
   });
 
-  const vendorsQ = useQuery({
-    queryKey: ['partners', 'vendors'],
-    queryFn:  () => partnersApi.list({ type: 'vendor' }),
-    staleTime: 60_000,
-  });
+  const vendorsQ = useQuery(partnersLookup(http, 'vendor'));
 
   const vendors = Array.isArray(vendorsQ.data) ? vendorsQ.data : vendorsQ.data?.data ?? [];
   const vendorOptions = [NONE_OPTION, ...toOptions(vendors, {
@@ -112,6 +109,7 @@ export default function ReportApVendorStatement() {
 
   const selectedVendorLabel = vendorOptions.find(o => o.value === vendorId)?.label ?? vendorId;
   const statement = parseStatementData(data);
+  const { rows: shown, pager } = useLocalPage(statement?.transactions ?? []);
   const printSubtitle = statement
     ? `${statement.vendor.name || selectedVendorLabel}, ${statement.period.from ? formatDate(statement.period.from) : 'Beginning'} - ${statement.period.to ? formatDate(statement.period.to) : 'Current'}`
     : undefined;
@@ -411,7 +409,7 @@ export default function ReportApVendorStatement() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-50 bg-white">
-                        {statement.transactions.map((tx, idx) => {
+                        {shown.map((tx, idx) => {
                           const isPayment = tx.type === 'payment' || tx.type === 'receipt';
                           const amount    = isPayment ? tx.credit : tx.debit;
                           return (
@@ -455,6 +453,7 @@ export default function ReportApVendorStatement() {
                         </tr>
                       </tfoot>
                     </table>
+                    {pager ? <Pagination {...pager} /> : null}
                   </div>
                 </div>
               )}

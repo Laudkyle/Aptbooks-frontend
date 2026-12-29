@@ -5,7 +5,6 @@ import { ArrowLeft, Save, X, Send } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeAssetsApi } from '../api/assets.api.js';
-import { makeCoaApi } from '../../accounting/chartOfAccounts/api/coa.api.js';
 import { makePeriodsApi } from '../../accounting/periods/api/periods.api.js';
 import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
 
@@ -18,6 +17,7 @@ import { AccountSelect } from '../../../shared/components/forms/AccountSelect.js
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { ROUTES } from '../../../app/constants/routes.js';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { accountsLookup } from '../../../shared/query/lookups.js';
 
 export default function AssetDispose() {
   const { id } = useParams();
@@ -25,14 +25,9 @@ export default function AssetDispose() {
   const qc = useQueryClient();
   const { http } = useApi();
   const assetsApi = useMemo(() => makeAssetsApi(http), [http]);
-  const coaApi = useMemo(() => makeCoaApi(http), [http]);
   const periodsApi = useMemo(() => makePeriodsApi(http), [http]);
 
-  const { data: accountsRaw } = useQuery({
-    queryKey: ['coa.accounts.list'],
-    queryFn: async () => coaApi.list({ limit: 500 }),
-    staleTime: 60_000
-  });
+  const { data: accountsRaw } = useQuery(accountsLookup(http));
 
   const { data: periodsRaw } = useQuery({
     queryKey: ['accounting.periods.list'],
@@ -104,4 +99,4 @@ export default function AssetDispose() {
       </ContentCard>
     </>
   );
-}
+}

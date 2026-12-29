@@ -8,7 +8,6 @@ import { ArrowLeft, FileMinus2, Plus, Trash2, DollarSign, Calendar, User, FileTe
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeCreditNotesApi } from '../api/creditNotes.api.js';
 import { makePartnersApi } from '../../../features/business/api/partners.api.js';
-import { makeCoaApi } from '../../accounting/chartOfAccounts/api/coa.api.js';
 import { makeTaxApi } from '../../accounting/tax/api/tax.api.js';
 import { ROUTES } from '../../../app/constants/routes.js';
 import { Button } from '../../../shared/components/ui/Button.jsx';
@@ -20,6 +19,7 @@ import { applyTaxProfileToDocument, buildTransactionTaxPayload, computeDocumentS
 import { hydrateCreditNoteDraft } from '../utils/draftHydration.js'; import { formatMoney } from '../../../shared/utils/formatMoney.js';
 import { creditNoteFromInvoice } from '../utils/sourcePrefill.js'; import { getBaseCurrency } from '../../../shared/utils/baseCurrency.js';
 import { SourcePrefillBanner } from '../components/SourcePrefillBanner.jsx'; import { useSourcePrefill } from '../hooks/useSourcePrefill.js';
+import { accountsLookup, partnersLookup } from '../../../shared/query/lookups.js';
 
 const EMPTY_LINE = { description: '', quantity: 1, unitPrice: 0, revenueAccountId: '', taxCodeId: '', taxAmount: 0, withholdingApplicable: false, withholdingTaxCodeId: '', withholdingRate: '', recoverablePercent: 100, exemptionReasonCode: '' };
 
@@ -39,7 +39,6 @@ export default function CreditNoteCreate() {
   const { http } = useApi();
   const creditNotesApi = useMemo(() => makeCreditNotesApi(http), [http]);
   const partnersApi = useMemo(() => makePartnersApi(http), [http]);
-  const coaApi = useMemo(() => makeCoaApi(http), [http]);
   const taxApi = useMemo(() => makeTaxApi(http), [http]);
   const toast = useToast();
 
@@ -80,16 +79,10 @@ export default function CreditNoteCreate() {
   }, [isEditing, editId, editQuery.data]);
 
   // Load partners (customers only)
-  const partnersQuery = useQuery({
-    queryKey: ['partners'],
-    queryFn: () => partnersApi.list()
-  });
+  const partnersQuery = useQuery(partnersLookup(http));
 
   // Load chart of accounts
-  const coaQuery = useQuery({
-    queryKey: ['coa'],
-    queryFn: () => coaApi.list()
-  });
+  const coaQuery = useQuery(accountsLookup(http));
 
   // Load tax codes
   const taxCodesQuery = useQuery({

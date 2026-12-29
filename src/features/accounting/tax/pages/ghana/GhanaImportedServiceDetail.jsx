@@ -16,7 +16,6 @@ import { Textarea } from '../../../../../shared/components/ui/Textarea.jsx';
 import { Badge } from '../../../../../shared/components/ui/Badge.jsx';
 import { Table } from '../../../../../shared/components/ui/Table.jsx';
 import { useToast } from '../../../../../shared/components/ui/Toast.jsx';
-import { makePartnersApi } from '../../../../business/api/partners.api.js';
 import { codeLabel } from '../../../../../shared/utils/labels.js';
 import { makeGhanaComplianceApi } from '../../api/ghanaCompliance.api.js';
 import { GhanaComplianceShell } from '../../components/GhanaComplianceShell.jsx';
@@ -25,6 +24,7 @@ import { ImportedServiceForm } from '../../components/ImportedServiceForm.jsx';
 
 import { FitText } from '../../../../../shared/components/ui/FitText.jsx';
 import { cellText } from '../../../../../shared/utils/formatDate.js';
+import { partnersLookup } from '../../../../../shared/query/lookups.js';
 
 function formFrom(row) {
   return {
@@ -37,10 +37,10 @@ function payloadOf(form) {
 }
 
 export default function GhanaImportedServiceDetail() {
-  const { id }=useParams(); const {http}=useApi(); const api=useMemo(()=>makeGhanaComplianceApi(http),[http]); const partnersApi=useMemo(()=>makePartnersApi(http),[http]); const qc=useQueryClient(); const toast=useToast(); const nav=useNavigate();
+  const { id }=useParams(); const {http}=useApi(); const api=useMemo(()=>makeGhanaComplianceApi(http),[http]);const qc=useQueryClient(); const toast=useToast(); const nav=useNavigate();
   const [editOpen,setEditOpen]=useState(false); const [form,setForm]=useState(null); const [voidOpen,setVoidOpen]=useState(false); const [voidReason,setVoidReason]=useState('');
   const detailQuery=useQuery({queryKey:qk.ghanaImportedService(id),queryFn:()=>api.getImportedService(id),enabled:Boolean(id)});
-  const partnersQuery=useQuery({queryKey:qk.partners({type:'vendor'}),queryFn:()=>partnersApi.list({type:'vendor'}),staleTime:60000});
+  const partnersQuery=useQuery(partnersLookup(http, 'vendor'));
   const taxCodesQuery=useQuery({queryKey:qk.taxCodes({status:'active'}),queryFn:()=>api.listTaxCodes({status:'active'}),staleTime:60000});
   const supplierOptions=[{value:'',label:'No supplier selected'},...(partnersQuery.data??[]).map((p)=>({value:p.id,label:p.code?`${p.name} — ${p.code}`:p.name}))];
   const taxCodeOptions=[{value:'',label:'Use default Ghana imported-services code'},...(taxCodesQuery.data??[]).filter((c)=>c.code==='GH_IMPORTED_SERVICES_20'||c.tax_scope==='import').map((c)=>({value:c.id,label:`${c.code} — ${c.name}`}))];

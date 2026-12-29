@@ -23,6 +23,7 @@ import { ALL_OPTION } from '../../../shared/utils/options.js';
 import { codeLabel } from '../../../shared/utils/labels.js';
 import { formatDateOrDash } from '../../../shared/utils/formatDate.js';
 import { formatMoney } from '../../../shared/utils/formatMoney.js';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
 
 const PLAN_STATUS_OPTIONS = [
   ALL_OPTION,
@@ -53,7 +54,7 @@ export default function PaymentPlans() {
   const [markPaidForm, setMarkPaidForm] = useState({ installmentId: '', settlementRef: '' });
 
   const qs = useMemo(() => (status ? { status } : {}), [status]);
-  const { customerOptions, entityOptions, getEntityByValue, isLoading: optionsLoading } = useArEntityOptions({ action: 'payment_plan', customerId: draft.customerId });
+  const { customerOptions, entityOptions, getEntityByValue, isLoading: optionsLoading } = useArEntityOptions({ action: 'payment_plan', customerId: draft.customerId, formOpen: modal === 'new' });
   const selectedEntity = useMemo(() => getEntityByValue(draft.entityValue), [getEntityByValue, draft.entityValue]);
 
   useSourceInvoice({
@@ -66,8 +67,7 @@ export default function PaymentPlans() {
     onMissing: () => toast.error('That invoice could not be loaded. Choose it from the list instead.')
   });
 
-  const { data: listData, isLoading } = useQuery({ queryKey: qk.paymentPlans(qs), queryFn: () => api.list(qs) });
-  const rows = listData?.data ?? [];
+  const { rows, isLoading, pager } = usePagedList({ queryKey: qk.paymentPlans(qs), list: (client) => makePaymentPlansApi(client).list(qs) });
   const { data: detail } = useQuery({ queryKey: qk.paymentPlan(selectedId), queryFn: () => api.get(selectedId), enabled: !!selectedId });
 
   const createPlan = useMutation({
@@ -163,7 +163,7 @@ export default function PaymentPlans() {
         />
 
         <div className="mt-3">
-          <DataTable columns={columns} rows={rows} loading={isLoading} empty={{ title: 'No payment plans', description: 'Create a plan to track installment recovery.' }} />
+          <DataTable columns={columns} rows={rows} pager={pager} loading={isLoading} empty={{ title: 'No payment plans', description: 'Create a plan to track installment recovery.' }} />
         </div>
       </ContentCard>
 

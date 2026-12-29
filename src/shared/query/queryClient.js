@@ -4,7 +4,9 @@ export function makeQueryClient() {
   const client = new QueryClient({
     // After anything is saved, a page opened next must not show the list as it was before.
     mutationCache: new MutationCache({
-      onSuccess: () => { client.invalidateQueries({ refetchType: 'none' }); }
+      onSuccess: (_data, _variables, _context, mutation) => {
+        if (!mutation.meta?.readsOnly) client.invalidateQueries({ refetchType: 'none' });
+      }
     }),
     defaultOptions: {
       queries: {

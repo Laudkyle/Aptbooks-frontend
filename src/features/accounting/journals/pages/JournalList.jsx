@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { usePagedList } from '../../../../shared/paging/usePagedList.js';
 import { useApi } from '../../../../shared/hooks/useApi.js';
 import { makeJournalsApi } from '../api/journals.api.js';
 import { makePeriodsApi } from '../../periods/api/periods.api.js';
@@ -20,7 +21,6 @@ import { Plus, RefreshCw, Eraser } from 'lucide-react';
 
 export default function JournalList() {
   const { http } = useApi();
-  const api = useMemo(() => makeJournalsApi(http), [http]);
   const periodsApi = useMemo(() => makePeriodsApi(http), [http]);
   const navigate = useNavigate();
   const permissions = usePermissions();
@@ -32,13 +32,15 @@ export default function JournalList() {
 
   const periodsQ = useQuery({ 
     queryKey: ['periods'], 
-    queryFn: periodsApi.list, 
+    queryFn: () => periodsApi.list(), 
     staleTime: 10_000 
   });
 
-  const listQ = useQuery({
-    queryKey: ['journals', { periodId, status }],
-    queryFn: () => api.list({ periodId: periodId || undefined, status: status || "" }),
+  const listQ = usePagedList({
+    queryKey: ['journals', { periodId }],
+    list: (client) => makeJournalsApi(client).list({ periodId }),
+    search: q,
+    status,
     staleTime: 5_000,
     enabled: hasSelectedPeriod && !!periodId, // Only enabled when period is selected
   });
@@ -50,11 +52,6 @@ export default function JournalList() {
       setHasSelectedPeriod(false);
     }
   }, [periodId, hasSelectedPeriod]);
-
-  const journals = (listQ.data ?? []).filter((j) => {
-    const s = `${j.entryNo ?? j.entry_no ?? ''} ${j.memo ?? ''} ${j.id ?? ''}`.toLowerCase();
-    return !q || s.includes(q.toLowerCase());
-  });
 
   const columns = [
     {
@@ -194,9 +191,10 @@ export default function JournalList() {
         ) : (
           <DataTable 
             columns={columns} 
-            rows={journals} 
+            rows={listQ.rows}
+            pager={listQ.pager}
             onRowClick={handleRowClick} 
-            isLoading={listQ.isFetching} 
+            isLoading={listQ.isLoading}
             emptyTitle="No journals found for this period"
           />
         )}

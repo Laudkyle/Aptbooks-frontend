@@ -5,7 +5,6 @@ import { BadgeDollarSign, Plus, Save, Trash2, X, FileX, Tags, Settings } from 'l
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { qk } from '../../../shared/query/keys.js';
 import { makeWriteoffsApi } from '../api/writeoffs.api.js';
-import { makeCoaApi } from '../../accounting/chartOfAccounts/api/coa.api.js';
 import { openAmountOf, useArEntityOptions } from '../hooks/useArEntityOptions.js';
 import { useSourceInvoice } from '../hooks/useSourceInvoice.js';
 import { ArEntitySelectFields } from '../components/ArEntitySelectFields.jsx';
@@ -28,6 +27,8 @@ import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { ALL_OPTION, NONE_OPTION, toOptions } from '../../../shared/utils/options.js';
 import { codeLabel } from '../../../shared/utils/labels.js';
 import { formatDateOrDash } from '../../../shared/utils/formatDate.js';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
+import { accountsLookup } from '../../../shared/query/lookups.js';
 
 const WRITEOFF_STATUS_OPTIONS = [
   ALL_OPTION,
@@ -44,12 +45,11 @@ const EMPTY_WRITEOFF = { customerId: '', entityValue: '', amount: '', reasonCode
 export default function Writeoffs() {
   const { http } = useApi();
   const api = useMemo(() => makeWriteoffsApi(http), [http]);
-  const coaApi = useMemo(() => makeCoaApi(http), [http]);
   const qc = useQueryClient();
   const toast = useToast();
   const [modal, setModal] = useState(null);
   const [writeoffForm, setWriteoffForm] = useState(EMPTY_WRITEOFF);
-  const { customerOptions, entityOptions, getEntityByValue, isLoading: optionsLoading } = useArEntityOptions({ action: 'writeoff', customerId: writeoffForm.customerId });
+  const { customerOptions, entityOptions, getEntityByValue, isLoading: optionsLoading } = useArEntityOptions({ action: 'writeoff', customerId: writeoffForm.customerId, formOpen: modal === 'newWriteoff' });
 
   useSourceInvoice({
     isLoading: optionsLoading,
@@ -64,15 +64,14 @@ export default function Writeoffs() {
   const [status, setStatus] = useState('');
   const qs = useMemo(() => (status ? { status } : {}), [status]);
 
-  const { data: listData } = useQuery({ queryKey: qk.writeoffs(qs), queryFn: () => api.list(qs) });
-  const writeoffs = Array.isArray(listData) ? listData : listData?.data ?? [];
+  const { rows: writeoffs, pager } = usePagedList({ queryKey: qk.writeoffs(qs), list: (client) => makeWriteoffsApi(client).list(qs) });
 
   const { data: reasonsData } = useQuery({ queryKey: qk.writeoffReasonCodes, queryFn: () => api.listReasonCodes() });
   const reasons = Array.isArray(reasonsData) ? reasonsData : reasonsData?.data ?? [];
   const reasonOptions = useMemo(() => [NONE_OPTION, ...reasons.map((r) => ({ value: r.code, label: `${r.code}${r.description ? ` · ${r.description}` : ''}` }))], [reasons]);
 
   const { data: settings } = useQuery({ queryKey: qk.writeoffSettings, queryFn: () => api.getSettings() });
-  const { data: coaData } = useQuery({ queryKey: ['ar-writeoff-coa'], queryFn: () => coaApi.list(), staleTime: 60_000 });
+  const { data: coaData } = useQuery(accountsLookup(http));
   const accounts = Array.isArray(coaData) ? coaData : coaData?.data ?? [];
   const accountOptions = useMemo(() => [NONE_OPTION, ...toOptions(accounts, { valueKey: 'id', label: (a) => `${a.code ?? ''} ${a.name ?? ''}`.trim() || String(a.id) })], [accounts]);
 
@@ -156,7 +155,7 @@ export default function Writeoffs() {
                   right={<Button leftIcon={Plus} onClick={() => { setWriteoffForm(EMPTY_WRITEOFF); setModal('newWriteoff'); }}>New write-off</Button>}
                 />
                 <div className="mt-3">
-                  <DataTable columns={columns} rows={writeoffs} empty={{ title: 'No write-offs', description: 'Create a write-off to adjust AR balances.' }} />
+                  <DataTable columns={columns} rows={writeoffs} pager={pager} empty={{ title: 'No write-offs', description: 'Create a write-off to adjust AR balances.' }} />
                 </div>
               </ContentCard>
             ), icon: FileX

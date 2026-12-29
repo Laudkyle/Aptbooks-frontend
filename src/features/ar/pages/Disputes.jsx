@@ -25,6 +25,7 @@ import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { ALL_OPTION, NONE_OPTION } from '../../../shared/utils/options.js';
 import { codeLabel } from '../../../shared/utils/labels.js';
 import { formatDateOrDash } from '../../../shared/utils/formatDate.js';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
 
 const DISPUTE_STATUS_OPTIONS = [
   ALL_OPTION,
@@ -47,7 +48,7 @@ export default function Disputes() {
   const [reasonForm, setReasonForm] = useState({ code: '', description: '', is_active: true });
 
   const qs = useMemo(() => (status ? { status } : {}), [status]);
-  const { customerOptions, entityOptions, getEntityByValue, isLoading: optionsLoading } = useArEntityOptions({ action: 'dispute', customerId: disputeForm.customerId });
+  const { customerOptions, entityOptions, getEntityByValue, isLoading: optionsLoading } = useArEntityOptions({ action: 'dispute', customerId: disputeForm.customerId, formOpen: modal === 'newDispute' });
   const selectedEntity = useMemo(() => getEntityByValue(disputeForm.entityValue), [getEntityByValue, disputeForm.entityValue]);
 
   useSourceInvoice({
@@ -60,8 +61,7 @@ export default function Disputes() {
     onMissing: () => toast.error('That invoice could not be loaded. Choose it from the list instead.')
   });
 
-  const { data: disputesData } = useQuery({ queryKey: qk.disputes(qs), queryFn: () => api.list(qs) });
-  const disputes = Array.isArray(disputesData) ? disputesData : disputesData?.data ?? [];
+  const { rows: disputes, pager } = usePagedList({ queryKey: qk.disputes(qs), list: (client) => makeDisputesApi(client).list(qs) });
 
   const { data: reasonsData } = useQuery({ queryKey: qk.disputeReasonCodes, queryFn: () => api.listReasonCodes() });
   const reasons = Array.isArray(reasonsData) ? reasonsData : reasonsData?.data ?? [];
@@ -129,7 +129,7 @@ export default function Disputes() {
                   right={<Button leftIcon={Plus} onClick={() => { setDisputeForm(EMPTY_DISPUTE); setModal('newDispute'); }}>New dispute</Button>}
                 />
                 <div className="mt-3">
-                  <DataTable columns={columns} rows={disputes} empty={{ title: 'No disputes', description: 'Create a dispute to pause collections while it is investigated.' }} />
+                  <DataTable columns={columns} rows={disputes} pager={pager} empty={{ title: 'No disputes', description: 'Create a dispute to pause collections while it is investigated.' }} />
                 </div>
               </ContentCard>
             ), icon: MessageSquareWarning

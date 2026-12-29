@@ -4,8 +4,6 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Plus, Trash2, DollarSign, Building2, Save, Search, AlertCircle, X, Eye, Link2 } from 'lucide-react';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeVendorPaymentsApi } from '../api/vendorPayments.api.js';
-import { makePartnersApi } from '../../business/api/partners.api.js';
-import { makeCoaApi } from '../../accounting/chartOfAccounts/api/coa.api.js';
 import { makePaymentConfigApi } from '../../business/api/paymentConfig.api.js';
 import { makeBillsApi } from '../api/bills.api.js';
 import { makeDebitNotesApi } from '../api/debitNotes.api.js';
@@ -22,6 +20,7 @@ import { moneyNumberFromUnits, moneyString, moneyUnits } from '../../../shared/f
 import { hydrateVendorPaymentDraft } from '../utils/draftHydration.js'; import { prefillHref } from '../../../shared/navigation/prefill.js';
 import { SourcePrefillBanner } from '../components/SourcePrefillBanner.jsx'; import { useSourcePrefill } from '../hooks/useSourcePrefill.js';
 import { allocationsAfterTotalChange, suggestAllocation, totalFromAllocations } from '../utils/paymentAmounts.js'; import { settlementNote, vendorPaymentFromBill } from '../utils/sourcePrefill.js';
+import { accountsLookup, partnersLookup } from '../../../shared/query/lookups.js';
 
 function generateUUID() {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
@@ -37,8 +36,6 @@ export default function VendorPaymentCreate() {
   const isEditing = !!editId;
   const { http } = useApi();
   const api = useMemo(() => makeVendorPaymentsApi(http), [http]);
-  const partnersApi = useMemo(() => makePartnersApi(http), [http]);
-  const coaApi = useMemo(() => makeCoaApi(http), [http]);
   const paymentConfigApi = useMemo(() => makePaymentConfigApi(http), [http]);
   const billsApi = useMemo(() => makeBillsApi(http), [http]);
   const debitNotesApi = useMemo(() => makeDebitNotesApi(http), [http]);
@@ -89,17 +86,9 @@ export default function VendorPaymentCreate() {
     setAllocations(hydrated.allocations);
   }, [isEditing, editId, editQuery.data]);
 
-  const { data: vendorsData, isLoading: vendorsLoading } = useQuery({
-    queryKey: ['partners', { type: 'vendor' }],
-    queryFn: () => partnersApi.list({ type: 'vendor', limit: 500 }),
-    staleTime: 60_000
-  });
+  const { data: vendorsData, isLoading: vendorsLoading } = useQuery(partnersLookup(http, 'vendor'));
 
-  const { data: accountsData, isLoading: accountsLoading } = useQuery({
-    queryKey: ['coa.accounts.list'],
-    queryFn: () => coaApi.list({ limit: 500 }),
-    staleTime: 60_000
-  });
+  const { data: accountsData, isLoading: accountsLoading } = useQuery(accountsLookup(http));
 
   const { data: paymentMethodsData, isLoading: methodsLoading } = useQuery({
     queryKey: ['paymentMethods'],

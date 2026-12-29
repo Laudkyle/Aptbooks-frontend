@@ -12,6 +12,8 @@ import { DollarSign, TrendingUp, Calendar, Plus, RefreshCw, Search, ArrowRightLe
 import { usePermissions } from '../../../../shared/hooks/usePermissions.js';
 import { PERMISSIONS } from '../../../../app/constants/permissions.js';
 import { formatDate } from '../../../../shared/utils/formatDate.js';
+import { usePagedList } from '../../../../shared/paging/usePagedList.js';
+import { Pagination } from '../../../../shared/components/ui/Pagination.jsx';
 
 export default function FxRates() {
   const { http } = useApi();
@@ -50,16 +52,13 @@ export default function FxRates() {
   const [effectiveDate, setEffectiveDate] = useState('');
   const [rate, setRate] = useState('');
 
-  const ratesQ = useQuery({
+  const ratesQ = usePagedList({
     queryKey: ['fx-rates', { rateTypeCode, fromCurrency, toCurrency }],
-    queryFn: () => {
-      if (!api.listRates) return Promise.resolve([]);
-      return api.listRates({ 
-        rateTypeCode: rateTypeCode || undefined, 
-        fromCurrency: fromCurrency || undefined, 
-        toCurrency: toCurrency || undefined 
-      });
-    },
+    list: (client) => makeFxApi(client).listRates({
+      rateTypeCode: rateTypeCode || undefined,
+      fromCurrency: fromCurrency || undefined,
+      toCurrency: toCurrency || undefined
+    }),
     staleTime: 5_000
   });
 
@@ -326,10 +325,7 @@ export default function FxRates() {
                 <div className="px-6 py-4 border-b border-border-subtle bg-surface-2">
                   <h2 className="text-lg font-semibold text-text-body">Exchange Rates</h2>
                   <p className="text-sm text-text-body/70 mt-1">
-                    {(() => {
-                      const rates = Array.isArray(ratesQ.data) ? ratesQ.data : (ratesQ.data?.data || []);
-                      return rates.length;
-                    })()} rate(s) found
+                    {ratesQ.total} rate(s) found
                   </p>
                 </div>
                 <div className="overflow-x-auto">
@@ -370,7 +366,7 @@ export default function FxRates() {
                           </td>
                         </tr>
                       ) : (() => {
-                        const rates = Array.isArray(ratesQ.data) ? ratesQ.data : (ratesQ.data?.data || []);
+                        const { rows: rates } = ratesQ;
                         return rates.length === 0 ? (
                           <tr>
                             <td colSpan="6" className="py-8 text-center text-text-body/70">
@@ -416,6 +412,7 @@ export default function FxRates() {
                     </tbody>
                   </table>
                 </div>
+                <Pagination {...ratesQ.pager} />
               </div>
             </>
           )}

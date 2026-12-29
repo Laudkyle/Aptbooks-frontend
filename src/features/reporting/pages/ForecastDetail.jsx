@@ -68,7 +68,6 @@ import {
 
 import { useApi } from "../../../shared/hooks/useApi.js";
 import { makePlanningApi } from "../api/planning.api.js";
-import { makeCoaApi } from "../../accounting/chartOfAccounts/api/coa.api.js";
 import { makePeriodsApi } from "../../accounting/periods/api/periods.api.js";
 import { PageHeader } from "../../../shared/components/layout/PageHeader.jsx";
 import { ContentCard } from "../../../shared/components/layout/ContentCard.jsx";
@@ -95,6 +94,7 @@ import { getBaseCurrency } from '../../../shared/utils/baseCurrency.js';
 import { confirmAction } from '../../../shared/components/ui/confirmAction.jsx';
 import { usePermissions } from '../../../shared/hooks/usePermissions.js';
 import { PERMISSIONS } from '../../../app/constants/permissions.js';
+import { accountsLookup } from '../../../shared/query/lookups.js';
 
 /**
  * Helper function to safely extract data from various API response formats
@@ -127,7 +127,6 @@ export default function ForecastDetail() {
   const navigate = useNavigate();
   const { http } = useApi();
   const api = useMemo(() => makePlanningApi(http), [http]);
-  const coaApi = useMemo(() => makeCoaApi(http), [http]);
   const periodsApi = useMemo(() => makePeriodsApi(http), [http]);
   const qc = useQueryClient();
   const toast = useToast(); const mayApprove = usePermissions().can(PERMISSIONS.reportingForecastsApprove);
@@ -283,11 +282,7 @@ export default function ForecastDetail() {
   }, [selectedVersionId, getLinesForVersion]);
 
   // Fetch Accounts
-  const { data: accountsData } = useQuery({
-    queryKey: ["accounts"],
-    queryFn: () => coaApi.list({ includeArchived: false }),
-    staleTime: 60000,
-  });
+  const { data: accountsData } = useQuery(accountsLookup(http));
 
   const accounts = useMemo(() => extractRows(accountsData), [accountsData]);
 

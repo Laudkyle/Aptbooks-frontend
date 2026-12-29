@@ -2,6 +2,7 @@
 import { cellText, formatDateTimeOrDash } from '../../../shared/utils/formatDate.js';
 import { formatAmount } from '../../../shared/utils/formatMoney.js';
 import { codeLabel } from '../../../shared/utils/labels.js';
+import { Pagination } from '../../../shared/components/ui/Pagination.jsx';
 
 export function rowsOf(data) {
   if (Array.isArray(data)) return data;
@@ -65,7 +66,7 @@ export function Empty({ children = 'No records found.' }) {
   return <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">{children}</div>;
 }
 
-export function SimpleTable({ columns, rows, keyOf }) {
+export function SimpleTable({ columns, rows, keyOf, pager }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-slate-200">
       <table className="min-w-full divide-y divide-slate-200 text-sm">
@@ -82,6 +83,7 @@ export function SimpleTable({ columns, rows, keyOf }) {
           )}
         </tbody>
       </table>
+      {pager ? <Pagination {...pager} /> : null}
     </div>
   );
 }

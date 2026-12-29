@@ -26,7 +26,7 @@ export default function CashbookPage() {
   const api = useMemo(() => makeBankingApi(http), [http]);
 
   const [filters, setFilters] = useState({ bankAccountId: '', dateFrom: '', dateTo: '', includeRunningBalance: 'false' });
-  const [paging, setPaging] = useState({ limit: 200, offset: 0 });
+  const [paging, setPaging] = useState({ limit: 100, offset: 0 });
 
   const cashbookParams = useMemo(
     () => ({
@@ -134,6 +134,8 @@ export default function CashbookPage() {
                 <Pagination
                   limit={paging.limit}
                   offset={paging.offset}
+                  total={payload?.paging?.total}
+                  rowCount={rows.length}
                   onChange={(p) => setPaging((prev) => ({ ...prev, ...p }))}
                 />
               </div>

@@ -15,7 +15,6 @@ import {
 
 import { useApi } from "../../../../shared/hooks/useApi.js";
 import { makeTaxApi } from "../api/tax.api.js";
-import { makeCoaApi } from "../../../../features/accounting/chartOfAccounts/api/coa.api.js";
 import { PageHeader } from "../../../../shared/components/layout/PageHeader.jsx";
 import { ContentCard } from "../../../../shared/components/layout/ContentCard.jsx";
 import { Input } from "../../../../shared/components/ui/Input.jsx";
@@ -28,6 +27,7 @@ import { DataTable } from "../../../../shared/components/data/DataTable.jsx";
 import { useToast } from "../../../../shared/components/ui/Toast.jsx";
 import { qk } from "../../../../shared/query/keys.js";
 import { normalizeRows } from "../../../../shared/tax/frontendTax.js";
+import { accountsLookup } from '../../../../shared/query/lookups.js';
 
 function formatLabel(value) {
   return String(value ?? "")
@@ -70,7 +70,6 @@ function cleanCountryPackRow(row) {
 export default function TaxAdmin() {
   const { http } = useApi();
   const api = useMemo(() => makeTaxApi(http), [http]);
-  const coaApi = useMemo(() => makeCoaApi(http), [http]);
   const qc = useQueryClient();
   const toast = useToast();
   const [tab, setTab] = useState("codes");
@@ -94,11 +93,7 @@ export default function TaxAdmin() {
   });
 
 
-  const accountsQ = useQuery({
-    queryKey: ["coa", "tax-admin"],
-    queryFn: () => coaApi.list({ includeArchived: "false" }),
-    staleTime: 10000,
-  });
+  const accountsQ = useQuery(accountsLookup(http));
 
   const registrationsQ = useQuery({
     queryKey: ["tax-registrations"],

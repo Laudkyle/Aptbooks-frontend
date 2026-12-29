@@ -1,9 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { Plus, Search } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
-import { useApi } from '../../../shared/hooks/useApi.js';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
 import { qk } from '../../../shared/query/keys.js';
 import { DataTable } from '../../../shared/components/data/DataTable.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
@@ -12,29 +11,20 @@ import { Select } from '../../../shared/components/ui/Select.jsx';
 import { formatDate } from '../../../shared/utils/formatDate.js';
 import { makeOpsDocsApi } from '../api/opsDocs.api.js';
 import { getPhase1ModuleConfig } from './moduleConfigs.js';
-import { getStatusBadgeClass, normalizeStatus, statusLabel, toCurrency } from './helpers.js';
+import { getStatusBadgeClass, statusLabel, toCurrency } from './helpers.js';
 
 export default function OperationalDocList({ moduleKey }) {
   const config = getPhase1ModuleConfig(moduleKey);
   const navigate = useNavigate();
-  const { http } = useApi();
-  const api = useMemo(() => makeOpsDocsApi(http, config.endpoints), [http, config]);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
-  const { data, isLoading, error } = useQuery({
+  const { rows, total, isLoading, error, pager } = usePagedList({
     queryKey: qk[config.listQueryKey] ? qk[config.listQueryKey]() : ['phase1', moduleKey],
-    queryFn: () => api.list()
+    list: (http) => makeOpsDocsApi(http, config.endpoints).list(),
+    search: searchTerm,
+    status: statusFilter
   });
-
-  const rows = Array.isArray(data) ? data : data?.data ?? [];
-  const filteredRows = useMemo(() => rows.filter((row) => {
-    const hay = [row.document_no, row.partner_name, row.memo, row.reference].join(' ').toLowerCase();
-    const matchSearch = !searchTerm || hay.includes(searchTerm.toLowerCase());
-    const normalizedStatus = normalizeStatus(row.status);
-    const matchStatus = statusFilter === 'all' || normalizedStatus === statusFilter;
-    return matchSearch && matchStatus;
-  }), [rows, searchTerm, statusFilter]);
 
   const columns = useMemo(() => [
     {
@@ -79,11 +69,11 @@ export default function OperationalDocList({ moduleKey }) {
           <div className="grid gap-4 md:grid-cols-3">
             <Input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder={`Search ${config.title.toLowerCase()}...`} label="Search" />
             <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} options={statusOptions} label="Status" />
-            <div className="flex items-end text-sm text-gray-500">{filteredRows.length} record(s)</div>
+            <div className="flex items-end text-sm text-gray-500">{total} record(s)</div>
           </div>
         </div>
 
-        <DataTable columns={columns} rows={filteredRows} loading={isLoading} error={error} emptyMessage={`No ${config.title.toLowerCase()} found.`} />
+        <DataTable columns={columns} rows={rows} pager={pager} loading={isLoading} error={error} emptyMessage={`No ${config.title.toLowerCase()} found.`} />
       </div>
     </div>
   );

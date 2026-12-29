@@ -5,7 +5,6 @@ import { ArrowLeft, Save, X } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeAssetsApi } from '../api/assets.api.js';
-import { makeCoaApi } from '../../accounting/chartOfAccounts/api/coa.api.js';
 import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
 
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
@@ -16,6 +15,7 @@ import { Select } from '../../../shared/components/ui/Select.jsx';
 import { AccountSelect } from '../../../shared/components/forms/AccountSelect.jsx';
 import { ROUTES } from '../../../app/constants/routes.js';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { accountsLookup } from '../../../shared/query/lookups.js';
 
 export default function AssetCategoryEdit() {
   const { id } = useParams();
@@ -23,7 +23,6 @@ export default function AssetCategoryEdit() {
   const qc = useQueryClient();
   const { http } = useApi();
   const assetsApi = useMemo(() => makeAssetsApi(http), [http]);
-  const coaApi = useMemo(() => makeCoaApi(http), [http]);
 
   const { data: category } = useQuery({
     queryKey: ['assets.category', id],
@@ -31,11 +30,7 @@ export default function AssetCategoryEdit() {
     enabled: !!id
   });
 
-  const { data: accountsRaw } = useQuery({
-    queryKey: ['coa.accounts.list'],
-    queryFn: async () => coaApi.list({ limit: 500 }),
-    staleTime: 60_000
-  });
+  const { data: accountsRaw } = useQuery(accountsLookup(http));
 
   const accountOptions = useMemo(() => {
     const opts = toOptions(accountsRaw, {
@@ -162,4 +157,4 @@ export default function AssetCategoryEdit() {
       </ContentCard>
     </>
   );
-}
+}

@@ -102,6 +102,7 @@ export function makeCommerceApi(http) {
     },
     orders: {
       list: (params) => unwrap(http.get(`${base}/orders${qs(params)}`)),
+      channels: () => unwrap(http.get(`${base}/orders/channels`)),
       get: (id) => unwrap(http.get(`${base}/orders/${id}`)),
       createCart: (body, options = {}) => unwrap(http.post(`${base}/cart`, body, idem(options))),
       addCartItem: (cartId, body, options = {}) => unwrap(http.post(`${base}/cart/${cartId}/items`, body, idem(options))),

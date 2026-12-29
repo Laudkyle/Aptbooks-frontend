@@ -3,6 +3,7 @@ import clsx from 'clsx';
 
 import { cellText } from '../../utils/formatDate.js';
 import { codeLabel } from '../../utils/labels.js';
+import { Pagination } from './Pagination.jsx';
 
 function renderCell(col, row) {
   if (typeof col.render === 'function') return col.render(row);
@@ -14,12 +15,12 @@ function renderCell(col, row) {
   return key === 'status' && typeof value === 'string' ? codeLabel(value) : value;
 }
 
-export function Table({ className, children, columns, rows, keyField = 'id', onRowClick }) {
+export function Table({ className, children, columns, rows, keyField = 'id', onRowClick, pager }) {
   // Two modes:
   // 1) Declarative: provide <THead> / <TBody> children
   // 2) Convenience: provide columns + rows
   const hasConvenience = Array.isArray(columns) && Array.isArray(rows);
-  return (
+  const table = (
     <div className={clsx('w-full overflow-x-auto', className)}>
       <table className="w-full border-collapse text-sm">
         {hasConvenience ? (
@@ -60,6 +61,7 @@ export function Table({ className, children, columns, rows, keyField = 'id', onR
       </table>
     </div>
   );
+  return pager ? <>{table}<Pagination {...pager} /></> : table;
 }
 
 export function THead({ children }) {

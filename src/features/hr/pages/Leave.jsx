@@ -6,6 +6,8 @@ import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { confirmAction } from '../../../shared/components/ui/confirmAction.jsx';
 import { usePermissions } from '../../../shared/hooks/usePermissions.js';
 import { PERMISSIONS } from '../../../app/constants/permissions.js';
+import { makeHrApi } from '../api/hr.api.js';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
 
 const typeBlank = { code: '', name: '', unit: 'days', is_paid: true, status: 'active' };
 const balanceBlank = { employee_id: '', leave_type_id: '', balance_days: '', reason: '' };
@@ -23,7 +25,7 @@ export default function Leave() {
   const [requestForm, setRequestForm] = useState(requestBlank);
   const types = useQuery({ queryKey: ['hr.leave.types'], queryFn: () => api.leaveTypes.list() });
   const balances = useQuery({ queryKey: ['hr.leave.balances'], queryFn: () => api.leaveBalances.list() });
-  const requests = useQuery({ queryKey: ['hr.leave.requests'], queryFn: () => api.leaveRequests.list() });
+  const requests = usePagedList({ queryKey: ['hr.leave.requests'], list: (client) => makeHrApi(client).leaveRequests.list() });
   const resetType = () => { setTypeForm(typeBlank); setTypeEditingId(null); };
   const saveType = useCrudSave({ key: 'hr.leave.types', createFn: (p) => api.leaveTypes.create(cleanPayload(p)), updateFn: (id, p) => api.leaveTypes.update(id, cleanPayload(p)), reset: resetType });
   const removeType = useCrudRemove({ key: 'hr.leave.types', removeFn: (id) => api.leaveTypes.remove(id) });
@@ -92,7 +94,7 @@ export default function Leave() {
         <ContentCard title="Leave types"><ErrorBlock query={types} label="leave types" />{!types.isLoading && !types.isError ? <SimpleTable rows={rowsOf(types.data)} columns={[{ key: 'code', label: 'Code' }, { key: 'name', label: 'Name' }, { key: 'is_paid', label: 'Paid', render: (r) => r.is_paid ? 'Yes' : 'No' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startTypeEdit(r)}>Edit</Button><Button iconOnly leftIcon={Trash2} size="sm" variant="danger" loading={removeType.isPending} onClick={async () => { if (await confirmAction('Delete this leave type?')) removeType.mutate(r.id); }}>Delete</Button></>)} /> : null}</ContentCard>
         <ContentCard title="Leave balances"><ErrorBlock query={balances} label="leave balances" />{!balances.isLoading && !balances.isError ? <SimpleTable rows={rowsOf(balances.data)} columns={[{ key: 'employee_id', label: 'Employee', render: (r) => employeeName(rowsOf(lookups.employees), r.employee_id) }, { key: 'leave_type_name', label: 'Leave type' }, { key: 'balance_days', label: 'Balance days' }]} actions={(r) => <Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startBalanceEdit(r)}>Edit balance</Button>} /> : null}</ContentCard>
       </div>
-      <ContentCard title="Leave requests"><ErrorBlock query={requests} label="leave requests" />{!requests.isLoading && !requests.isError ? <SimpleTable rows={rowsOf(requests.data)} columns={[{ key: 'employee_no', label: 'Employee' }, { key: 'leave_type_name', label: 'Type' }, { key: 'start_date', label: 'Start' }, { key: 'end_date', label: 'End' }, { key: 'days', label: 'Days' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={renderLeaveRequestActions} /> : null}</ContentCard>
+      <ContentCard title="Leave requests"><ErrorBlock query={requests} label="leave requests" />{!requests.isLoading && !requests.isError ? <SimpleTable rows={requests.rows} pager={requests.pager} columns={[{ key: 'employee_no', label: 'Employee' }, { key: 'leave_type_name', label: 'Type' }, { key: 'start_date', label: 'Start' }, { key: 'end_date', label: 'End' }, { key: 'days', label: 'Days' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={renderLeaveRequestActions} /> : null}</ContentCard>
     </HrShell>
   );
 }

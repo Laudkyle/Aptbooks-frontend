@@ -38,7 +38,7 @@ export default function BankStatementDetailPage() {
   const journalsApi = useMemo(() => makeJournalsApi(http), [http]);
 
   const [tab, setTab] = useState('lines');
-  const [paging, setPaging] = useState({ limit: 200, offset: 0 });
+  const [paging, setPaging] = useState({ limit: 100, offset: 0 });
   const [matchedFilter, setMatchedFilter] = useState('all');
 
   const [jsonOpen, setJsonOpen] = useState(false);
@@ -85,6 +85,9 @@ export default function BankStatementDetailPage() {
     enabled: !!selectedLineId
   });
 
+  // The counts above the list come with the statement, so both are read again.
+  const refreshLines = () => ['banking.statement', 'banking.statementLines'].forEach((key) => qc.invalidateQueries({ queryKey: [key, statementId] }));
+
   const importJsonMutation = useMutation({
     mutationFn: async () => {
       let parsed;
@@ -100,7 +103,7 @@ export default function BankStatementDetailPage() {
       toast.success('Statement lines imported.');
       setJsonOpen(false);
       setJsonText('');
-      qc.invalidateQueries({ queryKey: ['banking.statementLines', statementId] });
+      refreshLines();
     },
     onError: (e) => toast.error(e?.response?.data?.error ?? e?.message ?? 'Import failed.')
   });
@@ -111,7 +114,7 @@ export default function BankStatementDetailPage() {
       toast.success('CSV imported.');
       setCsvOpen(false);
       setCsvText('');
-      qc.invalidateQueries({ queryKey: ['banking.statementLines', statementId] });
+      refreshLines();
     },
     onError: (e) => toast.error(e?.response?.data?.error ?? e?.message ?? 'CSV import failed.')
   });
@@ -121,7 +124,7 @@ export default function BankStatementDetailPage() {
       api.matchStatementLine(lineId, { journalEntryId, method: 'manual', reason, ruleVersion }),
     onSuccess: () => {
       toast.success('Transaction matched successfully');
-      qc.invalidateQueries({ queryKey: ['banking.statementLines', statementId] });
+      refreshLines();
       if (selectedLineId) qc.invalidateQueries({ queryKey: ['banking.matching.suggestions', selectedLineId] });
     },
     onError: (e) => toast.error(e?.response?.data?.error ?? e?.message ?? 'Match failed.')
@@ -129,12 +132,12 @@ export default function BankStatementDetailPage() {
 
   const statementAction = useMutation({
     mutationFn: async (action) => action === 'validate' ? api.validateStatement(statementId) : api.lockStatement(statementId),
-    onSuccess: (_, action) => { toast.success(action === 'validate' ? 'Statement validated.' : 'Statement locked.'); qc.invalidateQueries({ queryKey: ['banking.statements'] }); qc.invalidateQueries({ queryKey: ['banking.statement', statementId] }); qc.invalidateQueries({ queryKey: ['banking.statementLines', statementId] }); },
+    onSuccess: (_, action) => { toast.success(action === 'validate' ? 'Statement validated.' : 'Statement locked.'); qc.invalidateQueries({ queryKey: ['banking.statements'] }); refreshLines(); },
     onError: (e) => toast.error(e?.response?.data?.error?.message ?? e?.response?.data?.error ?? e?.message ?? 'Statement control action failed.')
   });
   const unmatchMutation = useMutation({
     mutationFn: (lineId) => api.unmatchStatementLine(lineId),
-    onSuccess: () => { toast.success('Match removed.'); qc.invalidateQueries({ queryKey: ['banking.statementLines', statementId] }); },
+    onSuccess: () => { toast.success('Match removed.'); refreshLines(); },
     onError: (e) => toast.error(e?.response?.data?.error?.message ?? e?.response?.data?.error ?? e?.message ?? 'Could not remove match.')
   });
 
@@ -157,8 +160,10 @@ export default function BankStatementDetailPage() {
   const suggestions = Array.isArray(suggestionsPayload?.data) ? suggestionsPayload.data : normalizeRows(suggestionsPayload);
   const suggestionsNote = suggestionsPayload?.note;
 
-  const matchedCount = lines.filter(l => l.matched).length;
-  const totalCount = lines.length;
+  // The whole statement, not only the lines on this page.
+  const totalCount = statementControl?.line_count ?? lines.length;
+  const remainingCount = statementControl?.unmatched_count ?? lines.filter((line) => !line.matched).length;
+  const listedCount = { all: totalCount, matched: totalCount - remainingCount, unmatched: remainingCount }[matchedFilter];
 
   return (
     <div className="min-h-screen ">
@@ -177,7 +182,7 @@ export default function BankStatementDetailPage() {
                 <h1 className="text-2xl font-semibold text-gray-900">Bank Reconciliation</h1>
                 <p className="text-sm text-gray-600 mt-0.5">
                   {bankAccount ? `${bankAccount.code} - ${bankAccount.name}` : 'Loading...'}
-                  {statement?.statement_date && ` • ${statement.statement_date}`}
+                  {statement?.statement_date && ` • ${cellText(statement.statement_date)}`}
                 </p>
               </div>
             </div>
@@ -216,13 +221,13 @@ export default function BankStatementDetailPage() {
             <div>
               <div className="text-xs font-medium text-gray-500 uppercase tracking-wide">Matched Transactions</div>
               <div className="text-2xl font-semibold text-green-600 mt-1">
-                {matchedCount} of {totalCount}
+                {totalCount - remainingCount} of {totalCount}
               </div>
             </div>
             <div>
               <div className="text-xs font-medium text-gray-500 uppercase tracking-wide">Remaining</div>
               <div className="text-2xl font-semibold text-orange-600 mt-1">
-                {totalCount - matchedCount}
+                {remainingCount}
               </div>
             </div>
           </div>
@@ -348,6 +353,7 @@ export default function BankStatementDetailPage() {
             <Pagination
               limit={paging.limit}
               offset={paging.offset}
+              total={listedCount}
               onChange={(p) => setPaging((prev) => ({ ...prev, ...p }))}
             />
           </div>
@@ -556,4 +562,4 @@ export default function BankStatementDetailPage() {
       </Modal>
     </div>
   );
-}
+}

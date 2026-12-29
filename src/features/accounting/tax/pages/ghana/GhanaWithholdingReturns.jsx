@@ -22,18 +22,19 @@ import { makeGhanaComplianceApi } from '../../api/ghanaCompliance.api.js';
 import { GhanaComplianceShell } from '../../components/GhanaComplianceShell.jsx';
 import { GhanaWithholdingNav } from '../../components/GhanaWithholdingNav.jsx';
 import { cellText } from '../../../../../shared/utils/formatDate.js';
+import { useLocalPage } from '../../../../../shared/paging/useLocalPage.js';
 
 function currentMonth(){const n=new Date();const y=n.getFullYear(),m=n.getMonth();const f=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;return {periodStart:f(new Date(y,m,1)),periodEnd:f(new Date(y,m+1,0))};}
 export default function GhanaWithholdingReturns(){
  const {http}=useApi();const api=useMemo(()=>makeGhanaComplianceApi(http),[http]);const nav=useNavigate();const qc=useQueryClient();const toast=useToast();
  const [regime,setRegime]=useState('');const [open,setOpen]=useState(false);const [form,setForm]=useState(()=>({regime:'income_wht',...currentMonth(),amendsReturnId:''}));
  const listQ=useQuery({queryKey:qk.ghanaWithholdingReturns(regime?{regime}:{}),queryFn:()=>api.listGhanaWithholdingReturns(regime?{regime}:{})});
- const allReturns=listQ.data??[];
+ const allReturns=listQ.data??[]; const {rows,pager}=useLocalPage(allReturns);
  const create=useMutation({mutationFn:()=>api.prepareGhanaWithholdingReturn({regime:form.regime,periodStart:form.periodStart,periodEnd:form.periodEnd,amendsReturnId:form.amendsReturnId||null}),onSuccess:async row=>{toast.success(`${row.form_code} return prepared`);setOpen(false);await qc.invalidateQueries({queryKey:['tax','ghana','withholding','returns']});nav(ROUTES.accountingTaxGhanaWithholdingReturnDetail(row.id));},onError:e=>toast.error(e?.message||'Unable to prepare return')});
  return <GhanaComplianceShell title="Withholding Returns" subtitle="Prepare and freeze Ghana DT110 income-withholding and WHVAT returns from canonical withholding events." actions={<div className="flex gap-2"><Button leftIcon={RefreshCw} variant="outline" onClick={()=>listQ.refetch()}>Refresh</Button><PermissionGate any={[PERMISSIONS.taxManage]} fallback={null}><Button leftIcon={Plus} onClick={()=>setOpen(true)}>Prepare return</Button></PermissionGate></div>}>
   <GhanaWithholdingNav/>
   <ContentCard title="Filter"><Select label="Regime" value={regime} onChange={e=>setRegime(e.target.value)} options={[{value:'',label:'All returns'},{value:'income_wht',label:'DT110 — Income Withholding Tax'},{value:'vat_withholding',label:'WHVAT — VAT Withholding'}]}/></ContentCard>
-  <ContentCard title={`Returns (${allReturns.length})`}><Table rows={allReturns} columns={[
+  <ContentCard title={`Returns (${allReturns.length})`}><Table rows={rows} pager={pager} columns={[
     {header:'Return',render:r=><div><div className="font-semibold">{r.form_code} · v{r.version_no}</div><div className="text-xs text-slate-500">{cellText(r.period_start)} to {cellText(r.period_end)}</div></div>},
     {header:'Due',render:r=>r.due_date?cellText(r.due_date):'—'},
     {header:'Taxable basis',className:'text-right',render:r=>formatMoney(r.total_taxable_basis,'GHS')},

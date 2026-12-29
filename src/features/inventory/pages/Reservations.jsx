@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import { PackageCheck, Plus, Undo2 } from 'lucide-react';
 import { PERMISSIONS } from '../../../app/constants/permissions.js';
 import { usePermissions } from '../../../shared/hooks/usePermissions.js';
@@ -13,14 +12,14 @@ import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Table } from '../../../shared/components/ui/Table.jsx';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
 
 export default function Reservations(){
  const nav=useNavigate(); const { http }=useApi(); const api=useMemo(()=>makeInventoryApi(http),[http]);
  const { can }=usePermissions(); const { run, saving }=useStockAction([['inventory.reservations'],['inventory.availability']]);
- const { data }=useQuery({ queryKey:['inventory.reservations'], queryFn:()=>api.listReservations() });
- const rows = Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : data?.rows ?? [];
+ const { rows, pager }=usePagedList({ queryKey:['inventory.reservations'], list:(client)=>makeInventoryApi(client).listReservations() });
  return <><PageHeader title="Stock Reservations" subtitle="Reserve stock before issue, picking, or transfer." actions={<Button leftIcon={Plus} onClick={()=>nav(ROUTES.inventoryReservationsNew)}>New Reservation</Button>} />
- <ContentCard><Table rows={rows} columns={[
+ <ContentCard><Table rows={rows} pager={pager} columns={[
   { header:'Warehouse', accessorKey:'warehouse_code' },
   { header:'Item', accessorKey:'itemName' },
   { header:'Quantity', render:(r)=>trimNumber(r.qty_reserved) },

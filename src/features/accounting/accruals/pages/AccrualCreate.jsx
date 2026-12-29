@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useApi } from '../../../../shared/hooks/useApi.js';
 import { makeAccrualsApi } from '../api/accruals.api.js';
-import { makeCoaApi } from '../../chartOfAccounts/api/coa.api.js';
 import { makePeriodsApi } from '../../periods/api/periods.api.js';
 import { PageHeader } from '../../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../../shared/components/layout/ContentCard.jsx';
@@ -15,17 +14,17 @@ import { Table, THead, TBody, TH, TD } from '../../../../shared/components/ui/Ta
 import { useToast } from '../../../../shared/components/ui/Toast.jsx';
 import { ROUTES } from '../../../../app/constants/routes.js';
 import { Plus, Trash2, X } from 'lucide-react';
+import { accountsLookup } from '../../../../shared/query/lookups.js';
 
 
 export default function AccrualCreate() {
   const { http } = useApi();
   const api = useMemo(() => makeAccrualsApi(http), [http]);
-  const coaApi = useMemo(() => makeCoaApi(http), [http]);
   const periodsApi = useMemo(() => makePeriodsApi(http), [http]);
   const toast = useToast();
   const navigate = useNavigate();
 
-  const accountsQ = useQuery({ queryKey: ['coa', 'active'], queryFn: () => coaApi.list({ includeArchived: 'false' }), staleTime: 10_000 });
+  const accountsQ = useQuery(accountsLookup(http));
   const periodsQ = useQuery({ queryKey: ['periods'], queryFn: periodsApi.list, staleTime: 10_000 });
 
   const [code, setCode] = useState('');
@@ -338,4 +337,4 @@ export default function AccrualCreate() {
       </ContentCard>
     </div>
   );
-}
+}

@@ -101,11 +101,7 @@ export function AccountSelect({
         account
       };
       setCreatedOption(option);
-      await Promise.all([
-        qc.invalidateQueries({ queryKey: ['coa.accounts.unified'] }),
-        qc.invalidateQueries({ queryKey: ['coa.accounts.list'] }),
-        qc.invalidateQueries({ queryKey: ['coa.list'] })
-      ]);
+      await qc.invalidateQueries({ queryKey: ['lookups', 'accounts'] });
       setModalOpen(false);
       resetForm();
       onChange?.(selectedEvent(account.id, name));

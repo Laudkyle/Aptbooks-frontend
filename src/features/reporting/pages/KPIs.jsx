@@ -5,7 +5,8 @@ import { Activity, Plus, Calculator, RefreshCw, X, BookOpen, Hash } from 'lucide
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makePlanningApi } from '../api/planning.api.js';
 import { makePeriodsApi } from '../../accounting/periods/api/periods.api.js';
-import { makeCoaApi } from '../../accounting/chartOfAccounts/api/coa.api.js';
+import { accountsLookup } from '../../../shared/query/lookups.js';
+import { readAllPages } from '../../../shared/paging/listPage.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { Tabs } from '../../../shared/components/ui/Tabs.jsx';
 import { DataTable } from '../../../shared/components/data/DataTable.jsx';
@@ -20,6 +21,8 @@ import { formatAmount } from '../../../shared/utils/formatMoney.js';
 import { statusLabel } from '../../../shared/utils/labels.js';
 import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
 import { errorText, nameOf, rowsOf } from '../utils/rows.js';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
+import { useLocalPage } from '../../../shared/paging/useLocalPage.js';
 
 const BLANK = { code: '', name: '', accountId: '', status: 'active', category: '' };
 const LONG = 60_000;
@@ -28,7 +31,6 @@ export default function KPIs() {
   const { http } = useApi();
   const api = useMemo(() => makePlanningApi(http), [http]);
   const periodsApi = useMemo(() => makePeriodsApi(http), [http]);
-  const coaApi = useMemo(() => makeCoaApi(http), [http]);
   const qc = useQueryClient();
   const toast = useToast();
 
@@ -39,12 +41,14 @@ export default function KPIs() {
   const [asOfDate, setAsOfDate] = useState('');
   const set = (key) => (e) => setForm((current) => ({ ...current, [key]: e.target.value }));
 
-  const defsQ = useQuery({ queryKey: ['reporting', 'kpis', 'definitions'], queryFn: () => api.kpis.definitions.list({ limit: 100, offset: 0 }) });
-  const valuesQ = useQuery({ queryKey: ['reporting', 'kpis', 'values', periodId || null], queryFn: () => api.kpis.values.list({ periodId: periodId || null, limit: 200, offset: 0 }) });
+  // All of them: values show their names, and Compute works out every active one.
+  const defsQ = useQuery({ queryKey: ['reporting', 'kpis', 'definitions'], queryFn: () => readAllPages(http, (client) => makePlanningApi(client).kpis.definitions.list({})) });
+  const valuesQ = usePagedList({ queryKey: ['reporting', 'kpis', 'values', periodId || null], list: (client) => makePlanningApi(client).kpis.values.list({ periodId: periodId || null }) });
   const periodsQ = useQuery({ queryKey: ['periods', 'all'], queryFn: () => periodsApi.list({ limit: 500, offset: 0 }), staleTime: LONG });
-  const accountsQ = useQuery({ queryKey: ['coa', 'all'], queryFn: () => coaApi.list({ includeArchived: false }), staleTime: LONG });
+  const accountsQ = useQuery(accountsLookup(http));
 
   const definitions = rowsOf(defsQ.data);
+  const definitionsPage = useLocalPage(definitions);
   const periods = rowsOf(periodsQ.data);
   const accounts = rowsOf(accountsQ.data);
   const active = definitions.filter((definition) => definition.status === 'active');
@@ -105,7 +109,8 @@ export default function KPIs() {
         <div className="mt-4">
           <DataTable
             columns={showingDefinitions ? definitionColumns : valueColumns}
-            rows={showingDefinitions ? definitions : rowsOf(valuesQ.data)}
+            rows={showingDefinitions ? definitionsPage.rows : valuesQ.rows}
+            pager={showingDefinitions ? definitionsPage.pager : valuesQ.pager}
             loading={showingDefinitions ? defsQ.isLoading : valuesQ.isLoading}
             empty={showingDefinitions
               ? { title: 'No KPIs yet', description: 'Click New KPI to choose a figure to watch.' }

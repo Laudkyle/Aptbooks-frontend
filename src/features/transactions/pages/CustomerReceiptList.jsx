@@ -1,53 +1,40 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { HandCoins, Plus, Search, Download } from 'lucide-react';
-import { useApi } from '../../../shared/hooks/useApi.js';
+import { HandCoins, Plus, Search } from 'lucide-react';
 import { qk } from '../../../shared/query/keys.js';
 import { makeCustomerReceiptsApi } from '../api/customerReceipts.api.js';
 import { ROUTES } from '../../../app/constants/routes.js';
 import { DataTable } from '../../../shared/components/data/DataTable.jsx';
-import { Button } from '../../../shared/components/ui/Button.jsx';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
+import { ListExportButton } from '../../../shared/paging/ListExportButton.jsx';
+import { Button } from '../../../shared/components/ui/Button.jsx';
+
 import { FitText } from '../../../shared/components/ui/FitText.jsx';
 import { formatMoney } from '../../../shared/utils/formatMoney.js';
 import {formatDate} from '../../../shared/utils/formatDate.js'
 
+const EXPORT_COLUMNS = [
+  ['Number', (row) => row.receipt_no],
+  ['Customer', (row) => row.customer_name],
+  ['Date', (row) => formatDate(row.receipt_date)],
+  ['Currency', (row) => row.currency_code],
+  ['Amount', (row) => row.amount_total],
+  ['Status', (row) => row.status],
+  ['Memo', (row) => row.memo]
+];
+
 export default function CustomerReceiptList() {
   const navigate = useNavigate();
-  const { http } = useApi();
-  const api = useMemo(() => makeCustomerReceiptsApi(http), [http]);
-
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
-  const { data, isLoading, error } = useQuery({
+  const { rows, counts, total, isLoading, error, pager, readAll } = usePagedList({
     queryKey: qk.customerReceipts(),
-    queryFn: () => api.list()
+    list: (http) => makeCustomerReceiptsApi(http).list(),
+    search: searchTerm,
+    status: statusFilter
   });
-
-  const rows = Array.isArray(data) ? data : data?.data ?? [];
-  // Client-side filtering
-  const filteredRows = useMemo(() => {
-    return rows.filter((row) => {
-      const matchesSearch = !searchTerm || 
-        (row.receipt_no ?? row.code ?? row.id ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (row.customer_name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (row.memo ?? '').toLowerCase().includes(searchTerm.toLowerCase());
-      
-      const matchesStatus = statusFilter === 'all' || (row.status ?? 'draft') === statusFilter;
-      
-      return matchesSearch && matchesStatus;
-    });
-  }, [rows, searchTerm, statusFilter]);
-
-  const statusCounts = useMemo(() => {
-    const counts = { all: rows.length, draft: 0, posted: 0 };
-    rows.forEach((r) => {
-      const status = r.status ?? 'draft';
-      if (counts[status] !== undefined) counts[status]++;
-    });
-    return counts;
-  }, [rows]);
+  const statusCounts = { all: 0, draft: 0, posted: 0, ...counts };
 
   const columns = useMemo(
     () => [
@@ -178,18 +165,13 @@ export default function CustomerReceiptList() {
                 className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none text-sm"
               />
             </div>
-            <Button leftIcon={Download}
-              variant="outline"
-              className="border-gray-300"
-            >
-              Export
-            </Button>
+            <ListExportButton filename="receipts.csv" columns={EXPORT_COLUMNS} readAll={readAll} disabled={!total} />
           </div>
           
           {searchTerm && (
             <div className="mt-3 pt-3 border-t border-gray-200">
               <p className="text-sm text-gray-600">
-                Showing <span className="font-semibold text-gray-900">{filteredRows.length}</span> of <span className="font-semibold text-gray-900">{rows.length}</span> receipts
+                Showing <span className="font-semibold text-gray-900">{total}</span> of <span className="font-semibold text-gray-900">{statusCounts.all}</span> receipts
               </p>
             </div>
           )}
@@ -216,7 +198,8 @@ export default function CustomerReceiptList() {
           ) : (
             <DataTable
               columns={columns}
-              rows={filteredRows}
+              rows={rows}
+              pager={pager}
               isLoading={isLoading}
               empty={{ 
                 title: 'No receipts found', 

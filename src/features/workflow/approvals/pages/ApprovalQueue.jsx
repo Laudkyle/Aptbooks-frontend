@@ -473,7 +473,7 @@ export default function ApprovalQueue() {
               limit={paging.limit ?? limit}
               offset={paging.offset ?? offset}
               total={paging.total ?? null}
-              onChange={({ offset: o }) => setOffset(o)}
+              onChange={({ limit: l, offset: o }) => { setLimit(l); setOffset(o); }}
             />
           </div>
         )}

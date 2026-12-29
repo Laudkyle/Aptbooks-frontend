@@ -18,7 +18,7 @@ test('AccountSelect exposes a permission-aware minimal quick-create modal and se
   assert.match(src, /isPostable: true/);
   assert.match(src, /status: 'active'/);
   assert.match(src, /created and selected/);
-  assert.match(src, /invalidateQueries\(\{ queryKey: \['coa\.accounts\.unified'\]/);
+  assert.match(src, /invalidateQueries\(\{ queryKey: \['lookups', 'accounts'\]/);
 });
 
 test('BankAccountSelect quick-creates a bank account with a linked GL account and auto-selects it', () => {

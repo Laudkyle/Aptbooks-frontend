@@ -1,54 +1,43 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { FileText, Plus, Search, Download, Filter } from 'lucide-react';
+import { FileText, Plus, Search } from 'lucide-react';
 
-import { useApi } from '../../../shared/hooks/useApi.js';
 import { qk } from '../../../shared/query/keys.js';
 import { makeInvoicesApi } from '../api/invoices.api.js';
 import { ROUTES } from '../../../app/constants/routes.js';
 import { DataTable } from '../../../shared/components/data/DataTable.jsx';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
+import { ListExportButton } from '../../../shared/paging/ListExportButton.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
-import { formatDate } from '../../../shared/utils/formatDate.js';
+import { formatDate } from '../../../shared/utils/formatDate.js';
+
 import { FitText } from '../../../shared/components/ui/FitText.jsx';
 import { formatMoney } from '../../../shared/utils/formatMoney.js';
 
+const EXPORT_COLUMNS = [
+  ['Number', (row) => row.invoice_no],
+  ['Customer', (row) => row.customer_name],
+  ['Date', (row) => formatDate(row.invoice_date)],
+  ['Due date', (row) => formatDate(row.due_date)],
+  ['Currency', (row) => row.currency_code],
+  ['Amount', (row) => row.total],
+  ['Outstanding', (row) => row.outstanding],
+  ['Status', (row) => row.status],
+  ['Memo', (row) => row.memo]
+];
+
 export default function InvoiceList() {
   const navigate = useNavigate();
-  const { http } = useApi();
-  const api = useMemo(() => makeInvoicesApi(http), [http]);
-
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
-  const { data, isLoading, error } = useQuery({
+  const { rows, counts, total, isLoading, error, pager, readAll } = usePagedList({
     queryKey: qk.invoices(),
-    queryFn: () => api.list()
+    list: (http) => makeInvoicesApi(http).list(),
+    search: searchTerm,
+    status: statusFilter
   });
-
-  const rows = Array.isArray(data) ? data : data?.data ?? [];
-  // Client-side filtering
-  const filteredRows = useMemo(() => {
-    return rows.filter((row) => {
-      const matchesSearch = !searchTerm || 
-        (row.invoiceNumber ?? row.code ?? row.id ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (row.customer_name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (row.memo ?? '').toLowerCase().includes(searchTerm.toLowerCase());
-      
-      const matchesStatus = statusFilter === 'all' || (row.status ?? 'draft') === statusFilter;
-      
-      return matchesSearch && matchesStatus;
-    });
-  }, [rows, searchTerm, statusFilter]);
-
-  const statusCounts = useMemo(() => {
-    const counts = { all: rows.length, draft: 0, issued: 0, paid: 0, voided: 0 };
-    rows.forEach((r) => {
-      const status = r.status ?? 'draft';
-      if (counts[status] !== undefined) counts[status]++;
-    });
-    return counts;
-  }, [rows]);
+  const statusCounts = { all: 0, draft: 0, issued: 0, paid: 0, voided: 0, ...counts };
 
   const columns = useMemo(
   () => [
@@ -213,18 +202,13 @@ export default function InvoiceList() {
                 className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none text-sm"
               />
             </div>
-            <Button leftIcon={Download}
-              variant="outline"
-              className="border-gray-300"
-            >
-              Export
-            </Button>
+            <ListExportButton filename="invoices.csv" columns={EXPORT_COLUMNS} readAll={readAll} disabled={!total} />
           </div>
           
           {searchTerm && (
             <div className="mt-3 pt-3 border-t border-gray-200">
               <p className="text-sm text-gray-600">
-                Showing <span className="font-semibold text-gray-900">{filteredRows.length}</span> of <span className="font-semibold text-gray-900">{rows.length}</span> invoices
+                Showing <span className="font-semibold text-gray-900">{total}</span> of <span className="font-semibold text-gray-900">{statusCounts.all}</span> invoices
               </p>
             </div>
           )}
@@ -251,7 +235,8 @@ export default function InvoiceList() {
           ) : (
             <DataTable
               columns={columns}
-              rows={filteredRows}
+              rows={rows}
+              pager={pager}
               isLoading={isLoading}
               empty={{ 
                 title: 'No invoices found', 
@@ -265,4 +250,4 @@ export default function InvoiceList() {
       </div>
     </div>
   );
-}
+}

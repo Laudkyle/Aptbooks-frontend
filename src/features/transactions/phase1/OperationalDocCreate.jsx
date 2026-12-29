@@ -14,7 +14,7 @@ import { CurrencySelect } from '../../../shared/components/forms/CurrencySelect.
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { makeOpsDocsApi } from '../api/opsDocs.api.js';
-import { makePartnersApi } from '../../business/api/partners.api.js';
+import { partnersLookup } from '../../../shared/query/lookups.js';
 import { makePeriodsApi } from '../../accounting/periods/api/periods.api.js';
 import { endpoints } from '../../../shared/api/endpoints.js';
 import { getPhase1ModuleConfig } from './moduleConfigs.js';
@@ -43,7 +43,6 @@ export default function OperationalDocCreate({ moduleKey }) {
   const toast = useToast();
   const { http } = useApi();
   const api = useMemo(() => makeOpsDocsApi(http, config.endpoints), [http, config]);
-  const partnersApi = useMemo(() => makePartnersApi(http), [http]);
   const periodsApi = useMemo(() => makePeriodsApi(http), [http]);
   
   const [form, setForm] = useState(() => makeEmptyForm(config));
@@ -85,8 +84,8 @@ export default function OperationalDocCreate({ moduleKey }) {
   });
 
   const partnersQuery = useQuery({
-    queryKey: ['partners', partnerRole],
-    queryFn: () => partnerRole ? partnersApi.list({ type: partnerRole }) : Promise.resolve([])
+    ...partnersLookup(http, partnerRole),
+    enabled: Boolean(partnerRole)
   });
   
   const employeesQuery = useQuery({

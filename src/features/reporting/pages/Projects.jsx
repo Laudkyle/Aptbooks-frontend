@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useCallback } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   FolderKanban,
   Plus,
@@ -36,33 +36,7 @@ import {
 } from '../../../shared/components/ui/DropDownMenu.jsx';
 import { generateUUID } from '../../../shared/utils/generateUUID.js';
 import { formatDateOrDash as formatDate } from '../../../shared/utils/formatDate.js';
-
-/**
- * Helper function to safely extract rows from various API response formats
- */
-function extractRows(data) {
-  if (!data) return [];
-  
-  // Handle the specific structure from your console log: { data: { data: [...] } }
-  if (data.data && Array.isArray(data.data.data)) {
-    return data.data.data;
-  }
-  
-  if (Array.isArray(data)) return data;
-  if (Array.isArray(data.data)) return data.data;
-  if (Array.isArray(data.items)) return data.items;
-  
-  // Try to extract from nested structure
-  if (data.data && typeof data.data === 'object') {
-    // Check common nested patterns
-    const nestedData = data.data;
-    if (Array.isArray(nestedData.records)) return nestedData.records;
-    if (Array.isArray(nestedData.results)) return nestedData.results;
-    if (Array.isArray(nestedData.list)) return nestedData.list;
-  }
-  
-  return [];
-}
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
 
 export default function Projects() {
   const { http } = useApi();
@@ -118,14 +92,13 @@ export default function Projects() {
     [statusFilter]
   );
 
-  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
+  const { rows, total, pager, isLoading, isError, error, refetch, isFetching } = usePagedList({
     queryKey: ['reporting', 'projects', queryParams],
-    queryFn: () => api.projects.list(queryParams),
+    list: (client) => makePlanningApi(client).projects.list(queryParams),
     staleTime: 30000,
     retry: 2,
   });
 
-  const rows = useMemo(() => extractRows(data), [data]);
 
   // Get status configuration
   const getStatusConfig = useCallback((status) => {
@@ -596,13 +569,14 @@ export default function Projects() {
             />
           </div>
           <div className="text-sm text-slate-500">
-            {rows.length} {rows.length === 1 ? 'project' : 'projects'} found
+            {total} {total === 1 ? 'project' : 'projects'} found
           </div>
         </div>
 
         <DataTable
           columns={columns}
           rows={rows}
+          pager={pager}
           isLoading={isLoading}
           empty={{
             title: 'No projects yet',

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import { useApi } from './useApi.js';
-import { makeCoaApi } from '../../features/accounting/chartOfAccounts/api/coa.api.js';
+import { accountsLookup, allAccountsLookup } from '../query/lookups.js';
 
 function normalizeRows(data) {
   if (Array.isArray(data?.data?.items)) return data.data.items;
@@ -36,13 +36,8 @@ function labelOf(account) {
 
 export function useAccounts(filters = {}) {
   const { http } = useApi();
-  const coaApi = useMemo(() => makeCoaApi(http), [http]);
-
-  const query = useQuery({
-    queryKey: ['coa.accounts.unified', filters],
-    queryFn: () => coaApi.list({ includeArchived: filters?.includeArchived ? 'true' : 'false', limit: 1000 }),
-    staleTime: 60_000
-  });
+  // Every picker filters the same copy of the chart below.
+  const query = useQuery(filters?.includeArchived ? allAccountsLookup(http) : accountsLookup(http));
 
   const accounts = useMemo(() => {
     const rows = normalizeRows(query.data);

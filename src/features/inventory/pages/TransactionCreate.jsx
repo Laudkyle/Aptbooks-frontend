@@ -15,6 +15,7 @@ import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { InventoryWarehouseSelect, InventoryItemSelect } from '../components/InventoryMasterSelects.jsx';
+import { itemsLookup } from '../../../shared/query/lookups.js';
 
 export default function TransactionCreate() {
   const nav = useNavigate();
@@ -33,11 +34,7 @@ export default function TransactionCreate() {
     queryFn: async () => invApi.listWarehouses(),
     staleTime: 60_000
   });
-  const { data: itemsRaw } = useQuery({
-    queryKey: ['inventory.items'],
-    queryFn: async () => invApi.listItems(),
-    staleTime: 60_000
-  });
+  const { data: itemsRaw } = useQuery(itemsLookup(http));
 
   const periodOptions = useMemo(() => [NONE_OPTION, ...toOptions(periodsRaw, { valueKey: 'id', label: (p) => p.code ?? p.name })], [periodsRaw]);
   const warehouseOptions = useMemo(() => [NONE_OPTION, ...toOptions(warehousesRaw, { valueKey: 'id', label: (w) => `${w.code ?? ''} ${w.name ?? ''}`.trim() || w.id })], [warehousesRaw]);

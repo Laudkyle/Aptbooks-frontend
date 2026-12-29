@@ -5,7 +5,6 @@ import { CreditCard, Edit, Plus, Save, Trash2, Wallet, Clock, DollarSign, Settin
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { qk } from '../../../shared/query/keys.js';
 import { makePaymentConfigApi } from '../api/paymentConfig.api.js';
-import { makeCoaApi } from '../../accounting/chartOfAccounts/api/coa.api.js';
 import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
@@ -15,11 +14,11 @@ import { Select } from '../../../shared/components/ui/Select.jsx';
 import { AccountSelect } from '../../../shared/components/forms/AccountSelect.jsx';
 import { Tabs } from '../../../shared/components/ui/Tabs.jsx';
 import { Tooltip } from '../../../shared/components/ui/Tooltip.jsx'; import { confirmAction } from '../../../shared/components/ui/confirmAction.jsx';
+import { accountsLookup } from '../../../shared/query/lookups.js';
 
 export default function PaymentConfig() {
   const { http } = useApi();
   const api = useMemo(() => makePaymentConfigApi(http), [http]);
-  const coaApi = useMemo(() => makeCoaApi(http), [http]);
   const qc = useQueryClient();
   const toast = useToast();
   
@@ -40,11 +39,7 @@ export default function PaymentConfig() {
     queryFn: () => api.getPaymentSettings()
   });
 
-  const { data: accountsRaw } = useQuery({
-    queryKey: ['coa.accounts.list'],
-    queryFn: async () => coaApi.list({ limit: 500 }),
-    staleTime: 60_000
-  });
+  const { data: accountsRaw } = useQuery(accountsLookup(http));
 
   // Create a map of account ID to account object for quick lookup
   const accountsMap = useMemo(() => {

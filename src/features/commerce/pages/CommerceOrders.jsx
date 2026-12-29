@@ -11,6 +11,7 @@ import { confirmAction } from '../../../shared/components/ui/confirmAction.jsx';
 import { codeLabel } from '../../../shared/utils/labels.js';
 import { Badge, Panel, SimpleTable, dateish, money, rowsOf } from './_commerceUi';
 import { Select } from '../../../shared/components/ui/Select.jsx';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
 
 
 export default function CommerceOrders() {
@@ -21,10 +22,12 @@ export default function CommerceOrders() {
   const [status, setStatus] = useState('');
   const [channel, setChannel] = useState('');
 
-  const ordersQ = useQuery({ queryKey: ['commerce.orders', status], queryFn: () => api.orders.list({ status: status || undefined }) });
-  const allOrders = rowsOf(ordersQ.data);
-  const channels = [...new Set(allOrders.map((order) => order.channelCode).filter(Boolean))].sort();
-  const orders = channel ? allOrders.filter((order) => order.channelCode === channel) : allOrders;
+  const { rows: orders, pager } = usePagedList({
+    queryKey: ['commerce.orders', status, channel],
+    list: (client) => makeCommerceApi(client).orders.list({ status: status || undefined, channel: channel || undefined })
+  });
+  const channelsQ = useQuery({ queryKey: ['commerce.orderChannels'], queryFn: () => api.orders.channels() });
+  const channels = rowsOf(channelsQ.data);
   const refresh = () => qc.invalidateQueries({ queryKey: ['commerce.orders'] });
 
   const action = useMutation({
@@ -52,7 +55,7 @@ export default function CommerceOrders() {
         </div>
       </Panel>
       <Panel title="Orders" subtitle="Mark an order paid when the money arrives, then fulfil it to record the sale and take the stock out.">
-        <SimpleTable rows={orders} columns={[
+        <SimpleTable rows={orders} pager={pager} columns={[
           { key: 'orderNo', label: 'Order', render: (r) => r.orderNo || '—' },
           { key: 'channelCode', label: 'Channel', render: (r) => codeLabel(r.channelCode) },
           { key: 'customerName', label: 'Customer', render: (r) => r.customerName || 'Guest' },

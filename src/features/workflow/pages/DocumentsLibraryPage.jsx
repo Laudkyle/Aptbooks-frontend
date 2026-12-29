@@ -1,9 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { FileText, Upload, CheckCircle, Clock, AlertCircle, Plus, FilterX, Inbox } from 'lucide-react';
+import { FileText, CheckCircle, Clock, AlertCircle, Plus, FilterX, Inbox } from 'lucide-react';
 
-import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeWorkflowDocumentsApi } from '../approvals/api/workflowDocuments.api.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../../../shared/components/ui/Card.jsx";
@@ -14,12 +12,10 @@ import { Input } from "../../../shared/components/ui/Input.jsx";
 import { ROUTES } from '../../../app/constants/routes.js';
 import { formatDate } from '../../../shared/utils/formatDate.js';
 import { Select } from '../../../shared/components/ui/Select.jsx';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
 
 export default function DocumentsLibraryPage() {
   const navigate = useNavigate();
-  const { http } = useApi();
-  const api = useMemo(() => makeWorkflowDocumentsApi(http), [http]);
-  
   const [filters, setFilters] = useState({
     entity_type: '',
     entity_id: '',
@@ -27,12 +23,10 @@ export default function DocumentsLibraryPage() {
   });
 
   // Load documents
-  const { data, isLoading, error } = useQuery({
+  const { rows: documents, total, pager, isLoading, error } = usePagedList({
     queryKey: ['documents', filters],
-    queryFn: () => api.listDocuments(filters)
+    list: (client) => makeWorkflowDocumentsApi(client).listDocuments(filters)
   });
-
-  const documents = Array.isArray(data) ? data : data?.data ?? [];
 
   const statusColors = {
     DRAFT: 'bg-amber-100 text-amber-800 border-amber-200',
@@ -186,7 +180,7 @@ export default function DocumentsLibraryPage() {
         <CardHeader>
           <CardTitle>Documents</CardTitle>
           <CardDescription>
-            {isLoading ? 'Loading...' : `${documents.length} document${documents.length !== 1 ? 's' : ''} found`}
+            {isLoading ? 'Loading...' : `${total} document${total !== 1 ? 's' : ''} found`}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -201,6 +195,7 @@ export default function DocumentsLibraryPage() {
               <Table
                 columns={columns.map((column) => ({ ...column, render: (row) => column.render(row[column.key], row) }))}
                 rows={documents}
+                pager={pager}
                 onRowClick={handleRowClick}
               />
               {documents.length === 0 ? (
@@ -216,17 +211,14 @@ export default function DocumentsLibraryPage() {
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Work queue</CardTitle>
-            <CardDescription>Create and manage documents, versions and approvals.</CardDescription>
+            <CardDescription>Create a document or see what is waiting for approval. Open a document to upload a new version.</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap items-center gap-2">
               <Button leftIcon={Plus} size="sm" onClick={handleNewDocument}>
                 New document
               </Button>
-              <Button leftIcon={Upload} size="sm" variant="secondary">
-                Upload version
-              </Button>
-              <Button leftIcon={Inbox} size="sm" variant="ghost">
+              <Button leftIcon={Inbox} size="sm" variant="ghost" onClick={() => navigate(ROUTES.approvalsInbox)}>
                 Open approvals inbox
               </Button>
             </div>
@@ -253,4 +245,4 @@ export default function DocumentsLibraryPage() {
       </div>
     </div>
   );
-}
+}

@@ -20,25 +20,27 @@ import { Badge } from '../../../../../shared/components/ui/Badge.jsx';
 import { Table } from '../../../../../shared/components/ui/Table.jsx';
 import { useToast } from '../../../../../shared/components/ui/Toast.jsx';
 import { codeLabel } from '../../../../../shared/utils/labels.js';
+import { readAllPages } from '../../../../../shared/paging/listPage.js';
 import { makeGhanaComplianceApi } from '../../api/ghanaCompliance.api.js';
 import { GhanaComplianceShell } from '../../components/GhanaComplianceShell.jsx';
 import { GhanaWithholdingNav } from '../../components/GhanaWithholdingNav.jsx';
 import { cellText } from '../../../../../shared/utils/formatDate.js';
+import { useLocalPage } from '../../../../../shared/paging/useLocalPage.js';
 
 function monthRange(){const n=new Date(),y=n.getFullYear(),m=n.getMonth();const f=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;return {periodStart:f(new Date(y,m,1)),periodEnd:f(new Date(y,m+1,0)),remittanceDate:f(n)};}
 export default function GhanaWithholdingRemittances(){
  const {http}=useApi();const api=useMemo(()=>makeGhanaComplianceApi(http),[http]);const qc=useQueryClient();const toast=useToast();const nav=useNavigate();
  const [createOpen,setCreateOpen]=useState(false);const [form,setForm]=useState(()=>({regime:'income_wht',...monthRange(),settlementAccountId:'',reference:'',memo:'',eventIds:[]}));const [postRow,setPostRow]=useState(null);const [postForm,setPostForm]=useState({settlementAccountId:'',remittanceDate:''});const [voidRow,setVoidRow]=useState(null);const [reason,setReason]=useState('');
  const remQ=useQuery({queryKey:qk.ghanaWithholdingRemittances({}),queryFn:()=>api.listGhanaWithholdingRemittances({})});
- const eventsQ=useQuery({queryKey:qk.ghanaWithholdingEvents({direction:'payable',status:'open'}),queryFn:()=>api.listWithholdingEvents({direction:'payable',status:'open'})});
- const remittances=(remQ.data??[]).filter(r=>['income_wht','vat_withholding'].includes(r.withholding_regime)); const openEvents=(eventsQ.data??[]).filter(e=>e.regime===form.regime&&Number(e.withheld_amount||0)>0);
+ const eventsQ=useQuery({queryKey:[...qk.ghanaWithholdingEvents({direction:'payable',status:'open'}),'all'],queryFn:()=>readAllPages(http,(client)=>makeGhanaComplianceApi(client).listWithholdingEvents({direction:'payable',status:'open'}))});
+ const remittances=(remQ.data??[]).filter(r=>['income_wht','vat_withholding'].includes(r.withholding_regime)); const {rows,pager}=useLocalPage(remittances); const openEvents=(eventsQ.data??[]).filter(e=>e.regime===form.regime&&Number(e.withheld_amount||0)>0);
  const toggle=id=>setForm(s=>({...s,eventIds:s.eventIds.includes(id)?s.eventIds.filter(x=>x!==id):[...s.eventIds,id]})); const selectedTotal=openEvents.filter(e=>form.eventIds.includes(e.id)).reduce((a,e)=>a+Number(e.withheld_amount||0),0);
  const create=useMutation({mutationFn:()=>api.createGhanaWithholdingRemittance({regime:form.regime,periodStart:form.periodStart,periodEnd:form.periodEnd,remittanceDate:form.remittanceDate,settlementAccountId:form.settlementAccountId||null,reference:form.reference||null,memo:form.memo||null,eventIds:form.eventIds}),onSuccess:async()=>{toast.success('Withholding remittance prepared');setCreateOpen(false);setForm({regime:'income_wht',...monthRange(),settlementAccountId:'',reference:'',memo:'',eventIds:[]});await qc.invalidateQueries({queryKey:['tax','ghana','withholding']});},onError:e=>toast.error(e?.message||'Unable to prepare remittance')});
  const post=useMutation({mutationFn:()=>api.postGhanaWithholdingRemittance(postRow.id,{settlementAccountId:postForm.settlementAccountId||null,remittanceDate:postForm.remittanceDate||null}),onSuccess:async r=>{toast.success('Withholding remittance posted');setPostRow(null);await qc.invalidateQueries({queryKey:['tax','ghana','withholding']});if(r.journalId)nav(ROUTES.accountingJournalDetail(r.journalId));},onError:e=>toast.error(e?.message||'Unable to post remittance')});
  const voidM=useMutation({mutationFn:()=>api.voidGhanaWithholdingRemittance(voidRow.id,reason.trim()),onSuccess:async()=>{toast.success('Withholding remittance voided');setVoidRow(null);setReason('');await qc.invalidateQueries({queryKey:['tax','ghana','withholding']});},onError:e=>toast.error(e?.message||'Unable to void remittance')});
  return <GhanaComplianceShell title="Withholding Remittances" subtitle="Group open WHT/WHVAT liabilities into remittances, post settlement to the configured control account, and preserve the journal trail." actions={<div className="flex gap-2"><Button leftIcon={RefreshCw} variant="outline" onClick={()=>{remQ.refetch();eventsQ.refetch();}}>Refresh</Button><PermissionGate any={[PERMISSIONS.taxManage]} fallback={null}><Button leftIcon={Plus} onClick={()=>setCreateOpen(true)}>Prepare remittance</Button></PermissionGate></div>}>
   <GhanaWithholdingNav/>
-  <ContentCard title={`Remittances (${remittances.length})`}><Table rows={remittances} columns={[
+  <ContentCard title={`Remittances (${remittances.length})`}><Table rows={rows} pager={pager} columns={[
    {header:'Remittance',render:r=><div><div className="font-semibold">{r.remittance_no}</div><div className="text-xs text-slate-500">{cellText(r.period_start)} to {cellText(r.period_end)}</div></div>},
    {header:'Regime',render:r=>r.withholding_regime==='vat_withholding'?'WHVAT':'Income WHT'},
    {header:'Due',render:r=>r.due_date?cellText(r.due_date):'—'},

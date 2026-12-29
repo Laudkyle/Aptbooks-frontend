@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { FileText, PlayCircle, Plus, RefreshCw, X } from 'lucide-react';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
@@ -13,7 +13,8 @@ import { Select } from '../../../shared/components/ui/Select.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { generateUUID } from '../../../shared/utils/generateUUID.js';
 import { SavedReportResult } from '../components/SavedReportResult.jsx';
-import { errorText, MANAGEMENT_REPORTS, rowsOf } from '../utils/rows.js';
+import { errorText, MANAGEMENT_REPORTS } from '../utils/rows.js';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
 
 const BLANK = { name: '', folder: '', templateKey: MANAGEMENT_REPORTS[0].key };
 const LIST_KEY = ['reporting', 'reports', 'list'];
@@ -28,9 +29,9 @@ export default function SavedReports() {
   const [shown, setShown] = useState(null);
   const set = (key) => (e) => setForm((current) => ({ ...current, [key]: e.target.value }));
 
-  const { data, isLoading, refetch } = useQuery({
+  const { rows, isLoading, refetch, pager } = usePagedList({
     queryKey: LIST_KEY,
-    queryFn: () => api.savedReports.list({ includeArchived: 'false', limit: 100, offset: 0 })
+    list: (client) => makePlanningApi(client).savedReports.list({ includeArchived: 'false' })
   });
 
   const create = useMutation({
@@ -79,7 +80,7 @@ export default function SavedReports() {
       />
 
       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <DataTable columns={columns} rows={rowsOf(data)} loading={isLoading} empty={{ title: 'No saved reports', description: 'Click New report to save one.' }} />
+        <DataTable columns={columns} rows={rows} pager={pager} loading={isLoading} empty={{ title: 'No saved reports', description: 'Click New report to save one.' }} />
       </div>
 
       <SavedReportResult

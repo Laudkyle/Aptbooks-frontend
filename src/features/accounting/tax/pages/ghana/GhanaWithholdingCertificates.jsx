@@ -15,29 +15,30 @@ import { Modal } from '../../../../../shared/components/ui/Modal.jsx';
 import { Badge } from '../../../../../shared/components/ui/Badge.jsx';
 import { Table } from '../../../../../shared/components/ui/Table.jsx';
 import { useToast } from '../../../../../shared/components/ui/Toast.jsx';
-import { makePartnersApi } from '../../../../business/api/partners.api.js';
 import { codeLabel } from '../../../../../shared/utils/labels.js';
 import { makeGhanaComplianceApi } from '../../api/ghanaCompliance.api.js';
 import { GhanaComplianceShell } from '../../components/GhanaComplianceShell.jsx';
 import { GhanaWithholdingNav } from '../../components/GhanaWithholdingNav.jsx';
 import { cellText } from '../../../../../shared/utils/formatDate.js';
+import { usePagedList } from '../../../../../shared/paging/usePagedList.js';
+import { partnersLookup } from '../../../../../shared/query/lookups.js';
 
 const today=()=>new Date().toISOString().slice(0,10);
 const EMPTY={regime:'income_wht',partnerId:'',certificateNo:'',certificateDate:today(),eventDate:today(),taxableBasis:'',withheldAmount:'',taxRate:'',taxCodeId:'',categoryCode:'',sourceDocumentNo:'',graReference:''};
 
 export default function GhanaWithholdingCertificates(){
- const {http}=useApi(); const api=useMemo(()=>makeGhanaComplianceApi(http),[http]); const partnersApi=useMemo(()=>makePartnersApi(http),[http]); const qc=useQueryClient(); const toast=useToast();
+ const {http}=useApi(); const api=useMemo(()=>makeGhanaComplianceApi(http),[http]);const qc=useQueryClient(); const toast=useToast();
  const [filters,setFilters]=useState({regime:'',partnerId:''}); const [open,setOpen]=useState(false); const [form,setForm]=useState(EMPTY);
  const params=useMemo(()=>Object.fromEntries(Object.entries(filters).filter(([,v])=>v!=='')),[filters]);
- const listQ=useQuery({queryKey:qk.ghanaWithholdingCertificates(params),queryFn:()=>api.listGhanaWithholdingCertificates(params)});
- const partnersQ=useQuery({queryKey:qk.partners({}),queryFn:()=>partnersApi.list({}),staleTime:60000});
+ const listQ=usePagedList({queryKey:qk.ghanaWithholdingCertificates(params),list:(client)=>makeGhanaComplianceApi(client).listGhanaWithholdingCertificates(params)});
+ const partnersQ=useQuery(partnersLookup(http));
  const ratesQ=useQuery({queryKey:qk.ghanaWithholdingRates,queryFn:()=>api.listWithholdingRates(),staleTime:60000});
  const partners=partnersQ.data??[]; const rates=ratesQ.data??[]; const rateOptions=rates.filter(r=>r.withholding_regime===form.regime);
  const create=useMutation({mutationFn:()=>api.recordReceivedWithholdingCertificate({regime:form.regime,partnerId:form.partnerId,certificateNo:form.certificateNo.trim(),certificateDate:form.certificateDate,eventDate:form.eventDate||undefined,taxableBasis:form.taxableBasis,withheldAmount:form.withheldAmount,taxRate:form.taxRate,taxCodeId:form.taxCodeId||null,categoryCode:form.categoryCode||null,sourceDocumentNo:form.sourceDocumentNo||null,graReference:form.graReference||null}),onSuccess:async()=>{toast.success('Received withholding certificate recorded');setOpen(false);setForm({...EMPTY,certificateDate:today(),eventDate:today()});await qc.invalidateQueries({queryKey:['tax','ghana','withholding']});},onError:e=>toast.error(e?.message||'Unable to record certificate')});
  return <GhanaComplianceShell title="Withholding Certificates" subtitle="Track certificates issued by AptBooks and register WHT/WHVAT certificates received from customers as tax credits." actions={<div className="flex gap-2"><Button leftIcon={RefreshCw} variant="outline" onClick={()=>listQ.refetch()}>Refresh</Button><PermissionGate any={[PERMISSIONS.taxManage]} fallback={null}><Button leftIcon={Plus} onClick={()=>setOpen(true)}>Record received certificate</Button></PermissionGate></div>}>
   <GhanaWithholdingNav/>
   <ContentCard title="Filters"><div className="grid gap-4 sm:grid-cols-2"><Select label="Regime" value={filters.regime} onChange={e=>setFilters(s=>({...s,regime:e.target.value}))} options={[{value:'',label:'All regimes'},{value:'income_wht',label:'Income WHT'},{value:'vat_withholding',label:'VAT Withholding (WHVAT)'}]}/><Select label="Partner" value={filters.partnerId} onChange={e=>setFilters(s=>({...s,partnerId:e.target.value}))} options={[{value:'',label:'All partners'},...partners.map(p=>({value:p.id,label:`${p.code?`${p.code} — `:''}${p.name}`}))]}/></div></ContentCard>
-  <ContentCard title={`Certificates (${(listQ.data??[]).length})`}><Table rows={listQ.data??[]} columns={[
+  <ContentCard title={`Certificates (${listQ.total})`}><Table rows={listQ.rows} pager={listQ.pager} columns={[
     {header:'Certificate',render:r=><div><div className="font-semibold">{r.certificate_no}</div><div className="text-xs text-slate-500">{cellText(r.certificate_date)}</div></div>},
     {header:'Partner',render:r=>r.partner_name||'—'},
     {header:'Role',render:r=><Badge tone={r.certificate_role==='received'?'info':'success'}>{codeLabel(r.certificate_role)}</Badge>},

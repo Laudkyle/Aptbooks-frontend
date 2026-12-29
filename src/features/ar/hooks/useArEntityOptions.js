@@ -1,11 +1,13 @@
 import { useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 
 import { useApi } from '../../../shared/hooks/useApi.js';
-import { makePartnersApi } from '../../business/api/partners.api.js';
 import { makeInvoicesApi } from '../../transactions/api/invoices.api.js';
 import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
 import { moneyString, moneyUnits } from '../../../shared/finance/money.js';
+import { readPrefill } from '../../../shared/navigation/prefill.js';
+import { partnersLookup } from '../../../shared/query/lookups.js';
 
 function rowsOf(d) {
   return Array.isArray(d?.items) ? d.items : Array.isArray(d?.data) ? d.data : Array.isArray(d) ? d : [];
@@ -56,13 +58,15 @@ function isCollectibleStatus(row) {
   return !['paid', 'closed', 'settled', 'cancelled', 'canceled', 'voided', 'void'].includes(s);
 }
 
-export function useArEntityOptions({ action, customerId = '', includeInactive = false } = {}) {
+/** `formOpen`: the invoices are only read once the form that picks one is open, or a page was opened from an invoice. */
+export function useArEntityOptions({ action, customerId = '', includeInactive = false, formOpen = true } = {}) {
   const { http } = useApi();
-  const partnersApi = useMemo(() => makePartnersApi(http), [http]);
+  const [searchParams] = useSearchParams();
+  const needsInvoices = formOpen || readPrefill(searchParams).type === 'invoice';
   const invoicesApi = useMemo(() => makeInvoicesApi(http), [http]);
 
-  const partnersQ = useQuery({ queryKey: ['ar-form-partners'], queryFn: () => partnersApi.list({ type: 'customer' }), staleTime: 60_000 });
-  const invoicesQ = useQuery({ queryKey: ['ar-form-invoices'], queryFn: () => invoicesApi.list(), staleTime: 30_000 });
+  const partnersQ = useQuery(partnersLookup(http, 'customer'));
+  const invoicesQ = useQuery({ queryKey: ['ar-form-invoices'], queryFn: () => invoicesApi.list(), staleTime: 30_000, enabled: needsInvoices });
 
   const partners = rowsOf(partnersQ.data);
   const invoices = rowsOf(invoicesQ.data);

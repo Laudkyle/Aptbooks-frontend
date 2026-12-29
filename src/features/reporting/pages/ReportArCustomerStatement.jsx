@@ -11,11 +11,13 @@ import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { confirmAction } from '../../../shared/components/ui/confirmAction.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
-import { makePartnersApi } from '../../business/api/partners.api.js';
 import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
 import { RotateCcw } from 'lucide-react';
 import { formatDateOrDash as formatDate, formatDateTime, yearToDate } from '../../../shared/utils/formatDate.js';
 import { formatMoneyOrDash as formatCurrency } from '../../../shared/utils/formatMoney.js';
+import { useLocalPage } from '../../../shared/paging/useLocalPage.js';
+import { Pagination } from '../../../shared/components/ui/Pagination.jsx';
+import { partnersLookup } from '../../../shared/query/lookups.js';
 
 /* ─── helpers ─── */
 
@@ -83,7 +85,6 @@ export default function ReportArCustomerStatement() {
   const { http } = useApi();
   const toast = useToast();
   const api         = useMemo(() => makeReportingApi(http), [http]);
-  const partnersApi = useMemo(() => makePartnersApi(http), [http]);
 
   const [customerId, setCustomerId] = useState('');
   const [from, setFrom]             = useState(() => yearToDate().from);
@@ -103,11 +104,7 @@ export default function ReportArCustomerStatement() {
     staleTime: 60_000,
   });
 
-  const customersQ = useQuery({
-    queryKey: ['partners', 'customers'],
-    queryFn:  () => partnersApi.list({ type: 'customer' }),
-    staleTime: 60_000,
-  });
+  const customersQ = useQuery(partnersLookup(http, 'customer'));
 
   const customers = Array.isArray(customersQ.data) ? customersQ.data : customersQ.data?.data ?? [];
   const customerOptions = [NONE_OPTION, ...toOptions(customers, {
@@ -117,6 +114,7 @@ export default function ReportArCustomerStatement() {
 
   const selectedCustomerLabel = customerOptions.find(o => o.value === customerId)?.label ?? customerId;
   const statement = parseStatementData(data);
+  const { rows: shown, pager } = useLocalPage(statement?.transactions ?? []);
   const printSubtitle = statement
     ? `${statement.customer.name || selectedCustomerLabel}, ${statement.period.from ? formatDate(statement.period.from) : 'Beginning'} - ${statement.period.to ? formatDate(statement.period.to) : 'Current'}`
     : undefined;
@@ -457,7 +455,7 @@ export default function ReportArCustomerStatement() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-50 bg-white">
-                        {statement.transactions.map((tx, idx) => {
+                        {shown.map((tx, idx) => {
                           const isPayment = tx.type === 'payment' || tx.type === 'receipt';
                           return (
                             <tr key={idx} className="hover:bg-slate-50 transition-colors">
@@ -506,6 +504,7 @@ export default function ReportArCustomerStatement() {
                         </tr>
                       </tfoot>
                     </table>
+                    {pager ? <Pagination {...pager} /> : null}
                   </div>
                 </div>
               )}

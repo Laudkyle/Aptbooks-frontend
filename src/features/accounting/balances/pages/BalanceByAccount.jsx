@@ -19,6 +19,7 @@ import { uiStore } from '../../../../app/store/ui.store.js';
 import { getBaseCurrency } from '../../../../shared/utils/baseCurrency.js';
 import { formatDateOrDash } from '../../../../shared/utils/formatDate.js';
 import { formatMoney } from '../../../../shared/utils/formatMoney.js';
+import { useLocalPage } from '../../../../shared/paging/useLocalPage.js';
 
 function Amount({ value, foreign }) {
   return (
@@ -51,6 +52,7 @@ export default function BalanceByAccount() {
   const baseCurrency = getBaseCurrency();
   const lines = useMemo(() => activityLines(q.data?.data ?? q.data, baseCurrency), [q.data, baseCurrency]);
   const found = useMemo(() => searchActivity(lines, deferredSearch), [lines, deferredSearch]);
+  const { rows: shown, pager } = useLocalPage(found, 100);
   const analytics = useMemo(() => (showAnalytics && found.length ? activityAnalytics(found, lines) : null), [showAnalytics, found, lines]);
   const searching = deferredSearch.trim() !== '';
 
@@ -93,7 +95,7 @@ export default function BalanceByAccount() {
           </div>
         ) : (
           <div className="overflow-auto">
-            <Table>
+            <Table pager={pager}>
               <THead>
                 <tr>
                   <TH>Date</TH>
@@ -104,7 +106,7 @@ export default function BalanceByAccount() {
                 </tr>
               </THead>
               <TBody>
-                {found.map((line) => (
+                {shown.map((line) => (
                   <tr key={line.key}>
                     <TD>{formatDateOrDash(line.day)}</TD>
                     <TD>{line.journalId ? <Link className="text-brand-primary hover:underline" to={ROUTES.accountingJournalDetail(line.journalId)}>{line.entryNo}</Link> : line.entryNo}</TD>

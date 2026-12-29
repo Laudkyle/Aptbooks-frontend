@@ -1,9 +1,7 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import { Plus, ArrowRight } from 'lucide-react';
 
-import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeAssetsApi } from '../api/assets.api.js';
 import { codeLabel } from '../../../shared/utils/labels.js';
 import { ROUTES } from '../../../app/constants/routes.js';
@@ -13,18 +11,16 @@ import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Table } from '../../../shared/components/ui/Table.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
 
 export default function AssetRegister() {
   const nav = useNavigate();
-  const { http } = useApi();
-  const api = useMemo(() => makeAssetsApi(http), [http]);
 
-  const { data } = useQuery({
+  const { rows, pager } = usePagedList({
     queryKey: ['assets.fixedAssets'],
-    queryFn: async () => api.listFixedAssets()
+    list: (client) => makeAssetsApi(client).listFixedAssets()
   });
 
-  const rows = Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : data?.rows ?? [];
 
   return (
     <>
@@ -58,6 +54,7 @@ export default function AssetRegister() {
             }
           ]}
           rows={rows}
+          pager={pager}
         />
       </ContentCard>
     </>

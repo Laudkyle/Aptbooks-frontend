@@ -5,7 +5,6 @@ import { FilePlus2, Plus, AlertCircle, Eraser } from "lucide-react";
 import { useApi } from "../../../shared/hooks/useApi.js";
 import { qk } from "../../../shared/query/keys.js";
 import { makeDebitNotesApi } from "../api/debitNotes.api.js";
-import { makePartnersApi } from "../../business/api/partners.api.js";
 import { toOptions, ALL_OPTION } from "../../../shared/utils/options.js";
 import { Select } from "../../../shared/components/ui/Select.jsx";
 import { useToast } from "../../../shared/components/ui/Toast.jsx";
@@ -14,11 +13,13 @@ import { PageHeader } from "../../../shared/components/layout/PageHeader.jsx";
 import { ContentCard } from "../../../shared/components/layout/ContentCard.jsx";
 import { FilterBar } from "../../../shared/components/data/FilterBar.jsx";
 import { DataTable } from "../../../shared/components/data/DataTable.jsx";
+import { usePagedList } from "../../../shared/paging/usePagedList.js";
 import { Button } from "../../../shared/components/ui/Button.jsx";
 import { Badge } from "../../../shared/components/ui/Badge.jsx";
 import { formatDateOrDash as formatDate } from "../../../shared/utils/formatDate.js";
 import { formatMoneyOrDash as formatCurrency } from "../../../shared/utils/formatMoney.js";
 import { getBaseCurrency } from '../../../shared/utils/baseCurrency.js';
+import { partnersLookup } from '../../../shared/query/lookups.js';
 
 /**
  * DebitNoteList Component
@@ -34,8 +35,6 @@ import { getBaseCurrency } from '../../../shared/utils/baseCurrency.js';
 export default function DebitNoteList() {
   const navigate = useNavigate();
   const { http } = useApi();
-  const api = useMemo(() => makeDebitNotesApi(http), [http]);
-  const partnersApi = useMemo(() => makePartnersApi(http), [http]);
   const toast = useToast();
 
   // Filter state
@@ -47,33 +46,18 @@ export default function DebitNoteList() {
     [vendorId],
   );
 
-  const vendorsQ = useQuery({ queryKey: ['partners', 'vendors'], queryFn: () => partnersApi.list({ type: 'vendor' }), staleTime: 60_000 });
+  const vendorsQ = useQuery(partnersLookup(http, 'vendor'));
   const vendorRows = Array.isArray(vendorsQ.data) ? vendorsQ.data : vendorsQ.data?.data ?? [];
   const vendorOptions = [ALL_OPTION, ...toOptions(vendorRows, { valueKey: 'id', label: (v) => `${v.code ?? ''} ${v.name ?? v.business_name ?? ''}`.trim() || 'Unnamed vendor' })];
 
   // Fetch debit notes
-  const { data, isLoading, error, isError } = useQuery({
+  const { rows, total, isLoading, error, isError, pager } = usePagedList({
     queryKey: qk.debitNotes(queryString),
-    queryFn: () => api.list(queryString),
+    list: (client) => makeDebitNotesApi(client).list(queryString),
     staleTime: 30000, // Consider data fresh for 30 seconds
     retry: 2,
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: true
   });
-
-  // Extract rows safely with fallback - handle nested structure
-  const rows = useMemo(() => {
-    // Check if data is an array
-    if (Array.isArray(data)) return data;
-
-    // Check if data has a data property that's an array
-    if (data?.data && Array.isArray(data.data)) return data.data;
-
-    // Handle the case where debit notes might be in debitNotes property
-    if (data?.debitNotes && Array.isArray(data.debitNotes))
-      return data.debitNotes;
-
-    return [];
-  }, [data]);
   // Navigation handlers
   const handleCreateDebitNote = useCallback(() => {
     navigate(ROUTES.debitNoteNew);
@@ -236,6 +220,7 @@ export default function DebitNoteList() {
           <DataTable
             columns={columns}
             rows={rows}
+            pager={pager}
             isLoading={isLoading}
             empty={{
               title: "No debit notes found",
@@ -251,11 +236,11 @@ export default function DebitNoteList() {
       {/* Results summary */}
       {!isLoading && rows.length > 0 && (
         <div className="text-sm text-slate-600 text-center">
-          Showing {rows.length} debit {rows.length === 1 ? "note" : "notes"}
+          {total} debit {total === 1 ? "note" : "notes"}
           {vendorId && " for selected vendor"}
           {rows.length > 0 && (
             <span className="ml-4">
-              Total:{" "}
+              {total > rows.length ? 'Total on this page' : 'Total'}:{" "}
               {formatCurrency(
                 rows.reduce(
                   (sum, row) => sum + (parseFloat(row.total) || 0),

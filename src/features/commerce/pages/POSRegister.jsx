@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Barcode, CreditCard, DollarSign, Minus, Plus, Printer, ReceiptText, RotateCcw, Search, ShoppingCart, X } from 'lucide-react';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
@@ -11,6 +11,7 @@ import { Button } from '../../../shared/components/ui/Button.jsx';
 import { CloseShift } from '../components/CloseShift.jsx';
 import { SaleReceipt } from '../components/SaleReceipt.jsx';
 import { cartTotal, lineWithoutPrice, priceByItem } from '../utils/cart.js';
+import { useDebouncedValue } from '../../../shared/hooks/useDebouncedValue.js';
 
 const inputClass = 'w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15';
 const btnClass = 'inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-50';
@@ -37,6 +38,7 @@ export default function POSRegister() {
   const qc = useQueryClient();
   const searchRef = useRef(null);
   const [query, setQuery] = useState('');
+  const search = useDebouncedValue(query.trim(), 250);
   const [storeId, setStoreId] = useState('');
   const [registerId, setRegisterId] = useState('');
   const [shiftId, setShiftId] = useState('');
@@ -46,8 +48,8 @@ export default function POSRegister() {
   const [amountTendered, setAmountTendered] = useState('');
   const [lastSale, setLastSale] = useState(null);
 
-  const productsQ = useQuery({ queryKey: ['commerce.products', query], queryFn: () => api.catalog.products({ q: query || undefined, limit: 25 }), staleTime: 30_000 });
-  const pricesQ = useQuery({ queryKey: ['commerce.prices', query], queryFn: () => api.catalog.prices({ q: query || undefined }), staleTime: 30_000 });
+  const productsQ = useQuery({ queryKey: ['commerce.products', search], queryFn: () => api.catalog.products({ q: search || undefined, limit: 25 }), placeholderData: keepPreviousData, staleTime: 30_000 });
+  const pricesQ = useQuery({ queryKey: ['commerce.prices', search], queryFn: () => api.catalog.prices({ q: search || undefined }), placeholderData: keepPreviousData, staleTime: 30_000 });
   const storesQ = useQuery({ queryKey: ['commerce.stores'], queryFn: () => api.setup.stores(), staleTime: 60_000 });
   const registersQ = useQuery({ queryKey: ['commerce.registers', storeId], queryFn: () => api.setup.registers({ storeId: storeId || undefined }), staleTime: 60_000 });
   const shiftsQ = useQuery({ queryKey: ['commerce.shifts', registerId], queryFn: () => api.shifts.list({ registerId: registerId || undefined, status: 'open' }), staleTime: 20_000 });

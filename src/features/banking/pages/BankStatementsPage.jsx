@@ -18,6 +18,7 @@ import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { Plus, RefreshCw, ArrowUpRight, X } from 'lucide-react';
 import { cellText } from '../../../shared/utils/formatDate.js';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
 
 function normalizeRows(data) {
   return Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : data?.rows ?? [];
@@ -35,7 +36,7 @@ export default function BankStatementsPage() {
   const [q, setQ] = useState('');
 
   const accountsQuery = useQuery({ queryKey: ['banking.accounts'], queryFn: async () => api.listAccounts() });
-  const statementsQuery = useQuery({ queryKey: ['banking.statements'], queryFn: async () => api.listStatements() });
+  const statementsQuery = usePagedList({ queryKey: ['banking.statements'], list: (client) => makeBankingApi(client).listStatements(), search: q });
 
   const createMutation = useMutation({
     mutationFn: async (payload) => api.createStatement(payload),
@@ -49,20 +50,12 @@ export default function BankStatementsPage() {
   });
 
   const accounts = normalizeRows(accountsQuery.data);
-  const statements = normalizeRows(statementsQuery.data);
 
   const accountsById = useMemo(() => {
     const m = new Map();
     accounts.forEach((a) => m.set(String(a.id), a));
     return m;
   }, [accounts]);
-
-  const ql = q.trim().toLowerCase();
-  const filtered = statements.filter((s) => {
-    const acc = accountsById.get(String(s.bank_account_id ?? s.bankAccountId)) ?? null;
-    const hay = `${s.statement_date ?? ''} ${acc?.code ?? ''} ${acc?.name ?? ''}`.toLowerCase();
-    return !ql || hay.includes(ql);
-  });
 
   return (
     <>
@@ -139,10 +132,11 @@ export default function BankStatementsPage() {
                   )
                 }
               ]}
-              rows={filtered}
+              rows={statementsQuery.rows}
+              pager={statementsQuery.pager}
               keyField="id"
             />
-            {filtered.length === 0 ? <div className="mt-3 text-sm text-slate-600">No statements found.</div> : null}
+            {statementsQuery.rows.length === 0 ? <div className="mt-3 text-sm text-slate-600">No statements found.</div> : null}
           </div>
         )}
       </ContentCard>
@@ -208,4 +202,4 @@ export default function BankStatementsPage() {
       </Modal>
     </>
   );
-}
+}

@@ -14,6 +14,7 @@ import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 import { Table } from '../../../shared/components/ui/Table.jsx';
 import { Tabs } from '../../../shared/components/ui/Tabs.jsx';
 import { PackageCheck, Boxes, Barcode, Plus } from 'lucide-react';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
 
 function transactionLabel(txn) {
   const type = String(txn.txn_type || 'transaction').replaceAll('_', ' ');
@@ -36,8 +37,8 @@ export default function Traceability() {
   const [batchForm, setBatchForm] = useState({ transactionId: '', lineId: '', rows: [EMPTY_BATCH] });
   const [serialForm, setSerialForm] = useState({ transactionId: '', lineId: '', values: '' });
 
-  const batchesQ = useQuery({ queryKey: ['inventory.batches'], queryFn: () => api.listBatches() });
-  const serialsQ = useQuery({ queryKey: ['inventory.serials'], queryFn: () => api.listSerials() });
+  const { rows: batches, pager: batchPager } = usePagedList({ queryKey: ['inventory.batches'], list: (client) => makeInventoryApi(client).listBatches() });
+  const { rows: serials, pager: serialPager } = usePagedList({ queryKey: ['inventory.serials'], list: (client) => makeInventoryApi(client).listSerials() });
   const transactionsQ = useQuery({
     queryKey: ['inventory.transactions', 'traceability-receipts'],
     queryFn: () => api.listTransactions({ status2: 'posted' }),
@@ -55,8 +56,6 @@ export default function Traceability() {
     enabled: Boolean(serialForm.transactionId),
   });
 
-  const batches = batchesQ.data ?? [];
-  const serials = serialsQ.data ?? [];
   const receivableTransactions = (transactionsQ.data ?? []).filter((txn) => ['receipt', 'adjustment'].includes(txn.txn_type));
   const transactionOptions = [
     { value: '', label: 'Select a posted receipt or adjustment' },
@@ -123,7 +122,7 @@ export default function Traceability() {
             content: (
               <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
                 <ContentCard className="xl:col-span-2">
-                  <Table rows={batches} columns={[
+                  <Table rows={batches} pager={batchPager} columns={[
                     { header: 'Warehouse', accessorKey: 'warehouse_code' },
                     { header: 'Item', render: (row) => row.sku ? `${row.sku} — ${row.item_name}` : row.item_name },
                     { header: 'Batch No', accessorKey: 'batch_no' },
@@ -169,7 +168,7 @@ export default function Traceability() {
             content: (
               <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
                 <ContentCard className="xl:col-span-2">
-                  <Table rows={serials} columns={[
+                  <Table rows={serials} pager={serialPager} columns={[
                     { header: 'Warehouse', accessorKey: 'warehouse_code' },
                     { header: 'Item', render: (row) => row.sku ? `${row.sku} — ${row.item_name}` : row.item_name },
                     { header: 'Serial No', accessorKey: 'serial_no' },

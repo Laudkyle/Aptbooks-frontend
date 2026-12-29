@@ -16,7 +16,6 @@ import { Modal } from '../../../../../shared/components/ui/Modal.jsx';
 import { Badge } from '../../../../../shared/components/ui/Badge.jsx';
 import { Table } from '../../../../../shared/components/ui/Table.jsx';
 import { useToast } from '../../../../../shared/components/ui/Toast.jsx';
-import { makePartnersApi } from '../../../../business/api/partners.api.js';
 import { codeLabel } from '../../../../../shared/utils/labels.js';
 import { makeGhanaComplianceApi } from '../../api/ghanaCompliance.api.js';
 import { GhanaComplianceShell } from '../../components/GhanaComplianceShell.jsx';
@@ -24,11 +23,12 @@ import { GhanaWithholdingNav } from '../../components/GhanaWithholdingNav.jsx';
 
 import { FitText } from '../../../../../shared/components/ui/FitText.jsx';
 import { cellText } from '../../../../../shared/utils/formatDate.js';
+import { partnersLookup } from '../../../../../shared/query/lookups.js';
 
 export default function GhanaWithholdingReturnDetail(){
- const {id}=useParams(); const nav=useNavigate(); const {http}=useApi(); const api=useMemo(()=>makeGhanaComplianceApi(http),[http]); const partnersApi=useMemo(()=>makePartnersApi(http),[http]); const qc=useQueryClient(); const toast=useToast(); const [fileOpen,setFileOpen]=useState(false); const [graReference,setGraReference]=useState('');
+ const {id}=useParams(); const nav=useNavigate(); const {http}=useApi(); const api=useMemo(()=>makeGhanaComplianceApi(http),[http]);const qc=useQueryClient(); const toast=useToast(); const [fileOpen,setFileOpen]=useState(false); const [graReference,setGraReference]=useState('');
  const detailQ=useQuery({queryKey:qk.ghanaWithholdingReturn(id),queryFn:()=>api.getGhanaWithholdingReturn(id)});
- const partnersQ=useQuery({queryKey:qk.partners({}),queryFn:()=>partnersApi.list({}),staleTime:60000});
+ const partnersQ=useQuery(partnersLookup(http));
  const partnerMap=useMemo(()=>new Map((partnersQ.data??[]).map(p=>[p.id,p])),[partnersQ.data]);
  const finalize=useMutation({mutationFn:()=>api.finalizeGhanaWithholdingReturn(id),onSuccess:async()=>{toast.success('Withholding return finalized');await qc.invalidateQueries({queryKey:['tax','ghana','withholding','returns']});},onError:e=>toast.error(e?.message||'Unable to finalize return')});
  const filed=useMutation({mutationFn:()=>api.markGhanaWithholdingReturnFiled(id,graReference.trim()),onSuccess:async()=>{toast.success('Withholding return marked filed');setFileOpen(false);setGraReference('');await qc.invalidateQueries({queryKey:['tax','ghana','withholding','returns']});},onError:e=>toast.error(e?.message||'Unable to mark return filed')});

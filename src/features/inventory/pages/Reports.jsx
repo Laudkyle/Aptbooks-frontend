@@ -15,6 +15,7 @@ import { FilterBar } from '../../../shared/components/data/FilterBar.jsx';
 import { DataTable } from '../../../shared/components/data/DataTable.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
+import { itemsLookup } from '../../../shared/query/lookups.js';
 
 export default function InventoryReports() {
   const { http } = useApi();
@@ -26,11 +27,7 @@ export default function InventoryReports() {
     staleTime: 60_000
   });
 
-  const { data: itemsRaw } = useQuery({
-    queryKey: ['inventory.items'],
-    queryFn: async () => api.listItems(),
-    staleTime: 60_000
-  });
+  const { data: itemsRaw } = useQuery(itemsLookup(http));
 
   const warehouseOptions = useMemo(() => [ALL_OPTION, ...toOptions(warehousesRaw, { valueKey: 'id', label: (w) => `${w.code ?? ''} ${w.name ?? ''}`.trim() || w.id })], [warehousesRaw]);
   const itemOptions = useMemo(() => [ALL_OPTION, ...toOptions(itemsRaw, { valueKey: 'id', label: (i) => `${i.sku ?? ''} ${i.name ?? ''}`.trim() || i.id })], [itemsRaw]);

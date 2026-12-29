@@ -3,7 +3,6 @@ import { useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeBankingApi } from '../api/banking.api.js';
-import { makeCoaApi } from '../../accounting/chartOfAccounts/api/coa.api.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
@@ -17,6 +16,7 @@ import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { Send, CircleCheck, Play, Plus } from 'lucide-react';
 import { formatMoney } from '../../../shared/utils/formatMoney.js';
 import { formatDateOrDash } from '../../../shared/utils/formatDate.js';
+import { accountsLookup } from '../../../shared/query/lookups.js';
 
 function rowsOf(d){ return Array.isArray(d?.items) ? d.items : Array.isArray(d) ? d : []; }
 
@@ -24,12 +24,11 @@ export default function PaymentRunDetailPage(){
   const { id } = useParams();
   const { http } = useApi();
   const api = useMemo(()=>makeBankingApi(http), [http]);
-  const coaApi = useMemo(()=>makeCoaApi(http), [http]);
   const qc = useQueryClient();
   const toast = useToast();
   const [line, setLine] = useState({ payeeName:'', offsetAccountId:'', description:'', amount:'' });
   const runQ = useQuery({ queryKey:['treasury.paymentRun', id], queryFn:()=>api.getPaymentRun(id) });
-  const coaQ = useQuery({ queryKey:['coa.list'], queryFn: async ()=> coaApi.list?.() ?? [] });
+  const coaQ = useQuery(accountsLookup(http));
   const addLine = useMutation({ mutationFn:()=>api.addPaymentRunLines(id, { lines:[{ ...line, amount:line.amount, currencyCode: run.currency_code || run.currencyCode }] }), onSuccess:()=>{ toast.success('Line added'); setLine({ payeeName:'', offsetAccountId:'', description:'', amount:'' }); qc.invalidateQueries({queryKey:['treasury.paymentRun', id]}); qc.invalidateQueries({queryKey:['treasury.paymentRuns']}); }, onError:(e)=>toast.error(e?.message || 'Action failed') });
   const act = useMutation({ mutationFn: async ({ fn, reason }) => api[fn](id, reason), onSuccess:()=>{ qc.invalidateQueries({queryKey:['treasury.paymentRun', id]}); qc.invalidateQueries({queryKey:['treasury.paymentRuns']}); toast.success('Action completed'); }, onError:(e)=>toast.error(e?.message || 'Action failed') });
   const run = runQ.data || {}; const lines = rowsOf(run.lines);

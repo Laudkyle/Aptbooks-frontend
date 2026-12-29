@@ -8,12 +8,14 @@ import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { DataTable } from '../../../shared/components/data/DataTable.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
-import { makePartnersApi } from '../../business/api/partners.api.js';
 import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
-import { Search } from 'lucide-react';
+import { Search } from 'lucide-react';
+
 import { FitText } from '../../../shared/components/ui/FitText.jsx';
 import { formatDateOrDash as formatDate } from '../../../shared/utils/formatDate.js';
 import { formatMoneyOrDash as formatCurrency } from '../../../shared/utils/formatMoney.js';
+import { useLocalPage } from '../../../shared/paging/useLocalPage.js';
+import { partnersLookup } from '../../../shared/query/lookups.js';
 
 function rowsFrom(data) {
   if (!data) return [];
@@ -55,7 +57,6 @@ function calculateSummary(rows) {
 export default function ReportApOpenItems() {
   const { http } = useApi();
   const api = useMemo(() => makeReportingApi(http), [http]);
-  const partnersApi = useMemo(() => makePartnersApi(http), [http]);
   
   const [vendorId, setVendorId] = useState('');
   const [errors, setErrors] = useState({});
@@ -72,13 +73,14 @@ export default function ReportApOpenItems() {
     staleTime: 60_000
   });
 
-  const vendorsQ = useQuery({ queryKey: ['partners', 'vendors'], queryFn: () => partnersApi.list({ type: 'vendor' }), staleTime: 60_000 });
+  const vendorsQ = useQuery(partnersLookup(http, 'vendor'));
   const vendors = rowsFrom(vendorsQ.data);
   const vendorOptions = [NONE_OPTION, ...toOptions(vendors, { valueKey: 'id', label: (v) => `${v.code ?? ''} ${v.name ?? v.business_name ?? 'Unnamed vendor'}`.trim() })];
   const selectedVendor = vendors.find((vendor) => vendor.id === vendorId);
   const selectedVendorLabel = selectedVendor ? `${selectedVendor.code ?? ''} ${selectedVendor.name ?? selectedVendor.business_name ?? 'Selected vendor'}`.trim() : 'Selected vendor';
 
   const rows = rowsFrom(data);
+  const { rows: shownRows, pager } = useLocalPage(rows);
   const summary = calculateSummary(rows);
 
   const columns = useMemo(() => {
@@ -370,7 +372,8 @@ export default function ReportApOpenItems() {
             <div className="border border-slate-200 rounded-lg overflow-hidden">
               <DataTable
                 columns={columns}
-                rows={rows}
+                rows={shownRows}
+                pager={pager}
                 loading={isLoading}
                 empty={{
                   title: 'No open items found',

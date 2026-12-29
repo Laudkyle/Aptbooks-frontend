@@ -6,7 +6,6 @@ import { ArrowLeft, FilePlus2, Plus, ReceiptText, RefreshCw, Trash2 } from 'luci
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeInvoicesApi } from '../api/invoices.api.js';
 import { makePartnersApi } from '../../../features/business/api/partners.api.js';
-import { makeCoaApi } from '../../accounting/chartOfAccounts/api/coa.api.js';
 import { makeTaxApi } from '../../accounting/tax/api/tax.api.js';
 import { ROUTES } from '../../../app/constants/routes.js';
 import { Button } from '../../../shared/components/ui/Button.jsx';
@@ -26,6 +25,7 @@ import { SourcePrefillBanner } from '../components/SourcePrefillBanner.jsx';
 import { usePaymentTermsDueDate } from '../../../shared/hooks/usePaymentTermsDueDate.js';
 import { getBaseCurrency } from '../../../shared/utils/baseCurrency.js';
 import { cellText } from '../../../shared/utils/formatDate.js';
+import { accountsLookup, partnersLookup } from '../../../shared/query/lookups.js';
 
 function generateUUID() {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
@@ -58,7 +58,6 @@ export default function InvoiceCreate() {
   const { http } = useApi();
   const invoicesApi = useMemo(() => makeInvoicesApi(http), [http]);
   const partnersApi = useMemo(() => makePartnersApi(http), [http]);
-  const coaApi = useMemo(() => makeCoaApi(http), [http]);
   const taxApi = useMemo(() => makeTaxApi(http), [http]);
   const toast = useToast();
 
@@ -95,8 +94,8 @@ export default function InvoiceCreate() {
     enabled: isEditing
   });
 
-  const partnersQuery = useQuery({ queryKey: ['partners', 'customers', 'tax'], queryFn: () => partnersApi.list({ type: 'customer' }) });
-  const coaQuery = useQuery({ queryKey: ['coa', 'invoice-tax'], queryFn: () => coaApi.list() });
+  const partnersQuery = useQuery(partnersLookup(http, 'customer'));
+  const coaQuery = useQuery(accountsLookup(http));
   const selectedCustomerTaxProfileQuery = useQuery({
     queryKey: ['partners', payload.customerId, 'taxProfile'],
     queryFn: () => partnersApi.getTaxProfile(payload.customerId),

@@ -1,5 +1,6 @@
 import { orgStore } from '../../app/store/org.store.js';
 import { formatDateTime } from '../utils/formatDate.js';
+import { PRINT_DONE, PRINT_START } from './printEvents.js';
 
 // Usable widths in CSS pixels: A4 less its 12 mm margins, and an 80 mm till roll less 3 mm each side.
 const PORTRAIT_WIDTH = 703;
@@ -148,6 +149,7 @@ export function startPrintLayout() {
 
   const prepare = () => {
     restore();
+    window.dispatchEvent(new Event(PRINT_START));
     const source = findSource();
     if (!source) return;
 
@@ -177,11 +179,16 @@ export function startPrintLayout() {
     };
   };
 
+  const finish = () => {
+    restore();
+    window.dispatchEvent(new Event(PRINT_DONE));
+  };
+
   window.addEventListener('beforeprint', prepare);
-  window.addEventListener('afterprint', restore);
+  window.addEventListener('afterprint', finish);
   return () => {
     window.removeEventListener('beforeprint', prepare);
-    window.removeEventListener('afterprint', restore);
+    window.removeEventListener('afterprint', finish);
     restore();
   };
 }

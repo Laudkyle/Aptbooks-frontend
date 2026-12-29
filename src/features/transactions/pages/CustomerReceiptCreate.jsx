@@ -6,8 +6,6 @@ import { ArrowLeft, HandCoins, Plus, Trash2, DollarSign, Calendar, User, FileTex
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeCustomerReceiptsApi } from '../api/customerReceipts.api.js';
-import { makePartnersApi } from '../../../features/business/api/partners.api.js';
-import { makeCoaApi } from '../../accounting/chartOfAccounts/api/coa.api.js';
 import { makePaymentConfigApi } from '../../business/api/paymentConfig.api.js';
 import { makeInvoicesApi } from '../api/invoices.api.js';
 import { makeCreditNotesApi } from '../api/creditNotes.api.js';
@@ -28,6 +26,7 @@ import { SourcePrefillBanner } from '../components/SourcePrefillBanner.jsx';
 import { useSourcePrefill } from '../hooks/useSourcePrefill.js';
 import { allocationsAfterTotalChange, suggestAllocation, totalFromAllocations } from '../utils/paymentAmounts.js';
 import { receiptFromInvoice, settlementNote } from '../utils/sourcePrefill.js';
+import { accountsLookup, partnersLookup } from '../../../shared/query/lookups.js';
 
 
 function generateUUID() {
@@ -44,10 +43,8 @@ export default function CustomerReceiptCreate() {
   const isEditing = !!editId;
   const { http } = useApi();
   const receiptsApi = useMemo(() => makeCustomerReceiptsApi(http), [http]);
-  const partnersApi = useMemo(() => makePartnersApi(http), [http]);
   const invoicesApi = useMemo(() => makeInvoicesApi(http), [http]);
   const creditNotesApi = useMemo(() => makeCreditNotesApi(http), [http]);
-  const coaApi = useMemo(() => makeCoaApi(http), [http]);
   const paymentConfigApi = useMemo(() => makePaymentConfigApi(http), [http]);
   const toast = useToast();
 
@@ -92,10 +89,7 @@ export default function CustomerReceiptCreate() {
   }, [isEditing, editId, editQuery.data]);
 
   // Load partners (customers only)
-  const partnersQuery = useQuery({
-    queryKey: ['partners'],
-    queryFn: () => partnersApi.list()
-  });
+  const partnersQuery = useQuery(partnersLookup(http));
 
   // Load invoices
   const invoicesQuery = useQuery({
@@ -111,10 +105,7 @@ export default function CustomerReceiptCreate() {
   });
 
   // Load chart of accounts
-  const coaQuery = useQuery({
-    queryKey: ['coa'],
-    queryFn: () => coaApi.list()
-  });
+  const coaQuery = useQuery(accountsLookup(http));
 
   // Load payment methods
   const paymentMethodsQuery = useQuery({

@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Users, AccountField, BankAccountField, Button, ContentCard, CurrencyField, ErrorBlock, FormGrid, HrShell, Input, Select, SimpleTable, StatusBadge, asNumber, cleanPayload, rowsOf, selectOptions, refresh, toFormValues, useCrudSave, useHr, useLookupData } from './_hrShared.jsx';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Users, AccountField, BankAccountField, Button, ContentCard, CurrencyField, ErrorBlock, FormGrid, HrShell, Input, Select, SimpleTable, StatusBadge, asNumber, cleanPayload, selectOptions, refresh, toFormValues, useCrudSave, useHr, useLookupData } from './_hrShared.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { X, Save, Plus, Pencil, Power, PowerOff, OctagonX } from 'lucide-react';
+import { makeHrApi } from '../api/hr.api.js';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
 
 const blank = {
   employee_no: '', first_name: '', last_name: '', other_names: '', email: '', phone: '', hire_date: '', status: 'draft',
@@ -39,7 +41,7 @@ export default function Employees() {
   const [form, setForm] = useState(blank);
   const [editingId, setEditingId] = useState(null);
   const reset = () => { setForm(blank); setEditingId(null); };
-  const query = useQuery({ queryKey: ['hr.employees', filters], queryFn: () => api.employees.list(filters) });
+  const query = usePagedList({ queryKey: ['hr.employees'], list: (client) => makeHrApi(client).employees.list(), search: filters.search, status: filters.status });
   const save = useCrudSave({ key: 'hr.employees', createFn: (p) => api.employees.create(employeePayload(p)), updateFn: (id, p) => api.employees.update(id, employeePayload(p)), reset });
   const action = useMutation({ mutationFn: ({ id, op }) => api.employees[op](id), onSuccess: () => { toast.success('Employee status updated.'); refresh(qc, 'hr.employees'); }, onError: (e) => toast.error(e?.message ?? 'Action failed.') });
   const startEdit = (row) => { setEditingId(row.id); setForm({ ...toFormValues(row, blank), bank_account_ref: '' }); };
@@ -82,7 +84,7 @@ export default function Employees() {
         </FormGrid>
       </ContentCard>
       <ContentCard title="Employees" actions={<div className="flex gap-2"><Input placeholder="Search" value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} /><Select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })} options={[{ value: '', label: 'All' }, { value: 'draft', label: 'Draft' }, { value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }, { value: 'terminated', label: 'Terminated' }]} /></div>}>
-        <ErrorBlock query={query} label="employees" />{!query.isLoading && !query.isError ? <SimpleTable rows={rowsOf(query.data)} columns={[{ key: 'employee_no', label: 'Employee No' }, { key: 'name', label: 'Name', render: (r) => `${r.first_name ?? ''} ${r.last_name ?? ''}`.trim() }, { key: 'department_name', label: 'Department' }, { key: 'position_name', label: 'Position' }, { key: 'base_salary_amount', label: 'Salary' }, { key: 'base_salary_currency', label: 'Currency' }, { key: 'bank_name', label: 'Bank' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startEdit(r)}>Edit</Button>{r.status !== 'active' ? <Button iconOnly leftIcon={Power} size="sm" variant="outline" onClick={() => action.mutate({ id: r.id, op: 'activate' })}>Activate</Button> : <Button iconOnly leftIcon={PowerOff} size="sm" variant="outline" onClick={() => action.mutate({ id: r.id, op: 'deactivate' })}>Deactivate</Button>}<Button iconOnly leftIcon={OctagonX} size="sm" variant="danger" onClick={() => action.mutate({ id: r.id, op: 'terminate' })}>Terminate</Button></>)} /> : null}
+        <ErrorBlock query={query} label="employees" />{!query.isLoading && !query.isError ? <SimpleTable rows={query.rows} pager={query.pager} columns={[{ key: 'employee_no', label: 'Employee No' }, { key: 'name', label: 'Name', render: (r) => `${r.first_name ?? ''} ${r.last_name ?? ''}`.trim() }, { key: 'department_name', label: 'Department' }, { key: 'position_name', label: 'Position' }, { key: 'base_salary_amount', label: 'Salary' }, { key: 'base_salary_currency', label: 'Currency' }, { key: 'bank_name', label: 'Bank' }, { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> }]} actions={(r) => (<><Button iconOnly leftIcon={Pencil} size="sm" variant="outline" onClick={() => startEdit(r)}>Edit</Button>{r.status !== 'active' ? <Button iconOnly leftIcon={Power} size="sm" variant="outline" onClick={() => action.mutate({ id: r.id, op: 'activate' })}>Activate</Button> : <Button iconOnly leftIcon={PowerOff} size="sm" variant="outline" onClick={() => action.mutate({ id: r.id, op: 'deactivate' })}>Deactivate</Button>}<Button iconOnly leftIcon={OctagonX} size="sm" variant="danger" onClick={() => action.mutate({ id: r.id, op: 'terminate' })}>Terminate</Button></>)} /> : null}
       </ContentCard>
     </HrShell>
   );

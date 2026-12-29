@@ -21,6 +21,7 @@ import { PeriodSelect } from '../../../shared/components/forms/PeriodSelect.jsx'
 import { cellText } from '../../../shared/utils/formatDate.js';
 import { codeLabel, trimNumber } from '../../../shared/utils/labels.js';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { Pagination } from '../../../shared/components/ui/Pagination.jsx';
 
 export function rowsOf(data) {
   if (Array.isArray(data)) return data;
@@ -82,7 +83,7 @@ export function employeeName(employees, id) {
   return [employee.employee_no, employee.first_name, employee.last_name].filter(Boolean).join(' ');
 }
 
-export function SimpleTable({ rows, columns, empty = 'No records found.', actions }) {
+export function SimpleTable({ rows, columns, empty = 'No records found.', actions, pager }) {
   if (!rows.length) return <div className="p-6 text-sm text-slate-500">{empty}</div>;
   return (
     <div className="overflow-x-auto">
@@ -102,6 +103,7 @@ export function SimpleTable({ rows, columns, empty = 'No records found.', action
           ))}
         </tbody>
       </table>
+      {pager ? <Pagination {...pager} /> : null}
     </div>
   );
 }

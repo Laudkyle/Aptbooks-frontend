@@ -5,7 +5,6 @@ import { useSearchParams } from 'react-router-dom';
 
 import { useApi } from '../../../../../shared/hooks/useApi.js';
 import { qk } from '../../../../../shared/query/keys.js';
-import { makePartnersApi } from '../../../../business/api/partners.api.js';
 import { ContentCard } from '../../../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../../../shared/components/ui/Button.jsx';
 import { Input } from '../../../../../shared/components/ui/Input.jsx';
@@ -19,6 +18,8 @@ import { makeGhanaComplianceApi } from '../../api/ghanaCompliance.api.js';
 import { GhanaComplianceShell } from '../../components/GhanaComplianceShell.jsx';
 import { PERMISSIONS } from '../../../../../app/constants/permissions.js';
 import { PermissionGate } from '../../../../../app/routes/route-guards.jsx';
+import { useLocalPage } from '../../../../../shared/paging/useLocalPage.js';
+import { partnersLookup } from '../../../../../shared/query/lookups.js';
 
 const EMPTY_FORM = {
   partnerId: '',
@@ -123,7 +124,6 @@ function partnerLabel(partner) {
 export default function PartnerTaxProfiles() {
   const { http } = useApi();
   const api = useMemo(() => makeGhanaComplianceApi(http), [http]);
-  const partnersApi = useMemo(() => makePartnersApi(http), [http]);
   const qc = useQueryClient();
   const toast = useToast();
   const [searchParams] = useSearchParams();
@@ -131,11 +131,7 @@ export default function PartnerTaxProfiles() {
   const [editingProfile, setEditingProfile] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
 
-  const partnersQuery = useQuery({
-    queryKey: qk.partners({}),
-    queryFn: () => partnersApi.list({}),
-    staleTime: 60_000,
-  });
+  const partnersQuery = useQuery(partnersLookup(http));
   const profilesQuery = useQuery({
     queryKey: qk.partnerTaxProfiles({}),
     queryFn: () => api.listPartnerProfiles({}),
@@ -158,6 +154,7 @@ export default function PartnerTaxProfiles() {
 
   const partners = partnersQuery.data ?? [];
   const profiles = profilesQuery.data ?? [];
+  const { rows, pager } = useLocalPage(partners);
   const profileByPartner = useMemo(() => new Map(profiles.map((profile) => [profile.partner_id, profile])), [profiles]);
 
   const taxCodeOptions = [{ value: '', label: 'No default tax code' }, ...(taxCodesQuery.data ?? []).map((code) => ({ value: code.id, label: code.code && code.name ? `${code.code} — ${code.name}` : code.name || code.code || 'Unnamed tax code' }))];
@@ -203,7 +200,8 @@ export default function PartnerTaxProfiles() {
           <div className="py-10 text-center text-sm text-slate-500">Loading business partners…</div>
         ) : (
           <Table
-            rows={partners}
+            rows={rows}
+            pager={pager}
             columns={[
               { header: 'Partner', render: (row) => <div><div className="font-semibold text-slate-900">{row.name}</div><div className="text-xs text-slate-500">{row.code || 'No partner code'}</div></div> },
               { header: 'Type', render: (row) => <span className="capitalize">{row.type}</span> },

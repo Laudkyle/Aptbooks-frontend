@@ -19,10 +19,12 @@ import { Input } from '../../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../../shared/components/ui/Select.jsx';
 import { Badge } from '../../../../shared/components/ui/Badge.jsx';
 import { DataTable } from '../../../../shared/components/data/DataTable.jsx';
-import { makeGhanaComplianceApi } from '../api/ghanaCompliance.api.js';
+import { makeGhanaComplianceApi } from '../api/ghanaCompliance.api.js';
+
 import { FitText } from '../../../../shared/components/ui/FitText.jsx';
 import { formatMoney } from '../../../../shared/utils/formatMoney.js';
 import { cellText } from '../../../../shared/utils/formatDate.js';
+import { usePagedList } from '../../../../shared/paging/usePagedList.js';
 
 const money = (value) => formatMoney(value || 0);
 
@@ -75,15 +77,15 @@ export default function WithholdingWorkspace() {
     staleTime: 20_000,
   });
 
-  const eventsQ = useQuery({
+  const eventsQ = usePagedList({
     queryKey: qk.ghanaWithholdingEvents({ ...query, status: 'open' }),
-    queryFn: () => api.listWithholdingEvents({ ...query, status: 'open' }),
+    list: (client) => makeGhanaComplianceApi(client).listWithholdingEvents({ ...query, status: 'open' }),
     staleTime: 20_000,
   });
 
   const dashboard = dashboardQ.data || {};
   const summary = dashboard.eventSummary || [];
-  const openEvents = eventsQ.data || [];
+  const openEvents = eventsQ.rows;
   const payableOpen = aggregate(summary, (row) => row.status === 'open' && row.direction === 'payable');
   const receivableOpen = aggregate(summary, (row) => row.status === 'open' && row.direction === 'receivable');
   const openCount = count(summary, (row) => row.status === 'open');
@@ -214,6 +216,7 @@ export default function WithholdingWorkspace() {
           <DataTable
             columns={columns}
             rows={openEvents}
+            pager={eventsQ.pager}
             isLoading={eventsQ.isLoading || dashboardQ.isLoading}
             emptyTitle="No open withholding events"
             emptyDescription="All captured WHT and WHVAT events in this view are complete."

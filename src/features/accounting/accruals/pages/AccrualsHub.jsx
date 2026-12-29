@@ -16,6 +16,8 @@ import { ROUTES } from '../../../../app/constants/routes.js';
 import { Plus, Play } from 'lucide-react';
 import { formatDate } from '../../../../shared/utils/formatDate.js';
 import { codeLabel } from '../../../../shared/utils/labels.js';
+import { usePagedList } from '../../../../shared/paging/usePagedList.js';
+import { Pagination } from '../../../../shared/components/ui/Pagination.jsx';
 
 
 export default function AccrualsHub() {
@@ -26,9 +28,9 @@ export default function AccrualsHub() {
   const toast = useToast();
   const navigate = useNavigate();
 
-  const rulesQ = useQuery({ queryKey: ['accrual-rules'], queryFn: api.listRules, staleTime: 10_000 });
-  const runsQ = useQuery({ queryKey: ['accrual-runs'], queryFn: () => api.listRuns({}), staleTime: 5_000 });
-  const periodsQ = useQuery({ queryKey: ['periods'], queryFn: periodsApi.list, staleTime: 10_000 });
+  const rulesQ = useQuery({ queryKey: ['accrual-rules'], queryFn: () => api.listRules(), staleTime: 10_000 });
+  const { rows: runs, pager: runsPager } = usePagedList({ queryKey: ['accrual-runs'], list: (client) => makeAccrualsApi(client).listRuns({}), pageSize: 25, staleTime: 5_000 });
+  const periodsQ = useQuery({ queryKey: ['periods'], queryFn: () => periodsApi.list(), staleTime: 10_000 });
 
   const [asOfDate, setAsOfDate] = useState('');
   const [periodId, setPeriodId] = useState('');
@@ -61,7 +63,6 @@ export default function AccrualsHub() {
   });
 
   const rules = Array.isArray(rulesQ.data) ? rulesQ.data : [];
-  const runs = Array.isArray(runsQ.data) ? runsQ.data : [];
   const periods = Array.isArray(periodsQ.data) ? periodsQ.data : [];
 
   const periodOptions = [{ value: '', label: 'Select period…' }].concat(
@@ -248,6 +249,7 @@ export default function AccrualsHub() {
                 </tbody>
               </table>
             </div>
+            <Pagination {...runsPager} />
           </div>
         </div>
       </div>

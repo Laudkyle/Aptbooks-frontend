@@ -1,9 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import { Plus, Users } from 'lucide-react';
 
-import { useApi } from '../../../shared/hooks/useApi.js';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
 import { qk } from '../../../shared/query/keys.js';
 import { makePartnersApi } from '../api/partners.api.js';
 import { ROUTES } from '../../../app/constants/routes.js';
@@ -19,24 +18,16 @@ import { Select } from '../../../shared/components/ui/Select.jsx';
 
 export default function Vendors() {
   const navigate = useNavigate();
-  const { http } = useApi();
-  const api = useMemo(() => makePartnersApi(http), [http]);
-
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('active');
 
   const query = useMemo(() => ({ type: 'vendor', status: status || undefined }), [status]);
 
-  const { data, isLoading, error } = useQuery({
+  const { rows, isLoading, error, pager } = usePagedList({
     queryKey: qk.partners(query),
-    queryFn: () => api.list(query)
+    list: (http) => makePartnersApi(http).list(query),
+    search: q
   });
-
-    const normalizedQ = q.trim().toLowerCase();
-const rows = Array.isArray(data) ? data : data?.data ?? [];
-  const filteredRows = normalizedQ
-    ? rows.filter((r) => (r?.name ?? '').toLowerCase().includes(normalizedQ) || (r?.code ?? '').toLowerCase().includes(normalizedQ))
-    : rows;
 
   const columns = useMemo(
     () => [
@@ -104,7 +95,8 @@ const rows = Array.isArray(data) ? data : data?.data ?? [];
         <div className="mt-3">
           <DataTable
             columns={columns}
-            rows={filteredRows}
+            rows={rows}
+            pager={pager}
             isLoading={isLoading}
             empty={{
               title: 'No vendors yet',

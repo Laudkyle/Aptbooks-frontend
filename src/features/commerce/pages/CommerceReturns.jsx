@@ -1,13 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Plus, ReceiptText, RotateCcw, XCircle, Undo2, Banknote, PackageCheck } from 'lucide-react';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { makeCommerceApi } from '../api/commerce.api.js';
-import { Badge, Field, Panel, SimpleTable, dateish, money, rowsOf } from './_commerceUi';
+import { Badge, Field, Panel, SimpleTable, dateish, money } from './_commerceUi';
 import { Select } from '../../../shared/components/ui/Select.jsx';
+import { usePagedList } from '../../../shared/paging/usePagedList.js';
 
 const inputClass = 'w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15';
 const btnClass = 'inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-deep disabled:opacity-50';
@@ -24,15 +25,15 @@ export default function CommerceReturns() {
   const [returnForm, setReturnForm] = useState({ saleId: '', reason: '', disposition: 'restock' });
   const [refundForm, setRefundForm] = useState({ saleId: '', amount: '', reason: '' });
 
-  const salesQ = useQuery({
+  const [saleSearch, setSaleSearch] = useState('');
+  const { rows: sales } = usePagedList({
     queryKey: ['commerce.pos.sales', 'returns-refunds'],
-    queryFn: () => api.pos.sales({}),
+    list: (client) => makeCommerceApi(client).pos.sales({}),
+    search: saleSearch,
+    pageSize: 100
   });
-  const returnsQ = useQuery({ queryKey: ['commerce.returns'], queryFn: () => api.returns.list() });
-  const refundsQ = useQuery({ queryKey: ['commerce.refunds'], queryFn: () => api.refunds.list() });
-  const sales = salesQ.data?.data ?? [];
-  const returns = rowsOf(returnsQ.data);
-  const refunds = rowsOf(refundsQ.data);
+  const { rows: returns, pager: returnsPager } = usePagedList({ queryKey: ['commerce.returns'], list: (client) => makeCommerceApi(client).returns.list() });
+  const { rows: refunds, pager: refundsPager } = usePagedList({ queryKey: ['commerce.refunds'], list: (client) => makeCommerceApi(client).refunds.list() });
   const returnSaleOptions = [
     { value: '', label: 'Select sale' },
     ...sales
@@ -58,16 +59,16 @@ export default function CommerceReturns() {
       {tab === 'returns' ? (
         <div className="grid gap-4 xl:grid-cols-[0.8fr_1.4fr]">
           <Panel title="New return" subtitle="Choose the sale and say what happens to the goods." actions={<Button leftIcon={Plus} onClick={() => createReturn.mutate()}>Create</Button>}>
-            <div className="space-y-3"><Select label="Original sale" value={returnForm.saleId} onChange={(e) => setReturnForm((f) => ({ ...f, saleId: e.target.value }))}>{returnSaleOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</Select><Select label="What happens to the goods" value={returnForm.disposition} onChange={(e) => setReturnForm((f) => ({ ...f, disposition: e.target.value }))}><option value="restock">Restock</option><option value="damaged">Damaged</option><option value="discard">Discard</option><option value="supplier_return">Supplier return</option></Select><Field label="Reason"><textarea className={inputClass} value={returnForm.reason} onChange={(e) => setReturnForm((f) => ({ ...f, reason: e.target.value }))} /></Field></div>
+            <div className="space-y-3"><Select label="Original sale" onSearch={setSaleSearch} value={returnForm.saleId} onChange={(e) => setReturnForm((f) => ({ ...f, saleId: e.target.value }))}>{returnSaleOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</Select><Select label="What happens to the goods" value={returnForm.disposition} onChange={(e) => setReturnForm((f) => ({ ...f, disposition: e.target.value }))}><option value="restock">Restock</option><option value="damaged">Damaged</option><option value="discard">Discard</option><option value="supplier_return">Supplier return</option></Select><Field label="Reason"><textarea className={inputClass} value={returnForm.reason} onChange={(e) => setReturnForm((f) => ({ ...f, reason: e.target.value }))} /></Field></div>
           </Panel>
-          <Panel title="Return queue"><SimpleTable rows={returns} columns={[{ key: 'returnNo', label: 'Return', render: (r) => r.returnNo || '—' }, { key: 'saleNo', label: 'Sale' }, { key: 'status', label: 'Status', render: (r) => <Badge>{r.status}</Badge> }, { key: 'createdAt', label: 'Created', render: (r) => dateish(r.createdAt) }, { key: 'actions', label: 'Actions', render: (r) => <div className="flex flex-wrap gap-2">{['draft', 'submitted', 'pending'].includes(String(r.status)) ? <><Button iconOnly size="sm" variant="outline" leftIcon={CheckCircle2} onClick={() => returnAction.mutate({ type: 'approve', id: r.id })}>Approve</Button><Button iconOnly size="sm" variant="danger" leftIcon={XCircle} onClick={() => returnAction.mutate({ type: 'reject', id: r.id })}>Reject</Button></> : null}{String(r.status) === 'approved' ? <Button iconOnly size="sm" variant="primary" leftIcon={PackageCheck} onClick={() => returnAction.mutate({ type: 'receive', id: r.id })}>Receive</Button> : null}</div> }]} /></Panel>
+          <Panel title="Return queue"><SimpleTable rows={returns} pager={returnsPager} columns={[{ key: 'returnNo', label: 'Return', render: (r) => r.returnNo || '—' }, { key: 'saleNo', label: 'Sale' }, { key: 'status', label: 'Status', render: (r) => <Badge>{r.status}</Badge> }, { key: 'createdAt', label: 'Created', render: (r) => dateish(r.createdAt) }, { key: 'actions', label: 'Actions', render: (r) => <div className="flex flex-wrap gap-2">{['draft', 'submitted', 'pending'].includes(String(r.status)) ? <><Button iconOnly size="sm" variant="outline" leftIcon={CheckCircle2} onClick={() => returnAction.mutate({ type: 'approve', id: r.id })}>Approve</Button><Button iconOnly size="sm" variant="danger" leftIcon={XCircle} onClick={() => returnAction.mutate({ type: 'reject', id: r.id })}>Reject</Button></> : null}{String(r.status) === 'approved' ? <Button iconOnly size="sm" variant="primary" leftIcon={PackageCheck} onClick={() => returnAction.mutate({ type: 'receive', id: r.id })}>Receive</Button> : null}</div> }]} /></Panel>
         </div>
       ) : (
         <div className="grid gap-4 xl:grid-cols-[0.8fr_1.4fr]">
           <Panel title="New refund" subtitle="A refund is approved, then posted. The money goes out of the account the customer paid into." actions={<Button leftIcon={Plus} onClick={() => createRefund.mutate()}>Create</Button>}>
-            <div className="space-y-3"><Select label="Original sale" value={refundForm.saleId} onChange={(e) => setRefundForm((f) => ({ ...f, saleId: e.target.value }))}>{refundSaleOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</Select><Field label="Amount"><input className={inputClass} value={refundForm.amount} onChange={(e) => setRefundForm((f) => ({ ...f, amount: e.target.value }))} /></Field><Field label="Reason"><textarea className={inputClass} value={refundForm.reason} onChange={(e) => setRefundForm((f) => ({ ...f, reason: e.target.value }))} /></Field></div>
+            <div className="space-y-3"><Select label="Original sale" onSearch={setSaleSearch} value={refundForm.saleId} onChange={(e) => setRefundForm((f) => ({ ...f, saleId: e.target.value }))}>{refundSaleOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</Select><Field label="Amount"><input className={inputClass} value={refundForm.amount} onChange={(e) => setRefundForm((f) => ({ ...f, amount: e.target.value }))} /></Field><Field label="Reason"><textarea className={inputClass} value={refundForm.reason} onChange={(e) => setRefundForm((f) => ({ ...f, reason: e.target.value }))} /></Field></div>
           </Panel>
-          <Panel title="Refund queue"><SimpleTable rows={refunds} columns={[{ key: 'refundNo', label: 'Refund', render: (r) => r.refundNo || '—' }, { key: 'saleNo', label: 'Sale' }, { key: 'amount', label: 'Amount', render: (r) => money(r.amount || r.refundAmount) }, { key: 'status', label: 'Status', render: (r) => <Badge>{r.status}</Badge> }, { key: 'actions', label: 'Actions', render: (r) => <div className="flex flex-wrap gap-2">{['draft', 'submitted', 'pending'].includes(String(r.status)) ? <Button iconOnly size="sm" variant="outline" leftIcon={CheckCircle2} onClick={() => refundAction.mutate({ type: 'approve', id: r.id })}>Approve</Button> : null}{String(r.status) === 'approved' ? <Button iconOnly size="sm" variant="primary" leftIcon={ReceiptText} onClick={() => refundAction.mutate({ type: 'post', id: r.id })}>Post</Button> : null}</div> }]} /></Panel>
+          <Panel title="Refund queue"><SimpleTable rows={refunds} pager={refundsPager} columns={[{ key: 'refundNo', label: 'Refund', render: (r) => r.refundNo || '—' }, { key: 'saleNo', label: 'Sale' }, { key: 'amount', label: 'Amount', render: (r) => money(r.amount || r.refundAmount) }, { key: 'status', label: 'Status', render: (r) => <Badge>{r.status}</Badge> }, { key: 'actions', label: 'Actions', render: (r) => <div className="flex flex-wrap gap-2">{['draft', 'submitted', 'pending'].includes(String(r.status)) ? <Button iconOnly size="sm" variant="outline" leftIcon={CheckCircle2} onClick={() => refundAction.mutate({ type: 'approve', id: r.id })}>Approve</Button> : null}{String(r.status) === 'approved' ? <Button iconOnly size="sm" variant="primary" leftIcon={ReceiptText} onClick={() => refundAction.mutate({ type: 'post', id: r.id })}>Post</Button> : null}</div> }]} /></Panel>
         </div>
       )}
     </div>

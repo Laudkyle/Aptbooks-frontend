@@ -23,6 +23,7 @@ import { Table } from '../../../shared/components/ui/Table.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
+import { itemsLookup } from '../../../shared/query/lookups.js';
 
 export default function StockCountDetail() {
   const { id } = useParams();
@@ -37,11 +38,7 @@ export default function StockCountDetail() {
     enabled: !!id
   });
 
-  const { data: itemsRaw } = useQuery({
-    queryKey: ['inventory.items'],
-    queryFn: async () => api.listItems(),
-    staleTime: 60_000
-  });
+  const { data: itemsRaw } = useQuery(itemsLookup(http));
 
   const { data: periodsRaw } = useQuery({
     queryKey: ['accounting.periods.list'],

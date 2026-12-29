@@ -676,3 +676,4 @@ export const Tutorials = lazy(() => import("../../features/tutorials/pages/Tutor
 export function Loader() {
   return <div className="p-4 text-sm text-slate-600">Loading…</div>;
 }
+export const Me = lazy(() => import("../../pages/Me.jsx"));

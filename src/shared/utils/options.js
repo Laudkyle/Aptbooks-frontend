@@ -15,3 +15,16 @@ export const NONE_OPTION = { value: '', label: '— None —' };
 
 /** The first choice of a list filter: nothing is filtered out. */
 export const ALL_OPTION = { value: '', label: 'All' };
+
+/** The options whose label holds every word typed, in any order. Those that start with the text come first. */
+export function matchOptions(options, text) {
+  const typed = String(text ?? '').trim().toLowerCase();
+  if (!typed) return options;
+  const words = typed.split(/\s+/);
+  const found = options.filter((option) => {
+    const label = String(option.label ?? '').toLowerCase();
+    return words.every((word) => label.includes(word));
+  });
+  const starts = (option) => String(option.label).toLowerCase().startsWith(typed);
+  return [...found.filter(starts), ...found.filter((option) => !starts(option))];
+}

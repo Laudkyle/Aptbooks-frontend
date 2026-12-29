@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useCallback, useEffect } from 'react';
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueries, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams, useNavigate } from 'react-router-dom';
 
 // Import necessary icons
@@ -55,7 +55,6 @@ import {
 
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makePlanningApi } from '../api/planning.api.js';
-import { makeCoaApi } from '../../accounting/chartOfAccounts/api/coa.api.js';
 import { makePeriodsApi } from '../../accounting/periods/api/periods.api.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
@@ -76,6 +75,7 @@ import { getBaseCurrency } from '../../../shared/utils/baseCurrency.js';
 import { confirmAction } from '../../../shared/components/ui/confirmAction.jsx';
 import { usePermissions } from '../../../shared/hooks/usePermissions.js';
 import { PERMISSIONS } from '../../../app/constants/permissions.js';
+import { accountsLookup } from '../../../shared/query/lookups.js';
 
 
 /**
@@ -91,7 +91,6 @@ export default function BudgetDetail() {
   const navigate = useNavigate();
   const { http } = useApi();
   const api = useMemo(() => makePlanningApi(http), [http]);
-  const coaApi = useMemo(() => makeCoaApi(http), [http]);
   const periodsApi = useMemo(() => makePeriodsApi(http), [http]);
   const qc = useQueryClient();
   const toast = useToast(); const mayApprove = usePermissions().can(PERMISSIONS.reportingBudgetsApprove);
@@ -165,8 +164,7 @@ export default function BudgetDetail() {
   const { 
     data: budgetData, 
     isLoading: budgetLoading, 
-    error: budgetError,
-    refetch: refetchBudget 
+    error: budgetError
   } = useQuery({
     queryKey: ['budget', id],
     queryFn: () => api.budgets.get(id),
@@ -189,17 +187,21 @@ export default function BudgetDetail() {
     return budgetData;
   }, [budgetData]);
 
-  // Extract versions from budget
-  const versions = useMemo(() => {
-    if (!budget) return [];
-    
-    // Versions are directly on the budget object
-    if (budget.versions && Array.isArray(budget.versions)) {
-      return budget.versions;
-    }
-    
-    return [];
-  }, [budget]);
+  const refetchBudget = () => qc.invalidateQueries({ queryKey: ['budget', id] });
+
+  // A budget comes with its versions but not their lines; those of an open version are read when it opens.
+  const summaries = budget?.versions ?? [];
+  const versions = useQueries({
+    queries: summaries.map((version) => ({
+      queryKey: ['budget', id, 'version', version.id],
+      queryFn: async () => (await api.budgets.versions.get(id, version.id))?.data ?? null,
+      enabled: !version.lines && (selectedVersionId === version.id || expandedVersions.has(version.id)),
+      staleTime: 30000
+    })),
+    combine: (replies) => summaries.map((version, index) => ({
+      ...version, lines: version.lines ?? replies[index].data?.lines, linesLoading: replies[index].isLoading
+    }))
+  });
 
   // Get lines for a specific version
   const getLinesForVersion = useCallback((versionId) => {
@@ -213,11 +215,7 @@ export default function BudgetDetail() {
   }, [selectedVersionId, getLinesForVersion]);
 
   // Fetch Accounts
-  const { data: accountsData } = useQuery({
-    queryKey: ['accounts'],
-    queryFn: () => coaApi.list({ includeArchived: false }),
-    staleTime: 60000
-  });
+  const { data: accountsData } = useQuery(accountsLookup(http));
 
   const accounts = useMemo(() => {
     if (!accountsData) return [];
@@ -719,7 +717,7 @@ export default function BudgetDetail() {
     {
       header: 'Lines',
       render: (row) => {
-        const lineCount = row.lines?.length || 0;
+        const lineCount = row.line_count ?? row.lines?.length ?? 0;
         return <Badge tone={lineCount > 0 ? 'info' : 'muted'}>{lineCount}</Badge>;
       }
     },
@@ -1007,7 +1005,7 @@ export default function BudgetDetail() {
               <div className="flex justify-between items-center">
                 <span className="text-sm text-slate-600">Total Lines</span>
                 <Badge tone="info">
-                  {versions.reduce((sum, v) => sum + (v.lines?.length || 0), 0)}
+                  {versions.reduce((sum, v) => sum + (v.line_count ?? v.lines?.length ?? 0), 0)}
                 </Badge>
               </div>
               <div className="flex justify-between items-center">
@@ -1113,6 +1111,7 @@ export default function BudgetDetail() {
                   const isSelected = selectedVersionId === version.id;
                   const isExpanded = expandedVersions.has(version.id);
                   const versionLines = version.lines || [];
+                  const lineCount = version.line_count ?? versionLines.length;
                   const actions = getVersionActions(version);
                   const badge = getStatusBadge(version.status, version.workflow_status);
                   
@@ -1163,7 +1162,7 @@ export default function BudgetDetail() {
                               <Badge tone={badge.tone} size="sm">
                                 {badge.label}
                               </Badge>
-                              <span>{versionLines.length} line{versionLines.length !== 1 ? 's' : ''}</span>
+                              <span>{lineCount} line{lineCount !== 1 ? 's' : ''}</span>
                               <span>Created {formatDate(version.created_at)}</span>
                             </div>
                             
@@ -1308,7 +1307,7 @@ export default function BudgetDetail() {
                         <div className="border-t border-slate-200 bg-slate-50/50 p-4">
                           {versionLines.length === 0 ? (
                             <div className="text-center py-6">
-                              <p className="text-sm text-slate-500 mb-3">No budget lines in this version</p>
+                              <p className="text-sm text-slate-500 mb-3">{version.linesLoading ? 'Loading budget lines…' : 'No budget lines in this version'}</p>
                               {actions.canAddLines && (
                                 <div className="flex justify-center gap-2">
                                   <Button

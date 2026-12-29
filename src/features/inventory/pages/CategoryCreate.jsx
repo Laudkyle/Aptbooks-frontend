@@ -6,7 +6,6 @@ import { ArrowLeft, Save, X, Plus } from 'lucide-react';
 import { ROUTES } from '../../../app/constants/routes.js';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makeInventoryApi } from '../api/inventory.api.js';
-import { makeCoaApi } from '../../accounting/chartOfAccounts/api/coa.api.js';
 import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
 
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
@@ -16,6 +15,7 @@ import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { AccountSelect } from '../../../shared/components/forms/AccountSelect.jsx';
+import { accountsLookup } from '../../../shared/query/lookups.js';
 
 export default function CategoryCreate() {
   const nav = useNavigate();
@@ -23,13 +23,8 @@ export default function CategoryCreate() {
   const toast = useToast();
   const { http } = useApi();
   const invApi = useMemo(() => makeInventoryApi(http), [http]);
-  const coaApi = useMemo(() => makeCoaApi(http), [http]);
 
-  const { data: accountsRaw } = useQuery({
-    queryKey: ['coa.accounts.list'],
-    queryFn: async () => coaApi.list({ limit: 500 }),
-    staleTime: 60_000
-  });
+  const { data: accountsRaw } = useQuery(accountsLookup(http));
 
   const accountOptions = useMemo(() => {
     const opts = toOptions(accountsRaw, { valueKey: 'id', label: (a) => `${a.code ?? ''} ${a.name ?? ''}`.trim() || a.id });
@@ -96,4 +91,4 @@ export default function CategoryCreate() {
       </ContentCard>
     </>
   );
-}
+}

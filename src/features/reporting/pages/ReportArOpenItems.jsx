@@ -8,12 +8,14 @@ import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { DataTable } from '../../../shared/components/data/DataTable.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
-import { makePartnersApi } from '../../business/api/partners.api.js';
 import { toOptions, NONE_OPTION } from '../../../shared/utils/options.js';
-import { Search } from 'lucide-react';
+import { Search } from 'lucide-react';
+
 import { FitText } from '../../../shared/components/ui/FitText.jsx';
 import { formatDateOrDash as formatDate } from '../../../shared/utils/formatDate.js';
 import { formatMoneyOrDash as formatCurrency } from '../../../shared/utils/formatMoney.js';
+import { useLocalPage } from '../../../shared/paging/useLocalPage.js';
+import { partnersLookup } from '../../../shared/query/lookups.js';
 
 function rowsFrom(data) {
   if (!data) return [];
@@ -67,7 +69,6 @@ function calculateSummary(rows) {
 export default function ReportArOpenItems() {
   const { http } = useApi();
   const api = useMemo(() => makeReportingApi(http), [http]);
-  const partnersApi = useMemo(() => makePartnersApi(http), [http]);
   
   const [customerId, setCustomerId] = useState('');
   const [errors, setErrors] = useState({});
@@ -84,13 +85,14 @@ export default function ReportArOpenItems() {
     staleTime: 60_000
   });
 
-  const customersQ = useQuery({ queryKey: ['partners', 'customers'], queryFn: () => partnersApi.list({ type: 'customer' }), staleTime: 60_000 });
+  const customersQ = useQuery(partnersLookup(http, 'customer'));
   const customers = rowsFrom(customersQ.data);
   const customerOptions = [NONE_OPTION, ...toOptions(customers, { valueKey: 'id', label: (c) => `${c.code ?? ''} ${c.name ?? c.business_name ?? 'Unnamed customer'}`.trim() })];
   const selectedCustomer = customers.find((customer) => customer.id === customerId);
   const selectedCustomerLabel = selectedCustomer ? `${selectedCustomer.code ?? ''} ${selectedCustomer.name ?? selectedCustomer.business_name ?? 'Selected customer'}`.trim() : 'Selected customer';
 
   const rows = rowsFrom(data);
+  const { rows: shownRows, pager } = useLocalPage(rows);
   const summary = calculateSummary(rows);
 
   const columns = useMemo(() => {
@@ -411,7 +413,8 @@ export default function ReportArOpenItems() {
             <div className="border border-slate-200 rounded-lg overflow-hidden">
               <DataTable
                 columns={columns}
-                rows={rows}
+                rows={shownRows}
+                pager={pager}
                 loading={isLoading}
                 empty={{
                   title: 'No open items found',
