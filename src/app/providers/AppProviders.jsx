@@ -11,6 +11,7 @@ import { ToastProvider } from '../../shared/components/ui/Toast.jsx';
 import { uiStore } from '../store/ui.store.js';
 import { ValidationEffects } from '../../shared/forms/ValidationEffects.jsx';
 import { startBrowserPerformanceDiagnostics } from '../../shared/observability/browserPerformance.js';
+import { startPrintLayout } from '../../shared/print/printLayout.js';
 import { DEFAULT_FONT_FAMILY, fontStack } from '../../shared/styles/typography.js';
 
 export const ConfigContext = createContext(null);
@@ -47,6 +48,7 @@ function ThemeSync({ children }) {
 
 export function AppProviders({ children }) {
   useEffect(() => startBrowserPerformanceDiagnostics(), []);
+  useEffect(() => startPrintLayout(), []);
 
   const api = useMemo(() => {
     return {

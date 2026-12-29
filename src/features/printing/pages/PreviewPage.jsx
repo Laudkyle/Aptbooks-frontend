@@ -66,6 +66,17 @@ export default function PreviewPage() {
     return () => clearTimeout(t);
   }, [autoPrint, didAutoPrint, html]);
 
+  // Ctrl+P prints the document, like the Print button, not the page around it.
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'p' || !iframeRef.current) return;
+      event.preventDefault();
+      iframeRef.current.contentWindow?.print();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   return (
     <div className="space-y-4 p-4">
       <PageHeader

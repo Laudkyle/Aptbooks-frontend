@@ -19,7 +19,7 @@ export function AppRouteNavigator() {
   };
 
   return (
-    <div className="mb-4 flex min-h-11 items-center gap-2 rounded-2xl border border-border-subtle bg-white/70 px-2.5 py-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-white/60 sm:px-3">
+    <div className="print:hidden mb-4 flex min-h-11 items-center gap-2 rounded-2xl border border-border-subtle bg-white/70 px-2.5 py-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-white/60 sm:px-3">
       <button
         type="button"
         onClick={goBack}

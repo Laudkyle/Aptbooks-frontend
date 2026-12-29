@@ -187,7 +187,8 @@ export default function POSRegister() {
           {lastSale ? (
             <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
               <div className="flex items-center justify-between"><div><div className="font-semibold text-emerald-900">Last sale completed</div><div className="text-xs text-emerald-700">{lastSale.receiptNo || lastSale.saleNo || lastSale.id}</div></div><Badge>{lastSale.status || 'completed'}</Badge></div>
-              <div className="mt-3 flex flex-wrap gap-2"><Button variant="outline" leftIcon={Printer} onClick={() => window.print()}>Print</Button>{lastSale.id && lastSale.status !== 'posted' ? <Button variant="outline" leftIcon={DollarSign} disabled={postSale.isPending} onClick={() => postSale.mutate(lastSale.id)}>Post</Button> : null}</div>
+              <div className="mt-3 flex flex-wrap gap-2"><Button variant="outline" leftIcon={Printer} loading={receiptQ.isLoading} disabled={!receiptQ.data} onClick={() => window.print()}>Print</Button>{lastSale.id && lastSale.status !== 'posted' ? <Button variant="outline" leftIcon={DollarSign} disabled={postSale.isPending} onClick={() => postSale.mutate(lastSale.id)}>Post</Button> : null}</div>
+              {receiptQ.isError ? <div className="mt-3 flex items-center gap-2 text-sm text-rose-700">The receipt could not be loaded.<Button variant="outline" size="sm" onClick={() => receiptQ.refetch()}>Try again</Button></div> : null}
               <SaleReceipt receipt={receiptQ.data} />
             </div>
           ) : null}

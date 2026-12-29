@@ -10,6 +10,7 @@ import { formatMoney } from '../../../../shared/utils/formatMoney.js';
 import { moneyStringFromUnits, moneyUnits } from '../../../../shared/finance/money.js';
 import { formatDateOrDash as formatDate } from '../../../../shared/utils/formatDate.js';
 import { Button } from '../../../../shared/components/ui/Button.jsx';
+import { PrintArea } from '../../../../shared/print/PrintArea.jsx';
 
 function formatCurrency(amount, currency) {
   return formatMoney(amount ?? '0', currency);
@@ -260,6 +261,7 @@ export default function ChangesInEquity() {
   const statementData = q.data?.data;
   const currencyCode = statementData?.base_currency_code || 'GHS';
   const hasComparison = !!statementData?.compare;
+  const canPrint = Boolean(periodId && statementData);
 
   return (
     <div className="max-w-7xl mx-auto p-3 md:p-6 lg:p-8 max-h-[calc(100vh-100px)] overflow-y-scroll">
@@ -285,14 +287,14 @@ export default function ChangesInEquity() {
               
               <div className="flex gap-2 md:gap-4">
                 <Button
-                  onClick={handlePrint}
+                  onClick={handlePrint} disabled={!canPrint}
                   variant="outline" leftIcon={Printer} className="flex-1 md:flex-none"
                 >
                   <span className="hidden md:inline">Print</span>
                 </Button>
                 
                 <Button
-                  onClick={handleExport}
+                  onClick={handleExport} disabled={!canPrint}
                   variant="outline" leftIcon={Download} className="flex-1 md:flex-none"
                 >
                   <span className="hidden md:inline">Export</span>
@@ -342,7 +344,7 @@ export default function ChangesInEquity() {
 
           {/* Statement Content */}
           {periodId && statementData && (
-            <div className={`
+            <PrintArea title="Statement of Changes in Equity" subtitle={periodEnd ? `For the period ended ${formatDate(periodEnd)}` : undefined} className={`
               ${hasComparison ? 'grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8' : ''}
             `}>
               {/* Primary Period */}
@@ -361,7 +363,7 @@ export default function ChangesInEquity() {
                   isCompare={true}
                 />
               )}
-            </div>
+            </PrintArea>
           )}
         </div>
       </div>

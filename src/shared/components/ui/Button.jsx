@@ -109,7 +109,7 @@ export function Button({
   if (asChild && React.isValidElement(children)) {
     return React.cloneElement(
       children,
-      { ...props, className: clsx(baseClass, variants[normalizedVariant] ?? variants.primary, sizes[size] ?? sizes.md, className, children.props.className) },
+      { ...props, 'data-print-hide': '', className: clsx(baseClass, variants[normalizedVariant] ?? variants.primary, sizes[size] ?? sizes.md, className, children.props.className) },
       LeftIcon ? <LeftIcon className="h-4 w-4 shrink-0" aria-hidden="true" /> : null,
       <span className="truncate">{children.props.children}</span>
     );

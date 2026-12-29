@@ -10,6 +10,7 @@ import { formatDateOrDash as formatDate } from '../../../../shared/utils/formatD
 import { formatMoney } from '../../../../shared/utils/formatMoney.js';
 import { moneyStringFromUnits, moneyUnits } from '../../../../shared/finance/money.js';
 import { Button } from '../../../../shared/components/ui/Button.jsx';
+import { PrintArea } from '../../../../shared/print/PrintArea.jsx';
 
 function formatCurrency(amount, currency) {
   return formatMoney(amount ?? '0', currency);
@@ -53,7 +54,7 @@ function StatementLine({ line, compareAmounts, currencyCode, level = 0, isExpand
     <>
       <div 
         className={`
-          flex items-center py-2 hover:bg-slate-50 transition-colors duration-150 px-2 md:px-4
+          flex items-center py-2 print:py-0.5 hover:bg-slate-50 transition-colors duration-150 px-2 md:px-4
           ${getBgStyle()}
         `}
         style={{ paddingLeft: `${paddingLeft + 8}px` }}
@@ -190,9 +191,9 @@ export default function BalanceSheet() {
     window.print();
   };
 
-  const handleExport = () => {
-    window.print();
-  };
+  // The print dialog also saves as PDF.
+  const handleExport = handlePrint;
+  const canPrint = Boolean(periodId && statementData?.lines);
 
   return (
     <div className="max-w-7xl mx-auto p-3 md:p-6 lg:p-8 max-h-[calc(100vh-100px)] overflow-y-scroll">
@@ -218,14 +219,14 @@ export default function BalanceSheet() {
               
               <div className="flex gap-2 md:gap-4">
                 <Button
-                  onClick={handlePrint}
+                  onClick={handlePrint} disabled={!canPrint}
                   variant="outline" leftIcon={Printer} className="flex-1 md:flex-none"
                 >
                   <span className="hidden md:inline">Print</span>
                 </Button>
                 
                 <Button
-                  onClick={handleExport}
+                  onClick={handleExport} disabled={!canPrint}
                   variant="outline" leftIcon={Download} className="flex-1 md:flex-none"
                 >
                   <span className="hidden md:inline">Export</span>
@@ -275,7 +276,7 @@ export default function BalanceSheet() {
 
           {/* Balance Sheet Content */}
           {periodId && statementData?.lines && (
-            <div>
+            <PrintArea title="Balance Sheet" subtitle={periodEnd ? `As of ${formatDate(periodEnd)}` : periodCode(periodId)}>
               {compareAmounts && (
                 <div className="flex justify-end px-2 md:px-4 text-sm font-medium text-gray-500">
                   <span>{periodCode(periodId)}</span>
@@ -300,7 +301,7 @@ export default function BalanceSheet() {
                   ))}
                   
                   {/* Total Assets */}
-                  <div className="flex items-center py-3 mt-3 border-t border-gray-300 px-2 md:px-4">
+                  <div className="flex items-center py-3 print:py-1.5 mt-3 border-t border-gray-300 px-2 md:px-4">
                     <span className="flex-1 font-semibold text-gray-900 text-sm md:text-base">
                       Total Assets
                     </span>
@@ -330,7 +331,7 @@ export default function BalanceSheet() {
                   ))}
                   
                   {/* Total Liabilities */}
-                  <div className="flex items-center py-3 mt-3 border-t border-gray-300 px-2 md:px-4">
+                  <div className="flex items-center py-3 print:py-1.5 mt-3 border-t border-gray-300 px-2 md:px-4">
                     <span className="flex-1 font-semibold text-gray-900 text-sm md:text-base">
                       Total Liabilities
                     </span>
@@ -350,7 +351,7 @@ export default function BalanceSheet() {
                   ))}
 
                   {/* Total Equity */}
-                  <div className="flex items-center py-3 mt-3 border-t border-gray-300 px-2 md:px-4">
+                  <div className="flex items-center py-3 print:py-1.5 mt-3 border-t border-gray-300 px-2 md:px-4">
                     <span className="flex-1 font-semibold text-gray-900 text-sm md:text-base">
                       Total Equity
                     </span>
@@ -366,7 +367,7 @@ export default function BalanceSheet() {
                   </div>
 
                   {statementRoots.check && (
-                    <div className="flex items-center py-3 mt-3 border-t border-gray-300 px-2 md:px-4 text-sm md:text-base">
+                    <div className="flex items-center py-3 print:py-1.5 mt-3 border-t border-gray-300 px-2 md:px-4 text-sm md:text-base">
                       <span className="flex-1 font-medium text-gray-700">
                         {statementRoots.check.label}
                       </span>
@@ -375,7 +376,7 @@ export default function BalanceSheet() {
                   )}
                 </div>
               </div>
-            </div>
+            </PrintArea>
           )}
         </div>
       </div>

@@ -5,6 +5,7 @@ import { makeBalancesApi } from '../api/balances.api.js';
 import { makePeriodsApi } from '../../periods/api/periods.api.js';
 import { Select } from '../../../../shared/components/ui/Select.jsx';
 import { Button } from '../../../../shared/components/ui/Button.jsx';
+import { PrintArea } from '../../../../shared/print/PrintArea.jsx';
 import { formatMoney } from '../../../../shared/utils/formatMoney.js';
 import { moneyStringFromUnits, moneyUnits } from '../../../../shared/finance/money.js';
 import { formatDate } from '../../../../shared/utils/formatDate.js';
@@ -53,6 +54,10 @@ export default function TrialBalance() {
 
   const differenceUnits = totals.debitUnits - totals.creditUnits;
   const isBalanced = differenceUnits === 0n;
+  const canPrint = Boolean(periodId && tbQ.data);
+  const printSubtitle = selectedPeriod?.start_date && selectedPeriod?.end_date
+    ? `${formatDate(selectedPeriod.start_date)} - ${formatDate(selectedPeriod.end_date)}`
+    : selectedPeriod?.name || selectedPeriod?.code;
 
   const absUnits = (value) => value < 0n ? -value : value;
   const displayUnits = (value) => formatMoney(moneyStringFromUnits(value), currencyCode);
@@ -86,10 +91,11 @@ export default function TrialBalance() {
             </div>
             
             <div className="flex gap-2">
-              <Button leftIcon={Printer} variant="secondary" size="sm">
+              <Button leftIcon={Printer} variant="secondary" size="sm" disabled={!canPrint} onClick={() => window.print()}>
                 Print
               </Button>
-              <Button leftIcon={Download} variant="secondary" size="sm">
+              {/* The print dialog also saves as PDF. */}
+              <Button leftIcon={Download} variant="secondary" size="sm" disabled={!canPrint} onClick={() => window.print()}>
                 Export
               </Button>
             </div>
@@ -197,8 +203,8 @@ export default function TrialBalance() {
               </div>
             </div>
           ) : (
-            <div className="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
-              <div className="p-6 text-center border-b border-slate-200 bg-slate-50">
+            <PrintArea title="Trial Balance" subtitle={printSubtitle} className="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
+              <div className="p-6 text-center border-b border-slate-200 bg-slate-50 print:hidden">
                 <h2 className="text-xl font-bold text-slate-900">Trial Balance</h2>
                 <p className="text-sm text-slate-600 mt-1">
                   {selectedPeriod?.name || selectedPeriod?.code}
@@ -383,7 +389,7 @@ export default function TrialBalance() {
                   </table>
                 )}
               </div>
-            </div>
+            </PrintArea>
           )}
         </div>
       </div>

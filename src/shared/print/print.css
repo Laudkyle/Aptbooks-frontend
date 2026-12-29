@@ -1,0 +1,91 @@
+/* The sheet that printLayout.js builds for each print. It never shows on screen. */
+.print-sheet { display: none; }
+
+.print-sheet.print-measuring {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: -20000px;
+  visibility: hidden;
+}
+
+@media print {
+  html, body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+    transition: none !important;
+  }
+  body.print-ready > *:not(.print-sheet) { display: none !important; }
+  body.print-ready > .print-sheet { display: block; }
+}
+
+.print-sheet {
+  /* Paper sizes, whatever text size is chosen for the screen. */
+  --app-font-scale: 1;
+  --text-xs: 0.62rem;
+  --text-sm: 0.7rem;
+  --text-base: 0.76rem;
+  --text-lg: 0.86rem;
+  --text-xl: 0.95rem;
+  --text-2xl: 1.1rem;
+  --text-3xl: 1.25rem;
+  color: #0f172a;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.print-sheet *,
+.print-sheet *::before,
+.print-sheet *::after {
+  animation: none !important;
+  transition: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Scrolling boxes would cut off whatever is not in view. */
+.print-sheet *:not(svg, svg *) {
+  overflow: visible !important;
+  max-height: none !important;
+}
+.print-sheet .min-h-screen { min-height: 0 !important; }
+.print-sheet .sticky { position: static !important; }
+.print-sheet .truncate { white-space: normal; }
+.print-sheet .fit-text .truncate { white-space: nowrap; }
+
+.print-sheet table { font-size: var(--text-sm); }
+.print-sheet th,
+.print-sheet td { padding-top: 5px; padding-bottom: 5px; padding-right: 8px; }
+.print-sheet th:not([style]),
+.print-sheet td:not([style]) { padding-left: 8px; }
+.print-sheet thead { display: table-header-group; }
+/* Totals belong at the end of the table, not at the foot of every page. */
+.print-sheet tfoot { display: table-row-group; }
+.print-sheet tr,
+.print-sheet li,
+.print-sheet dl { break-inside: avoid; }
+.print-sheet h1,
+.print-sheet h2,
+.print-sheet h3 { break-after: avoid; }
+
+.print-heading {
+  position: relative;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #002d44;
+}
+.print-organization { font-size: 1.05rem; font-weight: 700; color: #002d44; }
+.print-title { margin-top: 2px; font-size: 0.95rem; font-weight: 600; }
+.print-subtitle { font-size: 0.72rem; color: #475569; }
+.print-value { font-weight: 500; }
+.print-printed-at { position: absolute; top: 4px; right: 0; font-size: 0.6rem; color: #64748b; }
+
+.print-sheet-receipt { width: 74mm; }
+.print-sheet-receipt * {
+  background: transparent !important;
+  color: #000 !important;
+  border-color: #000 !important;
+}

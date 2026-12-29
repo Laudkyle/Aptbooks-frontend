@@ -6,6 +6,7 @@ import { makePeriodsApi } from '../../periods/api/periods.api.js';
 import { Select } from '../../../../shared/components/ui/Select.jsx';
 import { Input } from '../../../../shared/components/ui/Input.jsx';
 import { Button } from '../../../../shared/components/ui/Button.jsx';
+import { PrintArea } from '../../../../shared/print/PrintArea.jsx';
 import { formatMoney } from '../../../../shared/utils/formatMoney.js';
 import { divideRoundHalfUp } from '../../../../shared/finance/fixedPoint.js';
 import { moneyStringFromUnits, moneyUnits } from '../../../../shared/finance/money.js';
@@ -272,6 +273,7 @@ export default function PnL() {
   const lines = statementData?.lines || [];
   const compareLines = statementData?.compare?.lines;
   const hasComparison = !!compareLines && comparePeriodId;
+  const canPrint = Boolean(periodId && q.data);
 
   // Calculate key metrics based on the data structure
   const revenueSection = findSectionByCode(lines, 'REV');
@@ -312,6 +314,7 @@ export default function PnL() {
     }
     return period.name || period.code || '';
   };
+  const printSubtitle = [selectedPeriod, hasComparison && comparePeriod].filter(Boolean).map(formatPeriodDisplay).join(' compared with ');
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -330,10 +333,11 @@ export default function PnL() {
             </div>
             
             <div className="flex gap-2">
-              <Button leftIcon={Printer} variant="secondary" size="sm">
+              <Button leftIcon={Printer} variant="secondary" size="sm" disabled={!canPrint} onClick={() => window.print()}>
                 Print
               </Button>
-              <Button leftIcon={Download} variant="secondary" size="sm">
+              {/* The print dialog also saves as PDF. */}
+              <Button leftIcon={Download} variant="secondary" size="sm" disabled={!canPrint} onClick={() => window.print()}>
                 Export
               </Button>
             </div>
@@ -452,10 +456,10 @@ export default function PnL() {
               </div>
             </div>
           ) : (
-            <>
+            <PrintArea title="Profit and Loss" subtitle={printSubtitle} className="space-y-6">
               {/* Statement Table */}
               <div className="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
-                <div className="p-6 text-center border-b border-slate-200 bg-slate-50">
+                <div className="p-6 text-center border-b border-slate-200 bg-slate-50 print:hidden">
                   <h2 className="text-xl font-bold text-slate-900">Profit and Loss</h2>
                   <p className="text-sm text-slate-600 mt-1">
                     {selectedPeriod?.name || selectedPeriod?.code || 'Selected Period'}
@@ -541,7 +545,7 @@ export default function PnL() {
                   </div>
                 </div>
               )}
-            </>
+            </PrintArea>
           )}
         </div>
       </div>

@@ -51,7 +51,7 @@ export function Tabs({
 
   return (
     <div className={clsx('space-y-4', className)}>
-      <div className="border-b border-gray-200">
+      <div className="border-b border-gray-200 print:hidden">
         <div className={clsx('flex flex-wrap gap-6', listClassName)}>
           {normalized.map((t) => (
             <button

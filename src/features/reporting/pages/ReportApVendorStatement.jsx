@@ -5,6 +5,7 @@ import { qk } from '../../../shared/query/keys.js';
 import { makeReportingApi } from '../api/reporting.api.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
+import { PrintArea } from '../../../shared/print/PrintArea.jsx';
 import { Input } from '../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
@@ -111,6 +112,9 @@ export default function ReportApVendorStatement() {
 
   const selectedVendorLabel = vendorOptions.find(o => o.value === vendorId)?.label ?? vendorId;
   const statement = parseStatementData(data);
+  const printSubtitle = statement
+    ? `${statement.vendor.name || selectedVendorLabel}, ${statement.period.from ? formatDate(statement.period.from) : 'Beginning'} - ${statement.period.to ? formatDate(statement.period.to) : 'Current'}`
+    : undefined;
 
   const validateAndRun = () => {
     const newErrors = {};
@@ -316,7 +320,7 @@ export default function ReportApVendorStatement() {
 
           {/* statement document */}
           <ContentCard>
-            <div className="print:p-8">
+            <PrintArea title="Vendor Statement" subtitle={printSubtitle}>
 
               {/* action bar */}
               <div className="mb-6 flex items-center justify-between print:hidden">
@@ -343,26 +347,6 @@ export default function ReportApVendorStatement() {
                     </svg>
                     Export
                   </Button>
-                </div>
-              </div>
-
-              {/* print header (visible on print only) */}
-              <div className="hidden print:block border-b-2 border-slate-900 pb-6 mb-6">
-                <h1 className="text-2xl font-bold text-slate-900 mb-4">VENDOR STATEMENT</h1>
-                <div className="grid grid-cols-2 gap-6">
-                  <div>
-                    <p className="text-xs font-semibold text-slate-500 uppercase mb-2">Vendor</p>
-                    {statement.vendor.name && <p className="text-sm font-semibold text-slate-900">{statement.vendor.name}</p>}
-                    
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-slate-500 uppercase mb-2">Period</p>
-                    <p className="text-sm text-slate-900">
-                      {statement.period.from ? formatDate(statement.period.from) : 'Beginning'}&nbsp;–&nbsp;
-                      {statement.period.to   ? formatDate(statement.period.to)   : 'Current'}
-                    </p>
-                    <p className="text-xs text-slate-500 mt-1">Generated: {formatDateTime(new Date())}</p>
-                  </div>
                 </div>
               </div>
 
@@ -480,7 +464,7 @@ export default function ReportApVendorStatement() {
                 This statement reflects all transactions recorded in our system for the specified period.
                 Please review and contact us if you have any questions or discrepancies.
               </div>
-            </div>
+            </PrintArea>
           </ContentCard>
         </>
       )}
