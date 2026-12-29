@@ -322,7 +322,7 @@ const REPORTS = `${BASE}/saved-reports`;
 export const savedReportTutorial = {
   id: 'save-report',
   title: 'Save and run a report',
-  summary: 'Save a report under your own name, then open it with one click.',
+  summary: 'Save a report under your own name, then run it with one click.',
   page: ROUTES.planningSavedReports,
   permissions: [PERMISSIONS.reportingReportsRead, PERMISSIONS.reportingReportsManage, PERMISSIONS.reportingManagementRead],
   createPractice() {
@@ -335,13 +335,13 @@ export const savedReportTutorial = {
         report = { id: id('saved-report'), name: body.name, folder: body.folder, is_archived: false, created_at: now() };
         return wrap({ report, version: { id: id('saved-report-version'), version_number: 1, kind: 'management', template_key: templateKey } });
       }),
-      post(`${REPORTS}/${id('saved-report')}/run`, () => wrap({ id: id('saved-report-run'), status: 'completed', output_json: { kind: 'management', templateKey, parameters: {} } })),
-      get(`${BASE}/centers/all`, () => wrap({ cost: [shopFloor, office], profit: [], investment: [] })),
-      get(PROJECTS, () => wrap([])),
-      get(`${BASE}/management/cost-center-summary`, () => wrap([
-        { cost_center_id: shopFloor.id, debit_total: '4200.00', credit_total: '18500.00', net_total: '14300.00' },
-        { cost_center_id: office.id, debit_total: '5100.00', credit_total: '0.00', net_total: '-5100.00' }
-      ]))
+      post(`${REPORTS}/${id('saved-report')}/run`, () => wrap({ id: id('saved-report-run'), status: 'success', row_count: 2, output_json: {
+        kind: 'management', templateKey, parameters: { periodId: currentPeriodId }, period: { id: currentPeriodId, code: 'This month' },
+        rows: [
+          { cost_center_id: shopFloor.id, code: shopFloor.code, name: shopFloor.name, debit_total: '4200.00', credit_total: '18500.00', net_total: '14300.00' },
+          { cost_center_id: office.id, code: office.code, name: office.name, debit_total: '5100.00', credit_total: '0.00', net_total: '-5100.00' }
+        ]
+      } }))
     ]);
   },
   tryIt: { label: 'Save a real report', to: ROUTES.planningSavedReports },
@@ -350,12 +350,11 @@ export const savedReportTutorial = {
     { do: 'click', find: sideLink(ROUTES.planningSavedReports), caption: 'Open Saved Reports from the side menu.' },
     { do: 'click', find: button('New report'), caption: 'Click New report.' },
     { do: 'type', find: field('Name'), value: 'Departments this month', caption: 'Give the report a name you will recognise.' },
-    { do: 'choose', find: field('Report'), value: 'cost-center-summary', caption: 'Choose the report it opens.' },
+    { do: 'choose', find: field('Report'), value: 'cost-center-summary', caption: 'Choose what it shows.' },
     { do: 'click', find: button('Save report'), caption: 'Click Save report.' },
     { do: 'click', find: inRow('Departments this month', button('Run')), caption: 'Run it from the list.' },
-    { do: 'choose', find: field('Period'), value: currentPeriodId, caption: 'The report opens. Choose the period.' },
-    { do: 'click', find: button('Run'), caption: 'Click Run to get the figures.' },
-    { do: 'point', find: row(shopFloor.name), caption: 'You can see what each department earned and spent.' }
+    { do: 'point', find: row(shopFloor.name), caption: 'You can see what each department earned and spent.' },
+    { do: 'point', find: field('Period'), caption: 'It starts with the current period. Choose another one here to run it again.' }
   ]
 };
 

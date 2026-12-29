@@ -31,11 +31,11 @@ const PLAN_STATUS_OPTIONS = [
   { value: 'completed', label: 'Completed' }
 ];
 
-// The server gives every quarterly installment the same due date, so quarterly is not offered.
 const FREQUENCY_OPTIONS = [
   { value: 'weekly', label: 'Weekly' },
   { value: 'biweekly', label: 'Biweekly' },
-  { value: 'monthly', label: 'Monthly' }
+  { value: 'monthly', label: 'Monthly' },
+  { value: 'quarterly', label: 'Quarterly' }
 ];
 
 const newDraft = () => ({ customerId: '', entityValue: '', totalAmount: '', startDate: new Date().toISOString().slice(0, 10), frequency: 'monthly', installmentCount: '6' });

@@ -1,9 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FileText, PlayCircle, Plus, RefreshCw, X } from 'lucide-react';
 
-import { ROUTES } from '../../../app/constants/routes.js';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { makePlanningApi } from '../api/planning.api.js';
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
@@ -14,7 +12,8 @@ import { Modal } from '../../../shared/components/ui/Modal.jsx';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { generateUUID } from '../../../shared/utils/generateUUID.js';
-import { errorText, MANAGEMENT_REPORTS, reportName, rowsOf } from '../utils/rows.js';
+import { SavedReportResult } from '../components/SavedReportResult.jsx';
+import { errorText, MANAGEMENT_REPORTS, rowsOf } from '../utils/rows.js';
 
 const BLANK = { name: '', folder: '', templateKey: MANAGEMENT_REPORTS[0].key };
 const LIST_KEY = ['reporting', 'reports', 'list'];
@@ -22,11 +21,11 @@ const LIST_KEY = ['reporting', 'reports', 'list'];
 export default function SavedReports() {
   const { http } = useApi();
   const api = useMemo(() => makePlanningApi(http), [http]);
-  const nav = useNavigate();
   const qc = useQueryClient();
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(BLANK);
+  const [shown, setShown] = useState(null);
   const set = (key) => (e) => setForm((current) => ({ ...current, [key]: e.target.value }));
 
   const { data, isLoading, refetch } = useQuery({
@@ -47,14 +46,10 @@ export default function SavedReports() {
     onError: (error) => toast.error(errorText(error, 'The report could not be saved.'))
   });
 
-  // The server records the run and says which report it points to; that page shows the figures.
+  // With no period chosen, the server uses the current one.
   const run = useMutation({
-    mutationFn: (report) => api.savedReports.run(report.id, { versionId: null, scheduleId: null, parameters: [], maxRows: 500 }, { idempotencyKey: generateUUID() }),
-    onSuccess: (reply) => {
-      const key = (reply?.data ?? reply)?.output_json?.templateKey;
-      if (!reportName(key)) { toast.error('This report points to a layout that is no longer available. Create it again.'); return; }
-      nav(`${ROUTES.planningManagement}?report=${key}`);
-    },
+    mutationFn: ({ report, periodId }) => api.savedReports.run(report.id, { parameters: periodId ? { periodId } : {} }, { idempotencyKey: generateUUID() }),
+    onSuccess: (reply, { report }) => setShown({ report, output: (reply?.data ?? reply)?.output_json }),
     onError: (error) => toast.error(errorText(error, 'The report could not be run.'))
   });
 
@@ -64,7 +59,7 @@ export default function SavedReports() {
     { header: 'Status', render: (report) => (report.is_archived ? 'Archived' : 'Active') },
     { header: '', render: (report) => (
       <div className="flex justify-end">
-        <Button iconOnly size="sm" variant="outline" leftIcon={PlayCircle} disabled={run.isPending} onClick={() => run.mutate(report)}>Run</Button>
+        <Button iconOnly size="sm" variant="outline" leftIcon={PlayCircle} disabled={run.isPending} onClick={() => run.mutate({ report })}>Run</Button>
       </div>
     ) }
   ];
@@ -86,6 +81,14 @@ export default function SavedReports() {
       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <DataTable columns={columns} rows={rowsOf(data)} loading={isLoading} empty={{ title: 'No saved reports', description: 'Click New report to save one.' }} />
       </div>
+
+      <SavedReportResult
+        report={shown?.report}
+        output={shown?.output}
+        running={run.isPending}
+        onPeriod={(periodId) => run.mutate({ report: shown.report, periodId })}
+        onClose={() => setShown(null)}
+      />
 
       <Modal
         open={open}
