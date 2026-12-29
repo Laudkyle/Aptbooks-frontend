@@ -158,7 +158,7 @@ export default function FxRates() {
                     <div className="flex items-end">
                       <Button leftIcon={Plus} 
                         onClick={() => createType.mutate()} 
-                        disabled={!canManage || createType.isLoading || !code || !name}
+                        disabled={!canManage || createType.isPending || !code || !name}
                         className="w-full"
                       >
                         Create Type
@@ -301,7 +301,7 @@ export default function FxRates() {
                     <div className="flex items-end">
                       <Button leftIcon={Plus} 
                         onClick={() => upsert.mutate()} 
-                        disabled={!canManage || upsert.isLoading || !rateTypeCode || !fromCurrency || !toCurrency || !effectiveDate || !rate}
+                        disabled={!canManage || upsert.isPending || !rateTypeCode || !fromCurrency || !toCurrency || !effectiveDate || !rate}
                         className="w-full"
                       >
                         Upsert Rate
@@ -532,4 +532,4 @@ export default function FxRates() {
       </div>
     </div>
   );
-}
+}

@@ -19,7 +19,7 @@ function isSearchField({ type, placeholder, name, id, label }) {
 const iconClass = 'pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400';
 
 export const Input = React.forwardRef(function Input(
-  { className, label, error, onChange, name, id, fieldKey, placeholder, leftIcon, rightIcon: RightIcon, ...props },
+  { className, label, error, onChange, name, id, fieldKey, placeholder, leftIcon, rightIcon: RightIcon, helperText, ...props },
   ref
 ) {
   const resolvedFieldKey = inferFieldKey({ fieldKey, name, id, label, placeholder });
@@ -70,6 +70,7 @@ export const Input = React.forwardRef(function Input(
         field
       )}
       {serverError ? <span className="mt-1 block text-xs text-red-600">{serverError}</span> : null}
+      {helperText && !serverError ? <span className="mt-1 block text-xs text-slate-500">{helperText}</span> : null}
     </label>
   );
 });

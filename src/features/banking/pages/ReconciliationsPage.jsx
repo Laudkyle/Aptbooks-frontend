@@ -124,7 +124,7 @@ export default function ReconciliationsPage() {
         }
       />
 
-      <ContentCard title="Reconciliations" actions={<Badge variant="info">/modules/banking/reconciliations</Badge>}>
+      <ContentCard title="Reconciliations">
         <div className="grid gap-3 md:grid-cols-3">
           <BankAccountSelect
             label="Bank account"
@@ -203,10 +203,10 @@ export default function ReconciliationsPage() {
                         <Button iconOnly leftIcon={ArrowUpRight} size="sm" variant="secondary" onClick={() => nav(ROUTES.bankingReconciliationDetail(r.id))}>
                           Open
                         </Button>
-                        <Button iconOnly leftIcon={X} size="sm" disabled={closeMutation.isLoading} onClick={() => closeMutation.mutate(r.id)}>
+                        <Button iconOnly leftIcon={X} size="sm" disabled={closeMutation.isPending} onClick={() => closeMutation.mutate(r.id)}>
                           Close
                         </Button>
-                        <Button iconOnly leftIcon={LockOpen} size="sm" variant="secondary" disabled={unlockMutation.isLoading} onClick={() => unlockMutation.mutate(r.id)}>
+                        <Button iconOnly leftIcon={LockOpen} size="sm" variant="secondary" disabled={unlockMutation.isPending} onClick={() => unlockMutation.mutate(r.id)}>
                           Unlock
                         </Button>
                       </div>
@@ -232,15 +232,15 @@ export default function ReconciliationsPage() {
       <Modal
         open={runOpen}
         title="Run reconciliation"
-        onClose={() => (runMutation.isLoading ? null : setRunOpen(false))}
+        onClose={() => (runMutation.isPending ? null : setRunOpen(false))}
         footer={
           <div className="flex items-center justify-end gap-2">
-            <Button leftIcon={X} variant="secondary" onClick={() => setRunOpen(false)} disabled={runMutation.isLoading}>
+            <Button leftIcon={X} variant="secondary" onClick={() => setRunOpen(false)} disabled={runMutation.isPending}>
               Cancel
             </Button>
             <Button leftIcon={Play}
               onClick={() => runMutation.mutate({ bankAccountId: runForm.bankAccountId, periodId: runForm.periodId })}
-              disabled={runMutation.isLoading || !runForm.bankAccountId || !runForm.periodId}
+              disabled={runMutation.isPending || !runForm.bankAccountId || !runForm.periodId}
             >
               Run
             </Button>

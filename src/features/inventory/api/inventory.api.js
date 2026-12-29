@@ -77,6 +77,9 @@ export function makeInventoryApi(http) {
     createTransaction(payload) {
       return http.post('/modules/inventory/transactions', payload, { headers: ensureIdempotencyKey() }).then((r) => r.data);
     },
+    submitTransaction(id) {
+      return http.post(`/modules/inventory/transactions/${id}/submit`, {}, { headers: ensureIdempotencyKey() }).then((r) => r.data);
+    },
     approveTransaction(id) {
       return http.post(`/modules/inventory/transactions/${id}/approve`, {}, { headers: ensureIdempotencyKey() }).then((r) => r.data);
     },

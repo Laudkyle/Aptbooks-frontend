@@ -78,7 +78,6 @@ export default function BankStatementsPage() {
 
       <ContentCard
         title="Bank statements"
-        actions={<Badge variant="info">/modules/banking/statements</Badge>}
       >
         <div className="grid gap-3 md:grid-cols-3">
           <Input label="Search" placeholder="Date, bank account" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -151,10 +150,10 @@ export default function BankStatementsPage() {
       <Modal
         open={createOpen}
         title="Create statement"
-        onClose={() => (createMutation.isLoading ? null : setCreateOpen(false))}
+        onClose={() => (createMutation.isPending ? null : setCreateOpen(false))}
         footer={
           <div className="flex items-center justify-end gap-2">
-            <Button leftIcon={X} variant="secondary" onClick={() => setCreateOpen(false)} disabled={createMutation.isLoading}>
+            <Button leftIcon={X} variant="secondary" onClick={() => setCreateOpen(false)} disabled={createMutation.isPending}>
               Cancel
             </Button>
             <Button leftIcon={Plus}
@@ -167,7 +166,7 @@ export default function BankStatementsPage() {
                 })
               }
               disabled={
-                createMutation.isLoading ||
+                createMutation.isPending ||
                 !form.bankAccountId ||
                 !form.statementDate
               }
@@ -209,4 +208,4 @@ export default function BankStatementsPage() {
       </Modal>
     </>
   );
-}
+}

@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle2, Send, RotateCcw, Ban, Save, X } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Send, SendHorizontal, RotateCcw, Ban, Save, X } from 'lucide-react';
 
+import { PERMISSIONS } from '../../../app/constants/permissions.js';
 import { useApi } from '../../../shared/hooks/useApi.js';
+import { usePermissions } from '../../../shared/hooks/usePermissions.js';
 import { makeInventoryApi } from '../api/inventory.api.js';
 
 import { PageHeader } from '../../../shared/components/layout/PageHeader.jsx';
@@ -11,6 +13,10 @@ import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Badge } from '../../../shared/components/ui/Badge.jsx';
 import { Table } from '../../../shared/components/ui/Table.jsx';
+import { useToast } from '../../../shared/components/ui/Toast.jsx';
+import { codeLabel } from '../../../shared/utils/labels.js';
+import { formatDateOrDash } from '../../../shared/utils/formatDate.js';
+import { stockTransactionActions, stockTransactionStatus } from '../utils/stockTransaction.js';
 import { Textarea } from '../../../shared/components/ui/Textarea.jsx';
 
 export default function TransactionDetail() {
@@ -20,11 +26,17 @@ export default function TransactionDetail() {
   const { http } = useApi();
   const api = useMemo(() => makeInventoryApi(http), [http]);
 
-  const { data: txn } = useQuery({
+  const toast = useToast();
+  const { can } = usePermissions();
+
+  const { data } = useQuery({
     queryKey: ['inventory.transaction', id],
     queryFn: async () => api.getTransaction(id),
     enabled: !!id
   });
+
+  const txn = data?.txn;
+  const lines = data?.lines ?? [];
 
   const [mode, setMode] = useState('view');// view | void
   const [voidReason, setVoidReason] = useState('');
@@ -35,49 +47,33 @@ export default function TransactionDetail() {
     await qc.invalidateQueries({ queryKey: ['inventory.transactions'] });
   }
 
-  async function approve() {
+  async function run(action, message) {
     setSaving(true);
     try {
-      await api.approveTransaction(id);
-      await refresh();
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function post() {
-    setSaving(true);
-    try {
-      await api.postTransaction(id);
-      await refresh();
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function reverse() {
-    setSaving(true);
-    try {
-      await api.reverseTransaction(id);
-      await refresh();
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function onVoidSubmit(e) {
-    e.preventDefault();
-    setSaving(true);
-    try {
-      await api.voidTransaction(id, { reason: voidReason || null });
-      await refresh();
+      await action();
+      toast.success(message);
       setMode('view');
+      await refresh();
+    } catch (error) {
+      toast.error(error?.response?.data?.message ?? error?.message ?? 'The transaction was not changed.');
     } finally {
       setSaving(false);
     }
+  }
+
+  function onVoidSubmit(e) {
+    e.preventDefault();
+    return run(() => api.voidTransaction(id, { reason: voidReason || null }), 'Transaction voided.');
   }
 
   if (!txn) return null;
+
+  const status = stockTransactionStatus(txn);
+  const actions = stockTransactionActions(txn, {
+    manage: can(PERMISSIONS.inventoryTransactionsManage),
+    approve: can(PERMISSIONS.inventoryTransactionsApprove),
+    post: can(PERMISSIONS.inventoryTransactionsPost)
+  });
 
   if (mode === 'void') {
     return (
@@ -117,24 +113,37 @@ export default function TransactionDetail() {
     <>
       <PageHeader
         title={`Transaction ${txn.reference ?? ''}`.trim() || 'Inventory Transaction'}
-        subtitle={`Type: ${txn.txnType ?? '—'} • Date: ${txn.txnDate ?? '—'}`}
+        subtitle={`Type: ${codeLabel(txn.txn_type)} • Date: ${formatDateOrDash(txn.txn_date)}`}
         actions={
           <div className="flex items-center gap-2">
             <Button leftIcon={ArrowLeft} variant="ghost" onClick={() => nav(-1)}>
               Back
             </Button>
-            <Button leftIcon={CheckCircle2} variant="secondary" onClick={approve} disabled={saving}>
-              Approve
-            </Button>
-            <Button leftIcon={Send} onClick={post} disabled={saving}>
-              Post
-            </Button>
-            <Button leftIcon={RotateCcw} variant="secondary" onClick={reverse} disabled={saving}>
-              Reverse
-            </Button>
-            <Button leftIcon={Ban} variant="danger" onClick={() => setMode('void')} disabled={saving}>
-              Void
-            </Button>
+            {actions.submit ? (
+              <Button leftIcon={SendHorizontal} variant="primary" onClick={() => run(() => api.submitTransaction(id), 'Transaction submitted.')} disabled={saving}>
+                Submit for approval
+              </Button>
+            ) : null}
+            {actions.approve ? (
+              <Button leftIcon={CheckCircle2} variant="primary" onClick={() => run(() => api.approveTransaction(id), 'Transaction approved.')} disabled={saving}>
+                Approve
+              </Button>
+            ) : null}
+            {actions.post ? (
+              <Button leftIcon={Send} variant="primary" onClick={() => run(() => api.postTransaction(id), 'Transaction posted.')} disabled={saving}>
+                Post
+              </Button>
+            ) : null}
+            {actions.reverse ? (
+              <Button leftIcon={RotateCcw} variant="secondary" onClick={() => run(() => api.reverseTransaction(id), 'Transaction reversed.')} disabled={saving}>
+                Reverse
+              </Button>
+            ) : null}
+            {actions.void ? (
+              <Button leftIcon={Ban} variant="danger" onClick={() => setMode('void')} disabled={saving}>
+                Void
+              </Button>
+            ) : null}
           </div>
         }
       />
@@ -143,7 +152,7 @@ export default function TransactionDetail() {
         <ContentCard className="xl:col-span-1">
           <div className="grid gap-2">
             <div className="text-sm text-muted-foreground">Status</div>
-            <Badge>{txn.status ?? 'draft'}</Badge>
+            <div><Badge>{codeLabel(status)}</Badge></div>
             <div className="text-sm text-muted-foreground mt-3">Memo</div>
             <div className="text-sm">{txn.memo ?? '—'}</div>
           </div>
@@ -153,12 +162,12 @@ export default function TransactionDetail() {
           <div className="text-sm font-semibold mb-2">Lines</div>
           <Table
             columns={[
-              { header: 'Item', accessorKey: 'itemName' },
+              { header: 'Item', render: (line) => [line.sku, line.name].filter(Boolean).join(' ') || '—' },
               { header: 'Qty', accessorKey: 'quantity' },
               { header: 'Unit cost', accessorKey: 'unitCost' },
-              { header: 'Direction', accessorKey: 'direction' }
+              { header: 'Direction', render: (line) => codeLabel(line.direction) }
             ]}
-            data={txn.lines ?? []}
+            rows={lines}
           />
         </ContentCard>
       </div>

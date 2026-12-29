@@ -9,6 +9,8 @@ import { Button } from '../../../../shared/components/ui/Button.jsx';
 import { Input } from '../../../../shared/components/ui/Input.jsx';
 import { Select } from '../../../../shared/components/ui/Select.jsx';
 import { useToast } from '../../../../shared/components/ui/Toast.jsx';
+import { TutorialStartButton } from '../../../../shared/tutorials/TutorialStartButton.jsx';
+import { companySetupTutorial } from '../../../../shared/tutorials/scripts/admin.js';
 import { qk } from '../../../../shared/query/keys.js';
 
 function Toggle({ checked, onChange, label, description, disabled = false }) {
@@ -182,7 +184,7 @@ export function OrganizationOnboardingGate({ children }) {
                 <div className="text-xs font-bold uppercase tracking-[.18em] text-brand-primary">Organization setup</div>
                 <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-950">Mandatory accounting settings</h2>
               </div>
-              <Building2 className="h-8 w-8 text-slate-300" />
+              <TutorialStartButton tutorial={companySetupTutorial} variant="outline" size="sm" />
             </div>
 
             <div className="mt-8 space-y-7">

@@ -9,5 +9,5 @@ import { tutorialStore } from './tutorialStore.js';
 export function TutorialStartButton({ tutorial, children = 'Show me how', ...props }) {
   const { can } = usePermissions();
   if (!tutorial.permissions.every(can)) return null;
-  return <Button leftIcon={Play} {...props} onClick={() => tutorialStore.getState().start(tutorial)}>{children}</Button>;
+  return <Button leftIcon={Play} {...props} onClick={() => tutorialStore.getState().start(tutorial, can)}>{children}</Button>;
 }

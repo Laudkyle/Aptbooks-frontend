@@ -120,26 +120,26 @@ export default function JournalDetail() {
           && creatorMayPost;
         return (
           <>
-            {workflow.approvalRequired && allowed.includes('submit') && <Button leftIcon={SendHorizontal} onClick={() => submit.mutate()} disabled={submit.isLoading} size="sm">Submit for approval</Button>}
-            {directPostAllowed && <Button leftIcon={BookCheck} onClick={() => post.mutate()} disabled={post.isLoading} size="sm">Post journal</Button>}
-            {allowed.includes('cancel') && <Button leftIcon={X} variant="secondary" onClick={() => cancel.mutate()} disabled={cancel.isLoading} size="sm">Cancel</Button>}
+            {workflow.approvalRequired && allowed.includes('submit') && <Button leftIcon={SendHorizontal} onClick={() => submit.mutate()} disabled={submit.isPending} size="sm">Submit for approval</Button>}
+            {directPostAllowed && <Button leftIcon={BookCheck} onClick={() => post.mutate()} disabled={post.isPending} size="sm">Post journal</Button>}
+            {allowed.includes('cancel') && <Button leftIcon={X} variant="secondary" onClick={() => cancel.mutate()} disabled={cancel.isPending} size="sm">Cancel</Button>}
           </>
         );
       }
       case 'submitted':
         return (
           <>
-            {allowed.includes('approve') && creatorMayApprove && <Button leftIcon={CircleCheck} onClick={() => approve.mutate()} disabled={approve.isLoading} size="sm">Approve</Button>}
+            {allowed.includes('approve') && creatorMayApprove && <Button leftIcon={CircleCheck} onClick={() => approve.mutate()} disabled={approve.isPending} size="sm">Approve</Button>}
             {allowed.includes('reject') && creatorMayApprove && <Button leftIcon={CircleX} variant="secondary" onClick={() => openReason('reject')} size="sm">Reject</Button>}
           </>
         );
       case 'approved':
         return allowed.includes('post') && creatorMayPost ? (
-          <Button leftIcon={BookCheck} onClick={() => post.mutate()} disabled={post.isLoading} size="sm">Post</Button>
+          <Button leftIcon={BookCheck} onClick={() => post.mutate()} disabled={post.isPending} size="sm">Post</Button>
         ) : null;
       case 'rejected':
         return allowed.includes('cancel') ? (
-          <Button leftIcon={X} variant="secondary" onClick={() => cancel.mutate()} disabled={cancel.isLoading} size="sm">Cancel</Button>
+          <Button leftIcon={X} variant="secondary" onClick={() => cancel.mutate()} disabled={cancel.isPending} size="sm">Cancel</Button>
         ) : null;
       case 'posted':
         return allowed.includes('void') ? (
@@ -492,7 +492,7 @@ export default function JournalDetail() {
                   variant="secondary" 
                   className="w-full justify-center"
                   onClick={() => cancel.mutate()} 
-                  disabled={cancel.isLoading}
+                  disabled={cancel.isPending}
                   size="sm"
                 >
                   Cancel Entry
@@ -566,4 +566,4 @@ export default function JournalDetail() {
       </Modal>
     </div>
   );
-}
+}

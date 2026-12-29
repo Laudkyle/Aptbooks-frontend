@@ -184,6 +184,14 @@ export function toFormValues(row, blank) {
   return next;
 }
 
+// The dropdowns on these pages keep their own copy of each list, under `<key>.lookup`.
+const LOOKUP_KEYS = { 'hr.compensationBands': 'hr.bands.lookup' };
+
+export function refresh(qc, key) {
+  qc.invalidateQueries({ queryKey: [key] });
+  qc.invalidateQueries({ queryKey: [LOOKUP_KEYS[key] ?? `${key}.lookup`] });
+}
+
 export function useCrudSave({ key, createFn, updateFn, reset }) {
   const qc = useQueryClient();
   const toast = useToast();
@@ -192,7 +200,7 @@ export function useCrudSave({ key, createFn, updateFn, reset }) {
     onSuccess: () => {
       toast.success('Saved successfully.');
       reset?.();
-      qc.invalidateQueries({ queryKey: [key] });
+      refresh(qc, key);
     },
     onError: (e) => toast.error(e?.message ?? 'Save failed.')
   });
@@ -205,7 +213,7 @@ export function useCrudRemove({ key, removeFn }) {
     mutationFn: removeFn,
     onSuccess: () => {
       toast.success('Deleted successfully.');
-      qc.invalidateQueries({ queryKey: [key] });
+      refresh(qc, key);
     },
     onError: (e) => toast.error(e?.message ?? 'Delete failed.')
   });
@@ -219,7 +227,7 @@ export function useCrudCreate({ key, createFn, reset }) {
     onSuccess: () => {
       toast.success('Saved successfully.');
       reset?.();
-      qc.invalidateQueries({ queryKey: [key] });
+      refresh(qc, key);
     },
     onError: (e) => toast.error(e?.message ?? 'Save failed.')
   });

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from '../../../../shared/hooks/useApi.js';
 import { makePeriodsApi } from '../api/periods.api.js';
 import { PageHeader } from '../../../../shared/components/layout/PageHeader.jsx';
@@ -47,6 +47,7 @@ export default function PeriodClose() {
   const api = useMemo(() => makePeriodsApi(http), [http]);
   const toast = useToast();
   const navigate = useNavigate();
+  const qc = useQueryClient();
   const perms = usePermissions();
 
   
@@ -69,6 +70,7 @@ export default function PeriodClose() {
       }),
     onSuccess: () => {
       toast.success('Period close executed.');
+      qc.invalidateQueries({ queryKey: ['periods'] });
       navigate('/accounting/periods');
     },
     onError: (e) => toast.error(e.response?.data?.message ?? e.message ?? 'Close failed')
@@ -111,7 +113,7 @@ export default function PeriodClose() {
         </div>
         <div className="mt-4 flex justify-end gap-2">
           <Button leftIcon={ArrowLeft} variant="secondary" onClick={() => window.history.back()}>Back</Button>
-          <Button leftIcon={Lock} onClick={() => close.mutate()} disabled={close.isLoading || (force === 'true' && !canForce)}>
+          <Button leftIcon={Lock} onClick={() => close.mutate()} disabled={close.isPending || (force === 'true' && !canForce)}>
             Close period
           </Button>
         </div>

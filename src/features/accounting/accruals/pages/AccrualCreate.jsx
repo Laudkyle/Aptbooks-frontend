@@ -324,7 +324,7 @@ export default function AccrualCreate() {
           <Button leftIcon={Plus}
             onClick={() => create.mutate()}
             disabled={
-              create.isLoading ||
+              create.isPending ||
               !code ||
               !name ||
               lines.length < 2 ||
@@ -338,4 +338,4 @@ export default function AccrualCreate() {
       </ContentCard>
     </div>
   );
-}
+}

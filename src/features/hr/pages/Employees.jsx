@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Users, AccountField, BankAccountField, Button, ContentCard, CurrencyField, ErrorBlock, FormGrid, HrShell, Input, Select, SimpleTable, StatusBadge, asNumber, cleanPayload, rowsOf, selectOptions, toFormValues, useCrudSave, useHr, useLookupData } from './_hrShared.jsx';
+import { Users, AccountField, BankAccountField, Button, ContentCard, CurrencyField, ErrorBlock, FormGrid, HrShell, Input, Select, SimpleTable, StatusBadge, asNumber, cleanPayload, rowsOf, selectOptions, refresh, toFormValues, useCrudSave, useHr, useLookupData } from './_hrShared.jsx';
 import { useToast } from '../../../shared/components/ui/Toast.jsx';
 import { X, Save, Plus, Pencil, Power, PowerOff, OctagonX } from 'lucide-react';
 
@@ -41,7 +41,7 @@ export default function Employees() {
   const reset = () => { setForm(blank); setEditingId(null); };
   const query = useQuery({ queryKey: ['hr.employees', filters], queryFn: () => api.employees.list(filters) });
   const save = useCrudSave({ key: 'hr.employees', createFn: (p) => api.employees.create(employeePayload(p)), updateFn: (id, p) => api.employees.update(id, employeePayload(p)), reset });
-  const action = useMutation({ mutationFn: ({ id, op }) => api.employees[op](id), onSuccess: () => { toast.success('Employee status updated.'); qc.invalidateQueries({ queryKey: ['hr.employees'] }); }, onError: (e) => toast.error(e?.message ?? 'Action failed.') });
+  const action = useMutation({ mutationFn: ({ id, op }) => api.employees[op](id), onSuccess: () => { toast.success('Employee status updated.'); refresh(qc, 'hr.employees'); }, onError: (e) => toast.error(e?.message ?? 'Action failed.') });
   const startEdit = (row) => { setEditingId(row.id); setForm({ ...toFormValues(row, blank), bank_account_ref: '' }); };
 
   return (

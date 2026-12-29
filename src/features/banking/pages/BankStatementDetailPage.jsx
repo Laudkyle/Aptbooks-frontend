@@ -425,7 +425,7 @@ export default function BankStatementDetailPage() {
                                 lineId: selectedLineId, 
                                 journalEntryId: sug.journal_entry_id 
                               })}
-                              disabled={matchMutation.isLoading}
+                              disabled={matchMutation.isPending}
                               className="inline-flex h-8 w-8 items-center justify-center text-white bg-green-600 rounded-md hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
                             >
                               <GitCompareArrows className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -456,7 +456,7 @@ export default function BankStatementDetailPage() {
                         lineId: selectedLineId, 
                         journalEntryId: manualJournalId 
                       })}
-                      disabled={!manualJournalId || matchMutation.isLoading}
+                      disabled={!manualJournalId || matchMutation.isPending}
                       leftIcon={GitCompareArrows}
                     >
                       Match Transaction
@@ -476,19 +476,19 @@ export default function BankStatementDetailPage() {
       <Modal
         open={jsonOpen}
         title="Import Transactions (JSON)"
-        onClose={() => !importJsonMutation.isLoading && setJsonOpen(false)}
+        onClose={() => !importJsonMutation.isPending && setJsonOpen(false)}
         footer={
           <div className="flex items-center justify-end gap-2">
             <Button
               onClick={() => setJsonOpen(false)}
-              disabled={importJsonMutation.isLoading}
+              disabled={importJsonMutation.isPending}
               variant="outline" leftIcon={X}
             >
               Cancel
             </Button>
             <Button
               onClick={() => importJsonMutation.mutate()}
-              disabled={importJsonMutation.isLoading || !jsonText.trim()}
+              disabled={importJsonMutation.isPending || !jsonText.trim()}
               leftIcon={Upload}
             >
               Import
@@ -511,19 +511,19 @@ export default function BankStatementDetailPage() {
       <Modal
         open={csvOpen}
         title="Import Transactions (CSV)"
-        onClose={() => !importCsvMutation.isLoading && setCsvOpen(false)}
+        onClose={() => !importCsvMutation.isPending && setCsvOpen(false)}
         footer={
           <div className="flex items-center justify-end gap-2">
             <Button
               onClick={() => setCsvOpen(false)}
-              disabled={importCsvMutation.isLoading}
+              disabled={importCsvMutation.isPending}
               variant="outline" leftIcon={X}
             >
               Cancel
             </Button>
             <Button
               onClick={() => importCsvMutation.mutate()}
-              disabled={importCsvMutation.isLoading || !csvText.trim()}
+              disabled={importCsvMutation.isPending || !csvText.trim()}
               leftIcon={Upload}
             >
               Import
@@ -556,4 +556,4 @@ export default function BankStatementDetailPage() {
       </Modal>
     </div>
   );
-}
+}

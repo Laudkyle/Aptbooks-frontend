@@ -197,13 +197,16 @@ export default function DocumentsLibraryPage() {
               <p className="text-xs text-red-500 mt-1">{error.message}</p>
             </div>
           ) : (
-            <Table
-              columns={columns}
-              data={documents}
-              isLoading={isLoading}
-              onRowClick={handleRowClick}
-              emptyMessage="No documents found"
-            />
+            <>
+              <Table
+                columns={columns.map((column) => ({ ...column, render: (row) => column.render(row[column.key], row) }))}
+                rows={documents}
+                onRowClick={handleRowClick}
+              />
+              {documents.length === 0 ? (
+                <p className="py-6 text-center text-sm text-gray-500">{isLoading ? 'Loading documents…' : 'No documents found'}</p>
+              ) : null}
+            </>
           )}
         </CardContent>
       </Card>
@@ -250,4 +253,4 @@ export default function DocumentsLibraryPage() {
       </div>
     </div>
   );
-}
+}

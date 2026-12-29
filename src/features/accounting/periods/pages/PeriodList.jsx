@@ -160,7 +160,7 @@ export default function PeriodList() {
                             size="sm"
                             variant="secondary"
                             onClick={() => lock.mutate(p.id)}
-                            disabled={lock.isLoading}
+                            disabled={lock.isPending}
                           >
                             Lock
                           </Button>
@@ -170,7 +170,7 @@ export default function PeriodList() {
                             size="sm"
                             variant="secondary"
                             onClick={() => unlock.mutate(p.id)}
-                            disabled={unlock.isLoading}
+                            disabled={unlock.isPending}
                           >
                             Unlock
                           </Button>
@@ -180,7 +180,7 @@ export default function PeriodList() {
                             size="sm"
                             variant="secondary"
                             onClick={() => reopen.mutate(p.id)}
-                            disabled={reopen.isLoading}
+                            disabled={reopen.isPending}
                           >
                             Reopen
                           </Button>
@@ -190,7 +190,7 @@ export default function PeriodList() {
                             size="sm"
                             variant="secondary"
                             onClick={() => rollForward.mutate(p.id)}
-                            disabled={rollForward.isLoading}
+                            disabled={rollForward.isPending}
                           >
                             Roll Forward
                           </Button>
@@ -216,9 +216,9 @@ export default function PeriodList() {
             </Button>
             <Button leftIcon={Plus}
               onClick={() => create.mutate()}
-              disabled={!canManage || create.isLoading || !isFormValid}
+              disabled={!canManage || create.isPending || !isFormValid}
             >
-              {create.isLoading ? 'Creating…' : 'Create Period'}
+              {create.isPending ? 'Creating…' : 'Create Period'}
             </Button>
           </div>
         }
@@ -251,4 +251,4 @@ export default function PeriodList() {
       </Modal>
     </div>
   );
-}
+}

@@ -161,7 +161,7 @@ export function JournalDraftForm({ initialAccountId = '', journalId = null, init
           </div>
           <div className="flex justify-end gap-2">
             {onCancel ? <Button leftIcon={X} variant="secondary" onClick={onCancel}>Cancel</Button> : null}
-            <Button leftIcon={Save} onClick={() => save.mutate()} loading={save.isPending || save.isLoading} disabled={!periodId || !entryDate || !totals.valid || save.isPending || save.isLoading}>
+            <Button leftIcon={Save} onClick={() => save.mutate()} loading={save.isPending} disabled={!periodId || !entryDate || !totals.valid || save.isPending}>
               {journalId ? 'Save changes' : 'Save draft'}
             </Button>
           </div>

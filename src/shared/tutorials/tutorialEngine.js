@@ -14,22 +14,114 @@ const isVisible = (element) => {
   return rect.width > 0 && rect.height > 0;
 };
 
-/* ---- Finding things on the page the way a person would: by what they say ---- */
+/* ---- Finding things on the page the way a person would: by what they say ----
+ * A finder is called with the part of the page to look in. It keeps its kind and
+ * text so a test can check that the screens still say the same thing.
+ */
 
-export const field = (label, line = 0) => () =>
-  [...document.querySelectorAll('main [data-field-key]')].filter((el) => el.dataset.fieldKey === label)[line];
+const clean = (text) => String(text ?? '').replace(/\s+/g, ' ').replace(/\s*\*$/, '').trim();
+const CONTROLS = 'input, select, textarea';
 
-export const button = (text) => () =>
-  [...document.querySelectorAll('main button')].find((el) => el.textContent.trim() === text);
+/** The open window if there is one, otherwise the page. */
+const screenRoot = () =>
+  [...document.querySelectorAll('[role="dialog"]')].filter((el) => !el.closest('.tutorial-overlay') && isVisible(el)).at(-1)
+  ?? document.querySelector('main')
+  ?? document.body;
 
-export const sideLink = (href) => () => document.querySelector(`aside a[href="${href}"]`);
+const finder = (kind, text, search) =>
+  Object.assign((root = screenRoot()) => search(root), { kind, text });
+
+const all = (root, selector) => [...root.querySelectorAll(selector)].filter(isVisible);
+
+/** The box a label belongs to: linked, wrapped around, or the next one after it. */
+function controlOf(label) {
+  const linked = label.control ?? label.querySelector(CONTROLS);
+  if (linked) return linked;
+  for (let box = label.parentElement, up = 0; box && up < 2; box = box.parentElement, up += 1) {
+    const next = [...box.querySelectorAll(CONTROLS)]
+      .find((el) => label.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (next) return next;
+  }
+  return null;
+}
+
+const labelText = (label) => {
+  const copy = label.cloneNode(true);
+  copy.querySelectorAll(CONTROLS).forEach((el) => el.remove());
+  return clean(label.querySelector('span')?.textContent) || clean(copy.textContent);
+};
+
+/** A box to fill in, by its label, its aria-label or its placeholder. */
+export const field = (text, line = 0) => finder('field', text, (root) => {
+  const named = all(root, 'label')
+    .filter((label) => labelText(label) === text || clean(label.textContent) === text)
+    .map(controlOf);
+  const direct = all(root, CONTROLS)
+    .filter((el) => [el.dataset.fieldKey, el.getAttribute('aria-label'), el.getAttribute('placeholder')].some((name) => clean(name) === text));
+  return [...new Set([...named, ...direct])]
+    .filter((el) => el && isVisible(el))
+    .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))[line];
+});
+
+/** A box inside a table, by its column heading. */
+export const cell = (column, line = 0) => finder('field', column, (root) => {
+  for (const table of all(root, 'table')) {
+    const index = [...table.querySelectorAll('th')].findIndex((th) => clean(th.textContent) === column);
+    const control = index < 0 ? null : table.querySelectorAll('tbody tr')[line]?.children[index]?.querySelector(CONTROLS);
+    if (control) return control;
+  }
+  return undefined;
+});
+
+const PRESSABLE = 'button, a[href], [role="tab"], [role="button"]';
+const pressableText = (el) => [clean(el.textContent), clean(el.getAttribute('aria-label')), clean(el.title)];
+
+export const button = (text) => finder('button', text, (root) =>
+  all(root, PRESSABLE).find((el) => pressableText(el).includes(text)));
+
+/** A button whose text has more in it than the part given, e.g. a product tile. */
+export const buttonWith = (text) => finder('sample', text, (root) =>
+  all(root, PRESSABLE).find((el) => clean(el.textContent).includes(text)));
+
+export const sideLink = (href) => finder('link', href, () => document.querySelector(`aside a[href="${href}"]`));
+
+/** A link in the page itself, e.g. a workspace tab. */
+export const pageLink = (href) => finder('link', href, (root) => all(root, `a[href="${href}"]`)[0]);
+
+/** Something in the bar across the top of the app. */
+export const topBar = (text) => finder('button', text, () => {
+  const bar = document.querySelector('header');
+  return bar ? all(bar, `${PRESSABLE}, ${CONTROLS}`).find((el) => [...pressableText(el), clean(el.placeholder)].includes(text)) : undefined;
+});
+
+/** The smallest block that says exactly this. */
+export const textOf = (text) => finder('text', text, (root) =>
+  all(root, '*').filter((el) => clean(el.textContent) === text).at(-1));
 
 /** The block around a piece of text, e.g. a summary row. */
-export const textRow = (text) => () =>
-  [...document.querySelectorAll('main span')].find((el) => el.textContent.trim() === text)?.parentElement;
+export const textRow = (text) => finder('text', text, (root) => textOf(text)(root)?.parentElement);
 
-export const heading = (text) => () =>
-  [...document.querySelectorAll('main h1')].find((el) => el.textContent.trim() === text);
+export const heading = (text) => finder('sample', text, (root) =>
+  all(root, 'h1').find((el) => clean(el.textContent) === text));
+
+/** A table row that mentions this text. */
+export const row = (text) => finder('sample', text, (root) =>
+  all(root, 'tr').find((el) => clean(el.textContent).includes(text)));
+
+export const inRow = (text, find) => finder(find.kind, find.text, (root) => {
+  const found = row(text)(root);
+  return found ? find(found) : undefined;
+});
+
+/** Looks inside the section with this title, for pages that repeat a label. */
+export const within = (title, find) => Object.assign(finder(find.kind, find.text, (root) => {
+  const titles = all(root, 'h1, h2, h3, h4, div, span, legend').filter((el) => clean(el.textContent) === title);
+  for (let box = titles.at(-1)?.parentElement; box && root.contains(box); box = box.parentElement) {
+    const found = find(box);
+    if (found) return found;
+  }
+  return undefined;
+}), { section: title });
 
 /* ---- Changing a React controlled field the way typing does ---- */
 
@@ -100,7 +192,7 @@ function createPlayer(signal) {
   };
 
   const press = async () => {
-    set({ pressing: true });
+    set({ pressing: true, pressedAt: performance.now() });
     await wait(170);
     set({ pressing: false });
     await wait(90);
@@ -127,7 +219,9 @@ function createPlayer(signal) {
 
   const actions = {
     async point({ find }) {
-      await show(await waitFor(find));
+      const element = await waitFor(find);
+      await show(element);
+      return element;
     },
 
     async click({ find }) {
@@ -137,33 +231,41 @@ function createPlayer(signal) {
       element.click();
     },
 
-    async type({ find, value }) {
+    async type({ find, value, instant }) {
       const element = await waitFor(find);
       await show(element);
       await press();
       element.focus({ preventScroll: true });
       const text = String(value);
+      // Dates have no half-typed state, and nobody wants to watch a file being typed.
+      if (['date', 'month', 'time'].includes(element.type) || instant) {
+        setNativeValue(element, text, 'input');
+        return element;
+      }
       for (let length = 1; length <= text.length; length += 1) {
         setNativeValue(element, text.slice(0, length), 'input');
         await wait(prefersReducedMotion() ? 0 : 45 + Math.random() * 55);
       }
+      return element;
     },
 
     // Browsers do not let a page open a native dropdown, so the list is drawn
     // over the real one and the choice is then made on the real one.
-    async choose({ find, value }) {
-      const element = await waitFor(find, (select) => [...select.options].some((option) => option.value === value));
+    async choose({ find, value: wanted }) {
+      const matching = (select) => [...select.options].find((option) => option.value === wanted || clean(option.textContent) === wanted);
+      const element = await waitFor(find, (select) => Boolean(select.options && matching(select)));
+      const { value } = matching(element);
       await show(element);
       await press();
       element.focus({ preventScroll: true });
       const options = [...element.options].map((option) => ({ value: option.value, label: option.textContent }));
       set({ menu: { rect: element.getBoundingClientRect(), options, hovered: null } });
       await wait(450);
-      const row = document.querySelector(`[data-tutorial-option="${CSS.escape(value)}"]`);
-      if (row) {
-        row.scrollIntoView({ block: 'nearest' });
+      const choice = document.querySelector(`[data-tutorial-option="${CSS.escape(value)}"]`);
+      if (choice) {
+        choice.scrollIntoView({ block: 'nearest' });
         await moveTo(() => {
-          const now = row.getBoundingClientRect();
+          const now = choice.getBoundingClientRect();
           return { x: now.left + Math.min(now.width / 2, 120), y: now.top + now.height / 2 };
         });
         set({ menu: { ...tutorialStore.getState().menu, hovered: value } });
@@ -172,6 +274,18 @@ function createPlayer(signal) {
       }
       set({ menu: null });
       setNativeValue(element, value, 'change');
+      return element;
+    }
+  };
+
+  // A page that is about to be replaced can hold a field of the same name as the
+  // next page. If the page changed under the hand, do the step again on the new one.
+  const act = async (step) => {
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const element = await actions[step.do](step);
+      if (!element) return;
+      await sleep(TICK_MS);
+      if (element.isConnected && isVisible(element)) return;
     }
   };
 
@@ -185,7 +299,7 @@ function createPlayer(signal) {
         set({ stepIndex: index, caption: step.caption, skipping: false, menu: null });
         const started = performance.now();
         await wait(500);
-        await actions[step.do](step);
+        await act(step);
         // Leave the caption up long enough to read, however quick the action was.
         await wait(Math.max(700, readingTime(step.caption) - (performance.now() - started)));
       }

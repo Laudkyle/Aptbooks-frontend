@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Activity, ArrowUpRight, BookOpenText, TrendingUp, WalletCards, BookPlus, ArrowLeft, Archive, RotateCcw, RefreshCw, Save } from 'lucide-react';
 import { useApi } from '../../../../shared/hooks/useApi.js';
 import { makeCoaApi } from '../api/coa.api.js';
@@ -134,7 +134,7 @@ export default function AccountDetail() {
   const api = useMemo(() => makeCoaApi(http), [http]);
   const toast = useToast();
   const navigate = useNavigate();
-  const permissions = usePermissions();
+  const permissions = usePermissions(); const qc = useQueryClient();
   const canManage = permissions.can(PERMISSIONS.accountingCoaManage);
   const canArchive = permissions.can(PERMISSIONS.accountingCoaArchive);
   const canCreateJournal = permissions.can(PERMISSIONS.accountingJournalCreate);
@@ -161,7 +161,7 @@ export default function AccountDetail() {
 
   const update = useMutation({
     mutationFn: () => api.update(id, { name, categoryName: categoryName || undefined, parentAccountId: parentAccountId || null, isPostable, status }),
-    onSuccess: () => toast.success('Account updated.'),
+    onSuccess: () => { toast.success('Account updated.'); return qc.invalidateQueries({ queryKey: ['coa'] }); },
     onError: (e) => toast.error(e.message ?? 'Update failed')
   });
 
@@ -186,7 +186,7 @@ export default function AccountDetail() {
               </Button>
             ) : null}
             <Button leftIcon={ArrowLeft} variant="secondary" onClick={() => navigate(ROUTES.accountingCoa)}>Back</Button>
-            {canArchive && <Button leftIcon={Archive} variant="danger" onClick={() => setArchiveOpen(true)} disabled={archive.isLoading}>Archive</Button>}
+            {canArchive && <Button leftIcon={Archive} variant="danger" onClick={() => setArchiveOpen(true)} disabled={archive.isPending}>Archive</Button>}
           </div>
         }
       />
@@ -216,7 +216,7 @@ export default function AccountDetail() {
             />
             <Select label="Postable" value={String(isPostable)} onChange={(e) => setIsPostable(e.target.value === 'true')} options={[{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }]} disabled={!canManage} />
             <Select label="Status" value={status} onChange={(e) => setStatus(e.target.value)} options={[{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }]} disabled={!canManage} />
-            <div className="md:col-span-2 mt-2 flex justify-end gap-2"><Button leftIcon={RefreshCw} variant="secondary" onClick={() => { q.refetch(); reportQ.refetch(); }} disabled={q.isFetching || reportQ.isFetching}>Refresh</Button>{canManage && <Button leftIcon={Save} onClick={() => update.mutate()} disabled={update.isLoading || !name}>Save changes</Button>}</div>
+            <div className="md:col-span-2 mt-2 flex justify-end gap-2"><Button leftIcon={RefreshCw} variant="secondary" onClick={() => { q.refetch(); reportQ.refetch(); }} disabled={q.isFetching || reportQ.isFetching}>Refresh</Button>{canManage && <Button leftIcon={Save} onClick={() => update.mutate()} disabled={update.isPending || !name}>Save changes</Button>}</div>
           </div>
         )}
       </ContentCard>
@@ -234,7 +234,7 @@ export default function AccountDetail() {
         />
       </Modal>
 
-      <ConfirmDialog open={archiveOpen} title="Archive account" message="This account will be archived. Proceed?" onCancel={() => setArchiveOpen(false)} onConfirm={() => archive.mutate()} />
+      <ConfirmDialog open={archiveOpen} title="Archive account" message="This account will be archived. Proceed?" onClose={() => setArchiveOpen(false)} onConfirm={() => archive.mutate()} />
     </div>
   );
 }

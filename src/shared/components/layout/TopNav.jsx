@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { LogOut, Search, Menu, Moon, Sun } from 'lucide-react';
 import { ROUTES } from '../../../app/constants/routes.js';
@@ -7,6 +7,8 @@ import { useAuth } from '../../hooks/useAuth.js';
 import { Button } from '../ui/Button.jsx';
 import { OrgSwitcher } from '../../../features/foundation/organizations/components/OrgSwitcher.jsx';
 import { TopSearch } from './TopSearch.jsx';
+
+const PageTutorialButton = lazy(() => import('../../tutorials/PageTutorialButton.jsx'));
 
 export function TopNav() {
   const { user, logout } = useAuth();
@@ -34,6 +36,7 @@ export function TopNav() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
+          <Suspense fallback={null}><PageTutorialButton /></Suspense>
           <OrgSwitcher />
           <Button
             variant="subtle"

@@ -8,6 +8,7 @@ const idle = {
   caption: '',
   cursor: null, // { x, y }
   pressing: false,
+  pressedAt: 0, // when the drawn cursor last clicked
   target: null, // element being shown
   menu: null, // { rect, options, hovered } for the drawn dropdown
   dock: 'bottom', // where the caption bar sits, so it never covers the target
@@ -19,7 +20,12 @@ export const tutorialStore = create((set, get) => ({
   ...idle,
   runId: 0,
 
-  start: (tutorial) => set({ ...idle, tutorial, practice: tutorial.createPractice(), status: 'running', runId: get().runId + 1 }),
+  /** `can` says what the user's role allows. The tutorial ends before the first step that it does not. */
+  start: (tutorial, can = () => true) => {
+    const barred = tutorial.steps.findIndex((step) => step.needs && !can(step.needs));
+    const steps = barred < 0 ? tutorial.steps : tutorial.steps.slice(0, barred);
+    set({ ...idle, tutorial: { ...tutorial, steps }, practice: tutorial.createPractice(), status: 'running', runId: get().runId + 1 });
+  },
   stop: () => set({ ...idle }),
   togglePause: () => {
     const { status } = get();

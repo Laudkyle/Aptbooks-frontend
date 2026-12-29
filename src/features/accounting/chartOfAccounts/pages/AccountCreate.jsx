@@ -100,11 +100,11 @@ export default function AccountCreate() {
 
         <div className="mt-4 flex justify-end gap-2">
           <Button leftIcon={X} variant="secondary" onClick={() => navigate(ROUTES.accountingCoa)}>Cancel</Button>
-          <Button leftIcon={Plus} onClick={() => create.mutate()} disabled={create.isLoading || !code || !name}>
+          <Button leftIcon={Plus} onClick={() => create.mutate()} disabled={create.isPending || !code || !name}>
             Create
           </Button>
         </div>
       </ContentCard>
     </div>
   );
-}
+}

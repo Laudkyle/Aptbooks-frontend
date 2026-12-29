@@ -321,9 +321,9 @@ export default function DimensionRules() {
               <Button leftIcon={Trash2}
                 variant="danger"
                 onClick={() => remove.mutate(deleteConfirm.id)}
-                disabled={remove.isLoading}
+                disabled={remove.isPending}
               >
-                {remove.isLoading ? 'Deleting...' : 'Delete Rule'}
+                {remove.isPending ? 'Deleting...' : 'Delete Rule'}
               </Button>
             </div>
           </div>
@@ -566,8 +566,8 @@ function RuleFormModal({ rule, onClose, api, qc, toast, options = {} }) {
           <Button leftIcon={X} variant="secondary" onClick={onClose}>
             Cancel
           </Button>
-          <Button leftIcon={isEditing ? Save : Plus} onClick={() => save.mutate()} disabled={save.isLoading}>
-            {save.isLoading ? (isEditing ? 'Updating...' : 'Creating...') : (isEditing ? 'Update Rule' : 'Create Rule')}
+          <Button leftIcon={isEditing ? Save : Plus} onClick={() => save.mutate()} disabled={save.isPending}>
+            {save.isPending ? (isEditing ? 'Updating...' : 'Creating...') : (isEditing ? 'Update Rule' : 'Create Rule')}
           </Button>
         </div>
       </div>

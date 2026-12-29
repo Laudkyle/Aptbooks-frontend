@@ -12,8 +12,6 @@ import { Button } from '../../../shared/components/ui/Button.jsx';
 import { formatDate } from '../../../shared/utils/formatDate.js';
 import { FitText } from '../../../shared/components/ui/FitText.jsx';
 import { formatMoney } from '../../../shared/utils/formatMoney.js';
-import { TutorialStartButton } from '../../../shared/tutorials/TutorialStartButton.jsx';
-import { createInvoiceTutorial } from '../../../shared/tutorials/scripts/createInvoice.js';
 
 export default function InvoiceList() {
   const navigate = useNavigate();
@@ -143,7 +141,6 @@ export default function InvoiceList() {
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <TutorialStartButton tutorial={createInvoiceTutorial} variant="outline" />
               <Button leftIcon={Plus} 
                 onClick={() => navigate(ROUTES.invoiceNew)}
                 className="bg-green-600 hover:bg-green-700 text-white"
@@ -268,4 +265,4 @@ export default function InvoiceList() {
       </div>
     </div>
   );
-}
+}

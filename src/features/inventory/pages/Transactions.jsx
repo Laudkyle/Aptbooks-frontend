@@ -12,6 +12,7 @@ import { codeLabel } from '../../../shared/utils/labels.js';
 import { ContentCard } from '../../../shared/components/layout/ContentCard.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
 import { Table } from '../../../shared/components/ui/Table.jsx';
+import { stockTransactionStatus } from '../utils/stockTransaction.js';
 
 export default function Transactions() {
   const nav = useNavigate();
@@ -39,7 +40,7 @@ export default function Transactions() {
       <ContentCard>
         <Table columns={[{ header:'Date', accessorKey:'txnDate' },          { header:'Type', render: (r) => codeLabel(r.txn_type ?? r.txnType) },
           { header:'Reference', accessorKey:'reference' },
-          { header:'Status', render: (r) => codeLabel(r.status) },
+          { header:'Status', render: (r) => codeLabel(stockTransactionStatus(r)) },
           { header:'', accessorKey:'id', cell: ({row}) => (<Button iconOnly rightIcon={ArrowRight} variant='ghost' onClick={() => nav(ROUTES.inventoryTransactionDetail(row.original.id))}>Open</Button>) }]} rows={rows} />
       </ContentCard>
     </>

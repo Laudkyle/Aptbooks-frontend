@@ -6,7 +6,7 @@ function inferFieldKey({ fieldKey, name, id, label }) {
   return fieldKey || name || id || label || '';
 }
 
-export function Select({ className, label, error, options, children, onChange, name, id, fieldKey, ...props }) {
+export function Select({ className, label, error, options, children, onChange, name, id, fieldKey, helperText, ...props }) {
   const resolvedFieldKey = inferFieldKey({ fieldKey, name, id, label });
   const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
 
@@ -41,6 +41,7 @@ export function Select({ className, label, error, options, children, onChange, n
         ))}
       </select>
       {serverError ? <span className="mt-1 block text-xs text-red-600">{serverError}</span> : null}
+      {helperText && !serverError ? <span className="mt-1 block text-xs text-slate-500">{helperText}</span> : null}
     </label>
   );
 }

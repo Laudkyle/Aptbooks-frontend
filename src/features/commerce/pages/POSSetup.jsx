@@ -9,6 +9,7 @@ import { makeInventoryApi } from '../../inventory/api/inventory.api.js';
 import { Badge, Field, Panel, SimpleTable, dateish, rowsOf } from './_commerceUi';
 import { Select } from '../../../shared/components/ui/Select.jsx';
 import { Button } from '../../../shared/components/ui/Button.jsx';
+import { CloseShift } from '../components/CloseShift.jsx';
 
 const inputClass = 'w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15';
 const btnClass = 'inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-deep disabled:opacity-50';
@@ -73,7 +74,7 @@ export default function POSSetup() {
 
         <Panel title="Shifts" subtitle="Open shifts before selling and close them with cash counts." actions={<Button leftIcon={Banknote} onClick={() => openShift.mutate()} disabled={openShift.isPending}>Open shift</Button>}>
           <div className="mb-4 grid gap-3 md:grid-cols-2"><Select label="Register" value={shiftForm.registerId} onChange={(e) => setShiftForm((f) => ({ ...f, registerId: e.target.value }))}><option value="">Select register</option>{registers.map((r) => <option value={r.id} key={r.id}>{r.name || r.code}</option>)}</Select><Field label="Opening cash"><input className={inputClass} value={shiftForm.openingCashAmount} onChange={(e) => setShiftForm((f) => ({ ...f, openingCashAmount: e.target.value }))} /></Field></div>
-          <SimpleTable rows={shifts} columns={[{ key: 'registerName', label: 'Register', render: (r) => r.registerName || r.registerCode || '—' }, { key: 'openedAt', label: 'Opened', render: (r) => dateish(r.openedAt || r.createdAt) }, { key: 'status', label: 'Status', render: (r) => <Badge>{r.status}</Badge> }]} />
+          <SimpleTable rows={shifts} columns={[{ key: 'registerName', label: 'Register', render: (r) => r.registerName || r.registerCode || '—' }, { key: 'openedAt', label: 'Opened', render: (r) => dateish(r.openedAt || r.createdAt) }, { key: 'status', label: 'Status', render: (r) => <Badge>{r.status}</Badge> }, { key: 'actions', label: 'Actions', render: (r) => <CloseShift shift={r} /> }]} />
         </Panel>
 
         <Panel title="Devices & payments" subtitle="Register cashier devices and configure payment providers.">

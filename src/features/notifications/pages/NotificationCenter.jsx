@@ -101,7 +101,7 @@ export default function NotificationCenter() {
               <Button leftIcon={MailOpen}
                 variant="primary"
                 size="sm"
-                disabled={selected.size === 0 || bulk.isLoading}
+                disabled={selected.size === 0 || bulk.isPending}
                 onClick={() => bulk.mutate(Array.from(selected))}
                 className="bg-green-600 hover:bg-green-700 text-white"
               >
@@ -266,7 +266,7 @@ export default function NotificationCenter() {
                               <Button iconOnly leftIcon={MailOpen}
                                 size="sm"
                                 variant="ghost"
-                                disabled={id === 'payload' || markOne.isLoading || !isUnread}
+                                disabled={id === 'payload' || markOne.isPending || !isUnread}
                                 onClick={() => markOne.mutate(id)}
                                 className="text-green-700 hover:text-green-800 hover:bg-green-50"
                               >
@@ -299,4 +299,4 @@ export default function NotificationCenter() {
       </div>
     </div>
   );
-}
+}

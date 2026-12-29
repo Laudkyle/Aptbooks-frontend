@@ -7,7 +7,7 @@ function inferFieldKey({ fieldKey, name, id, label, placeholder }) {
 }
 
 export const Textarea = React.forwardRef(function Textarea(
-  { className, label, error, rows = 4, onChange, name, id, fieldKey, placeholder, ...props },
+  { className, label, error, rows = 4, onChange, name, id, fieldKey, placeholder, helperText, ...props },
   ref
 ) {
   const resolvedFieldKey = inferFieldKey({ fieldKey, name, id, label, placeholder });
@@ -41,6 +41,7 @@ export const Textarea = React.forwardRef(function Textarea(
         {...props}
       />
       {serverError ? <span className="mt-1 block text-xs text-red-600">{serverError}</span> : null}
+      {helperText && !serverError ? <span className="mt-1 block text-xs text-slate-500">{helperText}</span> : null}
     </label>
   );
 });

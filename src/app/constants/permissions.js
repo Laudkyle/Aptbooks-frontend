@@ -218,6 +218,8 @@ inventoryReorderManage: 'inventory.reorder.manage',
 commercePosRead: 'pos.sale.read',
 commercePosSell: 'pos.sale.create',
 commercePosPost: 'pos.sale.post',
+  commercePosShiftOpen: 'pos.shift.open',
+  commercePosShiftClose: 'pos.shift.close',
 commercePosVoid: 'pos.sale.void',
 commercePosRefund: 'pos.sale.refund',
 commerceSetupRead: 'pos.setup.read',
@@ -345,4 +347,4 @@ hrStatutoryRead: 'hr.statutory.read',
 hrStatutoryManage: 'hr.statutory.manage',
 hrReportsRead: 'hr.reports.read'
 
-};
+};

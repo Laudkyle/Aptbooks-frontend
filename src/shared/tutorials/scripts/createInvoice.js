@@ -95,7 +95,6 @@ export const createInvoiceTutorial = {
   id: 'create-invoice',
   title: 'Create an invoice',
   summary: 'Pick a customer, add what you sold, check the total and save the draft.',
-  duration: 'About 1 minute',
   permissions: [PERMISSIONS.transactionsInvoiceManage],
   createPractice: createInvoicePractice,
   tryIt: { label: 'Create a real invoice', to: ROUTES.invoiceNew },

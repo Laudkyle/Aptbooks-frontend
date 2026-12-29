@@ -352,9 +352,9 @@ export default function ApiKeyList() {
               <Button leftIcon={Ban}
                 variant="danger"
                 onClick={() => revoke.mutate(revokeConfirm.id)}
-                disabled={revoke.isLoading}
+                disabled={revoke.isPending}
               >
-                {revoke.isLoading ? 'Revoking...' : 'Revoke API Key'}
+                {revoke.isPending ? 'Revoking...' : 'Revoke API Key'}
               </Button>
             </div>
           </div>
@@ -471,8 +471,8 @@ function CreateApiKeyModal({ onClose, onSuccess, api, toast }) {
           <Button leftIcon={X} variant="secondary" onClick={onClose}>
             Cancel
           </Button>
-          <Button leftIcon={Plus} onClick={() => create.mutate()} disabled={create.isLoading || !name.trim()}>
-            {create.isLoading ? 'Creating...' : 'Create API Key'}
+          <Button leftIcon={Plus} onClick={() => create.mutate()} disabled={create.isPending || !name.trim()}>
+            {create.isPending ? 'Creating...' : 'Create API Key'}
           </Button>
         </div>
       </div>

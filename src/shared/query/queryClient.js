@@ -1,7 +1,11 @@
-import { QueryClient } from '@tanstack/react-query';
+import { MutationCache, QueryClient } from '@tanstack/react-query';
 
 export function makeQueryClient() {
-  return new QueryClient({
+  const client = new QueryClient({
+    // After anything is saved, a page opened next must not show the list as it was before.
+    mutationCache: new MutationCache({
+      onSuccess: () => { client.invalidateQueries({ refetchType: 'none' }); }
+    }),
     defaultOptions: {
       queries: {
         retry: (failureCount, error) => {
@@ -14,4 +18,5 @@ export function makeQueryClient() {
       }
     }
   });
+  return client;
 }

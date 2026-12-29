@@ -3,8 +3,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createInvoicePractice, createInvoiceTutorial } from '../shared/tutorials/scripts/createInvoice.js';
+import { createInvoicePractice } from '../shared/tutorials/scripts/createInvoice.js';
 import { TUTORIALS } from '../shared/tutorials/tutorials.js';
+import { postJournalTutorial } from '../shared/tutorials/scripts/accounting.js';
+import { tutorialStore } from '../shared/tutorials/tutorialStore.js';
+import { cartTotal, lineWithoutPrice, priceByItem } from '../features/commerce/utils/cart.js';
+import { isCashAmount, shiftCloseMessage } from '../features/commerce/utils/shiftClose.js';
+import { stockTransactionActions } from '../features/inventory/utils/stockTransaction.js';
+import { PERMISSIONS } from '../app/constants/permissions.js';
 import { endpoints } from '../shared/api/endpoints.js';
 
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -40,7 +46,64 @@ test('practice data refuses changes the tutorial does not make', async () => {
   await assert.rejects(http.delete('/anything'), /not part of the tutorial/);
 });
 
-test('each tutorial has a unique id and a caption on every step', () => {
+test('each tutorial has a unique id and a different caption on every step', () => {
   assert.equal(new Set(TUTORIALS.map((tutorial) => tutorial.id)).size, TUTORIALS.length);
-  for (const step of createInvoiceTutorial.steps) assert.ok(step.caption && step.find && step.do);
+  for (const { id, steps, permissions, summary, doneMessage, tryIt } of TUTORIALS) {
+    for (const step of steps) assert.ok(step.caption && step.find && step.do, id);
+    assert.equal(new Set(steps.map((step) => step.caption)).size, steps.length, `${id} repeats a caption`);
+    assert.ok(summary && doneMessage && tryIt.to && permissions.every(Boolean), id);
+    for (const step of steps) if ('needs' in step) assert.ok(step.needs, `${id} asks for a permission that does not exist`);
+  }
+});
+
+const sourceFiles = (folder) => fs.readdirSync(path.join(SRC, folder), { withFileTypes: true, recursive: true })
+  .filter((entry) => entry.isFile() && /\.jsx?$/.test(entry.name))
+  .map((entry) => path.join(entry.parentPath, entry.name));
+
+test('the screens still have every field and button the tutorials use', () => {
+  const screens = [...sourceFiles('features'), ...sourceFiles('shared/components'), ...sourceFiles('app/navigation')]
+    .map((file) => fs.readFileSync(file, 'utf8')).join('\n');
+  const missing = [];
+  // These names are put together from sample data or settings when the page is drawn.
+  const drawn = /^(View kofi@example\.com|Manage Sales Assistant|Select transactions\..*|[A-Z]+-\d+|Office Chair|Kofi Owusu|Finance Manager|(New|Create) Expense)$/;
+  for (const { id, steps } of TUTORIALS) {
+    for (const { find } of steps) {
+      if (!['field', 'button'].includes(find.kind) || drawn.test(find.text)) continue;
+      const text = find.text.replace(/ ?\($/, '');
+      if (!screens.includes(text) && !screens.includes(text.replaceAll('&', '&amp;'))) missing.push(`${id}: ${text}`);
+    }
+  }
+  assert.deepEqual(missing, []);
+});
+
+test('a tutorial ends before the first step the user may not do', () => {
+  const store = tutorialStore.getState();
+  store.start(postJournalTutorial, (permission) => permission !== PERMISSIONS.accountingJournalApprove);
+  assert.equal(tutorialStore.getState().tutorial.steps.at(-1).find.text, 'Submit for approval');
+  store.stop();
+});
+
+test('the shop register uses the price list and refuses a line without a price', () => {
+  const prices = priceByItem([{ itemId: 'a', unitPrice: '2.50' }]);
+  assert.equal(Number(prices.get?.('a') ?? prices.a), 2.5);
+  assert.equal(cartTotal([{ quantity: 2, unitPrice: '2.50' }, { quantity: 1, unitPrice: 3 }]), 8);
+  assert.ok(lineWithoutPrice([{ name: 'Chair', quantity: 1, unitPrice: '' }]));
+});
+
+test('closing a shift takes a cash amount and says if the till is over or short', () => {
+  assert.ok(isCashAmount('700.00') && isCashAmount('0'));
+  assert.ok(!isCashAmount('') && !isCashAmount('-5') && !isCashAmount('abc'));
+  const money = (value) => `GHS ${value}`;
+  assert.notEqual(shiftCloseMessage('5.00', money), shiftCloseMessage('-5.00', money));
+});
+
+test('a stock transaction offers only the step the server accepts next', () => {
+  const all = { manage: true, approve: true, post: true };
+  const offered = (txn, may = all) => Object.entries(stockTransactionActions(txn, may)).filter(([, on]) => on).map(([name]) => name);
+  assert.deepEqual(offered({ status2: 'draft' }), ['submit', 'void']);
+  assert.deepEqual(offered({ status2: 'submitted' }), ['approve', 'void']);
+  assert.deepEqual(offered({ status2: 'approved' }), ['post', 'void']);
+  assert.deepEqual(offered({ status2: 'posted' }), ['reverse']);
+  assert.deepEqual(offered({ status2: 'posted', reversed_txn_id: 'x' }), []);
+  assert.deepEqual(offered({ status2: 'submitted' }, { ...all, approve: false }), ['void']);
 });

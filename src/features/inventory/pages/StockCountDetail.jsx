@@ -250,11 +250,11 @@ export default function StockCountDetail() {
           <div className="text-sm font-semibold mb-2">Lines</div>
           <Table
             columns={[
-              { header: 'Item', accessorKey: 'itemName' },
+              { header: 'Item', render: (line) => [line.sku, line.name].filter(Boolean).join(' ') || line.itemName || '—' },
               { header: 'Counted', accessorKey: 'countedQty' },
               { header: 'Unit cost', accessorKey: 'unitCost' }
             ]}
-            data={sc.lines ?? []}
+            rows={sc.lines ?? []}
           />
         </ContentCard>
       </div>

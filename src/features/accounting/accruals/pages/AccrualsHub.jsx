@@ -111,24 +111,24 @@ export default function AccrualsHub() {
                 <div className="flex flex-wrap gap-3">
                   <Button leftIcon={Play} 
                     onClick={() => runDue.mutate()} 
-                    disabled={!asOfDate || runDue.isLoading}
+                    disabled={!asOfDate || runDue.isPending}
                     className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
                   >
-                    {runDue.isLoading ? 'Running...' : 'Run Due'}
+                    {runDue.isPending ? 'Running...' : 'Run Due'}
                   </Button>
                   <Button leftIcon={Play} 
                     onClick={() => runReversals.mutate()} 
-                    disabled={!periodId || runReversals.isLoading}
+                    disabled={!periodId || runReversals.isPending}
                     className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md font-medium disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
                   >
-                    {runReversals.isLoading ? 'Running...' : 'Run Reversals'}
+                    {runReversals.isPending ? 'Running...' : 'Run Reversals'}
                   </Button>
                   <Button leftIcon={Play} 
                     onClick={() => runPeriodEnd.mutate()} 
-                    disabled={!periodId || runPeriodEnd.isLoading}
+                    disabled={!periodId || runPeriodEnd.isPending}
                     className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-md font-medium disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
                   >
-                    {runPeriodEnd.isLoading ? 'Running...' : 'Run Period-End'}
+                    {runPeriodEnd.isPending ? 'Running...' : 'Run Period-End'}
                   </Button>
                 </div>
 
@@ -251,4 +251,4 @@ export default function AccrualsHub() {
       </div>
     </div>
   );
-}
+}

@@ -87,7 +87,7 @@ export default function ClientLogs() {
         )}
       </ContentCard>
 
-      <ContentCard title="Ingest" actions={<Button leftIcon={Send} onClick={() => ingest.mutate()} disabled={ingest.isLoading || !message}>Send</Button>}>
+      <ContentCard title="Ingest" actions={<Button leftIcon={Send} onClick={() => ingest.mutate()} disabled={ingest.isPending || !message}>Send</Button>}>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <Input label="Message" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Required" />
           <Input label="Level (optional)" value={level} onChange={(e) => setLevel(e.target.value)} placeholder="info|warn|error" />

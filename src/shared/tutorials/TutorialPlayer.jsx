@@ -106,6 +106,10 @@ function EndCard({ onReplay, onLeave }) {
   );
 }
 
+// Some forms go back to their list once they save. That is the tutorial's own
+// doing when it follows one of its clicks.
+const OWN_BACK_MS = 3000;
+
 const historyIndex = () => window.history.state?.idx ?? 0;
 
 export function TutorialPlayer({ router }) {
@@ -154,7 +158,10 @@ export function TutorialPlayer({ router }) {
     void playTutorial(tutorial, controller.signal);
 
     // The browser's own Back button, or a session that ends, closes the tutorial.
-    const onPopState = () => { if (!leaving.current) tutorialStore.getState().stop(); };
+    const onPopState = () => {
+      const own = performance.now() - tutorialStore.getState().pressedAt < OWN_BACK_MS && historyIndex() >= startIndex.current;
+      if (!leaving.current && !own) tutorialStore.getState().stop();
+    };
     const unsubscribe = authStore.subscribe((state) => { if (!state.accessToken) tutorialStore.getState().stop(); });
     window.addEventListener('popstate', onPopState);
     return () => {
